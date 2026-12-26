@@ -1,7 +1,10 @@
 from __future__ import annotations
 
 import asyncio
+import json
 import logging
+import mimetypes
+import time
 from contextlib import asynccontextmanager
 from pathlib import Path
 
@@ -15,7 +18,7 @@ from .config import Settings
 from .events import EventHub
 from .firewall import firewall_command, request_firewall_rule
 from .lyrics import LyricsService
-from .models import RoomState, SongInput
+from .models import Phase, RoomState, SongInput, Tier
 from .network import candidate_lan_ips, detect_lan_ip
 from .prep import PrepCache, PrepManager
 from .qr import guest_url, make_qr_svg
@@ -24,6 +27,9 @@ from .setup import SetupStore, missing_setup_steps
 from .youtube import YouTubeError, YouTubeGateway
 
 logger = logging.getLogger(__name__)
+
+# Windows' mimetypes registry maps .js to text/plain; browsers refuse ES modules served that way.
+mimetypes.add_type("text/javascript", ".js")
 
 
 class QueueRequest(BaseModel):
@@ -36,6 +42,12 @@ class SetupUpdate(BaseModel):
     network_confirmed: bool | None = None
     mic_device_ids: list[str] | None = Field(default=None, max_length=2)
     advertise_host: str | None = None
+
+
+class PlaybackReport(BaseModel):
+    song_id: str | None = None
+    playing: bool = False
+    position_sec: float = Field(default=0.0, ge=0)
 
 
 LOCAL_CLIENTS = {"127.0.0.1", "::1", "::ffff:127.0.0.1", "testclient"}
@@ -66,6 +78,8 @@ def create_app(
     hub = hub or EventHub()
     setup_store = setup_store or SetupStore(settings.config_path)
     firewall_requester = firewall_requester or request_firewall_rule
+    display_hub = EventHub()
+    playback_state: dict | None = None
     youtube = youtube or YouTubeGateway(
         settings.audio_cache_dir,
         cookies_from_browser=settings.cookies_from_browser,
@@ -92,8 +106,59 @@ def create_app(
             "missing": missing_setup_steps(config),
         }
 
+    def display_snapshot() -> dict:
+        url, qr = current_guest()
+        now = store.state.now_playing
+        playback = playback_state
+        if playback is not None and (now is None or playback.get("song_id") != now.id):
+            playback = None
+
+        if now is None:
+            mode = "lobby"
+        elif now.phase is not Phase.READY:
+            mode = "preparing"
+        elif now.tier is Tier.NO_LYRICS and not (playback and playback.get("playing")):
+            mode = "prompt"
+        else:
+            mode = "player"
+
+        now_payload = None
+        if now is not None:
+            now_payload = {
+                "id": now.id,
+                "title": now.title,
+                "artist": now.artist,
+                "phase": now.phase.value,
+                "tier": now.tier.value if now.tier else None,
+                "skip_suggested": now.skip_suggested,
+                "shift_sec": now.shift_sec,
+                "lyrics": now.lyrics.model_dump(mode="json") if now.lyrics else None,
+            }
+
+        queue_payload = [
+            {
+                "id": item.id,
+                "title": item.title,
+                "artist": item.artist,
+                "phase": item.phase.value,
+                "tier": item.tier.value if item.tier else None,
+            }
+            for item in store.state.queue
+        ]
+        return {
+            "v": 1,
+            "room_code": store.state.room_code,
+            "guest_url": url,
+            "qr_svg": qr,
+            "mode": mode,
+            "queue": queue_payload,
+            "now": now_payload,
+            "playback": playback,
+        }
+
     async def broadcast(state: RoomState) -> None:
         await hub.publish(state.model_dump_json())
+        await display_hub.publish(json.dumps(display_snapshot()))
 
     if prep is None:
         lyrics_service = lyrics or LyricsService()
@@ -121,6 +186,31 @@ def create_app(
     def require_room(code: str) -> None:
         if code != store.state.room_code:
             raise HTTPException(status_code=403, detail="Unknown room")
+
+    def sse_response(
+        request: Request, feed: EventHub, initial: str, event_name: str
+    ) -> StreamingResponse:
+        async def stream():
+            queue = feed.subscribe()
+            try:
+                yield f"event: {event_name}\ndata: {initial}\n\n"
+                while True:
+                    try:
+                        payload = await asyncio.wait_for(queue.get(), timeout=15.0)
+                    except asyncio.TimeoutError:
+                        if await request.is_disconnected():
+                            break
+                        yield ": keep-alive\n\n"
+                        continue
+                    yield f"event: {event_name}\ndata: {payload}\n\n"
+            finally:
+                feed.unsubscribe(queue)
+
+        return StreamingResponse(
+            stream(),
+            media_type="text/event-stream",
+            headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
+        )
 
     @app.get("/api/health")
     def health():
@@ -189,6 +279,38 @@ def create_app(
             "command": " ".join(firewall_command(settings.port)),
         }
 
+    @app.get("/api/time")
+    def server_time():
+        return {"now_ms": int(time.time() * 1000)}
+
+    @app.get("/api/display")
+    def get_display(room: str = Query(...)):
+        require_room(room)
+        return display_snapshot()
+
+    @app.get("/api/display/events")
+    async def display_events(request: Request, room: str = Query(...)):
+        require_room(room)
+        return sse_response(
+            request, display_hub, json.dumps(display_snapshot()), "display"
+        )
+
+    @app.post("/api/host/playback")
+    async def host_playback(
+        report: PlaybackReport, request: Request, room: str = Query(...)
+    ):
+        nonlocal playback_state
+        require_local(request)
+        require_room(room)
+        playback_state = {
+            "song_id": report.song_id,
+            "playing": report.playing,
+            "position_sec": report.position_sec,
+            "at_ms": int(time.time() * 1000),
+        }
+        await display_hub.publish(json.dumps(display_snapshot()))
+        return {"ok": True}
+
     @app.get("/api/state")
     def get_state(request: Request, room: str = Query(...)):
         require_local(request)
@@ -251,31 +373,7 @@ def create_app(
     @app.get("/api/events")
     async def events(request: Request, room: str = Query(...)):
         require_room(room)
-
-        async def stream():
-            queue = hub.subscribe()
-            try:
-                yield f"event: state\ndata: {store.state.model_dump_json()}\n\n"
-                while True:
-                    try:
-                        payload = await asyncio.wait_for(queue.get(), timeout=15.0)
-                    except asyncio.TimeoutError:
-                        if await request.is_disconnected():
-                            break
-                        yield ": keep-alive\n\n"
-                        continue
-                    yield f"event: state\ndata: {payload}\n\n"
-            finally:
-                hub.unsubscribe(queue)
-
-        return StreamingResponse(
-            stream(),
-            media_type="text/event-stream",
-            headers={
-                "Cache-Control": "no-cache",
-                "X-Accel-Buffering": "no",
-            },
-        )
+        return sse_response(request, hub, store.state.model_dump_json(), "state")
 
     web_dir = Path(__file__).parent / "web"
     static_dir = web_dir / "static"
@@ -295,5 +393,13 @@ def create_app(
     def host_page(request: Request):
         require_local(request)
         return FileResponse(web_dir / "host.html")
+
+    cast_dir = Path(__file__).resolve().parent.parent / "cast" / "receiver"
+    if cast_dir.is_dir():
+        app.mount("/cast-assets", StaticFiles(directory=cast_dir), name="cast-assets")
+
+    @app.get("/display")
+    def display_page():
+        return FileResponse(web_dir / "display.html")
 
     return app

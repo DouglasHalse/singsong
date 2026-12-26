@@ -133,6 +133,19 @@ export class HostPlayer {
     else this.player.playVideo();
   }
 
+  playbackState() {
+    if (!this.player || !this.ready) return { playing: false, positionSec: 0 };
+    try {
+      return {
+        playing:
+          this.player.getPlayerState?.() === window.YT?.PlayerState?.PLAYING,
+        positionSec: Math.max(0, Number(this.player.getCurrentTime?.()) || 0),
+      };
+    } catch {
+      return { playing: false, positionSec: 0 };
+    }
+  }
+
   _raf() {
     requestAnimationFrame(this._raf);
     const item = this.item;

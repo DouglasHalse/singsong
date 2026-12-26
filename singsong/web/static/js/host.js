@@ -13,6 +13,7 @@ let forcedPlayFor = null;
 let advancing = false;
 let sessionStarted = false;
 let toastTimer = 0;
+let playbackTimer = 0;
 
 app.innerHTML = `
   <div class="host-shell">
@@ -65,7 +66,10 @@ $("#stage").addEventListener("click", (event) => {
   }
 });
 $("#host-skip").addEventListener("click", () => advance());
-$("#host-pause").addEventListener("click", () => player.togglePause());
+$("#host-pause").addEventListener("click", () => {
+  player.togglePause();
+  window.setTimeout(reportPlayback, 200);
+});
 $("#mic-open").addEventListener("click", () => micPanel.open());
 $("#session-start").addEventListener("click", startSession);
 
@@ -77,6 +81,11 @@ function startSession() {
   micPanel.enable().then((ok) => {
     if (!ok) showToast("Microphones need attention — open Microphones.");
   });
+  reportPlayback();
+  window.clearInterval(playbackTimer);
+  playbackTimer = window.setInterval(() => {
+    if (sessionStarted) reportPlayback();
+  }, 1000);
 }
 
 function showToast(message) {
@@ -87,6 +96,23 @@ function showToast(message) {
   toastTimer = setTimeout(() => {
     toast.hidden = true;
   }, 3500);
+}
+
+async function reportPlayback() {
+  const now = state?.now_playing;
+  if (!room || !now) return;
+  const playback = player.playbackState();
+  try {
+    await fetch(`/api/host/playback?room=${encodeURIComponent(room)}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        song_id: now.id,
+        playing: sessionStarted && playback.playing,
+        position_sec: sessionStarted ? playback.positionSec : 0,
+      }),
+    });
+  } catch {}
 }
 
 function renderQueue() {
@@ -227,6 +253,7 @@ async function advance() {
     state = await response.json();
     renderedStageKey = "";
     render();
+    window.setTimeout(reportPlayback, 250);
   } catch {
     showToast("Could not advance the queue.");
   } finally {
@@ -243,6 +270,7 @@ async function fallbackToOriginal() {
     if (!response.ok) throw new Error("fallback failed");
     state = await response.json();
     render();
+    window.setTimeout(reportPlayback, 250);
   } catch {
     showToast("Could not load the video.");
   }
