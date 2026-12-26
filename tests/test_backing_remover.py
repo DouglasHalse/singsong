@@ -201,6 +201,7 @@ def test_default_poc_paths_uses_env_override_and_repo_venv(tmp_path, monkeypatch
     script = tmp_path / "poc" / "neural_karaoke" / "run.py"
     script.write_text("# cli", encoding="utf-8")
     monkeypatch.delenv("SINGSONG_NEURAL_KARAOKE_PYTHON", raising=False)
+    monkeypatch.delenv("SINGSONG_NEURAL_KARAOKE_DIR", raising=False)
     python, found = default_poc_paths(tmp_path)
     assert python is None and found == script
 
@@ -215,6 +216,30 @@ def test_default_poc_paths_uses_env_override_and_repo_venv(tmp_path, monkeypatch
     monkeypatch.setenv("SINGSONG_NEURAL_KARAOKE_PYTHON", str(override))
     python, found = default_poc_paths(tmp_path)
     assert python == override
+
+
+def test_default_poc_paths_uses_poc_directory_override(tmp_path, monkeypatch):
+    custom = tmp_path / "elsewhere" / "neural_karaoke"
+    custom.mkdir(parents=True)
+    script = custom / "run.py"
+    script.write_text("# cli", encoding="utf-8")
+    monkeypatch.setenv("SINGSONG_NEURAL_KARAOKE_DIR", str(custom))
+    monkeypatch.delenv("SINGSONG_NEURAL_KARAOKE_PYTHON", raising=False)
+
+    python, found = default_poc_paths(tmp_path)
+    assert found == script and python is None
+
+    win_python = custom / ".venv" / "Scripts" / "python.exe"
+    win_python.parent.mkdir(parents=True)
+    win_python.write_bytes(b"")
+    python, found = default_poc_paths(tmp_path)
+    assert python == win_python and found == script
+
+    override = tmp_path / "custom-python"
+    override.write_bytes(b"")
+    monkeypatch.setenv("SINGSONG_NEURAL_KARAOKE_PYTHON", str(override))
+    python, found = default_poc_paths(tmp_path)
+    assert python == override and found == script
 
 
 def test_backing_audio_url_shape():

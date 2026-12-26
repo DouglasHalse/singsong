@@ -113,8 +113,10 @@ stem, and LLM text prediction that turns the word-timed transcript into correcte
 when no lyrics are found. While a song is prepared its compatibility badge shows the 0–100% progress.
 Details, measurements and limits: [docs/neural-karaoke-poc.md](docs/neural-karaoke-poc.md).
 
-The vocal remover runs from its own project environment; the packaged app does not bundle it, so the
-option is disabled there. In a repo checkout:
+The vocal remover runs from its own project environment (`uv sync --project poc/neural_karaoke`);
+the packaged app does not bundle it, so the option is disabled there unless you point the app at a
+synced checkout with `SINGSONG_NEURAL_KARAOKE_DIR` (the `poc/neural_karaoke` folder). From a repo
+checkout:
 
 ```sh
 uv sync --project poc/neural_karaoke

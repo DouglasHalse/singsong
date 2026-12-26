@@ -71,8 +71,12 @@ Setup (`/start`) gains a **Playback → Backing track** panel backed by `SetupCo
 (`instrumental_search` | `vocal_remover`, default `instrumental_search`; `PATCH /api/setup`).
 The vocal-remover radio is disabled with a reason when `/api/setup` reports
 `vocal_remover: {available: false, reason, llm}` — availability means the PoC environment was
-found (`SINGSONG_NEURAL_KARAOKE_PYTHON`, or `<repo>/poc/neural_karaoke/.venv` + `run.py`). The
-packaged sidecar has neither, so the option stays disabled there.
+found: `SINGSONG_NEURAL_KARAOKE_DIR` (a `poc/neural_karaoke` folder, typically a repo checkout;
+its `.venv` or `SINGSONG_NEURAL_KARAOKE_PYTHON` supplies the interpreter), else
+`<repo>/poc/neural_karaoke/.venv` + `run.py` in a source checkout. The packaged sidecar has no
+PoC folder of its own, so in the installed app the option is enabled only when
+`SINGSONG_NEURAL_KARAOKE_DIR` (and optionally the `SINGSONG_LLM_*` variables) are set in its
+environment; otherwise it stays disabled with that reason.
 
 With `backing_mode = vocal_remover`, `PrepManager` looks up lyrics as before and then runs
 `NeuralBackingRemover.generate()` (`singsong/backing_remover.py`), which executes
@@ -254,9 +258,10 @@ audio in `data/audio_cache` (both gitignored). Outputs: `source.wav`, `vocals.wa
   `enable_thinking` are llama.cpp-tested; OpenAI-compatible servers that reject json_schema
   fall back to the raw transcript).
 - **Packaged app:** the frozen sidecar has no PoC environment (audio-separator/torch/venv are
-  not bundled), so Backing track → Vocal remover is disabled there; only the repo/dev run
-  (or a manual `SINGSONG_NEURAL_KARAOKE_PYTHON`) can use it. Integrating into the packaged app
-  needs a model/runtime story on top of the numpy conflict.
+  not bundled), so Backing track → Vocal remover is disabled there unless
+  `SINGSONG_NEURAL_KARAOKE_DIR` points at a synced `poc/neural_karaoke` checkout (plus its
+  `.venv`, and `SINGSONG_LLM_*` for text prediction). Bundling the runtime in the installer
+  still needs a model/runtime story on top of the numpy conflict.
 - **Generated backing is the original timeline** — no alignment/shift; a generated
   instrumental is tied to its video id, and stale `backing/<video_id>.mp3` files are not yet
   pruned.
