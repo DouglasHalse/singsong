@@ -125,6 +125,7 @@ node --test tests/web/*.test.mjs
 - `uv run pytest -q` runs the offline Python suite and prints `134 passed, 2 deselected`. It does not touch the network.
 - `node --test tests/web/*.test.mjs` runs the pure browser/desktop-helper tests (escaping, metadata parsing, playback clock, lyric lookup/markup, microphone constraints/mixer logic, display/Cast clock sync and snapshots, update gating/progress formatting, firewall setup helpers, cross-surface design-token parity) and prints `# pass 35`.
 - Live diagnostics, network required: `uv run pytest -o addopts="" -m live -q`.
+- Labeled lyrics/instrumental testset: `tests/fixtures/lyrics_testset.json` holds 37 songs sampled from the "Undemanding Wubs" YouTube Music playlist, with verified `expected_lyrics` (`synced`/`plain`/`none`), `expected_word_sync`, and manually reviewed `instrumental_available` labels plus evidence. Run its live checks with `uv run pytest -o addopts="" -m live -q tests/test_lyrics_testset.py`.
 
 Releases: see `docs/release.md`. Installers and `latest.json` are published to GitHub Releases at `https://github.com/DouglasHalse/singsong/releases`.
 
