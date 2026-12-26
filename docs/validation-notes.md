@@ -1,0 +1,62 @@
+# Validation notes — Task 24 (card T12)
+
+- **Date:** 2026-12-26
+- **Host:** Windows 11 Home 10.0.26300, `x86_64-pc-windows-msvc`, development PC (`DouglasGamingPc`)
+- **Browser:** Google Chrome 159.0.8154.113 (installed at the standard Program Files path)
+- **Microphones:** no discrete USB singing microphones on this build host (only headset/virtual devices: GSX 1000, DroidCam Virtual Audio, Xbox NUI Sensor array, Steam Streaming Microphone). The real USB microphone models are recorded by Douglas on the TV setup.
+- **App build:** Tauri 2 NSIS current-user installer `SingSong_0.1.0_x64-setup.exe`, bundled PyInstaller one-folder sidecar `singsong-server.exe` (FFmpeg LGPL build bundled), version 0.1.0
+- **Data root:** `%LOCALAPPDATA%\SingSongData` (installer binaries: `%LOCALAPPDATA%\SingSong`)
+- **Repo / branch:** `DouglasHalse/singsong` · `singsong-build`
+
+**Result meanings**
+- **Verified** — observed on this host during Task 24, or by the recorded Task 23 automated browser QA on the real server/UI (screenshots re-inspected for this checklist), as cited.
+- **Unverified — handed to Douglas** — needs the TV/audio hardware, installed-app interaction, GitHub release publish, Cast device, or Douglas's own judgement. Not claimed here.
+- **Partial** — an automated or logic-level check ran; the real-hardware/runtime half is handed over.
+
+## Checklist (28 rows)
+
+| # | Check | Result | Evidence / handover |
+|---:|---|---|---|
+| 1 | Offline suites | **Verified** | `uv run pytest -q` → `97 passed, 2 deselected, 1 warning in 0.86s`; `node --test tests/web/*.test.mjs` → `tests 29`, `pass 29`, `fail 0`. |
+| 2 | Live diagnostics | **Verified** | `uv run pytest -o addopts="" -m live -q` → `2 passed, 97 deselected in 1.19s` on this network: `LyricsService().lookup("Radiohead", "Creep", 239)` returned synced lines (≥10), `YouTubeGateway.search("Radiohead Creep official audio", 3)` returned results with video ids/titles. |
+| 3 | Desktop installer (**Douglas**) | **Partial** | Local build succeeded: `cd desktop && npm install && npm run build && npm run tauri -- build` (with `TAURI_SIGNING_PRIVATE_KEY`/`_PASSWORD` from `~/.tauri/singsong.key`) produced `desktop/src-tauri/target/release/bundle/nsis/SingSong_0.1.0_x64-setup.exe` and its 436-byte `.sig`. Generated `installer.nsi` confirms `installMode: currentUser` → `$LOCALAPPDATA\SingSong`, uninstall removes `$INSTDIR` only; `data_root()` is `%LOCALAPPDATA%\SingSongData` so user data is outside it. No GitHub Release exists yet, so downloading/installing `SingSong_<version>_x64-setup.exe` from `DouglasHalse/singsong` Releases is handed to Douglas. |
+| 4 | Control center + tray (**Douglas**) | **Unverified — handed to Douglas** | Code present: tray menu (Open SingSong / Open host / Open setup / Quit SingSong), single-instance plugin, close-requested hides window, autostart plugin toggle, `quit_app` stops the sidecar. Task 23 QA rendered the built Vite bundle at 760×660 with a stubbed `__TAURI_INTERNALS__` (screens inspected); the native Tauri window/tray was not opened on this host. |
+| 5 | Chrome karaoke windows (**Douglas**) | **Unverified — handed to Douglas** | Chrome 159.0.8154.113 present; `open_setup`/`open_host` launch Chrome app windows with `--app=` and `--user-data-dir=%LOCALAPPDATA%\SingSongData\chrome-profile` in code; no app-mode window was launched from the installed app on this host. |
+| 6 | Setup — YouTube step | **Unverified — handed to Douglas** | Requires signing into YouTube Premium in the dedicated Chrome profile; not attempted. Automated QA only rendered setup with seeded confirmed state. |
+| 7 | Setup — microphones (**Douglas**) | **Unverified — handed to Douglas** | No USB singing mics on the build host; meters/permission flow not exercised on real devices. |
+| 8 | Setup — network (**Douglas**) | **Unverified — handed to Douglas** | No phone/firewall check run from this host. |
+| 9 | Finish + TV display (**Douglas**) | **Unverified — handed to Douglas** | No TV attached. Task 23 QA rendered the host lobby from seeded setup-complete state. |
+| 10 | Guest join, search, confirm, add (**Douglas**) | **Partial** | Task 23 browser smoke against the real server (CDP Chromium, 390×844, QA data dir) ran a live guest search, opened the confirm sheet, submitted and saw the host move to the preparing state; no physical phones or TV used. |
+| 11 | Best-quality playback (**Douglas**) | **Unverified — handed to Douglas** | Real YouTube playback on the TV was not observed. Task 23 screenshot QA used the disclosed YouTube IFrame API stand-in with a seeded `Instrumental · verified sync` song. |
+| 12 | Queue visibility + auto-advance (**Douglas**) | **Partial** | Task 23 QA showed waiting queue cards with phase/tier badges and Skip advancing the queue back to the lobby; automatic advance on a real song ending was not observed. |
+| 13 | No-lyrics prompt (**Douglas**) | **Partial** | Prompt screen rendered from a seeded no-lyrics item (screenshot inspected: `Skip song` primary, `Play anyway` secondary, no clipping); the real nonsense-artist/title confirm flow was not run. |
+| 14 | Host controls + fallback (**Douglas**) | **Partial** | Task 23 QA exercised Pause/Resume, Skip and the microphone drawer on the real UI; `POST /api/host/fallback` is covered by pytest (`test_fallback_switches_instrumental_to_original`, `test_fallback_to_original_downgrades_instrumental`). Task 24 browser smoke (`qa_fallback.py` in scratch, real server + real `/host` UI + IFrame stand-in) called `POST /api/host/fallback?room=K7QP` on a seeded verified instrumental: state became `playback=original`, `tier=vocal_synced`, `instrumental_video_id=null`, `shift_sec=0.0`; both host badges changed to `Original vocals · synced lyrics`; the active lyric line stayed in place; no JS exceptions. **Defect found and fixed:** the stage header badge (`.player-head .badge`) did not refresh on fallback because the stage key ignores tier changes for the same song; `singsong/web/static/js/host.js` now refreshes that badge in place when only the tier/playback changes. Real mic sliders/meters on USB hardware remain Douglas's. |
+| 15 | Setup link + TV legibility (**Douglas**) | **Partial** | 1920×1080 host measurements from Task 23 QA: current lyric 115.2px, prev 41.6px, next 44.8px, no horizontal scroll/clipping (screenshots inspected). Reading distance and the `/start?edit=1` saved-values flow are Douglas's. |
+| 16 | Restart/quit persistence (**Douglas**) | **Unverified — handed to Douglas** | Installed-app quit/relaunch not run. Queue/room persistence and atomic JSON writes are covered by `tests/test_room.py` / `tests/test_app.py`. |
+| 17 | `/display` TV-browser fallback (**Douglas**) | **Partial** | Task 23 QA ran `/display` lobby + player against the real server with seeded data at 1920×1080 (screenshots inspected) and display clock sync is covered by `tests/web/display-core.test.mjs`. A TV browser and the ~5 s host-tab stale overlay were not observed. |
+| 18 | Cast receiver deploy + registration (**Douglas**) | **Unverified — handed to Douglas** | No HTTPS deployment, Cast Developer Console registration, or real App ID; `docs/cast-setup.md` documents the steps. |
+| 19 | Cast lobby + queue (**Douglas**) | **Unverified — handed to Douglas** | No Cast hardware. Task 23 previewed `cast/receiver/` with a stubbed `window.cast` (`receiver.js`/`display-core.js`/`display.css` unmodified). |
+| 20 | Cast lyric sync + failure handling (**Douglas**) | **Unverified — handed to Douglas** | No Cast hardware; display clock-sync logic covered by JS tests. |
+| 21 | GitHub update available + busy gate (**Douglas**) | **Unverified — handed to Douglas** | `gh release list -R DouglasHalse/singsong` is empty and no tags were pushed, so there is no vN/vN+1 install pair to observe. Busy-gate logic (`canInstallUpdate`) has JS tests, and Task 23 QA with a stubbed updater showed release notes + disabled install while the party is busy. Signing secrets `TAURI_SIGNING_PRIVATE_KEY` and `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` already exist on the repo; the repo is public. |
+| 22 | Update failure / offline safety | **Partial** | UI/logic paths verified with the built Vite bundle + stubbed `__TAURI_INTERNALS__` (`qa_update_errors.py` in scratch): rejected update check → visible `Update check failed: error sending request … dns error`, no uncaught exceptions, server tile stays `Running · v1.0.0`; manual Check repeats the error without crashing. Rejected install (`signature verification failed`) → visible `Update failed: …`, calls `stop_server` then `start_server`, app/server still report v1.0.0 and the update stays listed. Native Tauri updater download against a real release was not run. |
+| 23 | Diagnostics, caches, uninstall (**Douglas**) | **Unverified — handed to Douglas** | Installer/uninstall not run. `diagnostics` and `clear_cache` commands exist in `desktop/src-tauri/src/lib.rs`; UI buttons wired in `desktop/src/main.js`. |
+| 24 | Superdesign direction chosen (**Douglas**) | **Verified** | Douglas chose and approved **Midnight Minimal** on 2026-12-26; recorded in `docs/design/README.md` with the preview project id `620c3430-a961-4936-9e8f-f47c9a64a45e`, canvas/preview URLs and the seven surface draft ids. Task 22 made no app-code changes. |
+| 25 | Design implementation — TV host/player (**Douglas**) | **Partial** | Task 23 QA captured real 1920×1080 screenshots of lobby, player with 3 queued songs and a verified tier, prompt and mic drawer; re-inspected here: current lyric large/legible, prev/next secondary, queue rail with tier badges, controls, Cast button, Microphones button, visible video frame, no clipping/overflow. Viewing from TV singing distance is Douglas's. |
+| 26 | Design implementation — guest phone + setup | **Verified** | Task 23 QA at 390×844 (guest search, confirm, queue) and 1280×800 + full-page setup: no horizontal scroll, readable disabled/error states, touch targets ≥44px (guest Remove: 30px visuals, ~50px hit area). Screenshots re-inspected. Disclosed deltas: native dark `<select>` in setup, QR svg gained `viewBox`. |
+| 27 | Design implementation — control center + `/display` + Cast | **Verified** | Task 23 QA: 760×660 control center default / update downloading (62%) / party-busy, 1920×1080 `/display` lobby + player, Cast receiver preview (stub `window.cast`; no Cast device); `tests/web/design-tokens.test.mjs` passes (15 `--ss-*` tokens parity across web, Cast receiver and desktop); no console errors. Screenshots re-inspected. |
+| 28 | Functional regression after redesign | **Verified** | Suites re-run for Task 24 after the host.js fix: `97 passed, 2 deselected`; JS `29 pass`. Task 23 browser smoke covered guest search/add, host Start party, preparing, pause/resume, skip, mic drawer, no-lyrics prompt, `/display` player+lobby, control-center update panel, no console errors; Task 24 fallback smoke covers the fallback browser reload (see row 14). No API or behavior changes rode along with the redesign. |
+
+## Local desktop build artifacts (Step 3)
+
+- `desktop/src-tauri/target/release/bundle/nsis/SingSong_0.1.0_x64-setup.exe` — NSIS per-user installer, built with `npm run tauri -- build` and signed with the Tauri updater key (`~/.tauri/singsong.key`).
+- `desktop/src-tauri/target/release/bundle/nsis/SingSong_0.1.0_x64-setup.exe.sig` — Tauri updater signature (minisign, 436 bytes). `latest.json` is generated by `tauri-apps/tauri-action@v1` (`uploadUpdaterJson: true`, `updaterJsonPreferNsis: true`) when a `v*.*.*` tag is released; it is not produced by a local build.
+- Sidecar smoke: `desktop/src-tauri/resources/singsong-server/singsong-server.exe --data-dir <tmp> --port 8799` answered `/api/health` with `{"app":"singsong","server_version":"0.1.0","setup_complete":false}` and served the rebuilt `host.js` (fallback badge fix included).
+- `scripts/install.ps1` is a developer shortcut installer, not the shipped install path.
+
+## Handover to Douglas (unverified rows)
+
+Rows needing the TV/audio setup, installed app, GitHub Releases or Cast hardware:
+3 (install/uninstall interaction), 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14 (real mics/audio), 15 (singing-distance check), 16, 17, 18, 19, 20, 21, 23.
+Rows 22, 25 and the browser halves of 10/12/13/14/15/17 have automated or logic-level evidence only, as described above.
+
+No failures were left open: the one defect found during Task 24 validation (stale host stage badge after fallback to original) was fixed and re-verified.
