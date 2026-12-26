@@ -285,6 +285,14 @@ function render() {
   if (stageKey !== renderedStageKey) {
     renderedStageKey = stageKey;
     renderStage(mode, now);
+  } else if (mode === "player") {
+    // Tier can change for the same song (fallback to original); refresh the stage badge without rebuilding the stage.
+    const meta = itemStatus(now);
+    const badge = $("#stage .player-head .badge");
+    if (badge) {
+      badge.className = `badge ${meta.cls}`;
+      badge.textContent = meta.label;
+    }
   }
   if (mode === "player" && sessionStarted) {
     player.setSong(now).catch(() => showToast("YouTube player failed to load."));
