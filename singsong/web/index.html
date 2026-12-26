@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SingSong — join</title>
+  <link rel="stylesheet" href="/static/app.css">
+</head>
+<body class="guest-body">
+  <div class="guest-wrap">
+    <header class="guest-header">
+      <div>
+        <div class="eyebrow">SingSong</div>
+        <h1 id="room-title">Join the party</h1>
+      </div>
+      <div class="room-pill" id="room-pill"></div>
+    </header>
+
+    <div class="panel" id="no-room" hidden>
+      <div class="eyebrow">No room</div>
+      <p class="muted">Scan the QR code on the TV to join the party.</p>
+    </div>
+
+    <div id="app" hidden>
+      <div class="now-strip" id="now-strip" hidden></div>
+
+      <form class="search-row" id="search-form" autocomplete="off">
+        <input id="search-input" type="search" placeholder="Search a song or artist" minlength="2" maxlength="200" aria-label="Search a song or artist">
+        <button class="btn primary" id="search-btn">Search</button>
+      </form>
+      <div id="search-status" class="muted small"></div>
+      <div id="search-results" class="result-list"></div>
+
+      <section class="queue-section">
+        <h2>Up next</h2>
+        <div id="queue-list" class="queue-list"></div>
+      </section>
+    </div>
+
+    <form class="sheet" id="confirm-sheet" hidden>
+      <div class="sheet-head">
+        <div>
+          <div class="eyebrow">Add to queue</div>
+          <h2 id="confirm-heading"></h2>
+        </div>
+        <button type="button" class="btn ghost" id="confirm-cancel">Cancel</button>
+      </div>
+      <label>Artist<input id="confirm-artist" type="text" required maxlength="200"></label>
+      <label>Song title<input id="confirm-title" type="text" required maxlength="300"></label>
+      <button class="btn primary" type="submit">Add to queue</button>
+    </form>
+
+    <div class="toast" id="guest-toast" hidden></div>
+  </div>
+  <script type="module" src="/static/js/guest.js"></script>
+</body>
+</html>
