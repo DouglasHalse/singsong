@@ -4,7 +4,7 @@ from dataclasses import dataclass
 
 from .models import Alignment, LyricsDoc, Playback, Tier
 
-PREP_VERSION = 4
+PREP_VERSION = 5
 
 MIN_VERIFIED_SCORE = 10.0
 MIN_SHIFT_SCORE = 5.0

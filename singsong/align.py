@@ -8,6 +8,24 @@ from .models import Alignment
 Finder = Callable[[str, str], dict[str, Any]]
 
 
+class ImplausibleAlignmentError(RuntimeError):
+    pass
+
+
+def offset_is_plausible(
+    offset_sec: float,
+    original_duration_sec: float,
+    instrumental_duration_sec: float,
+) -> bool:
+    shortest = min(float(original_duration_sec), float(instrumental_duration_sec))
+    if shortest <= 0:
+        return False
+    limit = min(30.0, max(10.0, 0.2 * shortest))
+    if abs(offset_sec) > limit:
+        return False
+    return shortest - abs(offset_sec) >= 0.8 * shortest
+
+
 def find_alignment(
     instrumental_path: Path,
     original_path: Path,
@@ -44,9 +62,18 @@ class AudioAligner:
         instrumental_path = self.youtube.fetch_audio(instrumental_video_id)
         original_duration = self.youtube.audio_duration_sec(original_path)
         instrumental_duration = self.youtube.audio_duration_sec(instrumental_path)
-        return find_alignment(
+        alignment = find_alignment(
             instrumental_path,
             original_path,
             original_duration - instrumental_duration,
             finder=self._finder,
         )
+        if not offset_is_plausible(
+            alignment.offset_sec, original_duration, instrumental_duration
+        ):
+            raise ImplausibleAlignmentError(
+                "implausible alignment offset "
+                f"{alignment.offset_sec:.3f}s for durations "
+                f"{original_duration:.1f}s/{instrumental_duration:.1f}s"
+            )
+        return alignment

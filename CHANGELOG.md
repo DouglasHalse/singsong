@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.1.4]
+
+- Audio alignment sanity: offsets larger than the plausible lead/trim window (capped at 30 s and leaving at least 80% overlap of the shorter file) are rejected, so a spurious MFCC peak like the -232.5 s match on *Beneath the Mask* is skipped and the next candidate or original-vocals fallback is used. Prep cache version bumped to 5.
+
 ## [0.1.3]
 
 - Instrumental candidate selection: candidates must include every significant song-title word, partial-stem uploads (`bass backing track`, `guitar only`, etc.) are rejected, and higher-view uploads get a popularity prior so credible instrumentals outrank low-view uploads.

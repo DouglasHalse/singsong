@@ -1,6 +1,6 @@
 [package]
 name = "singsong-desktop"
-version = "0.1.3"
+version = "0.1.4"
 description = "SingSong desktop control center"
 edition = "2021"
 

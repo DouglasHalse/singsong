@@ -1,6 +1,13 @@
 from pathlib import Path
 
-from singsong.align import AudioAligner, find_alignment
+import pytest
+
+from singsong.align import (
+    AudioAligner,
+    ImplausibleAlignmentError,
+    find_alignment,
+    offset_is_plausible,
+)
 from singsong.models import Alignment
 
 
@@ -39,3 +46,40 @@ def test_audio_aligner_downloads_both_and_uses_file_durations(tmp_path):
         str(tmp_path / "origAAAAAAA.m4a"),
     )
     assert out == Alignment(offset_sec=-1.5, standard_score=11.0, duration_delta_sec=7.5)
+
+
+class DurationYouTube:
+    def __init__(self, original, instrumental):
+        self.durations = {"origAAAAAAA": original, "instBBBBBBB": instrumental}
+
+    def fetch_audio(self, video_id):
+        return Path(f"{video_id}.m4a")
+
+    def audio_duration_sec(self, path):
+        return self.durations[Path(path).stem]
+
+
+def test_audio_aligner_rejects_implausible_offset_for_matching_durations():
+    def finder(within, target):
+        return {"time_offset": -232.512, "standard_score": 10.6}
+
+    aligner = AudioAligner(DurationYouTube(278.0, 279.12), finder=finder)
+    with pytest.raises(ImplausibleAlignmentError):
+        aligner.align("origAAAAAAA", "instBBBBBBB")
+
+
+def test_audio_aligner_accepts_a_short_karaoke_intro_offset():
+    def finder(within, target):
+        return {"time_offset": 8.864, "standard_score": 11.0}
+
+    aligner = AudioAligner(DurationYouTube(239.0, 239.5), finder=finder)
+    out = aligner.align("origAAAAAAA", "instBBBBBBB")
+    assert out.offset_sec == pytest.approx(8.864)
+
+
+def test_offset_is_plausible_bounds():
+    assert offset_is_plausible(0.0, 240.0, 240.0)
+    assert offset_is_plausible(-8.8, 239.0, 239.5)
+    assert not offset_is_plausible(-232.512, 278.0, 279.12)
+    assert not offset_is_plausible(60.0, 278.0, 279.0)
+    assert not offset_is_plausible(0.0, 0.0, 240.0)
