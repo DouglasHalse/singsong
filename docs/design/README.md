@@ -15,9 +15,11 @@ Status: **direction chosen — Midnight Minimal** (Douglas, 2026-12-26). Final d
 | 6 | Setup page | 1280×1621 (full page) | `bff18719-ef33-4849-92c8-58b894839375` | v1 | https://superdesign.dev/teams/6371f672-ab35-4d2a-9fc3-5faa786499cc/projects/620c3430-a961-4936-9e8f-f47c9a64a45e?node=draft-variant-bff18719-ef33-4849-92c8-58b894839375 | https://p.superdesign.dev/draft/bff18719-ef33-4849-92c8-58b894839375 |
 | 7 | Tauri control center | 760×660 | `4062f321-5a4b-48e9-b7a1-4cb2052339f6` | v1 | https://superdesign.dev/teams/6371f672-ab35-4d2a-9fc3-5faa786499cc/projects/620c3430-a961-4936-9e8f-f47c9a64a45e?node=draft-variant-4062f321-5a4b-48e9-b7a1-4cb2052339f6 | https://p.superdesign.dev/draft/4062f321-5a4b-48e9-b7a1-4cb2052339f6 |
 
-`.superdesign/design-system.md` now holds the chosen Midnight Minimal system (verbatim from
-`.superdesign/design-systems/midnight-minimal.md`, plus a status line and the two host-state surface notes); it is
-the single design source for the design-update task.
+**Design source right now:** the chosen direction **Midnight Minimal** is
+`.superdesign/design-systems/midnight-minimal.md` (status line and the two host-state surface notes included).
+`.superdesign/design-system.md` holds the **shipped functional-UI baseline** (Task 22 step 2, card t_1d099760)
+and the TV host context bundle is `.superdesign/contexts/tv-host.md`; Task 22 step 7 copies the chosen system
+over `design-system.md` as the single design source for the design-update task.
 
 ### Sample state per surface
 
@@ -61,7 +63,7 @@ the single design source for the design-update task.
 
 | # | Design system file | Fonts | Palette summary | Direction note |
 |---|---|---|---|---|
-| 0 | `.superdesign/design-system.md` (was the baseline; now holds Midnight Minimal) | Inter Tight · Inter · JetBrains Mono | current app tokens were `#090b12` ink, `#ffb35c` amber | ground truth for the baseline reproduction |
+| 0 | `.superdesign/design-system.md` — shipped functional-UI baseline | system UI sans · system mono (no webfonts) | ink `#090b12`, panel `#131827`, amber `#ffb35c`, text `#f5f7fb`, muted `#96a0b5` | ground truth for the baseline reproduction: shipped-UI tokens, type scale, components |
 | 1 | `.superdesign/design-systems/stage-lights.md` | Fraunces · Manrope · JetBrains Mono | deep ink `#120906`, amber `#FFB347`, coral `#FF6B5A`, cream `#FFF4E6` | warm amber/coral spotlights, oversized serif lyric stage, theatrical but legible across a room |
 | 2 | `.superdesign/design-systems/neon-arcade.md` | Chakra Petch · Space Grotesk · JetBrains Mono | indigo `#06081A`, cyan `#22E1FF`, magenta `#FF3DBE`, yellow `#FFE14D` | electric cyan/magenta, chamfered geometric panels, arcade karaoke energy, playful not childish |
 | 3 | `.superdesign/design-systems/vinyl-lounge.md` | DM Serif Display · Source Sans 3 · IBM Plex Mono | cream paper `#F4EADB`, oxblood `#7B1E2B`, espresso ink `#2B1B14`, gold text `#8A6414` / deco `#C79A3C` | cream/oxblood editorial retro, record-sleeve warmth, liner-note queue |
@@ -143,7 +145,8 @@ task (implementation in `singsong/**`, `desktop/**`, `cast/**`) starts.
 ## Files
 
 - `.superdesign/init/{components,layouts,routes,theme,pages,extractable-components}.md` — repo analysis
-- `.superdesign/design-system.md` — chosen Midnight Minimal design system (single source for the design update)
-- `.superdesign/design-systems/{stage-lights,neon-arcade,vinyl-lounge,midnight-minimal}.md` — four candidates
-- `.superdesign/resume.json` — project/draft ids, per-surface targets, context bundles and fingerprints
+- `.superdesign/design-system.md` — shipped functional-UI baseline (Task 22 step 2); takes the chosen system in step 7
+- `.superdesign/contexts/tv-host.md` — 16:9 TV host target context bundle: viewport, safe areas, TV type scale, states, copy
+- `.superdesign/design-systems/{stage-lights,neon-arcade,vinyl-lounge,midnight-minimal}.md` — four candidates; `midnight-minimal.md` is the chosen direction's system
+- `.superdesign/resume.json` — project/board metadata, draft ids, per-surface targets, context bundles and fingerprints
 - `.gitignore` — ignores `.superdesign/tmp/` (authored HTML, screenshots, import logs)

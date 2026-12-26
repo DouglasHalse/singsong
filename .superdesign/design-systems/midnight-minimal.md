@@ -1,5 +1,9 @@
 # Design System — Midnight Minimal (`midnight-minimal`)
 
+**Status:** chosen by Douglas on 2026-12-26 as the SingSong visual direction (final design approval pending —
+`docs/design/README.md`). This file is the chosen system; `.superdesign/design-system.md` currently documents
+the shipped functional-UI baseline and takes this system's content in Task 22 step 7.
+
 **Direction:** Monochrome ink and glass, soft restrained highlights, quiet premium control-room feel.
 Almost no color: grayscale typography, frosted glass panels over a deep ink field, thin light hairlines,
 one soft white highlight for primary actions. Calm, precise, expensive.
@@ -151,6 +155,12 @@ prompt card, QR card · `999px` badges, progress, chips. Hairlines only (1px), n
 
 - **Host `/host`:** ink stage with glass top bar, glass side rail (video frame with 1px hairline + now card),
   glass queue footer. Almost everything is tone-on-tone; the lyrics and QR are the bright focal points.
+- **Host lobby (`/host`, no song playing):** side rail hidden; white QR card on the left with the join copy
+  beside it (eyebrow, "Scan to add a song", mono guest URL, room note, step chips); the queue footer shows
+  the muted empty-queue line.
+- **Host preparing (`/host`, song in flight):** side rail hidden; eyebrow "Preparing song", song title
+  (Inter Tight 600, 6.2rem), artist muted, a 2px hairline track with a soft-white sliding segment, the phase
+  label, and a glass "Skip this song" button; queue cards carry the tier-wait "Waiting" badge.
 - **`/display` + Cast receiver:** same tokens; lyric clamp up to 7.6rem, queue footer hairline only, lobby QR
   centered-left with generous negative space, no side rail.
 - **Guest phone:** ink background with glass cards; soft-white primary buttons; tier shown only via a subtle
