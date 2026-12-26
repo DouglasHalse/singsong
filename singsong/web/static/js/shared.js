@@ -58,6 +58,46 @@ export function itemStatus(item) {
   return { label, short: label, cls: "tier-wait" };
 }
 
+const CHANNEL_DECORATIONS = [
+  /\s*[-–—]\s*topic\s*$/i,
+  /vevo\s*$/i,
+  /(?:\s*[-–—]\s*|\s+)official(?:\s+(?:artist\s+)?(?:channel|music))?\s*$/i,
+  /\s+ch(?:annel)?(?:\.\s*|\s+).*$/i,
+  /\s+hololive(?:\s+(?:english|en|id|jp|dev_is))?\s*$/i,
+];
+
+export function cleanArtistName(value) {
+  let name = String(value || "").replace(/\s+/g, " ").trim();
+  let previous;
+  do {
+    previous = name;
+    for (const pattern of CHANNEL_DECORATIONS) {
+      name = name.replace(pattern, "");
+    }
+    name = name.replace(/\s*[-–—]\s*$/, "").trim();
+  } while (name !== previous);
+  return name;
+}
+
+function artistTokens(value) {
+  return String(value || "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, " ")
+    .split(/\s+/)
+    .filter((token) => token.length >= 2 || /^\d+$/.test(token));
+}
+
+function tokenSimilarity(sideTokens, channelTokens) {
+  if (!sideTokens.length || !channelTokens.length) return 0;
+  if (sideTokens.join("") === channelTokens.join("")) return 1;
+  const channel = new Set(channelTokens);
+  const matched = sideTokens.filter((token) => channel.has(token)).length;
+  if (!matched) return 0;
+  const recall = matched / sideTokens.length;
+  const precision = matched / new Set(channelTokens).size;
+  return (2 * recall * precision) / (recall + precision);
+}
+
 export function parseSongMetadata(videoTitle, channel) {
   const stripBrackets = (s) => s.replace(/[([【（][^)\]】）]*[)\]】）]/g, " ");
   const stripNoise = (s) =>
@@ -65,15 +105,22 @@ export function parseSongMetadata(videoTitle, channel) {
       /\s+(?:official\s+)?(?:music\s+)?(?:video|lyric\s+video|lyrics|audio|visuali[sz]er|hd|4k|remaster(?:ed)?)\b.*$/i,
       " ",
     );
+  const stripQuotes = (s) => s.replace(/^["“]+|["”]+$/g, "").trim();
   let title = stripBrackets(String(videoTitle || "")).replace(/\s+/g, " ").trim();
   title = stripNoise(title).replace(/\s*[-–—]\s*$/, "").trim();
+  const channelArtist = cleanArtistName(channel);
   const match = title.match(/^(.+?)\s+[-–—]\s+(.+)$/);
   if (match) {
-    return { artist: match[1].trim(), title: match[2].trim() };
+    const left = match[1].trim();
+    const right = stripQuotes(match[2].trim());
+    const channelTokens = artistTokens(channelArtist);
+    const leftScore = tokenSimilarity(artistTokens(left), channelTokens);
+    const rightScore = tokenSimilarity(artistTokens(right), channelTokens);
+    // "Song - Artist" videos name the artist on the right; the channel confirms it.
+    if (rightScore >= 0.5 && rightScore > leftScore) {
+      return { artist: channelArtist || right, title: left };
+    }
+    return { artist: cleanArtistName(left), title: right || match[2].trim() };
   }
-  const artist = String(channel || "")
-    .replace(/\s*-\s*Topic\s*$/i, "")
-    .replace(/\s*VEVO\s*$/i, "")
-    .trim();
-  return { artist, title: title || String(videoTitle || "").trim() };
+  return { artist: channelArtist, title: stripQuotes(title) || String(videoTitle || "").trim() };
 }

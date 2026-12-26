@@ -1,0 +1,80 @@
+[
+  {
+    "id": 1122953,
+    "name": "Private Hell",
+    "trackName": "Private Hell",
+    "artistName": "Iggy Pop",
+    "albumName": "Iggy Pop",
+    "duration": 170.0,
+    "instrumental": false,
+    "hasWordSync": false,
+    "plainLyrics": "line one\nline two\nline three",
+    "syncedLyrics": "[00:10.00] line one\n[00:12.00] line two\n[00:14.00] line three",
+    "lyricsfile": null
+  },
+  {
+    "id": 9000001,
+    "name": "Private Hell - Live at Coachella",
+    "trackName": "Private Hell - Live at Coachella",
+    "artistName": "Iggy Pop",
+    "albumName": "Live at Coachella",
+    "duration": 171.0,
+    "instrumental": false,
+    "hasWordSync": false,
+    "plainLyrics": "line one\nline two\nline three",
+    "syncedLyrics": "[00:10.00] line one\n[00:12.00] line two\n[00:14.00] line three",
+    "lyricsfile": null
+  },
+  {
+    "id": 9000002,
+    "name": "Private Hell (Acoustic)",
+    "trackName": "Private Hell (Acoustic)",
+    "artistName": "Iggy Pop",
+    "albumName": "Acoustic EP",
+    "duration": 171.0,
+    "instrumental": false,
+    "hasWordSync": false,
+    "plainLyrics": "line one\nline two\nline three",
+    "syncedLyrics": "[00:10.00] line one\n[00:12.00] line two\n[00:14.00] line three",
+    "lyricsfile": null
+  },
+  {
+    "id": 9000003,
+    "name": "Private Hell",
+    "trackName": "Private Hell",
+    "artistName": "The Covers",
+    "albumName": "Covers",
+    "duration": 171.0,
+    "instrumental": false,
+    "hasWordSync": false,
+    "plainLyrics": "line one\nline two\nline three",
+    "syncedLyrics": "[00:10.00] line one\n[00:12.00] line two\n[00:14.00] line three",
+    "lyricsfile": null
+  },
+  {
+    "id": 9000004,
+    "name": "Private Hell (Radio Edit)",
+    "trackName": "Private Hell (Radio Edit)",
+    "artistName": "Iggy Pop",
+    "albumName": "Radio Promo",
+    "duration": 168.0,
+    "instrumental": false,
+    "hasWordSync": false,
+    "plainLyrics": "line one\nline two\nline three",
+    "syncedLyrics": "[00:10.00] line one\n[00:12.00] line two\n[00:14.00] line three",
+    "lyricsfile": null
+  },
+  {
+    "id": 9000005,
+    "name": "Private Hell",
+    "trackName": "Private Hell",
+    "artistName": "Iggy Pop",
+    "albumName": "Studio Outtakes",
+    "duration": 246.0,
+    "instrumental": false,
+    "hasWordSync": false,
+    "plainLyrics": "line one\nline two\nline three",
+    "syncedLyrics": "[00:10.00] line one\n[00:12.00] line two\n[00:14.00] line three",
+    "lyricsfile": null
+  }
+]

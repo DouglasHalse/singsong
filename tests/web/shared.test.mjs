@@ -43,6 +43,55 @@ test("parseSongMetadata falls back to the channel for titles without a dash", ()
   });
 });
 
+test("parseSongMetadata strips channel decorations from the artist", () => {
+  assert.deepEqual(parseSongMetadata("Private Hell", "Iggy Pop Official"), {
+    artist: "Iggy Pop",
+    title: "Private Hell",
+  });
+  assert.deepEqual(parseSongMetadata("Private Hell", "Iggy Pop - Official Artist Channel"), {
+    artist: "Iggy Pop",
+    title: "Private Hell",
+  });
+  assert.deepEqual(parseSongMetadata("Private Hell", "Iggy Pop VEVO"), {
+    artist: "Iggy Pop",
+    title: "Private Hell",
+  });
+  assert.deepEqual(parseSongMetadata("Private Hell", "Iggy Pop Ch. hololive"), {
+    artist: "Iggy Pop",
+    title: "Private Hell",
+  });
+  assert.deepEqual(parseSongMetadata("Mixed Nuts", "Official HIGE DANdism"), {
+    artist: "Official HIGE DANdism",
+    title: "Mixed Nuts",
+  });
+});
+
+test("parseSongMetadata detects reversed Song - Artist titles from the channel", () => {
+  assert.deepEqual(
+    parseSongMetadata("[ORIGINAL SONG] Off With Their Heads - Calliope Mori", "Mori Calliope Ch. hololive"),
+    { artist: "Mori Calliope", title: "Off With Their Heads" },
+  );
+  assert.deepEqual(parseSongMetadata("Off With Their Heads - Calliope Mori", "Calliope Mori - Topic"), {
+    artist: "Calliope Mori",
+    title: "Off With Their Heads",
+  });
+  assert.deepEqual(parseSongMetadata("Calliope Mori - Off With Their Heads", "Mori Calliope Ch. hololive"), {
+    artist: "Calliope Mori",
+    title: "Off With Their Heads",
+  });
+});
+
+test("parseSongMetadata keeps Artist - Title order for standard videos", () => {
+  assert.deepEqual(parseSongMetadata('Grouplove - "Ways to Go" [OFFICIAL MUSIC VIDEO]', "GrouploveVEVO"), {
+    artist: "Grouplove",
+    title: "Ways to Go",
+  });
+  assert.deepEqual(parseSongMetadata("Smash Into Pieces - Six Feet Under", "Smash Into Pieces"), {
+    artist: "Smash Into Pieces",
+    title: "Six Feet Under",
+  });
+});
+
 test("itemStatus maps ready tiers and prep phases", () => {
   assert.equal(itemStatus({ phase: "ready", tier: "instrumental_verified" }).cls, "tier-verified");
   assert.equal(itemStatus({ phase: "ready", tier: "no_lyrics" }).short, "No lyrics");
