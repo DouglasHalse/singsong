@@ -205,12 +205,18 @@ jobs:
       - name: Collect release assets
         run: |
           mkdir -p release-assets
-          cp artifacts/windows-release/SingSong_*_x64-setup.exe release-assets/
-          cp artifacts/windows-release/SingSong_*_x64-setup.exe.sig release-assets/
-          cp artifacts/linux-release/SingSong_*_amd64.AppImage release-assets/
-          cp artifacts/linux-release/SingSong_*_amd64.AppImage.sig release-assets/
-          cp artifacts/linux-release/SingSong_*_amd64.deb release-assets/
+          # upload-artifact preserves paths relative to the repo root when the
+          # uploaded paths do not share a bundle-only prefix, so locate the
+          # binaries wherever they landed inside each artifact.
+          find artifacts -type f \( \
+            -name 'SingSong_*_x64-setup.exe' -o \
+            -name 'SingSong_*_x64-setup.exe.sig' -o \
+            -name 'SingSong_*_amd64.AppImage' -o \
+            -name 'SingSong_*_amd64.AppImage.sig' -o \
+            -name 'SingSong_*_amd64.deb' \
+          \) -exec cp -v -t release-assets {} +
           cp artifacts/latest.json release-assets/latest.json
+          ls -l release-assets
 
       - name: Verify combined manifest against assets
         run: |
