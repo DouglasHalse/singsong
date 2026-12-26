@@ -25,11 +25,93 @@ Status: **direction chosen — Midnight Minimal** (Douglas, 2026-12-26). Final d
 | 6 | Setup page | 1280×1621 (full page) | `bff18719-ef33-4849-92c8-58b894839375` | v1 | https://superdesign.dev/teams/6371f672-ab35-4d2a-9fc3-5faa786499cc/projects/620c3430-a961-4936-9e8f-f47c9a64a45e?node=draft-variant-bff18719-ef33-4849-92c8-58b894839375 | https://p.superdesign.dev/draft/bff18719-ef33-4849-92c8-58b894839375 |
 | 7 | Tauri control center | 760×660 | `4062f321-5a4b-48e9-b7a1-4cb2052339f6` | v1 | https://superdesign.dev/teams/6371f672-ab35-4d2a-9fc3-5faa786499cc/projects/620c3430-a961-4936-9e8f-f47c9a64a45e?node=draft-variant-4062f321-5a4b-48e9-b7a1-4cb2052339f6 | https://p.superdesign.dev/draft/4062f321-5a4b-48e9-b7a1-4cb2052339f6 |
 
-**Design source right now:** the chosen direction **Midnight Minimal** is
-`.superdesign/design-systems/midnight-minimal.md` (status line and the two host-state surface notes included).
-`.superdesign/design-system.md` holds the **shipped functional-UI baseline** (Task 22 step 2, card t_1d099760)
-and the TV host context bundle is `.superdesign/contexts/tv-host.md`; Task 22 step 7 copies the chosen system
-over `design-system.md` as the single design source for the design-update task.
+**Design source now:** `.superdesign/design-system.md` holds the chosen **Midnight Minimal** system — the
+single design source for the design-update task (plan Task 23). It mirrors
+`.superdesign/design-systems/midnight-minimal.md` (full extended system: tokens, type, spacing/radii,
+elevation, motion, components, TV legibility, `--ss-*` mapping). The shipped functional UI in
+`singsong/`, `desktop/` and `cast/` is **unchanged** and still implements the baseline documented in
+`.superdesign/init/theme.md`, `components.md` and `layouts.md` (baseline copy of `design-system.md` preserved
+in git at `5c1cbde`) until the implementation card lands. The TV host context bundle is
+`.superdesign/contexts/tv-host.md`.
+
+### State coverage of the chosen direction
+
+| Required surface | State | Draft | Viewport |
+|---|---|---|---|
+| 16:9 host screen | idle / attract (empty room, QR) | Host — lobby `a9412fe5-e8c4-493e-9cd3-1e31960e322c` | 1920×1080 |
+| 16:9 host screen | queue | Host — preparing & queue `09463b93-c338-49a8-bf7c-aaef87a94b4b` (queue rail, `Waiting` badges) | 1920×1080 |
+| 16:9 host screen | now playing with synced lyrics | Host — player `40ab3d3b-4bf7-4224-9fea-002881042b56` (chosen round-1 concept) | 1920×1080 |
+| 16:9 host screen | transition (between songs: `Preparing song`, phase label, hairline bar) | Host — preparing & queue `09463b93-c338-49a8-bf7c-aaef87a94b4b` | 1920×1080 |
+| Phone controller | search, results, up-next cards | Guest phone `398b594d-54e0-40c8-8298-af65fab4d6cc` | 390×844 |
+| Cast / receiver screen | player | Display — player `aa2f228c-ff7b-4610-b384-e4a3f557331d` (`/display` + Cast receiver) | 1920×1080 |
+| Cast / receiver screen | lobby | Display — lobby `fc7cb423-4142-4dd8-9f30-d3646b402271` (`/display` + Cast receiver) | 1920×1080 |
+| Desktop shell | Tauri control center | Control center `4062f321-5a4b-48e9-b7a1-4cb2052339f6` | 760×660 |
+| Desktop setup page | setup steps + join info | Setup page `bff18719-ef33-4849-92c8-58b894839375` | 1280×1621 |
+
+The `/host` stage has four states in `host.js` (`render`): lobby, preparing, no-lyrics prompt, player. Lobby is
+the idle/attract state; preparing is both the queue view and the song-to-song transition (one frame: the
+`Preparing song` block over the queue rail); the player is the chosen round-1 concept. The no-lyrics prompt
+(`promptHtml`) has no dedicated canvas mock — its styling is specified in `.superdesign/design-system.md`
+§10 (centred glass prompt card, soft-white primary `Skip song` + ghost `Play anyway`).
+
+### Decisions made
+
+- **Direction:** Midnight Minimal — monochrome ink/glass, hairline restraint, Inter Tight + Inter +
+  JetBrains Mono; soft-white highlight `#E8EBEF` as the only bright accent, desaturated tier hues only.
+- **Project:** the chosen Superdesign project `620c3430-a961-4936-9e8f-f47c9a64a45e` holds the chosen host
+  player concept plus the seven extended surfaces. The baseline project and the three unchosen direction
+  projects stay on the canvas for reference.
+- **Design source:** `.superdesign/design-system.md` was replaced with the chosen system (Task 22 step 7) and
+  is the single source for Task 23; `.superdesign/design-systems/midnight-minimal.md` mirrors it with the
+  canvas surface table. No app code changed.
+- **Generation path:** Superdesign API credits are exhausted (`execute-flow-pages` returned
+  `✗ You're out of credits, so this generation was blocked.`, exit 4), so the seven extended surfaces were
+  authored to the Midnight Minimal design-system file and imported into the chosen project with
+  `import-design-draft` (no credits, `--generated-by deepseek-v4-flash`); every fetch-back is
+  byte-identical to the authored HTML, and each draft was rendered at its viewport and checked visually.
+- **Token names:** the mocks use `--highlight` / `--highlight-ink` / `--solid`; the canonical implementation
+  names are `--accent` / `--accent-ink` / `--surface-solid`, with the 15 `--ss-*` parity tokens pinned in
+  `.superdesign/design-system.md` §11.
+- **QR codes:** real Segno QR of the sample guest URL (`http://192.168.1.50:8765/?room=K7QP`) in the lobby,
+  display-lobby and setup drafts, not placeholder images.
+- **Resume state:** `.superdesign/resume.json` records the chosen direction, the project canvas URL and one
+  target per surface (draft id, canvas URL, preview URL, context bundle, fingerprints). The Tauri control
+  center draft id was corrected to `4062f321-5a4b-48e9-b7a1-4cb2052339f6` (was a transposed `…-5a48-…` in
+  `resume.json`; the live draft is confirmed in the project).
+- **Baseline:** the shipped-UI baseline design system from Task 22 step 2 (every token cited to
+  `app.css`/`display.css`/`desktop` lines) is preserved in git at `5c1cbde`; the surface/token analysis stays
+  in `.superdesign/init/*.md`.
+
+### Open follow-ups for the implementation card (plan Task 23)
+
+1. **Bundle the webfonts locally.** The canvas mocks load Inter Tight (500/600), Inter (400/600) and
+   JetBrains Mono (500) from Google Fonts. The app is local/offline (desktop app, LAN phones, Cast receiver):
+   ship the woff2 files with the app (`@font-face`) and keep the documented fallback stacks — no runtime
+   network dependency.
+2. **Shared `--ss-*` tokens.** Add the 15 required tokens (values in `.superdesign/design-system.md` §11)
+   identically to `singsong/web/static/app.css`, `cast/receiver/display.css` and `desktop/src/styles.css`
+   (Task 23's parity test), replacing the baseline `--bg/--panel/--accent` set (keep temporary aliases, then
+   delete unused tokens such as the dead `--bg2`).
+3. **TV legibility.** Replace the baseline 11.5–15.2px TV meta text with the Midnight Minimal TV scale
+   (current lyric ≥ 68px at 1920w, prev/next ≥ 38px, meta ≥ 24px, muted ≥ 22px, weight ≥ 500 for lyrics) and
+   check from singing distance.
+4. **TV safe area.** Apply the 5% overscan rule from `.superdesign/design-system.md` §3 — no text or control
+   inside the outer 40px band (baseline queue cards sit 18px from the bottom edge).
+5. **Motion + reduced motion.** Baseline has no stage/lyric transitions and no `prefers-reduced-motion` rule:
+   add the 200ms lyric cross-fade, the 1.6s preparing-bar slide, drawer/sheet fade + 12px (220ms), and
+   opacity-only fallbacks under `prefers-reduced-motion`.
+6. **Host no-lyrics prompt.** Style `.prompt-card` (`tier === "no_lyrics"`) per design-system §10; no
+   dedicated canvas mock exists for it.
+7. **Mic meter.** Move the meter to the soft-white 6px hairline track/fill from design-system §9; keep the
+   `mic-panel.js` level behavior.
+8. **Focus + contrast gaps from the baseline.** Add `:focus-visible` to the desktop control center, raise the
+   input placeholder contrast (baseline `#6f7a90` on `--panel2` = 3.70:1), and add the host top-bar mic-status
+   pill (`Mics 1 + 2 live`) without changing mic behavior.
+9. **App icon.** Decide the Midnight Minimal desktop icon (ink field + soft-white dot mark) for
+   `desktop/app-icon.svg` and regenerate the Tauri icons; the direction does not define an icon yet.
+10. **Visual QA.** Capture real screenshots off-repo (host 1920×1080 lobby + player, `/display` 1920×1080,
+    guest 390×844, setup 1280×800, control center 760×660), compare against these eight canvas drafts, and
+    attach them to the PR — never commit screenshots.
 
 ### Sample state per surface
 
@@ -128,6 +210,14 @@ over `design-system.md` as the single design source for the design-update task.
 7. Every surface was rendered in headless Chrome at its viewport and visually checked for clipped/overlapping
    content. The QR in the lobby/display/setup drafts is a real Segno QR of the sample guest URL, not a
    placeholder image.
+8. **Step 7 finalization (card t_40009998):** `.superdesign/design-system.md` was replaced with the chosen
+   Midnight Minimal system (an implementation-status note at the top states the shipped UI is unchanged until
+   the implementation card); `.superdesign/design-systems/midnight-minimal.md` was extended with the canvas
+   surface table, elevation ladder, TV safe-area rule, prompt-state note and the 15 `--ss-*` implementation
+   token values; `.superdesign/resume.json` gained the chosen-direction pointers (`project.designDirection`)
+   and refreshed fingerprints. All eight draft ids were re-verified live with `get-design` — every fetch-back
+   is byte-identical to the authored HTML — and the Tauri control center draft id typo in `resume.json`
+   (`4062f321-5a48-…` → `4062f321-5a4b-…`) was corrected.
 
 ## Contrast verification (WCAG 2.x relative-luminance ratios)
 
@@ -147,7 +237,8 @@ capped at 7.5% white so muted text stays ≥ 5.4:1.
 
 ## Selection
 
-**Chosen: Midnight Minimal** — Douglas, 2026-12-26. **Final design approval: pending Douglas.**
+**Chosen: Midnight Minimal** — Douglas, 2026-12-26. **Final design approval: pending Douglas** (asked on card
+t_40009998 with the canvas links above).
 
 After explicit final approval this file is updated to `Approved by Douglas on <date>` and the design-update
 task (implementation in `singsong/**`, `desktop/**`, `cast/**`) starts.
@@ -155,8 +246,8 @@ task (implementation in `singsong/**`, `desktop/**`, `cast/**`) starts.
 ## Files
 
 - `.superdesign/init/{components,layouts,routes,theme,pages,extractable-components}.md` — repo analysis
-- `.superdesign/design-system.md` — shipped functional-UI baseline (Task 22 step 2); takes the chosen system in step 7
+- `.superdesign/design-system.md` — the approved design direction **Midnight Minimal** (Task 22 step 7), single design source for Task 23; mirrors `design-systems/midnight-minimal.md`. The shipped UI is unchanged until the implementation card; the Task 22 step 2 baseline copy is preserved in git at `5c1cbde`
 - `.superdesign/contexts/tv-host.md` — 16:9 TV host target context bundle: viewport, safe areas, TV type scale, states, copy
-- `.superdesign/design-systems/{stage-lights,neon-arcade,vinyl-lounge,midnight-minimal}.md` — four candidates; `midnight-minimal.md` is the chosen direction's system
-- `.superdesign/resume.json` — project/board metadata, draft ids, per-surface targets, context bundles and fingerprints
+- `.superdesign/design-systems/{stage-lights,neon-arcade,vinyl-lounge,midnight-minimal}.md` — four candidates; `midnight-minimal.md` is the chosen direction's extended system (tokens, type, spacing/radii, elevation, motion, components, TV legibility, `--ss-*` mapping, canvas surface table)
+- `.superdesign/resume.json` — project/board metadata, chosen direction + project canvas URL (`project.designDirection`), draft ids, per-surface targets, context bundles and fingerprints
 - `.gitignore` — ignores `.superdesign/tmp/` (authored HTML, screenshots, import logs)
