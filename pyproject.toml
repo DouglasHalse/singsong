@@ -1,0 +1,32 @@
+[project]
+name = "singsong"
+version = "0.1.0"
+description = "Private LAN karaoke host: YouTube backing tracks, synced lyrics, two USB mics, guest phone queue."
+requires-python = ">=3.12,<3.13"
+dependencies = [
+  "fastapi>=0.115",
+  "uvicorn[standard]>=0.30",
+  "httpx>=0.27",
+  "yt-dlp>=2025.1.1",
+  "audio-offset-finder>=0.5.5",
+  "segno>=1.6",
+]
+
+[dependency-groups]
+dev = [
+  "pytest>=8",
+  "pytest-asyncio>=0.24",
+  "pyinstaller>=6",
+]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+asyncio_mode = "auto"
+addopts = "-m 'not live'"
+markers = [
+  "live: hits real external services (YouTube, lyrics providers); excluded from the default gate",
+]
