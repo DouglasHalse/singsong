@@ -1,15 +1,7 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
-  "description": "SingSong control center",
-  "windows": ["main"],
-  "permissions": [
-    "core:default",
-    "core:window:allow-hide",
-    "core:window:allow-show",
-    "core:window:allow-set-focus",
-    "updater:default",
-    "process:allow-restart",
-    "autostart:default"
-  ]
+  "description": "SingSong desktop shell",
+  "windows": ["fallback"],
+  "permissions": ["core:default"]
 }

@@ -49,7 +49,7 @@ SingSong source environment is ready.
 Run the server in the foreground (uses the repo data/ folder):
   uv run python -m singsong
 
-Or start the server and open /start or /host in your default browser:
+Or start the server and open /host in your default browser:
   uv run python -m singsong.launch
 
 For the packaged desktop app (bundled Python + FFmpeg, Chrome windows, tray, updates),

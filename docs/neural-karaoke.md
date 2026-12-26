@@ -69,7 +69,7 @@ instrumental.
 
 ## In the app: the Backing track option
 
-Setup (`/start`) gains a **Playback → Backing track** panel backed by `SetupConfig.backing_mode`
+The host screen's **Setup** popup gains a **Playback → Backing track** step backed by `SetupConfig.backing_mode`
 (`instrumental_search` | `vocal_remover`, default `instrumental_search`; `PATCH /api/setup`).
 `/api/setup` reports `vocal_remover: {available, reason, llm, installable, install}`. The
 environment is resolved in this order: `SINGSONG_NEURAL_KARAOKE_DIR` (a `neural_karaoke` folder;
@@ -112,7 +112,7 @@ and kicks prep; the song that is currently playing is left alone.
 
 ### Installing the vocal remover
 
-`POST /api/remover/install` (Setup's **Install vocal remover** button,
+`POST /api/remover/install` (the **Install vocal remover** button in the Setup tab of the host popup,
 `singsong/remover_install.py`) needs no repository checkout and no Python on the machine:
 
 1. It stages the bundled `neural_karaoke/` project (`run.py`, `pyproject.toml`, `uv.lock`) and
@@ -125,7 +125,7 @@ and kicks prep; the song that is currently playing is left alone.
 3. It runs `uv sync --project <data_dir>/neural_karaoke --frozen --no-progress`; uv fetches its
    own CPython 3.12 and installs the locked environment (torch cu132, audio-separator,
    faster-whisper, NVIDIA cu12 libs) into `<data_dir>/neural_karaoke/.venv`.
-4. `NeuralBackingRemover.refresh()` re-resolves the paths. The Setup page polls `/api/setup`
+4. `NeuralBackingRemover.refresh()` re-resolves the paths. The Setup tab of the host popup polls `/api/setup`
    (`vocal_remover.install: {state, percent, stage, error}`), shows the stage and 0–100%
    progress, then enables the radio and switches `backing_mode` to `vocal_remover`.
 

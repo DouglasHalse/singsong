@@ -11,10 +11,10 @@ def test_parse_health_only_accepts_singsong():
     assert _parse_health(200, []) is None
 
 
-def test_target_path_uses_setup_complete():
+def test_target_path_is_always_the_host_screen():
     assert target_path({"app": "singsong", "setup_complete": True}) == "/host"
-    assert target_path({"app": "singsong", "setup_complete": False}) == "/start"
-    assert target_path(None) == "/start"
+    assert target_path({"app": "singsong", "setup_complete": False}) == "/host"
+    assert target_path(None) == "/host"
 
 
 def test_wait_for_health_polls_until_ready():
@@ -65,7 +65,7 @@ def test_ensure_and_open_reuses_running_server(tmp_path):
     assert spawns == []
 
 
-def test_ensure_and_open_starts_server_and_opens_setup(tmp_path):
+def test_ensure_and_open_starts_server_and_opens_host_with_incomplete_setup(tmp_path):
     opened = []
     spawns = []
     log = tmp_path / "logs" / "host.log"
@@ -90,7 +90,7 @@ def test_ensure_and_open_starts_server_and_opens_setup(tmp_path):
         opener=opened.append,
     )
     assert result == "started"
-    assert opened == ["http://localhost:8765/start"]
+    assert opened == ["http://localhost:8765/host"]
     assert spawns and spawns[0][0] == ["pythonw", "-m", "singsong"]
     assert spawns[0][1]["cwd"] == str(tmp_path)
     assert log.exists()

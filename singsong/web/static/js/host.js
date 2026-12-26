@@ -1,7 +1,7 @@
 import { esc, itemStatus, PHASE_LABEL, setupMarquees } from "./shared.js";
 import { nowCardMarkup, playerHeadMarkup } from "./host-view.js";
 import { HostPlayer } from "./player.js";
-import { MicPanel } from "./mic-panel.js";
+import { HostPopup } from "./host-popup.js";
 import { CastSender } from "./cast-sender.js";
 
 const $ = (selector) => document.querySelector(selector);
@@ -17,6 +17,7 @@ let forcedPlayFor = null;
 let advancing = false;
 let fallingBack = false;
 let sessionStarted = false;
+let setupNeeded = false;
 let toastTimer = 0;
 let playbackTimer = 0;
 let castSender = null;
@@ -28,12 +29,14 @@ app.innerHTML = `
       <div class="brand">SingSong <span class="room-chip" id="room-chip"></span></div>
       <div class="join-hint" id="join-hint"></div>
       <div class="top-actions">
-        <span class="mic-pill off" id="mic-pill" hidden><i></i><span id="mic-pill-text"></span></span>
+        <button class="mic-pill off" id="mic-pill" type="button" hidden><i></i><span id="mic-pill-text"></span></button>
         <button class="btn ghost" id="host-pause" hidden>Pause / Resume</button>
         <button class="btn ghost" id="host-skip" hidden>Skip</button>
         <button class="btn ghost" id="cast-open" hidden>Cast display</button>
-        <a class="btn ghost" href="/start?edit=1" target="_blank" rel="noopener">Setup</a>
-        <button class="btn ghost hi" id="mic-open">Microphones</button>
+        <button class="btn ghost" id="setup-open" type="button" aria-haspopup="dialog" aria-controls="host-popup" aria-expanded="false">Setup</button>
+        <span class="version-wrap">
+          <button class="version-widget" id="version-widget" type="button" aria-haspopup="dialog" aria-expanded="false" title="SingSong version">v—</button>
+        </span>
       </div>
     </header>
     <main class="stage" id="stage"></main>
@@ -46,16 +49,30 @@ app.innerHTML = `
   </div>
   <div class="session-gate" id="session-gate">
     <div class="gate-card">
-      <div class="eyebrow">SingSong host</div>
-      <h2>Start the party</h2>
-      <p class="muted">One click unlocks audio playback and starts the saved microphones for this session.</p>
+      <div class="eyebrow" id="gate-eyebrow">SingSong host</div>
+      <h2 id="gate-title">Start the party</h2>
+      <p class="muted" id="gate-copy">One click unlocks audio playback and starts the saved microphones for this session.</p>
       <button class="btn primary" id="session-start">Enable sound &amp; microphones</button>
     </div>
   </div>
-  <div class="drawer" id="mic-drawer" hidden></div>
+  <div class="popup-backdrop" id="host-popup" hidden></div>
+  <div class="stage-overlay" id="quit-overlay" hidden>
+    <div class="gate-card">
+      <div class="eyebrow">SingSong</div>
+      <h2 id="quit-overlay-text">SingSong has quit — you can close this window.</h2>
+    </div>
+  </div>
   <div class="toast" id="toast" hidden></div>`;
 
-const micPanel = new MicPanel($("#mic-drawer"), { onStateChange: renderMicPill });
+const popup = new HostPopup($("#host-popup"), {
+  onMicStateChange: renderMicPill,
+  onSetupChange: applySetupPayload,
+  onOpenChange: (open) => $("#setup-open").setAttribute("aria-expanded", String(open)),
+  onQuit: () => {
+    popup.close();
+    $("#quit-overlay").hidden = false;
+  },
+});
 const player = new HostPlayer({
   onEnded: () => advance(),
   onInstrumentalError: () => fallbackToOriginal(),
@@ -84,10 +101,11 @@ $("#host-pause").addEventListener("click", () => {
   player.togglePause();
   window.setTimeout(reportPlayback, 200);
 });
-$("#mic-open").addEventListener("click", () => micPanel.open());
+$("#setup-open").addEventListener("click", () => popup.open("setup"));
+$("#mic-pill").addEventListener("click", () => popup.open("microphones"));
 $("#cast-open").addEventListener("click", async () => {
-  if (!roomInfo?.cast_app_id) return;
-  if (castSender?.connected) {
+  if (!roomInfo?.cast_app_id || !castSender) return;
+  if (castSender.connected) {
     await castSender.disconnect();
     return;
   }
@@ -99,14 +117,20 @@ $("#cast-open").addEventListener("click", async () => {
     );
   }
 });
-$("#session-start").addEventListener("click", startSession);
+$("#session-start").addEventListener("click", () => {
+  if (setupNeeded) {
+    popup.open("setup");
+    return;
+  }
+  startSession();
+});
 
 function startSession() {
   if (sessionStarted) return;
   sessionStarted = true;
   $("#session-gate").hidden = true;
   render();
-  micPanel.enable().then((ok) => {
+  popup.enableMics().then((ok) => {
     if (!ok) showToast("Microphones need attention — open Microphones.");
   });
   reportPlayback();
@@ -161,13 +185,83 @@ async function requestWakeLock() {
   } catch {}
 }
 
+function applySetupNeeded() {
+  const button = $("#setup-open");
+  button.classList.toggle("attention", setupNeeded);
+  button.dataset.setupNeeded = setupNeeded ? "true" : "false";
+  button.title = setupNeeded ? "Setup needed" : "";
+  renderGate();
+}
+
+function renderGate() {
+  const gate = $("#session-gate");
+  gate.hidden = sessionStarted;
+  if (sessionStarted) return;
+  if (setupNeeded) {
+    $("#gate-title").textContent = "Set up SingSong";
+    $("#gate-copy").textContent =
+      "Confirm YouTube Premium, choose your microphones, and check that phones can join on the same Wi-Fi.";
+    $("#session-start").textContent = "Open setup";
+  } else {
+    $("#gate-title").textContent = "Start the party";
+    $("#gate-copy").textContent =
+      "One click unlocks audio playback and starts the saved microphones for this session.";
+    $("#session-start").textContent = "Enable sound & microphones";
+  }
+}
+
+function applySetupPayload(payload) {
+  if (!roomInfo || !payload) return;
+  const config = payload.config || {};
+  const needed =
+    payload.setup_needed ?? (!config.setup_complete || (payload.missing || []).length > 0);
+  roomInfo.setup_needed = Boolean(needed);
+  roomInfo.mic_device_ids = config.mic_device_ids || [];
+  roomInfo.guest_url = payload.guest_url;
+  roomInfo.qr_svg = payload.qr_svg;
+  roomInfo.room_code = payload.room_code;
+  room = payload.room_code;
+  setupNeeded = Boolean(needed);
+  applySetupNeeded();
+  renderMicPill();
+  syncCast(config.cast_app_id);
+  $("#room-chip").textContent = room;
+  $("#join-hint").textContent = String(roomInfo.guest_url || "").replace(/^https?:\/\//, "");
+  if (renderedStageKey === "lobby") {
+    renderedStageKey = "";
+    render();
+  }
+}
+
 function renderMicPill() {
   const pill = $("#mic-pill");
   const count = Math.min((roomInfo?.mic_device_ids || []).filter(Boolean).length, 2);
   pill.hidden = !roomInfo || count === 0;
-  pill.classList.toggle("off", !micPanel.active);
+  pill.classList.toggle("off", !popup.active);
   const label = count === 2 ? "Mics 1 + 2" : "Mic 1";
-  $("#mic-pill-text").textContent = micPanel.active ? `${label} live` : label;
+  $("#mic-pill-text").textContent = popup.active ? `${label} live` : label;
+}
+
+function syncCast(castAppId) {
+  roomInfo.cast_app_id = castAppId || null;
+  const button = $("#cast-open");
+  if (castAppId) {
+    if (!castSender) {
+      castSender = new CastSender({
+        onStateChange: (connected) => {
+          button.textContent = connected ? "Stop casting" : "Cast display";
+          if (connected) void pushCastDisplay();
+        },
+      });
+    }
+    button.hidden = false;
+    castSender.prepare(castAppId).catch(() => {});
+  } else {
+    if (castSender?.connected) void castSender.disconnect();
+    castSender = null;
+    button.hidden = true;
+    button.textContent = "Cast display";
+  }
 }
 
 function renderQueue() {
@@ -379,6 +473,18 @@ async function fallbackToOriginal() {
   }
 }
 
+async function pollSetupNeeded() {
+  try {
+    const response = await fetch("/api/health");
+    if (!response.ok) return;
+    const health = await response.json();
+    if (typeof health.setup_needed !== "boolean" || health.setup_needed === setupNeeded) return;
+    setupNeeded = health.setup_needed;
+    if (roomInfo) roomInfo.setup_needed = setupNeeded;
+    applySetupNeeded();
+  } catch {}
+}
+
 async function boot() {
   try {
     const response = await fetch("/api/room");
@@ -390,25 +496,22 @@ async function boot() {
   }
   room = roomInfo.room_code;
   state = roomInfo.state;
-  $("#join-hint").textContent = roomInfo.guest_url.replace(/^https?:\/\//, "");
-  micPanel.setDevices(roomInfo.mic_device_ids || []);
-  renderMicPill();
-  if (roomInfo.cast_app_id) {
-    castSender = new CastSender({
-      onStateChange: (connected) => {
-        $("#cast-open").textContent = connected ? "Stop casting" : "Cast display";
-        if (connected) void pushCastDisplay();
-      },
-    });
-    $("#cast-open").hidden = false;
-    castSender.prepare(roomInfo.cast_app_id).catch(() => {});
+  if (roomInfo.server_version) {
+    $("#version-widget").textContent = `v${roomInfo.server_version}`;
   }
+  $("#join-hint").textContent = roomInfo.guest_url.replace(/^https?:\/\//, "");
+  popup.setDevices(roomInfo.mic_device_ids || []);
+  setupNeeded = Boolean(roomInfo.setup_needed);
+  applySetupNeeded();
+  renderMicPill();
+  syncCast(roomInfo.cast_app_id);
   const events = new EventSource(`/api/events?room=${encodeURIComponent(room)}`);
   events.addEventListener("state", (event) => {
     state = JSON.parse(event.data);
     render();
   });
   render();
+  window.setInterval(pollSetupNeeded, 5000);
 }
 
 document.addEventListener("visibilitychange", () => {
