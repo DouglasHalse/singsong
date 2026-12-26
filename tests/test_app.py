@@ -1,0 +1,341 @@
+from fastapi.testclient import TestClient
+
+from singsong.app import create_app
+from singsong.config import Settings
+from singsong.events import EventHub
+from singsong.models import (
+    LyricLine,
+    LyricsDoc,
+    Phase,
+    Playback,
+    SearchResult,
+    Tier,
+)
+from singsong.room import RoomStore
+from singsong.setup import SetupStore
+from singsong.youtube import YouTubeError
+
+
+class FakePrep:
+    def __init__(self):
+        self.kicks = 0
+
+    def kick(self):
+        self.kicks += 1
+
+
+class FakeYouTube:
+    def __init__(self, fail=False):
+        self.fail = fail
+        self.queries = []
+
+    def search(self, query, limit=8):
+        self.queries.append(query)
+        if self.fail:
+            raise YouTubeError("search blocked")
+        return [
+            SearchResult(
+                video_id="origAAAAAAA",
+                title="Creep",
+                channel="Radiohead",
+                duration_sec=239,
+                thumbnail_url="https://i.ytimg.com/vi/origAAAAAAA/mqdefault.jpg",
+            )
+        ]
+
+
+class FakeFirewall:
+    def __init__(self):
+        self.calls = []
+
+    def __call__(self, port):
+        self.calls.append(port)
+        return True
+
+
+def song_json(video_id, title="Creep", artist="Radiohead"):
+    return {
+        "video_id": video_id,
+        "title": title,
+        "artist": artist,
+        "duration_sec": 200,
+        "thumbnail_url": f"https://i.ytimg.com/vi/{video_id}/mqdefault.jpg",
+    }
+
+
+def make_app(tmp_path, *, fail_search=False, seed_host="192.168.1.50"):
+    ids = iter([f"s{i}" for i in range(1, 30)])
+    store = RoomStore(
+        tmp_path / "state.json",
+        room_code="ABCD",
+        id_factory=lambda: next(ids),
+    )
+    setup = SetupStore(tmp_path / "config.json")
+    if seed_host:
+        setup.update(advertise_host=seed_host)
+    prep = FakePrep()
+    youtube = FakeYouTube(fail=fail_search)
+    firewall = FakeFirewall()
+    settings = Settings(data_dir=tmp_path, port=8765)
+    app = create_app(
+        settings,
+        store=store,
+        hub=EventHub(),
+        prep=prep,
+        youtube=youtube,
+        setup_store=setup,
+        firewall_requester=firewall,
+    )
+    return app, prep, youtube, store, setup, firewall
+
+
+def test_health_endpoint_reports_app_and_setup_state(tmp_path):
+    app, *rest = make_app(tmp_path)
+    with TestClient(app) as client:
+        response = client.get("/api/health")
+    assert response.status_code == 200
+    assert response.json() == {"app": "singsong", "setup_complete": False}
+
+
+def test_room_endpoint_has_qr_svg_and_guest_url(tmp_path):
+    app, *rest = make_app(tmp_path)
+    with TestClient(app) as client:
+        response = client.get("/api/room")
+    assert response.status_code == 200
+    body = response.json()
+    assert body["room_code"] == "ABCD"
+    assert body["guest_url"] == "http://192.168.1.50:8765/?room=ABCD"
+    assert body["qr_svg"].lstrip().startswith("<svg")
+    assert body["state"]["room_code"] == "ABCD"
+    assert body["setup_complete"] is False
+    assert body["mic_device_ids"] == []
+
+
+def test_setup_endpoint_returns_defaults_and_join_info(tmp_path):
+    app, *rest = make_app(tmp_path)
+    with TestClient(app) as client:
+        response = client.get("/api/setup")
+    assert response.status_code == 200
+    body = response.json()
+    assert body["config"]["setup_complete"] is False
+    assert body["missing"] == ["youtube", "microphones", "network"]
+    assert body["room_code"] == "ABCD"
+    assert body["guest_url"] == "http://192.168.1.50:8765/?room=ABCD"
+    assert body["qr_svg"].lstrip().startswith("<svg")
+    assert isinstance(body["detected_ip"], str)
+    assert isinstance(body["candidate_ips"], list) and body["candidate_ips"]
+
+
+def test_patch_setup_persists_and_changes_guest_url(tmp_path):
+    app, *rest = make_app(tmp_path)
+    with TestClient(app) as client:
+        response = client.patch(
+            "/api/setup",
+            json={
+                "youtube_confirmed": True,
+                "network_confirmed": True,
+                "mic_device_ids": ["mic-1", "mic-2"],
+                "advertise_host": "10.0.0.7",
+            },
+        )
+        assert response.status_code == 200
+        body = response.json()
+        assert body["guest_url"] == "http://10.0.0.7:8765/?room=ABCD"
+        assert body["config"]["mic_device_ids"] == ["mic-1", "mic-2"]
+        assert body["missing"] == []
+
+        auto = client.patch("/api/setup", json={"advertise_host": None})
+        assert auto.status_code == 200
+        assert auto.json()["config"]["advertise_host"] is None
+        assert auto.json()["config"]["network_confirmed"] is False
+        assert auto.json()["missing"] == ["network"]
+        assert auto.json()["guest_url"].startswith("http://")
+    assert SetupStore(tmp_path / "config.json").config.advertise_host is None
+
+
+def test_patch_setup_rejects_more_than_two_mics(tmp_path):
+    app, *rest = make_app(tmp_path)
+    with TestClient(app) as client:
+        response = client.patch(
+            "/api/setup",
+            json={"mic_device_ids": ["a", "b", "c"]},
+        )
+    assert response.status_code == 422
+
+
+def test_complete_requires_steps_then_updates_health(tmp_path):
+    app, *rest = make_app(tmp_path)
+    with TestClient(app) as client:
+        blocked = client.post("/api/setup/complete")
+        assert blocked.status_code == 409
+        assert blocked.json()["detail"]["missing"] == ["youtube", "microphones", "network"]
+
+        client.patch(
+            "/api/setup",
+            json={
+                "youtube_confirmed": True,
+                "mic_device_ids": ["mic-1"],
+                "network_confirmed": True,
+            },
+        )
+        done = client.post("/api/setup/complete")
+        assert done.status_code == 200
+        assert done.json()["config"]["setup_complete"] is True
+        assert client.get("/api/health").json()["setup_complete"] is True
+
+
+def test_firewall_endpoint_calls_requester(tmp_path):
+    app, prep, youtube, store, setup, firewall = make_app(tmp_path)
+    with TestClient(app) as client:
+        response = client.post("/api/setup/firewall")
+    assert response.status_code == 200
+    body = response.json()
+    assert body["started"] is True
+    assert "netsh" in body["command"] and "localport=8765" in body["command"]
+    assert firewall.calls == [8765]
+
+
+def test_setup_and_host_endpoints_are_local_only(tmp_path):
+    app, *rest = make_app(tmp_path)
+    with TestClient(app, client=("192.168.1.20", 50000)) as remote:
+        assert remote.get("/api/setup").status_code == 403
+        assert remote.patch("/api/setup", json={"youtube_confirmed": True}).status_code == 403
+        assert remote.post("/api/setup/complete").status_code == 403
+        assert remote.post("/api/setup/firewall").status_code == 403
+        assert remote.post("/api/host/advance?room=ABCD").status_code == 403
+        assert remote.post("/api/host/fallback?room=ABCD").status_code == 403
+        assert remote.get("/api/room").status_code == 403
+        assert remote.get("/api/state", params={"room": "ABCD"}).status_code == 403
+        assert remote.get("/start").status_code == 403
+        assert remote.get("/host").status_code == 403
+        assert remote.get("/api/search", params={"room": "ABCD", "q": "Creep"}).status_code == 200
+
+
+def test_queue_add_promotes_first_queues_second_and_kicks_prep(tmp_path):
+    app, prep, youtube, store, setup, firewall = make_app(tmp_path)
+    with TestClient(app) as client:
+        baseline = prep.kicks
+        first = client.post(
+            "/api/queue",
+            json={"room": "ABCD", "song": song_json("origAAAAAAA")},
+        )
+        assert first.status_code == 201
+        body = first.json()
+        assert body["now_playing"]["video_id"] == "origAAAAAAA"
+        assert body["queue"] == []
+        assert prep.kicks == baseline + 1
+
+        second = client.post(
+            "/api/queue",
+            json={"room": "ABCD", "song": song_json("origBBBBBBB", title="Other")},
+        )
+        assert second.status_code == 201
+        assert [item["video_id"] for item in second.json()["queue"]] == ["origBBBBBBB"]
+        assert prep.kicks == baseline + 2
+
+        duplicate = client.post(
+            "/api/queue",
+            json={"room": "ABCD", "song": song_json("origAAAAAAA")},
+        )
+        assert duplicate.status_code == 409
+
+
+def test_remove_queued_only(tmp_path):
+    app, prep, youtube, store, setup, firewall = make_app(tmp_path)
+    with TestClient(app) as client:
+        first = client.post(
+            "/api/queue", json={"room": "ABCD", "song": song_json("origAAAAAAA")}
+        ).json()
+        second = client.post(
+            "/api/queue",
+            json={"room": "ABCD", "song": song_json("origBBBBBBB", title="Other")},
+        ).json()
+        waiting_id = second["queue"][0]["id"]
+        current_id = first["now_playing"]["id"]
+
+        removed = client.delete(f"/api/queue/{waiting_id}?room=ABCD")
+        assert removed.status_code == 200 and removed.json()["queue"] == []
+        missing = client.delete(f"/api/queue/{current_id}?room=ABCD")
+        assert missing.status_code == 404
+
+
+def test_advance_promotes_next_and_kicks(tmp_path):
+    app, prep, youtube, store, setup, firewall = make_app(tmp_path)
+    with TestClient(app) as client:
+        client.post("/api/queue", json={"room": "ABCD", "song": song_json("origAAAAAAA")})
+        client.post(
+            "/api/queue",
+            json={"room": "ABCD", "song": song_json("origBBBBBBB", title="Other")},
+        )
+        before = prep.kicks
+        response = client.post("/api/host/advance?room=ABCD")
+        assert response.status_code == 200
+        body = response.json()
+        assert body["now_playing"]["video_id"] == "origBBBBBBB"
+        assert body["queue"] == []
+        assert prep.kicks == before + 1
+
+
+def test_fallback_switches_instrumental_to_original(tmp_path):
+    app, prep, youtube, store, setup, firewall = make_app(tmp_path)
+    with TestClient(app) as client:
+        added = client.post(
+            "/api/queue", json={"room": "ABCD", "song": song_json("origAAAAAAA")}
+        ).json()
+        now_id = added["now_playing"]["id"]
+        store.update_song(
+            now_id,
+            phase=Phase.READY,
+            tier=Tier.INSTRUMENTAL_VERIFIED,
+            playback=Playback.INSTRUMENTAL,
+            instrumental_video_id="instBBBBBBB",
+            shift_sec=4.2,
+            lyrics=LyricsDoc(
+                source="test",
+                synced=True,
+                lines=[LyricLine(start_sec=1.0, text="hello")],
+            ),
+        )
+        response = client.post("/api/host/fallback?room=ABCD")
+        assert response.status_code == 200
+        now = response.json()["now_playing"]
+        assert now["playback"] == "original"
+        assert now["instrumental_video_id"] is None
+        assert now["shift_sec"] == 0
+        assert now["tier"] == "vocal_synced"
+
+
+def test_search_uses_gateway(tmp_path):
+    app, prep, youtube, store, setup, firewall = make_app(tmp_path)
+    with TestClient(app) as client:
+        response = client.get("/api/search", params={"room": "ABCD", "q": "Creep"})
+    assert response.status_code == 200
+    results = response.json()["results"]
+    assert results[0]["video_id"] == "origAAAAAAA"
+    assert youtube.queries == ["Creep"]
+
+
+def test_search_short_query_is_rejected(tmp_path):
+    app, *rest = make_app(tmp_path)
+    with TestClient(app) as client:
+        response = client.get("/api/search", params={"room": "ABCD", "q": "x"})
+    assert response.status_code == 422
+
+
+def test_search_gateway_error_returns_502(tmp_path):
+    app, *rest = make_app(tmp_path, fail_search=True)
+    with TestClient(app) as client:
+        response = client.get("/api/search", params={"room": "ABCD", "q": "Creep"})
+    assert response.status_code == 502
+
+
+def test_unknown_room_is_rejected(tmp_path):
+    app, prep, youtube, store, setup, firewall = make_app(tmp_path)
+    with TestClient(app) as client:
+        state = client.get("/api/state", params={"room": "ZZZZ"})
+        queue = client.post(
+            "/api/queue",
+            json={"room": "ZZZZ", "song": song_json("origAAAAAAA")},
+        )
+    assert state.status_code == 403
+    assert queue.status_code == 403

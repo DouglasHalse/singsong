@@ -1,0 +1,299 @@
+from __future__ import annotations
+
+import asyncio
+import logging
+from contextlib import asynccontextmanager
+from pathlib import Path
+
+from fastapi import FastAPI, HTTPException, Query, Request
+from fastapi.responses import FileResponse, StreamingResponse
+from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel, Field, ValidationError
+
+from .align import AudioAligner
+from .config import Settings
+from .events import EventHub
+from .firewall import firewall_command, request_firewall_rule
+from .lyrics import LyricsService
+from .models import RoomState, SongInput
+from .network import candidate_lan_ips, detect_lan_ip
+from .prep import PrepCache, PrepManager
+from .qr import guest_url, make_qr_svg
+from .room import DuplicateSongError, RoomStore
+from .setup import SetupStore, missing_setup_steps
+from .youtube import YouTubeError, YouTubeGateway
+
+logger = logging.getLogger(__name__)
+
+
+class QueueRequest(BaseModel):
+    room: str
+    song: SongInput
+
+
+class SetupUpdate(BaseModel):
+    youtube_confirmed: bool | None = None
+    network_confirmed: bool | None = None
+    mic_device_ids: list[str] | None = Field(default=None, max_length=2)
+    advertise_host: str | None = None
+
+
+LOCAL_CLIENTS = {"127.0.0.1", "::1", "::ffff:127.0.0.1", "testclient"}
+
+
+def require_local(request: Request) -> None:
+    if request.client is None or request.client.host not in LOCAL_CLIENTS:
+        raise HTTPException(
+            status_code=403,
+            detail="Setup and host controls are only available on the host PC.",
+        )
+
+
+def create_app(
+    settings: Settings,
+    *,
+    store: RoomStore | None = None,
+    hub: EventHub | None = None,
+    prep=None,
+    youtube=None,
+    lyrics=None,
+    aligner=None,
+    cache=None,
+    setup_store: SetupStore | None = None,
+    firewall_requester=None,
+) -> FastAPI:
+    store = store or RoomStore(settings.state_path)
+    hub = hub or EventHub()
+    setup_store = setup_store or SetupStore(settings.config_path)
+    firewall_requester = firewall_requester or request_firewall_rule
+    youtube = youtube or YouTubeGateway(
+        settings.audio_cache_dir,
+        cookies_from_browser=settings.cookies_from_browser,
+    )
+
+    def current_guest() -> tuple[str, str]:
+        host = setup_store.config.advertise_host or detect_lan_ip()
+        url = guest_url(host, settings.port, store.state.room_code)
+        return url, make_qr_svg(url)
+
+    def setup_payload() -> dict:
+        url, qr = current_guest()
+        config = setup_store.config
+        candidates = candidate_lan_ips()
+        if config.advertise_host and config.advertise_host not in candidates:
+            candidates = [config.advertise_host, *candidates]
+        return {
+            "config": config.model_dump(mode="json"),
+            "detected_ip": detect_lan_ip(),
+            "candidate_ips": candidates,
+            "guest_url": url,
+            "qr_svg": qr,
+            "room_code": store.state.room_code,
+            "missing": missing_setup_steps(config),
+        }
+
+    async def broadcast(state: RoomState) -> None:
+        await hub.publish(state.model_dump_json())
+
+    if prep is None:
+        lyrics_service = lyrics or LyricsService()
+        aligner_service = aligner or AudioAligner(youtube)
+        prep_cache = cache or PrepCache(settings.prep_cache_dir)
+        prep = PrepManager(
+            store,
+            broadcast,
+            youtube,
+            lyrics_service,
+            aligner_service,
+            prep_cache,
+            timeout_sec=settings.prep_timeout_sec,
+            max_attempts=settings.max_align_attempts,
+        )
+
+    @asynccontextmanager
+    async def lifespan(app: FastAPI):
+        store.reset_in_progress()
+        prep.kick()
+        yield
+
+    app = FastAPI(title="SingSong", lifespan=lifespan)
+
+    def require_room(code: str) -> None:
+        if code != store.state.room_code:
+            raise HTTPException(status_code=403, detail="Unknown room")
+
+    @app.get("/api/health")
+    def health():
+        return {
+            "app": "singsong",
+            "setup_complete": setup_store.config.setup_complete,
+        }
+
+    @app.get("/api/room")
+    def room_info(request: Request):
+        require_local(request)
+        url, qr = current_guest()
+        config = setup_store.config
+        return {
+            "room_code": store.state.room_code,
+            "guest_url": url,
+            "qr_svg": qr,
+            "state": store.state.model_dump(mode="json"),
+            "setup_complete": config.setup_complete,
+            "mic_device_ids": config.mic_device_ids,
+        }
+
+    @app.get("/api/setup")
+    def get_setup(request: Request):
+        require_local(request)
+        return setup_payload()
+
+    @app.patch("/api/setup")
+    def patch_setup(update: SetupUpdate, request: Request):
+        require_local(request)
+        changes = update.model_dump(exclude_unset=True)
+        for key, value in changes.items():
+            if key != "advertise_host" and value is None:
+                raise HTTPException(status_code=422, detail=f"{key} cannot be null")
+        previous_host = setup_store.config.advertise_host
+        if (
+            "advertise_host" in changes
+            and changes["advertise_host"] != previous_host
+            and "network_confirmed" not in changes
+        ):
+            changes["network_confirmed"] = False
+        try:
+            setup_store.update(**changes)
+        except ValidationError as exc:
+            raise HTTPException(status_code=422, detail=exc.errors()) from exc
+        return setup_payload()
+
+    @app.post("/api/setup/complete")
+    def complete_setup(request: Request):
+        require_local(request)
+        missing = missing_setup_steps(setup_store.config)
+        if missing:
+            raise HTTPException(
+                status_code=409,
+                detail={"message": "Setup is not finished.", "missing": missing},
+            )
+        setup_store.update(setup_complete=True)
+        return setup_payload()
+
+    @app.post("/api/setup/firewall")
+    def open_firewall(request: Request):
+        require_local(request)
+        started = bool(firewall_requester(settings.port))
+        return {
+            "started": started,
+            "command": " ".join(firewall_command(settings.port)),
+        }
+
+    @app.get("/api/state")
+    def get_state(request: Request, room: str = Query(...)):
+        require_local(request)
+        require_room(room)
+        return store.state.model_dump(mode="json")
+
+    @app.get("/api/search")
+    async def search(
+        room: str = Query(...),
+        q: str = Query(..., min_length=2, max_length=200),
+    ):
+        require_room(room)
+        try:
+            results = await asyncio.to_thread(youtube.search, q, 8)
+        except YouTubeError as exc:
+            raise HTTPException(status_code=502, detail=str(exc)) from exc
+        return {"results": [result.model_dump(mode="json") for result in results]}
+
+    @app.post("/api/queue", status_code=201)
+    async def add_to_queue(request: QueueRequest):
+        require_room(request.room)
+        try:
+            store.add_song(request.song)
+        except DuplicateSongError as exc:
+            raise HTTPException(
+                status_code=409, detail="That song is already in the queue."
+            ) from exc
+        await broadcast(store.state)
+        prep.kick()
+        return store.state.model_dump(mode="json")
+
+    @app.delete("/api/queue/{song_id}")
+    async def remove_from_queue(song_id: str, room: str = Query(...)):
+        require_room(room)
+        if not store.remove_queued(song_id):
+            raise HTTPException(status_code=404, detail="Song is not waiting in the queue.")
+        await broadcast(store.state)
+        return store.state.model_dump(mode="json")
+
+    @app.post("/api/host/advance")
+    async def host_advance(request: Request, room: str = Query(...)):
+        require_local(request)
+        require_room(room)
+        store.advance()
+        await broadcast(store.state)
+        prep.kick()
+        return store.state.model_dump(mode="json")
+
+    @app.post("/api/host/fallback")
+    async def host_fallback(request: Request, room: str = Query(...)):
+        require_local(request)
+        require_room(room)
+        current = store.state.now_playing
+        updated = store.fallback_to_original(current.id) if current is not None else None
+        if updated is None:
+            raise HTTPException(status_code=409, detail="Nothing is playing.")
+        await broadcast(store.state)
+        return store.state.model_dump(mode="json")
+
+    @app.get("/api/events")
+    async def events(request: Request, room: str = Query(...)):
+        require_room(room)
+
+        async def stream():
+            queue = hub.subscribe()
+            try:
+                yield f"event: state\ndata: {store.state.model_dump_json()}\n\n"
+                while True:
+                    try:
+                        payload = await asyncio.wait_for(queue.get(), timeout=15.0)
+                    except asyncio.TimeoutError:
+                        if await request.is_disconnected():
+                            break
+                        yield ": keep-alive\n\n"
+                        continue
+                    yield f"event: state\ndata: {payload}\n\n"
+            finally:
+                hub.unsubscribe(queue)
+
+        return StreamingResponse(
+            stream(),
+            media_type="text/event-stream",
+            headers={
+                "Cache-Control": "no-cache",
+                "X-Accel-Buffering": "no",
+            },
+        )
+
+    web_dir = Path(__file__).parent / "web"
+    static_dir = web_dir / "static"
+    if static_dir.is_dir():
+        app.mount("/static", StaticFiles(directory=static_dir), name="static")
+
+    @app.get("/")
+    def guest_page():
+        return FileResponse(web_dir / "index.html")
+
+    @app.get("/start")
+    def start_page(request: Request):
+        require_local(request)
+        return FileResponse(web_dir / "start.html")
+
+    @app.get("/host")
+    def host_page(request: Request):
+        require_local(request)
+        return FileResponse(web_dir / "host.html")
+
+    return app
