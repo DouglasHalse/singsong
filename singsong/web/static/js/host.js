@@ -1,0 +1,272 @@
+import { esc, itemStatus, PHASE_LABEL } from "./shared.js";
+import { HostPlayer } from "./player.js";
+import { MicPanel } from "./mic-panel.js";
+
+const $ = (selector) => document.querySelector(selector);
+const app = $("#app");
+
+let roomInfo = null;
+let room = "";
+let state = null;
+let renderedStageKey = "";
+let forcedPlayFor = null;
+let advancing = false;
+let sessionStarted = false;
+let toastTimer = 0;
+
+app.innerHTML = `
+  <div class="host-shell">
+    <header class="host-top">
+      <div class="brand">SingSong <span class="room-chip" id="room-chip"></span></div>
+      <div class="join-hint" id="join-hint"></div>
+      <div class="top-actions">
+        <button class="btn ghost" id="host-pause" hidden>Pause / Resume</button>
+        <button class="btn ghost" id="host-skip" hidden>Skip</button>
+        <a class="btn ghost" href="/start?edit=1" target="_blank" rel="noopener">Setup</a>
+        <button class="btn ghost" id="mic-open">Microphones</button>
+      </div>
+    </header>
+    <main class="stage" id="stage"></main>
+    <aside class="side">
+      <div class="video-frame hidden" id="video-frame"><div id="yt-player"></div></div>
+      <div class="now-card" id="now-card" hidden></div>
+    </aside>
+    <section class="queue-rail" id="queue-rail"></section>
+  </div>
+  <div class="session-gate" id="session-gate">
+    <div class="gate-card">
+      <div class="eyebrow">SingSong host</div>
+      <h2>Start the party</h2>
+      <p class="muted">One click unlocks audio playback and starts the saved microphones for this session.</p>
+      <button class="btn primary" id="session-start">Enable sound &amp; microphones</button>
+    </div>
+  </div>
+  <div class="drawer" id="mic-drawer" hidden></div>
+  <div class="toast" id="toast" hidden></div>`;
+
+const micPanel = new MicPanel($("#mic-drawer"));
+const player = new HostPlayer({
+  onEnded: () => advance(),
+  onInstrumentalError: () => fallbackToOriginal(),
+  onFatalError: (message) => {
+    showToast(message);
+    advance();
+  },
+});
+
+$("#stage").addEventListener("click", (event) => {
+  const button = event.target.closest("[data-action]");
+  if (!button) return;
+  if (button.dataset.action === "skip") advance();
+  if (button.dataset.action === "play-anyway") {
+    forcedPlayFor = state?.now_playing?.id ?? null;
+    renderedStageKey = "";
+    render();
+  }
+});
+$("#host-skip").addEventListener("click", () => advance());
+$("#host-pause").addEventListener("click", () => player.togglePause());
+$("#mic-open").addEventListener("click", () => micPanel.open());
+$("#session-start").addEventListener("click", startSession);
+
+function startSession() {
+  if (sessionStarted) return;
+  sessionStarted = true;
+  $("#session-gate").hidden = true;
+  render();
+  micPanel.enable().then((ok) => {
+    if (!ok) showToast("Microphones need attention — open Microphones.");
+  });
+}
+
+function showToast(message) {
+  const toast = $("#toast");
+  toast.textContent = message;
+  toast.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => {
+    toast.hidden = true;
+  }, 3500);
+}
+
+function renderQueue() {
+  const rail = $("#queue-rail");
+  const queue = state?.queue || [];
+  if (queue.length === 0) {
+    rail.innerHTML = `<div class="q-empty">Queue is empty — scan the QR code to add songs.</div>`;
+    return;
+  }
+  rail.innerHTML = queue
+    .map((item, index) => {
+      const meta = itemStatus(item);
+      return `<article class="q-card ${meta.cls}">
+        <div class="q-index">${index + 1}</div>
+        <div class="q-main"><div class="q-title">${esc(item.title)}</div><div class="q-artist">${esc(item.artist)}</div></div>
+        <div class="q-badge badge ${meta.cls}">${esc(meta.short)}</div>
+      </article>`;
+    })
+    .join("");
+}
+
+function lobbyHtml() {
+  return `<section class="screen lobby-screen">
+    <div class="qr-card">${roomInfo.qr_svg}</div>
+    <div class="lobby-copy">
+      <div class="eyebrow">SingSong host</div>
+      <h1>Scan to add a song</h1>
+      <p class="lobby-url">${esc(roomInfo.guest_url)}</p>
+      <p class="muted">Room <strong>${esc(room)}</strong>. Open the link on your phone on the same Wi-Fi, choose a song, and tap Add to queue.</p>
+      <div class="steps"><span>1 · Scan the code</span><span>2 · Search a song</span><span>3 · Join the queue</span></div>
+    </div>
+  </section>`;
+}
+
+function preparingHtml(now) {
+  return `<section class="screen prep-screen">
+    <div class="eyebrow">Preparing song</div>
+    <h1 class="prep-title">${esc(now.title)}</h1>
+    <div class="prep-artist">${esc(now.artist)}</div>
+    <div class="prep-bar"><span></span></div>
+    <div class="prep-phase">${esc(PHASE_LABEL[now.phase] || now.phase)}</div>
+    <button class="btn ghost" data-action="skip">Skip this song</button>
+  </section>`;
+}
+
+function promptHtml(now) {
+  return `<section class="screen prompt-screen"><div class="prompt-card">
+    <div class="eyebrow">No lyrics found</div>
+    <h2>${esc(now.title)}</h2>
+    <p class="muted">We could not find lyrics for this song. Skip it, or play it as a sing-from-memory track.</p>
+    <div class="actions">
+      <button class="btn primary" data-action="skip">Skip song</button>
+      <button class="btn ghost" data-action="play-anyway">Play anyway</button>
+    </div>
+  </div></section>`;
+}
+
+function renderStage(mode, now) {
+  const stage = $("#stage");
+  if (mode === "lobby") {
+    stage.innerHTML = lobbyHtml();
+    return;
+  }
+  if (mode === "preparing") {
+    stage.innerHTML = preparingHtml(now);
+    return;
+  }
+  if (mode === "prompt") {
+    stage.innerHTML = promptHtml(now);
+    return;
+  }
+  const meta = itemStatus(now);
+  stage.innerHTML = `<section class="screen player-screen">
+    <div class="player-head"><span class="badge ${meta.cls}">${esc(meta.label)}</span><span class="track">${esc(now.title)} · ${esc(now.artist)}</span></div>
+    <div id="lyrics" class="lyrics"></div>
+  </section>`;
+}
+
+function renderNowCard(now) {
+  const meta = itemStatus(now);
+  $("#now-card").innerHTML = `<div class="eyebrow">Now singing</div>
+    <div class="now-title">${esc(now.title)}</div>
+    <div class="now-artist">${esc(now.artist)}</div>
+    <div class="now-badge badge ${meta.cls}">${esc(meta.label)}</div>`;
+}
+
+function render() {
+  if (!state) return;
+  const now = state.now_playing;
+  $("#room-chip").textContent = room;
+  $("#host-skip").hidden = !now;
+  renderQueue();
+
+  let mode = "lobby";
+  let stageKey = "lobby";
+  if (now && now.phase !== "ready") {
+    mode = "preparing";
+    stageKey = `preparing:${now.id}:${now.phase}`;
+  } else if (now && now.tier === "no_lyrics" && forcedPlayFor !== now.id) {
+    mode = "prompt";
+    stageKey = `prompt:${now.id}`;
+  } else if (now) {
+    mode = "player";
+    stageKey = `player:${now.id}`;
+  }
+
+  if (mode !== "player") {
+    player.stop();
+    $("#video-frame").classList.add("hidden");
+    $("#now-card").hidden = true;
+    $("#host-pause").hidden = true;
+  } else {
+    $("#video-frame").classList.remove("hidden");
+    $("#now-card").hidden = false;
+    $("#host-pause").hidden = false;
+    renderNowCard(now);
+  }
+
+  if (stageKey !== renderedStageKey) {
+    renderedStageKey = stageKey;
+    renderStage(mode, now);
+  }
+  if (mode === "player" && sessionStarted) {
+    player.setSong(now).catch(() => showToast("YouTube player failed to load."));
+  }
+}
+
+async function advance() {
+  if (advancing) return;
+  advancing = true;
+  forcedPlayFor = null;
+  try {
+    const response = await fetch(
+      `/api/host/advance?room=${encodeURIComponent(room)}`,
+      { method: "POST" },
+    );
+    if (!response.ok) throw new Error("advance failed");
+    state = await response.json();
+    renderedStageKey = "";
+    render();
+  } catch {
+    showToast("Could not advance the queue.");
+  } finally {
+    advancing = false;
+  }
+}
+
+async function fallbackToOriginal() {
+  try {
+    const response = await fetch(
+      `/api/host/fallback?room=${encodeURIComponent(room)}`,
+      { method: "POST" },
+    );
+    if (!response.ok) throw new Error("fallback failed");
+    state = await response.json();
+    render();
+  } catch {
+    showToast("Could not load the video.");
+  }
+}
+
+async function boot() {
+  try {
+    const response = await fetch("/api/room");
+    if (!response.ok) throw new Error("room failed");
+    roomInfo = await response.json();
+  } catch {
+    app.innerHTML = `<main class="stage"><p class="error">Could not reach the SingSong server.</p></main>`;
+    return;
+  }
+  room = roomInfo.room_code;
+  state = roomInfo.state;
+  $("#join-hint").textContent = roomInfo.guest_url.replace(/^https?:\/\//, "");
+  micPanel.setDevices(roomInfo.mic_device_ids || []);
+  const events = new EventSource(`/api/events?room=${encodeURIComponent(room)}`);
+  events.addEventListener("state", (event) => {
+    state = JSON.parse(event.data);
+    render();
+  });
+  render();
+}
+
+boot();
