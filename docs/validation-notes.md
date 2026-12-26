@@ -294,7 +294,7 @@ this card.
 | H6 | Setup needed condition | **Verified** | `setup_needed` is false only with `setup_complete` + youtube + ≥1 mic + network confirmed; mic ids `[]` or a host change → true (`tests/test_setup.py`, `tests/test_app.py`). |
 | H7 | Control Center / Setup windows retired | **Verified (code + cargo check)** | `desktop_status`, `open_setup`, the `open_host` IPC, data/logs/cache/diagnostics commands, the updater/process/autostart plugins and the three old tray items are gone; `tauri.conf.json` has `windows: []` and no updater plugin; tray is Open SingSong / Quit SingSong. A grep for `/start`, `open_setup`, `desktop_status`, `start.html`, `setup.js`, `mic-panel.js`, `update-logic` leaves only historical notes and the kept `quit_app` IPC. |
 | H8 | Tauri runtime (tray + launcher + fallback window + `retry_host`) | **Unverified — handed to t_bf3095da** | Needs the built sidecar and a native run of the tray shell; `cargo test --release --lib` and `cargo check --release` pass, `npm run build` builds the fallback page. |
-| H9 | Version widget + automatic update check | **Deferred to t_0e97d45a** | The `#version-widget` slot and `.version-wrap`/`.version-widget` styles are in place; `host.js` sets `v<server_version>` from `/api/room`. The update-widget module (`update-widget.js`), update card and GitHub Releases check are card t_0e97d45a per the spec. |
+| H9 | Version widget + automatic update check | **Implemented in t_0e97d45a** | `#version-widget` slot and `.version-wrap`/`.version-widget`/`.attention` styles landed here; the update-widget module, update card and GitHub Releases check are covered in the section below. |
 | H10 | Screenshots + draft PR | **Deferred to t_bf3095da** | Card t_bf3095da captures the five screenshots and opens the draft PR. |
 
 ### Notes for the verifier
@@ -302,3 +302,35 @@ this card.
 - The header Setup button sits behind the session gate overlay while the gate is up (existing modal behavior); the gate's own `Open setup` button is the entry point at that point, and the header button is reachable once the gate is dismissed.
 - Server smoke runs used port 8877 because 8765 was occupied on this host; the packaged shell always uses 8765.
 - Mic flows in the smoke run used a stubbed `navigator.mediaDevices` (oscillator stream) since no USB microphones are attached to the build host; real hardware remains Douglas's check.
+
+
+## Header version widget + automatic update check — card t_0e97d45a
+
+- **Date:** 2026-12-27
+- **Spec:** `docs/host-screen-spec.md` §4.1, §4.3, §5.2
+- **Base:** built on top of `wt/t_f45fa82a` (`27c88c4`, host-screen consolidation) because the header slot and `.version-wrap` styles live there.
+
+### What changed
+
+- `singsong/web/static/js/update-widget.js` (new): `compareVersions`, `parseRelease`, `updateView`, `checkLatestRelease`, `mountVersionWidget`. Fetches `https://api.github.com/repos/DouglasHalse/singsong/releases/latest` (Accept header only, no token) with an 8 s `AbortController` timeout; first check 3 s after mount, then every 6 h, plus on `online` when the last check failed or is older than 6 h; `Check now` in the card. Every failure (offline, non-200, rate limit, invalid JSON, timeout) resolves `{status: "error", release: null}` with no dialog, toast or console output.
+- `singsong/web/static/js/host.js`: mounts the widget once after `/api/room` loads (`current: roomInfo.server_version`) instead of writing `v<server_version>` as static text.
+- `singsong/web/static/app.css`: `#update-card` popover (`.update-card`, `.update-title`, `.update-notes`, `.update-actions`) inside `.version-wrap`; `.host-top` gets `position: relative; z-index: 20` so the card paints above the stage's positioned lyrics but below the session gate (35) and popup (40).
+- `tests/web/update-widget.test.mjs` (new): 20 tests over `compareVersions`, `parseRelease`, `updateView` and `checkLatestRelease` (fake fetch: 200, 403, 404, 500, network throw, sync throw, invalid JSON, draft, timeout, silent logging).
+
+### Acceptance rows
+
+| # | Check | Result | Evidence |
+|---:|---|---|---|
+| V1 | Offline suites + builds | **Verified** | `node --test tests/web/*.test.mjs` → `tests 75, pass 75, fail 0`; `uv run pytest -q` → `436 passed, 50 deselected`; desktop/Rust untouched by this card (consolidation rows H1/H7 cover those builds). |
+| V2 | Version shown in the header from the existing version source | **Verified** | Real sidecar (`uv run python -m singsong --data-dir <scratch> --port 8877`) + `/host` in Chrome at 1920×1080: pill text `v0.2.0` from `GET /api/room` `server_version`; `?v=` URL fallback for an unknown `server_version`. |
+| V3 | Automatic check on launch, non-blocking | **Verified (browser)** | Navigation `domContentLoadedEventEnd` 16 ms / load 22 ms; the GitHub request starts at 3203 ms (`performance` resource entry, status 200, 39 ms). First check fires 3 s after mount; 6 h `setInterval` and the `online` listener are wired in `mountVersionWidget` (`online` verified live: failed check → dispatch `online` → second fetch → highlight). |
+| V4 | Up-to-date and failed states do not highlight | **Verified (browser + tests)** | Live check against the real API → `SingSong v0.2.0 is up to date.`, pill has no `.attention`, `data-update-available="false"`. Stubbed offline fetch → `Couldn't check for updates.`, no highlight, zero `error`/`unhandledrejection` events and zero `console.error` calls (`window.__errs`, `window.__consoleErrors` collected on the page). |
+| V5 | Highlight only when newer; card exposes notes and action | **Verified (browser)** | Stubbed `releases/latest` (`v0.9.0`): pill gets `.attention` (computed color `rgb(214, 195, 139)`, warn tint), `data-update-available="true"`, `title="Update v0.9.0 available"`; card shows `Update available: v0.9.0`, `Checked HH:MM`, notes as plain text (`<b>not html</b>` rendered literally), `Download v0.9.0` → `window.open(release_url, "_blank", "noopener")`; `Checking for updates…` with `#update-check` disabled while the request is in flight. |
+| V6 | Card open/close behavior | **Verified (browser)** | Click toggles (`aria-expanded` true/false); Escape closes and returns focus to the pill; outside click closes; click inside the card keeps it open; card `elementFromPoint` test with an overlapping positioned stage element hits `#update-title` (card is on top). |
+| V7 | Announced update survives a failed re-check | **Verified (browser + tests)** | First check returns `v0.9.0`, manual `Check now` rejects → level stays `available`, pill keeps `.attention`, `Download v0.9.0` stays; `updateView` unit tests also cover `error` after `up_to_date` → `unknown` without highlight. |
+
+### Notes for the verifier
+
+- Screenshots for the PR (t_bf3095da): the header pill normal state, the highlighted pill + open update card with notes and the Download button, and the offline card.
+- To simulate an update for QA, stub `window.fetch` for `api.github.com` (or override `roomInfo.server_version`) before the page script runs; no app code change is needed.
+- `checkLatestRelease` accepts `current` for signature parity with `updateView`; the comparison happens in `updateView`/`mountVersionWidget`.
