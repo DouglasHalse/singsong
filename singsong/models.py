@@ -62,6 +62,9 @@ class SearchResult(BaseModel):
     duration_sec: int
     thumbnail_url: str
     view_count: int = 0
+    channel_id: str = ""
+    channel_is_verified: bool = False
+    description: str = ""
 
 
 class SongInput(BaseModel):

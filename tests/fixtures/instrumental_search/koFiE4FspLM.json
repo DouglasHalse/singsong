@@ -1,0 +1,891 @@
+{
+ "version": 1,
+ "recorded_at": "2026-12-26",
+ "kind": "testset",
+ "results_per_query": 8,
+ "song": {
+  "video_id": "koFiE4FspLM",
+  "artist": "Stevie Nicks",
+  "title": "Ghosts",
+  "duration_sec": 295
+ },
+ "expect": {
+  "testset_instrumental_available": false,
+  "review_instrumental_available": false,
+  "verified_candidate": null,
+  "genuine": [],
+  "vocal_upload": [],
+  "wrong": [
+   "DmBrnzDe3Wc",
+   "RQkLIBWnVB0",
+   "ZOID4msxiG4",
+   "oGlNXeXeND8",
+   "yxDc-PLeMHM"
+  ],
+  "never_shortlist": [
+   "DmBrnzDe3Wc",
+   "RQkLIBWnVB0",
+   "ZOID4msxiG4",
+   "oGlNXeXeND8"
+  ],
+  "leaked": [
+   "yxDc-PLeMHM"
+  ],
+  "ranked": [
+   "yxDc-PLeMHM"
+  ],
+  "notes": ""
+ },
+ "queries": [
+  {
+   "query": "Stevie Nicks Ghosts instrumental",
+   "results": [
+    {
+     "video_id": "Mggak8Hif0Q",
+     "title": "At 76, Stevie Nicks Breaks Her Silence on Lindsey: 'I Couldn’t Stand It'",
+     "channel": "The Hidden Frame",
+     "channel_id": "UCK7AN7Llt4mpVROTuy2Yffg",
+     "channel_is_verified": false,
+     "duration_sec": 521,
+     "view_count": 947348,
+     "description": "\"Stevie Nicks, the iconic voice of Fleetwood Mac, has never shied away from sharing her truth, especially regarding her deeply ..."
+    },
+    {
+     "video_id": "H5i7j0VhEHw",
+     "title": "Stevie Nicks - Stop Draggin' My Heart Around (Official Video) [HD Remaster]",
+     "channel": "Stevie Nicks",
+     "channel_id": "UCNk73lPOgAB_rRmUXDfp0Vw",
+     "channel_is_verified": true,
+     "duration_sec": 248,
+     "view_count": 75138131,
+     "description": "Stevie Nicks - \"Stop Draggin' My Heart Around\" feat. Tom Petty & The Heartbreakers has been remastered in HD to celebrate the ..."
+    },
+    {
+     "video_id": "XDXURrOcWsE",
+     "title": "Jeremy - Moonlight (12/31/2011 Keyboard Demo) *Stevie Nicks Cover*",
+     "channel": "Charnley",
+     "channel_id": "UCGPkv6D-iB9ng8ITFyweGPA",
+     "channel_is_verified": false,
+     "duration_sec": 355,
+     "view_count": 569,
+     "description": "This is my cover version of \"Moonlight (A Vampire's Dream)\" by Stevie Nicks off of her 2011 album In Your Dreams... No samples ..."
+    },
+    {
+     "video_id": "PCBW4kcTOls",
+     "title": "Stevie Nicks - Rooms On Fire (Karaoke Version) with Lyrics On Screen",
+     "channel": "Zoom Karaoke Official",
+     "channel_id": "UCrk8mp-ugqtAbjif6JARjlw",
+     "channel_is_verified": true,
+     "duration_sec": 278,
+     "view_count": 16005,
+     "description": "Stevie Nicks - Rooms On Fire (Karaoke Version with Lyrics) Instrumental in Original Key. Song Lyrics: (Intro) (Upbeat, synth-driven ..."
+    },
+    {
+     "video_id": "Q2ZCe1B9YsU",
+     "title": "Stevie Nicks (Fleetwood Mac) - Beautiful Child",
+     "channel": "SidsCardShop",
+     "channel_id": "UC_d8oFpZkxKjXr-kp9cErKg",
+     "channel_is_verified": false,
+     "duration_sec": 359,
+     "view_count": 904323,
+     "description": "From a 2004 concert."
+    },
+    {
+     "video_id": "nuXBfo6BWyE",
+     "title": "A white witch playlist | a Stevie nicks/ Fleetwood Mac playlist",
+     "channel": "☥𝖦𝗈𝗋𝖾𝗒_𝖽𝖾𝗆𝗂𝗌𝖾☥",
+     "channel_id": "UCKqWSzBmlcqRLIKl5rJynrw",
+     "channel_is_verified": false,
+     "duration_sec": 1376,
+     "view_count": 1521528,
+     "description": "I DO NOT OWN ANYTHING IN THIS VIDEO JUST THE EDITING Copyright Disclaimer under section 107 of the Copyright Act 1976 ..."
+    },
+    {
+     "video_id": "KUhBc35T-e4",
+     "title": "Stevie Nicks - Rooms On Fire (Official Music Video) [HD Remaster]",
+     "channel": "Stevie Nicks",
+     "channel_id": "UCNk73lPOgAB_rRmUXDfp0Vw",
+     "channel_is_verified": true,
+     "duration_sec": 267,
+     "view_count": 14725757,
+     "description": "Official music video for Stevie Nicks - \"Rooms On Fire\" remastered in HD from the album 'The Other Side of the Mirror' (1989)."
+    },
+    {
+     "video_id": "lZFkQt9xhiI",
+     "title": "Stevie Nicks - \"Gate & Garden\" (NEWLY SURFACED DEMO!!!)",
+     "channel": "Charnley",
+     "channel_id": "UCGPkv6D-iB9ng8ITFyweGPA",
+     "channel_is_verified": false,
+     "duration_sec": 228,
+     "view_count": 7563,
+     "description": "Thank you to Sandor for these wonderful gems. This is an ultra rare demo of Stevie playing Gate & Garden on a little keyboard."
+    }
+   ]
+  },
+  {
+   "query": "\"Stevie Nicks\" \"Ghosts\" instrumental",
+   "results": [
+    {
+     "video_id": "XDXURrOcWsE",
+     "title": "Jeremy - Moonlight (12/31/2011 Keyboard Demo) *Stevie Nicks Cover*",
+     "channel": "Charnley",
+     "channel_id": "UCGPkv6D-iB9ng8ITFyweGPA",
+     "channel_is_verified": false,
+     "duration_sec": 355,
+     "view_count": 569,
+     "description": "This is my cover version of \"Moonlight (A Vampire's Dream)\" by Stevie Nicks off of her 2011 album In Your Dreams... No samples ..."
+    },
+    {
+     "video_id": "lZFkQt9xhiI",
+     "title": "Stevie Nicks - \"Gate & Garden\" (NEWLY SURFACED DEMO!!!)",
+     "channel": "Charnley",
+     "channel_id": "UCGPkv6D-iB9ng8ITFyweGPA",
+     "channel_is_verified": false,
+     "duration_sec": 228,
+     "view_count": 7563,
+     "description": "Thank you to Sandor for these wonderful gems. This is an ultra rare demo of Stevie playing Gate & Garden on a little keyboard."
+    },
+    {
+     "video_id": "IG2r3MMzm2Q",
+     "title": "Stevie Nicks - Every Day (Official Music Video)",
+     "channel": "Stevie Nicks",
+     "channel_id": "UCNk73lPOgAB_rRmUXDfp0Vw",
+     "channel_is_verified": true,
+     "duration_sec": 216,
+     "view_count": 614448,
+     "description": "Official music video for Stevie Nicks - \"Every Day\" from the album 'Trouble In Shangri-La' (2001). 'Stand Back: 1981-2017', Stevie ..."
+    },
+    {
+     "video_id": "KooZp43teiY",
+     "title": "Stevie Nicks - Destiny (Instrumental + Some Backing Vocals 6/15/93)",
+     "channel": "Charnley",
+     "channel_id": "UCGPkv6D-iB9ng8ITFyweGPA",
+     "channel_is_verified": false,
+     "duration_sec": 312,
+     "view_count": 3088,
+     "description": "From: Street Angel Sessions 6/15/93 24 Track Slave Reel."
+    },
+    {
+     "video_id": "mK5PEblaeuI",
+     "title": "Stevie Nicks - Las Vegas, Nevada 5/11/05 - 13 Drum Solo",
+     "channel": "Charnley",
+     "channel_id": "UCGPkv6D-iB9ng8ITFyweGPA",
+     "channel_is_verified": false,
+     "duration_sec": 215,
+     "view_count": 119,
+     "description": "At The Colosseum at Caesars Palace."
+    },
+    {
+     "video_id": "vxkoRw795mc",
+     "title": "Kind of Woman (Piano Demo 1975)",
+     "channel": "Street Angel",
+     "channel_id": "UCbXuMw1FoKBQB_BnqF23HZQ",
+     "channel_is_verified": false,
+     "duration_sec": 206,
+     "view_count": 24090,
+     "description": "Kind of Woman · Stevie Nicks Uncirculated Rumours Released on: 1975."
+    },
+    {
+     "video_id": "euHCgtgppZs",
+     "title": "Sable on Blond (Alternate Edition)",
+     "channel": "Stevie Nicks",
+     "channel_id": "UCNk73lPOgAB_rRmUXDfp0Vw",
+     "channel_is_verified": true,
+     "duration_sec": 457,
+     "view_count": 121210,
+     "description": "Provided to YouTube by Rhino Atlantic Sable on Blond (Alternate Edition) · Stevie Nicks The Wild Heart ℗ 2016 Atlantic ..."
+    },
+    {
+     "video_id": "1LpFXsais8g",
+     "title": "Gate and Garden (2016 Remaster)",
+     "channel": "Stevie Nicks",
+     "channel_id": "UCNk73lPOgAB_rRmUXDfp0Vw",
+     "channel_is_verified": true,
+     "duration_sec": 247,
+     "view_count": 352541,
+     "description": "Provided to YouTube by Rhino Atlantic Gate and Garden (2016 Remaster) · Stevie Nicks The Wild Heart ℗ 1983 Modern Records ..."
+    }
+   ]
+  },
+  {
+   "query": "Stevie Nicks Ghosts karaoke",
+   "results": [
+    {
+     "video_id": "m8K6WmjA9RM",
+     "title": "Stevie Nicks   Ghosts Are Gone (karaoke w background vocals)",
+     "channel": "ZollerTunes Karaoke (for hardcore karaoke people)",
+     "channel_id": "UCP_lowU1oMU3utWT_UzB6MQ",
+     "channel_is_verified": false,
+     "duration_sec": 384,
+     "view_count": 24,
+     "description": "From Phoenix Arizona and the album, In Your Dreams 2011. Thank you to Kim Wall for supplying the background vocals on this ..."
+    },
+    {
+     "video_id": "PCBW4kcTOls",
+     "title": "Stevie Nicks - Rooms On Fire (Karaoke Version) with Lyrics On Screen",
+     "channel": "Zoom Karaoke Official",
+     "channel_id": "UCrk8mp-ugqtAbjif6JARjlw",
+     "channel_is_verified": true,
+     "duration_sec": 278,
+     "view_count": 16005,
+     "description": "Stevie Nicks - Rooms On Fire (Karaoke Version with Lyrics) Instrumental in Original Key. Song Lyrics: (Intro) (Upbeat, synth-driven ..."
+    },
+    {
+     "video_id": "VRW_mzVgRfQ",
+     "title": "Gorillaz ft Stevie Nicks - Oil  (karaoke) (by request)",
+     "channel": "Custom Karaoke 🎤 by Chad Couger ",
+     "channel_id": "UCKd6iwgN7aMjiUP1WJDeeww",
+     "channel_is_verified": false,
+     "duration_sec": 231,
+     "view_count": 581,
+     "description": "Oil I don't own any right to the song."
+    },
+    {
+     "video_id": "JjCv7yxrU_s",
+     "title": "John Stewert & Stevie Nicks - Gold Karaoke",
+     "channel": "Darrylr Mansir",
+     "channel_id": "UCgpnYgw_R6nvAveri1Wbk7Q",
+     "channel_is_verified": false,
+     "duration_sec": 268,
+     "view_count": 604,
+     "description": ""
+    },
+    {
+     "video_id": "I94LexDuJV4",
+     "title": "Karen Elson - The Ghost Who Walks [karaoke]",
+     "channel": "Karaoke For No One",
+     "channel_id": "UCsfDtppNU19s7JZZhxGIYmw",
+     "channel_is_verified": false,
+     "duration_sec": 188,
+     "view_count": 497,
+     "description": "This karaoke is based on original track, all rights belong to their respectful owners. If you want to make karaoke for your favourite ..."
+    },
+    {
+     "video_id": "YZEO40nnhQQ",
+     "title": "Poets of the Fall - My Dark Disquiet - Karaoke",
+     "channel": "Bruno F",
+     "channel_id": "UCSnleujWO8w7x2cXpEemmew",
+     "channel_is_verified": false,
+     "duration_sec": 339,
+     "view_count": 400,
+     "description": ""
+    },
+    {
+     "video_id": "5vaxacis-h0",
+     "title": "Fleetwood Mac - Gold Dust Woman - Karaoke Version from Zoom Karaoke",
+     "channel": "Zoom Karaoke Official",
+     "channel_id": "UCrk8mp-ugqtAbjif6JARjlw",
+     "channel_is_verified": true,
+     "duration_sec": 285,
+     "view_count": 113616,
+     "description": "This karaoke version has been produced by Zoom Karaoke and the recording rights are owned and controlled by Zoom ..."
+    },
+    {
+     "video_id": "ikF5w9U9XeA",
+     "title": "Charlotte Cardin - Daddy (Karaoke Version)",
+     "channel": "GoudHal’s Karaoke Jukebox",
+     "channel_id": "UClIYPMRIu01gSCq2I7HZ1VA",
+     "channel_is_verified": false,
+     "duration_sec": 174,
+     "view_count": 591,
+     "description": "Chanson Karaoke de \"Daddy\" par Charlotte Cardin fait par GoudHal's Karaoke Jukebox Créé avec Croonify : croonify.com ..."
+    }
+   ]
+  },
+  {
+   "query": "Stevie Nicks Ghosts instrumental version",
+   "results": [
+    {
+     "video_id": "p2KOPWGeqAY",
+     "title": "Stevie Nicks ~ Ghosts (Unmixed Alternate 19/12/1988)",
+     "channel": "Cobius",
+     "channel_id": "UCy0V2SPxm3UMA64fWW2aNfQ",
+     "channel_is_verified": false,
+     "duration_sec": 317,
+     "view_count": 556,
+     "description": ""
+    },
+    {
+     "video_id": "PCBW4kcTOls",
+     "title": "Stevie Nicks - Rooms On Fire (Karaoke Version) with Lyrics On Screen",
+     "channel": "Zoom Karaoke Official",
+     "channel_id": "UCrk8mp-ugqtAbjif6JARjlw",
+     "channel_is_verified": true,
+     "duration_sec": 278,
+     "view_count": 16005,
+     "description": "Stevie Nicks - Rooms On Fire (Karaoke Version with Lyrics) Instrumental in Original Key. Song Lyrics: (Intro) (Upbeat, synth-driven ..."
+    },
+    {
+     "video_id": "KooZp43teiY",
+     "title": "Stevie Nicks - Destiny (Instrumental + Some Backing Vocals 6/15/93)",
+     "channel": "Charnley",
+     "channel_id": "UCGPkv6D-iB9ng8ITFyweGPA",
+     "channel_is_verified": false,
+     "duration_sec": 312,
+     "view_count": 3088,
+     "description": "From: Street Angel Sessions 6/15/93 24 Track Slave Reel."
+    },
+    {
+     "video_id": "Mggak8Hif0Q",
+     "title": "At 76, Stevie Nicks Breaks Her Silence on Lindsey: 'I Couldn’t Stand It'",
+     "channel": "The Hidden Frame",
+     "channel_id": "UCK7AN7Llt4mpVROTuy2Yffg",
+     "channel_is_verified": false,
+     "duration_sec": 521,
+     "view_count": 947348,
+     "description": "\"Stevie Nicks, the iconic voice of Fleetwood Mac, has never shied away from sharing her truth, especially regarding her deeply ..."
+    },
+    {
+     "video_id": "5Cr0TswE3ek",
+     "title": "Fleetwood Mac - Never Going Back Again (Instrumental)",
+     "channel": "itakephotos",
+     "channel_id": "UChnQTcSGU2z9788o12Dkj-Q",
+     "channel_is_verified": false,
+     "duration_sec": 137,
+     "view_count": 12704,
+     "description": ""
+    },
+    {
+     "video_id": "lZFkQt9xhiI",
+     "title": "Stevie Nicks - \"Gate & Garden\" (NEWLY SURFACED DEMO!!!)",
+     "channel": "Charnley",
+     "channel_id": "UCGPkv6D-iB9ng8ITFyweGPA",
+     "channel_is_verified": false,
+     "duration_sec": 228,
+     "view_count": 7563,
+     "description": "Thank you to Sandor for these wonderful gems. This is an ultra rare demo of Stevie playing Gate & Garden on a little keyboard."
+    },
+    {
+     "video_id": "BJCOvY5ZY-Y",
+     "title": "\"GYPSY\" by Stevie Nicks. Piano Tribute",
+     "channel": "kapaudio",
+     "channel_id": "UC7JnDjmT-07vfCu9vbGWUiw",
+     "channel_is_verified": false,
+     "duration_sec": 258,
+     "view_count": 13347,
+     "description": ""
+    },
+    {
+     "video_id": "4dSJQdDqv0s",
+     "title": "Stevie Nicks Performs Never-Before-Seen Version of 'Gypsy'",
+     "channel": "Rolling Stone",
+     "channel_id": "UC-JblcinswY50lrUdSaRNEg",
+     "channel_is_verified": true,
+     "duration_sec": 223,
+     "view_count": 1307476,
+     "description": "In honor of her first solo Rolling Stone cover since 1981, the rock goddess performs a stripped down version of the Fleetwood Mac ..."
+    }
+   ]
+  },
+  {
+   "query": "Stevie Nicks Ghosts minus one",
+   "results": [
+    {
+     "video_id": "lJDCYh5iWQs",
+     "title": "Stevie Nicks - The Lighthouse (Official Music Video)",
+     "channel": "Stevie Nicks",
+     "channel_id": "UCNk73lPOgAB_rRmUXDfp0Vw",
+     "channel_is_verified": true,
+     "duration_sec": 310,
+     "view_count": 1873666,
+     "description": "Official music video for Stevie Nicks - \"The Lighthouse.\" Listen to \"The Lighthouse\" here: https://stevienicks.lnk.to/TheLighthouse ..."
+    },
+    {
+     "video_id": "H5i7j0VhEHw",
+     "title": "Stevie Nicks - Stop Draggin' My Heart Around (Official Video) [HD Remaster]",
+     "channel": "Stevie Nicks",
+     "channel_id": "UCNk73lPOgAB_rRmUXDfp0Vw",
+     "channel_is_verified": true,
+     "duration_sec": 248,
+     "view_count": 75138131,
+     "description": "Stevie Nicks - \"Stop Draggin' My Heart Around\" feat. Tom Petty & The Heartbreakers has been remastered in HD to celebrate the ..."
+    },
+    {
+     "video_id": "KUhBc35T-e4",
+     "title": "Stevie Nicks - Rooms On Fire (Official Music Video) [HD Remaster]",
+     "channel": "Stevie Nicks",
+     "channel_id": "UCNk73lPOgAB_rRmUXDfp0Vw",
+     "channel_is_verified": true,
+     "duration_sec": 267,
+     "view_count": 14725757,
+     "description": "Official music video for Stevie Nicks - \"Rooms On Fire\" remastered in HD from the album 'The Other Side of the Mirror' (1989)."
+    },
+    {
+     "video_id": "UmPgMc3R8zg",
+     "title": "Stevie Nicks - Edge of Seventeen (Official Music Video)",
+     "channel": "Stevie Nicks",
+     "channel_id": "UCNk73lPOgAB_rRmUXDfp0Vw",
+     "channel_is_verified": true,
+     "duration_sec": 514,
+     "view_count": 83660512,
+     "description": "Official music video for Stevie Nicks - \"Edge of Seventeen\" from the album 'Bella Donna' (1981). 'Stand Back: 1981-2017', Stevie ..."
+    },
+    {
+     "video_id": "gwS9BIqbffU",
+     "title": "Stevie Nicks - Stand Back (Official Music Video) [HD Remaster]",
+     "channel": "Stevie Nicks",
+     "channel_id": "UCNk73lPOgAB_rRmUXDfp0Vw",
+     "channel_is_verified": true,
+     "duration_sec": 272,
+     "view_count": 32112728,
+     "description": "Official music video for Stevie Nicks - \"Stand Back\" from the album 'The Wild Heart' (1983) remastered in HD. *STEVIE NICKS ..."
+    },
+    {
+     "video_id": "ri-euoXzpIA",
+     "title": "Stevie Nicks - Moonlight (A Vampire's Dream) (Official Music Video)",
+     "channel": "Stevie Nicks",
+     "channel_id": "UCNk73lPOgAB_rRmUXDfp0Vw",
+     "channel_is_verified": true,
+     "duration_sec": 339,
+     "view_count": 2956770,
+     "description": "Official music video for Stevie Nicks - \"Moonlight (A Vampire's Dream)\" from the album 'In Your Dreams' (2011). 'Stand Back: ..."
+    },
+    {
+     "video_id": "S3DhXcQepbY",
+     "title": "Stevie Nicks - Edge Of Seventeen (Live In Chicago)",
+     "channel": "Stevie Nicks",
+     "channel_id": "UCNk73lPOgAB_rRmUXDfp0Vw",
+     "channel_is_verified": true,
+     "duration_sec": 747,
+     "view_count": 21751002,
+     "description": "Official live performance of Stevie Nicks - \"Edge Of Seventeen\" from 'Live in Chicago' (2008). 'Stand Back: 1981-2017', Stevie ..."
+    },
+    {
+     "video_id": "VsNtkuJEgRQ",
+     "title": "Stevie Nicks - Edge of Seventeen (2019 Remaster) (Official Audio)",
+     "channel": "Stevie Nicks",
+     "channel_id": "UCNk73lPOgAB_rRmUXDfp0Vw",
+     "channel_is_verified": true,
+     "duration_sec": 330,
+     "view_count": 11457168,
+     "description": "Official audio for Stevie Nicks - \"Edge of Seventeen (2019 Remaster)\" from the album 'Stand Back' (2019). 'Stand Back: ..."
+    }
+   ]
+  },
+  {
+   "query": "Ghosts instrumental",
+   "results": [
+    {
+     "video_id": "RQkLIBWnVB0",
+     "title": "Michael Jackson  - Ghosts [Album Instrumental]",
+     "channel": "Energien",
+     "channel_id": "UC5mhY8o_f0jVQien391tB5Q",
+     "channel_is_verified": false,
+     "duration_sec": 314,
+     "view_count": 175440,
+     "description": "Made straight from the session! Even with the bass and tracks missing, this song is still banging! Please give a like, comment and ..."
+    },
+    {
+     "video_id": "oGlNXeXeND8",
+     "title": "🔴  Michael Jackson - Ghosts (Instrumental - Album version)",
+     "channel": "SILVERGOLD97",
+     "channel_id": "UCg1lVIfbB6wRSIIZ-GS6rwQ",
+     "channel_is_verified": false,
+     "duration_sec": 314,
+     "view_count": 29291,
+     "description": "Please don't re-pload my full videos, If you make a video and use one of my audios, please give me credits by attaching my ..."
+    },
+    {
+     "video_id": "c2ZWLK2R4x4",
+     "title": "Unchained Melody (Orchestral Version) | Ghost (Original Motion Picture Soundtrack)",
+     "channel": "SonySoundtracksVEVO",
+     "channel_id": "UCGkX_HCD_T5XOwxi_KR6YoQ",
+     "channel_is_verified": false,
+     "duration_sec": 242,
+     "view_count": 4050488,
+     "description": "Unchained Melody (Orchestral Version)” from Ghost (Original Motion Picture Soundtrack) Music by Maurice Jarre Listen to the ..."
+    },
+    {
+     "video_id": "b9aBhBjhKhw",
+     "title": "Jacob Tillberg - Ghosts (instrumental)",
+     "channel": "HC MASTER",
+     "channel_id": "UCITdyBvfZmQZ_kjm-53P0Ng",
+     "channel_is_verified": false,
+     "duration_sec": 216,
+     "view_count": 12247,
+     "description": "Music : Ghosts Artist : Jacob Tillberg Album : Ghosts."
+    },
+    {
+     "video_id": "DmBrnzDe3Wc",
+     "title": "Michael Jackson - Ghosts ( Instrumental )",
+     "channel": "Orion's 🔺Belt",
+     "channel_id": "UCFP39qkhaSsiJd3gdCcNjtg",
+     "channel_is_verified": false,
+     "duration_sec": 315,
+     "view_count": 1279,
+     "description": ""
+    },
+    {
+     "video_id": "ZOID4msxiG4",
+     "title": "Michael Jackson - Ghosts (Instrumental with Backup Vocals)",
+     "channel": "mjj59",
+     "channel_id": "UCg9OCi6IbvZnnXp-t0UHopA",
+     "channel_is_verified": false,
+     "duration_sec": 338,
+     "view_count": 281330,
+     "description": "New instrumental!!!!!!!!!! Title says it all! GIVE REQUESTS PLEASE!!!!!!!!!!!!!!!!!!!!!!!!!!! ORIGINAL INSTRUMENTAL WITH NO ..."
+    },
+    {
+     "video_id": "9guY-DgwLEw",
+     "title": "Michael Jackson - Ghosts (Instrumental) [Audio HQ]",
+     "channel": "KiceLee",
+     "channel_id": "UCb2AxW6uyw4Gr-H7fu3tByw",
+     "channel_is_verified": false,
+     "duration_sec": 314,
+     "view_count": 543,
+     "description": "Michael Jackson - Ghosts (Instrumental) [Audio HQ] © MJJ Productions Inc. No Copyright Infringements Intended. All rights ..."
+    },
+    {
+     "video_id": "uEclCdTw1Xs",
+     "title": "🔴 Michael Jackson - Ghosts (Album Version - Instrumental | REMASTERED)",
+     "channel": "SILVERGOLD97",
+     "channel_id": "UCg1lVIfbB6wRSIIZ-GS6rwQ",
+     "channel_is_verified": false,
+     "duration_sec": 319,
+     "view_count": 5454,
+     "description": "Please don't re-pload my full videos, If you make a video and use one of my audios, please give me credits by attaching my ..."
+    }
+   ]
+  },
+  {
+   "query": "Ghosts karaoke",
+   "results": [
+    {
+     "video_id": "yxDc-PLeMHM",
+     "title": "Ghosts (Karaoke) Michael Jackson",
+     "channel": "Invincible10",
+     "channel_id": "UCMkjoeMVXkgIFGTrb_46s-Q",
+     "channel_is_verified": false,
+     "duration_sec": 312,
+     "view_count": 65407,
+     "description": "Ghosts (Karaoke) Michael Jackson."
+    },
+    {
+     "video_id": "NzVzxiIawiU",
+     "title": "🎤 Michael Jackson - Ghosts (Karaoke Version) - King Of Karaoke",
+     "channel": "King Of Karaoke",
+     "channel_id": "UCW7ZQKgUfvnXAq1oaOxKh0Q",
+     "channel_is_verified": false,
+     "duration_sec": 346,
+     "view_count": 39055,
+     "description": "To cheer our channel to have 1.000 Subscribers ☞ http://bit.ly/Sub_KingOfKaraoke Please comment name of song you want: ..."
+    },
+    {
+     "video_id": "5HfPe96JOFM",
+     "title": "Justin Bieber - Ghost (Karaoke Version)",
+     "channel": "Sing King",
+     "channel_id": "UCwTRjvjVge51X-ILJ4i22ew",
+     "channel_is_verified": true,
+     "duration_sec": 174,
+     "view_count": 2682676,
+     "description": "Want to request your favourite songs, share your performances, and meet other singers? Join our Discord community: ..."
+    },
+    {
+     "video_id": "PAv5xhWR2NU",
+     "title": "Ella Henderson - Ghost (Karaoke Version)",
+     "channel": "Sing King",
+     "channel_id": "UCwTRjvjVge51X-ILJ4i22ew",
+     "channel_is_verified": true,
+     "duration_sec": 252,
+     "view_count": 1801495,
+     "description": "Want to request your favourite songs, share your performances, and meet other singers? Join our Discord community: ..."
+    },
+    {
+     "video_id": "wfZd6XuCjws",
+     "title": "Ghosts - Yungblud (Original Key Karaoke) - Piano Instrumental Cover with Lyrics",
+     "channel": "Sing with Piano Collections",
+     "channel_id": "UCjBbmUd4F0RjnSBRNaBwWug",
+     "channel_is_verified": false,
+     "duration_sec": 220,
+     "view_count": 9255,
+     "description": "For piano sheet purchase, check out our website singwithpiano-collections.com or contact me at @joshuasabarman (IG) or ..."
+    },
+    {
+     "video_id": "taFCsZi64yk",
+     "title": "GHOST - Cirice (KARAOKE)",
+     "channel": "Obscure Karaoke",
+     "channel_id": "UCqaRc8GvH_eJ1U53DoQMgzQ",
+     "channel_is_verified": false,
+     "duration_sec": 363,
+     "view_count": 38266,
+     "description": "GHOST - Cirice (KARAOKE)"
+    },
+    {
+     "video_id": "VIjz9YJfso0",
+     "title": "The Red Clay Strays | Ghosts | Karaoke",
+     "channel": "Reekies Karaoke",
+     "channel_id": "UCbgxTgmhAj7m9GhN3YrO1mQ",
+     "channel_is_verified": false,
+     "duration_sec": 262,
+     "view_count": 1769,
+     "description": "Karaoke track, with lyrics, made from the original artists audio, with backing vocals if possible. PLAYLIST ..."
+    },
+    {
+     "video_id": "dqIzep89HBw",
+     "title": "The Righteous Brothers - Unchained Melody (Karaoke Version)",
+     "channel": "Sing King",
+     "channel_id": "UCwTRjvjVge51X-ILJ4i22ew",
+     "channel_is_verified": true,
+     "duration_sec": 233,
+     "view_count": 13940725,
+     "description": "Want to request your favourite songs, share your performances, and meet other singers? Join our Discord community: ..."
+    }
+   ]
+  },
+  {
+   "query": "Ghosts backing track",
+   "results": [
+    {
+     "video_id": "P_KLzRsmdzM",
+     "title": "Ghost - Rats  Guitar Backing Track With Vocals",
+     "channel": "themindbenders",
+     "channel_id": "UCQ6GWAfqmSRJBGHC5YbLb-Q",
+     "channel_is_verified": false,
+     "duration_sec": 267,
+     "view_count": 19523,
+     "description": "My guitar cover of \"Rats \" by Ghost from the album \" Prequelle \" https://www.youtube.com/watch?v=Hjhsex-5cOQ Ghost \"Rats\" ..."
+    },
+    {
+     "video_id": "jKpRJvdCfNQ",
+     "title": "Ghost - Backing Track - Phish",
+     "channel": "Jeff Williams Guitar",
+     "channel_id": "UCarummpOi_dQHXVLbuOkvcA",
+     "channel_is_verified": false,
+     "duration_sec": 741,
+     "view_count": 24639,
+     "description": "Play along with the best quality, full-version backing track for Ghost by Phish! Jam out on your guitar and use the chord charts/tabs ..."
+    },
+    {
+     "video_id": "uFuHwiCVvkA",
+     "title": "Big Wreck - Ghosts - backing track for guitar solo (Ian Thornley)",
+     "channel": "Jacob Gorban",
+     "channel_id": "UCVq_IkmulMFJ5KzKrzkvVGg",
+     "channel_is_verified": true,
+     "duration_sec": 82,
+     "view_count": 2784,
+     "description": "I couldn't find a good backing track and I wanted to record the solo cover ( this solo by Ian Thornley is one of my favourite guitar ..."
+    },
+    {
+     "video_id": "yJO-LzVrW98",
+     "title": "Ghost - Rats (Backing Track) No Guitar",
+     "channel": "WDR-24Volt-Mod + Backing Track's & Cover's",
+     "channel_id": "UCRcODPT7YQccnRR-QypN8aA",
+     "channel_is_verified": false,
+     "duration_sec": 265,
+     "view_count": 5134,
+     "description": "Ghost - Rats (Backing Track) No Guitar I put these tracks up for the purpose of learning and having fun! Plus, I've always had ..."
+    },
+    {
+     "video_id": "3sPPG1MN6yY",
+     "title": "Ghost - Square Hammer Guitar Backing Track With Vocals",
+     "channel": "Spirit Crusher Backing Tracks",
+     "channel_id": "UCmpL_H4Jqfn8MtScMVnylpA",
+     "channel_is_verified": false,
+     "duration_sec": 241,
+     "view_count": 89877,
+     "description": "All backing tracks are made with DEMUCS. I do not own any rights, all rights are from the artist(s) that originaly composed this ..."
+    },
+    {
+     "video_id": "VU2ELX-me0c",
+     "title": "Ghost - Cenotaph (Backing Track) No Guitar",
+     "channel": "WDR-24Volt-Mod + Backing Track's & Cover's",
+     "channel_id": "UCRcODPT7YQccnRR-QypN8aA",
+     "channel_is_verified": false,
+     "duration_sec": 265,
+     "view_count": 988,
+     "description": "Ghost - Cenotaph (Backing Track) No Guitar I put these tracks up for the purpose of learning and having fun! Plus, I've always had ..."
+    },
+    {
+     "video_id": "NKqa4ysyX8I",
+     "title": "Ghost Backing Track Slash (WITH VOCALS)",
+     "channel": "Alex H",
+     "channel_id": "UCQYAx_bBkXqam5NpM28ZuvQ",
+     "channel_is_verified": false,
+     "duration_sec": 220,
+     "view_count": 97839,
+     "description": "http://www.youtube.com/user/spade827 Ghost backing track with lyrics."
+    },
+    {
+     "video_id": "yTteUH4T3xk",
+     "title": "Ghost - Lachryma - Guitar Backing Track w/ vocals, bass, drums, keys",
+     "channel": "Catalyst Productions",
+     "channel_id": "UCAD4NGyee6mca4BkkehHI-w",
+     "channel_is_verified": false,
+     "duration_sec": 310,
+     "view_count": 18652,
+     "description": "Guitar backing track for Ghost's \"Lachryma\". Key: D Tempo: 111 bpm Please like, subscribe, and/or comment to help me continue ..."
+    }
+   ]
+  },
+  {
+   "query": "Ghosts minus one",
+   "results": [
+    {
+     "video_id": "5HfPe96JOFM",
+     "title": "Justin Bieber - Ghost (Karaoke Version)",
+     "channel": "Sing King",
+     "channel_id": "UCwTRjvjVge51X-ILJ4i22ew",
+     "channel_is_verified": true,
+     "duration_sec": 174,
+     "view_count": 2682676,
+     "description": "Want to request your favourite songs, share your performances, and meet other singers? Join our Discord community: ..."
+    },
+    {
+     "video_id": "4dSrB_K56OU",
+     "title": "Karaoke♬ Ghost - Justin Bieber 【No Guide Melody】 Instrumental",
+     "channel": "EdKara",
+     "channel_id": "UCRrNOLvQ1LztDKbXtxvDAEQ",
+     "channel_is_verified": true,
+     "duration_sec": 163,
+     "view_count": 650897,
+     "description": "EdKara aims to be the most enjoyable Karaoke channel on youtube. Music: Covered by EdKara Photo: Taken by EdKara Original: ..."
+    },
+    {
+     "video_id": "pISwIvRmQvM",
+     "title": "Ghost - Justin Bieber (Acoustic karaoke)",
+     "channel": "Acoustic Lounge",
+     "channel_id": "UCBW8X07cld5Np-B2zk4WppQ",
+     "channel_is_verified": true,
+     "duration_sec": 172,
+     "view_count": 115582,
+     "description": "Don't miss the update of our new Acoustic karaoke videos by subscribing here: ..."
+    },
+    {
+     "video_id": "jmbQmQ17X3E",
+     "title": "Godzilla Minus One Exclusive Movie Clip - Boat Attack (2023)",
+     "channel": "Rotten Tomatoes Coming Soon",
+     "channel_id": "UCkR0GY0ue02aMyM-oxwgg9g",
+     "channel_is_verified": true,
+     "duration_sec": 40,
+     "view_count": 8264160,
+     "description": "Check out the new clip for Godzilla Minus One starring Ryunosuke Kamiki! ▻ Buy Tickets to Godzilla Minus One: ..."
+    },
+    {
+     "video_id": "qQ_hpi4ObC0",
+     "title": "Justin Bieber - Ghost (Official Instrumental)",
+     "channel": "Josue Rodriguez",
+     "channel_id": "UC29AylnxDo3yetnKA14GqqQ",
+     "channel_is_verified": false,
+     "duration_sec": 154,
+     "view_count": 197779,
+     "description": "DOWNLOAD LINK: (SOON) I've seen a lot of videos uploaded as \"Official Instrumental\", but they are actually DIY Instrumentals, ..."
+    },
+    {
+     "video_id": "ToeaHKxqKWA",
+     "title": "Five Little Ghosts | Halloween Song for Kids | Super Simple Songs",
+     "channel": "Super Simple Songs - Kids Songs",
+     "channel_id": "UCLsooMJoIpl_7ux2jvdPB-Q",
+     "channel_is_verified": true,
+     "duration_sec": 131,
+     "view_count": 86954745,
+     "description": "Get the Super Simple App! ▻ http://bit.ly/TheSuperSimpleApp Enjoy this spooky twist on “Five Little Ducks”. This Halloween song ..."
+    },
+    {
+     "video_id": "BfpUf3XqoCE",
+     "title": "BoyWithUke Ghost Karaoke Version @boywithukeofficial #Ghost #boywithuke",
+     "channel": "Boywithuke Karaoke",
+     "channel_id": "UCPW7khIr_V4VRJwq5kiZw6g",
+     "channel_is_verified": false,
+     "duration_sec": 236,
+     "view_count": 24170,
+     "description": "I hope you like it."
+    },
+    {
+     "video_id": "KT6vaQEl1l8",
+     "title": "Ghost - Gatton & Rich (KARAOKE PIANO - ORIGINAL KEY)",
+     "channel": "Karaoke Piano",
+     "channel_id": "UCathSGF4dpmAsDtPlKMvMbA",
+     "channel_is_verified": true,
+     "duration_sec": 166,
+     "view_count": 12919,
+     "description": "Lirik : Ghost Well when nobody knows how you feel Do you think those emotions are real? Or do they go away if they are not ..."
+    }
+   ]
+  },
+  {
+   "query": "Ghosts off vocal",
+   "results": [
+    {
+     "video_id": "DmBrnzDe3Wc",
+     "title": "Michael Jackson - Ghosts ( Instrumental )",
+     "channel": "Orion's 🔺Belt",
+     "channel_id": "UCFP39qkhaSsiJd3gdCcNjtg",
+     "channel_is_verified": false,
+     "duration_sec": 315,
+     "view_count": 1279,
+     "description": ""
+    },
+    {
+     "video_id": "jfPcW2CAAHM",
+     "title": "Sugababes - Ghost (Live on The Graham Norton Show)",
+     "channel": "Sugababes",
+     "channel_id": "UCVKPQq3huqEdMZNcFexwSgQ",
+     "channel_is_verified": true,
+     "duration_sec": 237,
+     "view_count": 714257,
+     "description": "Follow Sugababes: YouTube: @sugababesmusic Instagram: @sugababes TikTok: @sugababes Facebook: @officialsugababes ..."
+    },
+    {
+     "video_id": "ZHjQLWbglyI",
+     "title": "GHOST - He Is [BearPhonic Instrumental]",
+     "channel": "BearPhonic Studios",
+     "channel_id": "UC_zMXmB6z9gtpNZSbhB6urw",
+     "channel_is_verified": false,
+     "duration_sec": 250,
+     "view_count": 88389,
+     "description": "Here's the instrumental version of our He Is Cover! Click here to check out the full version: ..."
+    },
+    {
+     "video_id": "4K8TsoMwiho",
+     "title": "Super Simple Songs - Five Little Ghosts (Instrumental)",
+     "channel": "Jakob Svensson",
+     "channel_id": "UCRk8SVUi1CSAZgBC8d3pUzg",
+     "channel_is_verified": false,
+     "duration_sec": 127,
+     "view_count": 31641,
+     "description": "Lyrics: Five little ghosts went out one night. Haunting, spooking, what a fright. Mother ghost said boooooooo…boo! But back to the ..."
+    },
+    {
+     "video_id": "Xh9Cp4rd7mI",
+     "title": "Michael Jackson - Ghosts (Official Video - Shortened Version)",
+     "channel": "Michael Jackson",
+     "channel_id": "UC5OrDvL9DscpcAstz7JnQGA",
+     "channel_is_verified": true,
+     "duration_sec": 239,
+     "view_count": 142020448,
+     "description": "Ghost\" by Michael Jackson Listen to Michael Jackson: https://MichaelJackson.lnk.to/_listenYD Subscribe to the official Michael ..."
+    },
+    {
+     "video_id": "f-Z7pKopP9s",
+     "title": "Jamie-Lee - Ghost (LIVE) | Germany 🇩🇪 | Grand Final | Eurovision 2016",
+     "channel": "Eurovision Song Contest",
+     "channel_id": "UCRpjHHu8ivVWs73uxHlWwFA",
+     "channel_is_verified": true,
+     "duration_sec": 188,
+     "view_count": 5044942,
+     "description": "Add or Download the song to your own playlist: https://ESC2016.lnk.to/Eurovision2016QV Download the karaoke version here: ..."
+    },
+    {
+     "video_id": "lkVnsmDhpQ4",
+     "title": "Robbie Williams - Ghosts (Versión Karaoke)",
+     "channel": "Echoe Entertainment",
+     "channel_id": "UCnRQfOQDKpdJaBsLX9eATVA",
+     "channel_is_verified": false,
+     "duration_sec": 223,
+     "view_count": 290,
+     "description": "Versión Karaoke Este y 95000 canciones mas contratando la mejor máquina de karaoke para tus fiestas en el siguiente link: ..."
+    },
+    {
+     "video_id": "5y0prFnG1e8",
+     "title": "Sugababes - Ghost",
+     "channel": "Sugababes",
+     "channel_id": "UCVKPQq3huqEdMZNcFexwSgQ",
+     "channel_is_verified": true,
+     "duration_sec": 223,
+     "view_count": 1628266,
+     "description": "Sugababes - Ghost (Official Music Video) Pre-order the upcoming album Sugababes: https://sugababes.orcd.co/album."
+    }
+   ]
+  }
+ ]
+}

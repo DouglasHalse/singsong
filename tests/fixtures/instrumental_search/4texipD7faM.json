@@ -1,0 +1,899 @@
+{
+ "version": 1,
+ "recorded_at": "2026-12-26",
+ "kind": "testset",
+ "results_per_query": 8,
+ "song": {
+  "video_id": "4texipD7faM",
+  "artist": "James Blake",
+  "title": "Retrograde",
+  "duration_sec": 224
+ },
+ "expect": {
+  "testset_instrumental_available": true,
+  "review_instrumental_available": true,
+  "verified_candidate": "7Pa4o5EgwAY",
+  "genuine": [
+   "-p99gEcHJaA",
+   "7Pa4o5EgwAY",
+   "Bm-W-9Q0AtA",
+   "JuvFZz1aOdU"
+  ],
+  "vocal_upload": [
+   "fQhUbOxtQ24"
+  ],
+  "wrong": [
+   "FTyknRYMZnQ",
+   "XgdVBZeEGQ8",
+   "fYG2rNmSFi0"
+  ],
+  "never_shortlist": [
+   "fYG2rNmSFi0"
+  ],
+  "leaked": [
+   "XgdVBZeEGQ8",
+   "fQhUbOxtQ24"
+  ],
+  "ranked": [
+   "Bm-W-9Q0AtA",
+   "JuvFZz1aOdU",
+   "7Pa4o5EgwAY",
+   "-p99gEcHJaA",
+   "XgdVBZeEGQ8",
+   "fQhUbOxtQ24"
+  ],
+  "notes": ""
+ },
+ "queries": [
+  {
+   "query": "James Blake Retrograde instrumental",
+   "results": [
+    {
+     "video_id": "Bm-W-9Q0AtA",
+     "title": "James Blake - Retrograde (Instrumental)",
+     "channel": "Scalie Karaoke",
+     "channel_id": "UCItl4Ft1Z4k4ZXjWhwjtjvg",
+     "channel_is_verified": false,
+     "duration_sec": 225,
+     "view_count": 23226,
+     "description": ""
+    },
+    {
+     "video_id": "JuvFZz1aOdU",
+     "title": "James Blake - Retrograde | Karaoke Version",
+     "channel": "Top KARAOKE ",
+     "channel_id": "UCKUJ80jvBX614jfUfzrxIiw",
+     "channel_is_verified": false,
+     "duration_sec": 224,
+     "view_count": 6997,
+     "description": "Karaoke Instrumental Lyrics Video This content is made on non-commercial basis."
+    },
+    {
+     "video_id": "7Pa4o5EgwAY",
+     "title": "james blake RETROGRADE instrumental",
+     "channel": "Ayo InnSTRUMENTALS",
+     "channel_id": "UCma1prkygout2eZmZDO3Puw",
+     "channel_is_verified": false,
+     "duration_sec": 224,
+     "view_count": 1081,
+     "description": "jamesblake #retrograde #overgrown #instrumental #soul #electronic #alternative #indie #danceelectronic #polydor ..."
+    },
+    {
+     "video_id": "fYG2rNmSFi0",
+     "title": "James Blake - Retrograde (Piano Karaoke Version)",
+     "channel": "Piano Karaoke",
+     "channel_id": "UCxFoINrmEZxOgWMofuWsQcg",
+     "channel_is_verified": true,
+     "duration_sec": 198,
+     "view_count": 7745,
+     "description": "Piano Karaoke Instrumental for Retrograde by James Blake Retrograde is a hauntingly atmospheric track by English ..."
+    },
+    {
+     "video_id": "yAEkGbGiv7I",
+     "title": "James Blake - Retrograde (Live On Letterman)",
+     "channel": "James Blake",
+     "channel_id": "UCIZ4NEJamsWybup2TJUdoPA",
+     "channel_is_verified": true,
+     "duration_sec": 299,
+     "view_count": 1887501,
+     "description": "James Blake - Retrograde (Live On Letterman) Assume Form The new album by James Blake. Out now. Listen at ..."
+    },
+    {
+     "video_id": "rPy5GXul1AI",
+     "title": "James Blake - Retrograde (Live on KEXP)",
+     "channel": "KEXP",
+     "channel_id": "UC3I2GFN_F8WudD_2jUZbojA",
+     "channel_is_verified": true,
+     "duration_sec": 324,
+     "view_count": 3539608,
+     "description": "http://KEXP.ORG presents James Blake performing \"Retrograde\" live in the KEXP studio. Recorded April 23, 2013. Host: Cheryl ..."
+    },
+    {
+     "video_id": "6p6PcFFUm5I",
+     "title": "James Blake - Retrograde",
+     "channel": "James Blake",
+     "channel_id": "UCIZ4NEJamsWybup2TJUdoPA",
+     "channel_is_verified": true,
+     "duration_sec": 242,
+     "view_count": 23378739,
+     "description": "Music video by James Blake performing Retrograde. © 2013 Polydor Ltd. (UK)"
+    },
+    {
+     "video_id": "XClvMMxBg1k",
+     "title": "James Blake - Retrograde",
+     "channel": "A. CERO",
+     "channel_id": "UCMHDiauiNJkhmr-aRPCvPqA",
+     "channel_is_verified": false,
+     "duration_sec": 223,
+     "view_count": 10833783,
+     "description": "https://jamesblakemusic.com https://twitter.com/jamesblake‎ https://myspace.com/jamesblakeproduction ..."
+    }
+   ]
+  },
+  {
+   "query": "\"James Blake\" \"Retrograde\" instrumental",
+   "results": [
+    {
+     "video_id": "Bm-W-9Q0AtA",
+     "title": "James Blake - Retrograde (Instrumental)",
+     "channel": "Scalie Karaoke",
+     "channel_id": "UCItl4Ft1Z4k4ZXjWhwjtjvg",
+     "channel_is_verified": false,
+     "duration_sec": 225,
+     "view_count": 23226,
+     "description": ""
+    },
+    {
+     "video_id": "JuvFZz1aOdU",
+     "title": "James Blake - Retrograde | Karaoke Version",
+     "channel": "Top KARAOKE ",
+     "channel_id": "UCKUJ80jvBX614jfUfzrxIiw",
+     "channel_is_verified": false,
+     "duration_sec": 224,
+     "view_count": 7001,
+     "description": "Karaoke Instrumental Lyrics Video This content is made on non-commercial basis."
+    },
+    {
+     "video_id": "7Pa4o5EgwAY",
+     "title": "james blake RETROGRADE instrumental",
+     "channel": "Ayo InnSTRUMENTALS",
+     "channel_id": "UCma1prkygout2eZmZDO3Puw",
+     "channel_is_verified": false,
+     "duration_sec": 224,
+     "view_count": 1081,
+     "description": "jamesblake #retrograde #overgrown #instrumental #soul #electronic #alternative #indie #danceelectronic #polydor ..."
+    },
+    {
+     "video_id": "fYG2rNmSFi0",
+     "title": "James Blake - Retrograde (Piano Karaoke Version)",
+     "channel": "Piano Karaoke",
+     "channel_id": "UCxFoINrmEZxOgWMofuWsQcg",
+     "channel_is_verified": true,
+     "duration_sec": 198,
+     "view_count": 7745,
+     "description": "Piano Karaoke Instrumental for Retrograde by James Blake Retrograde is a hauntingly atmospheric track by English ..."
+    },
+    {
+     "video_id": "6p6PcFFUm5I",
+     "title": "James Blake - Retrograde",
+     "channel": "James Blake",
+     "channel_id": "UCIZ4NEJamsWybup2TJUdoPA",
+     "channel_is_verified": true,
+     "duration_sec": 242,
+     "view_count": 23378739,
+     "description": "Music video by James Blake performing Retrograde. © 2013 Polydor Ltd. (UK)"
+    },
+    {
+     "video_id": "yAEkGbGiv7I",
+     "title": "James Blake - Retrograde (Live On Letterman)",
+     "channel": "James Blake",
+     "channel_id": "UCIZ4NEJamsWybup2TJUdoPA",
+     "channel_is_verified": true,
+     "duration_sec": 299,
+     "view_count": 1887501,
+     "description": "James Blake - Retrograde (Live On Letterman) Assume Form The new album by James Blake. Out now. Listen at ..."
+    },
+    {
+     "video_id": "rPy5GXul1AI",
+     "title": "James Blake - Retrograde (Live on KEXP)",
+     "channel": "KEXP",
+     "channel_id": "UC3I2GFN_F8WudD_2jUZbojA",
+     "channel_is_verified": true,
+     "duration_sec": 324,
+     "view_count": 3539608,
+     "description": "http://KEXP.ORG presents James Blake performing \"Retrograde\" live in the KEXP studio. Recorded April 23, 2013. Host: Cheryl ..."
+    },
+    {
+     "video_id": "XClvMMxBg1k",
+     "title": "James Blake - Retrograde",
+     "channel": "A. CERO",
+     "channel_id": "UCMHDiauiNJkhmr-aRPCvPqA",
+     "channel_is_verified": false,
+     "duration_sec": 223,
+     "view_count": 10833783,
+     "description": "https://jamesblakemusic.com https://twitter.com/jamesblake‎ https://myspace.com/jamesblakeproduction ..."
+    }
+   ]
+  },
+  {
+   "query": "James Blake Retrograde karaoke",
+   "results": [
+    {
+     "video_id": "JuvFZz1aOdU",
+     "title": "James Blake - Retrograde | Karaoke Version",
+     "channel": "Top KARAOKE ",
+     "channel_id": "UCKUJ80jvBX614jfUfzrxIiw",
+     "channel_is_verified": false,
+     "duration_sec": 224,
+     "view_count": 7001,
+     "description": "Karaoke Instrumental Lyrics Video This content is made on non-commercial basis."
+    },
+    {
+     "video_id": "-p99gEcHJaA",
+     "title": "Retrograde - James Blake | Karaoke Version | KaraFun",
+     "channel": "KaraFun Karaoke",
+     "channel_id": "UCbqcG1rdt9LMwOJN4PyGTKg",
+     "channel_is_verified": true,
+     "duration_sec": 233,
+     "view_count": 133300,
+     "description": "You wish to organize the best karaoke party? https://app.karafun.com/cKyd/youtube Try KaraFun App, available on all ..."
+    },
+    {
+     "video_id": "fYG2rNmSFi0",
+     "title": "James Blake - Retrograde (Piano Karaoke Version)",
+     "channel": "Piano Karaoke",
+     "channel_id": "UCxFoINrmEZxOgWMofuWsQcg",
+     "channel_is_verified": true,
+     "duration_sec": 198,
+     "view_count": 7745,
+     "description": "Piano Karaoke Instrumental for Retrograde by James Blake Retrograde is a hauntingly atmospheric track by English ..."
+    },
+    {
+     "video_id": "Bm-W-9Q0AtA",
+     "title": "James Blake - Retrograde (Instrumental)",
+     "channel": "Scalie Karaoke",
+     "channel_id": "UCItl4Ft1Z4k4ZXjWhwjtjvg",
+     "channel_is_verified": false,
+     "duration_sec": 225,
+     "view_count": 23226,
+     "description": ""
+    },
+    {
+     "video_id": "6S_oeVnejrA",
+     "title": "James Blake - The Wilhelm Scream • Karaoke",
+     "channel": "WIZZYOKE",
+     "channel_id": "UCasOvMuR3iqOiv9TI5LBUWw",
+     "channel_is_verified": false,
+     "duration_sec": 278,
+     "view_count": 949,
+     "description": ""
+    },
+    {
+     "video_id": "XClvMMxBg1k",
+     "title": "James Blake - Retrograde",
+     "channel": "A. CERO",
+     "channel_id": "UCMHDiauiNJkhmr-aRPCvPqA",
+     "channel_is_verified": false,
+     "duration_sec": 223,
+     "view_count": 10833783,
+     "description": "https://jamesblakemusic.com https://twitter.com/jamesblake‎ https://myspace.com/jamesblakeproduction ..."
+    },
+    {
+     "video_id": "4texipD7faM",
+     "title": "Retrograde",
+     "channel": "James Blake",
+     "channel_id": "UCIZ4NEJamsWybup2TJUdoPA",
+     "channel_is_verified": true,
+     "duration_sec": 224,
+     "view_count": 6639179,
+     "description": "Provided to YouTube by Universal Music Group Retrograde · James Blake Overgrown ℗ 2013 Polydor Ltd. (UK) Released on: ..."
+    },
+    {
+     "video_id": "rPy5GXul1AI",
+     "title": "James Blake - Retrograde (Live on KEXP)",
+     "channel": "KEXP",
+     "channel_id": "UC3I2GFN_F8WudD_2jUZbojA",
+     "channel_is_verified": true,
+     "duration_sec": 324,
+     "view_count": 3539608,
+     "description": "http://KEXP.ORG presents James Blake performing \"Retrograde\" live in the KEXP studio. Recorded April 23, 2013. Host: Cheryl ..."
+    }
+   ]
+  },
+  {
+   "query": "James Blake Retrograde instrumental version",
+   "results": [
+    {
+     "video_id": "Bm-W-9Q0AtA",
+     "title": "James Blake - Retrograde (Instrumental)",
+     "channel": "Scalie Karaoke",
+     "channel_id": "UCItl4Ft1Z4k4ZXjWhwjtjvg",
+     "channel_is_verified": false,
+     "duration_sec": 225,
+     "view_count": 23226,
+     "description": ""
+    },
+    {
+     "video_id": "JuvFZz1aOdU",
+     "title": "James Blake - Retrograde | Karaoke Version",
+     "channel": "Top KARAOKE ",
+     "channel_id": "UCKUJ80jvBX614jfUfzrxIiw",
+     "channel_is_verified": false,
+     "duration_sec": 224,
+     "view_count": 7001,
+     "description": "Karaoke Instrumental Lyrics Video This content is made on non-commercial basis."
+    },
+    {
+     "video_id": "7Pa4o5EgwAY",
+     "title": "james blake RETROGRADE instrumental",
+     "channel": "Ayo InnSTRUMENTALS",
+     "channel_id": "UCma1prkygout2eZmZDO3Puw",
+     "channel_is_verified": false,
+     "duration_sec": 224,
+     "view_count": 1081,
+     "description": "jamesblake #retrograde #overgrown #instrumental #soul #electronic #alternative #indie #danceelectronic #polydor ..."
+    },
+    {
+     "video_id": "fYG2rNmSFi0",
+     "title": "James Blake - Retrograde (Piano Karaoke Version)",
+     "channel": "Piano Karaoke",
+     "channel_id": "UCxFoINrmEZxOgWMofuWsQcg",
+     "channel_is_verified": true,
+     "duration_sec": 198,
+     "view_count": 7745,
+     "description": "Piano Karaoke Instrumental for Retrograde by James Blake Retrograde is a hauntingly atmospheric track by English ..."
+    },
+    {
+     "video_id": "yAEkGbGiv7I",
+     "title": "James Blake - Retrograde (Live On Letterman)",
+     "channel": "James Blake",
+     "channel_id": "UCIZ4NEJamsWybup2TJUdoPA",
+     "channel_is_verified": true,
+     "duration_sec": 299,
+     "view_count": 1887501,
+     "description": "James Blake - Retrograde (Live On Letterman) Assume Form The new album by James Blake. Out now. Listen at ..."
+    },
+    {
+     "video_id": "6p6PcFFUm5I",
+     "title": "James Blake - Retrograde",
+     "channel": "James Blake",
+     "channel_id": "UCIZ4NEJamsWybup2TJUdoPA",
+     "channel_is_verified": true,
+     "duration_sec": 242,
+     "view_count": 23378739,
+     "description": "Music video by James Blake performing Retrograde. © 2013 Polydor Ltd. (UK)"
+    },
+    {
+     "video_id": "rPy5GXul1AI",
+     "title": "James Blake - Retrograde (Live on KEXP)",
+     "channel": "KEXP",
+     "channel_id": "UC3I2GFN_F8WudD_2jUZbojA",
+     "channel_is_verified": true,
+     "duration_sec": 324,
+     "view_count": 3539608,
+     "description": "http://KEXP.ORG presents James Blake performing \"Retrograde\" live in the KEXP studio. Recorded April 23, 2013. Host: Cheryl ..."
+    },
+    {
+     "video_id": "-p99gEcHJaA",
+     "title": "Retrograde - James Blake | Karaoke Version | KaraFun",
+     "channel": "KaraFun Karaoke",
+     "channel_id": "UCbqcG1rdt9LMwOJN4PyGTKg",
+     "channel_is_verified": true,
+     "duration_sec": 233,
+     "view_count": 133300,
+     "description": "You wish to organize the best karaoke party? https://app.karafun.com/cKyd/youtube Try KaraFun App, available on all ..."
+    }
+   ]
+  },
+  {
+   "query": "James Blake Retrograde minus one",
+   "results": [
+    {
+     "video_id": "MR-STh8jECU",
+     "title": "James Blake - Vincent (Official Video)",
+     "channel": "James Blake",
+     "channel_id": "UCIZ4NEJamsWybup2TJUdoPA",
+     "channel_is_verified": true,
+     "duration_sec": 346,
+     "view_count": 3274611,
+     "description": "James Blake - Vincent (Official Video) Cover of Don McLean's 'Vincent'. Filmed and recorded live at Conway Studios, Los ..."
+    },
+    {
+     "video_id": "pSdH4HNwkNI",
+     "title": "Kyden Samuels [James Blake - Retrograde]",
+     "channel": "Jin Kim",
+     "channel_id": "UCVawhfc2NDgH5lLefnHomZA",
+     "channel_is_verified": false,
+     "duration_sec": 121,
+     "view_count": 739,
+     "description": "Panavision 35mm Panaflex Platinum Kodak 500T 5219 Director of Photography: Jin Kim Camera Operator: Matthew Krieg 1st AC: ..."
+    },
+    {
+     "video_id": "JXbTTSonQgI",
+     "title": "TogetherEnsemble Harlem Shake",
+     "channel": "Geoff Parent",
+     "channel_id": "UCVckvuN_8FoCIZinzQJ0jTA",
+     "channel_is_verified": false,
+     "duration_sec": 31,
+     "view_count": 2646,
+     "description": "Cause why not Pourquoi pas Geoff Parent Pat Marquis Marilyn Tourangeau Maddy Orr electionsuo.ca togetherensemble.ca."
+    },
+    {
+     "video_id": "PnYdnvwEdDU",
+     "title": "Retrograde the Movie",
+     "channel": "retrogradeproduction",
+     "channel_id": "UCAIBAKP_gGjzWW8v7sL7JWA",
+     "channel_is_verified": false,
+     "duration_sec": 308,
+     "view_count": 650,
+     "description": "Retrograde the Movie filmed backwards played in reverse."
+    },
+    {
+     "video_id": "qGepJuH6-s4",
+     "title": "Subtract S   LIVE @ V Record store. Semaphore music festival",
+     "channel": "BeepBeepBateepe",
+     "channel_id": "UC79F2Zn4JabKWiqJTDAU3VA",
+     "channel_is_verified": false,
+     "duration_sec": 262,
+     "view_count": 442,
+     "description": "Subtract S, perform live at V record store in Semaphore, part of Semaphore music festival 6/10/2013, also playing were Wild ..."
+    },
+    {
+     "video_id": "DLxzINEULg4",
+     "title": "i got all day",
+     "channel": "give heart beats",
+     "channel_id": "UCrnFJhd7t_SU0hAW2SN1xRQ",
+     "channel_is_verified": true,
+     "duration_sec": 85,
+     "view_count": 979,
+     "description": "Provided to YouTube by DistroKid i got all day · Give Heart Beats cool & good ℗ Give Heart Records Released on: 2022-01-14 ..."
+    },
+    {
+     "video_id": "I2nDhwNFk_s",
+     "title": "PROM",
+     "channel": "Riki Davis",
+     "channel_id": "UCZDtIXp6dYc0oCd-TmL985A",
+     "channel_is_verified": false,
+     "duration_sec": 130,
+     "view_count": 24,
+     "description": "Prom 2013 Music: April Showers by Proleter Follow me on twitter: @rikisuzanne and tumblr: tenthousandroads.tumblr.com."
+    },
+    {
+     "video_id": "M5o1nP78gtg",
+     "title": "Pretty Pink Ribbon",
+     "channel": "David Shorten",
+     "channel_id": "UCBiHuMm3RUpqnZlwkm921yw",
+     "channel_is_verified": false,
+     "duration_sec": 74,
+     "view_count": 420,
+     "description": "Playing the Kalimba accompaniment for my recent cover of 'Pretty Pink Ribbon' by Cake, which can be heard here: ..."
+    }
+   ]
+  },
+  {
+   "query": "Retrograde instrumental",
+   "results": [
+    {
+     "video_id": "Bm-W-9Q0AtA",
+     "title": "James Blake - Retrograde (Instrumental)",
+     "channel": "Scalie Karaoke",
+     "channel_id": "UCItl4Ft1Z4k4ZXjWhwjtjvg",
+     "channel_is_verified": false,
+     "duration_sec": 225,
+     "view_count": 23226,
+     "description": ""
+    },
+    {
+     "video_id": "JuvFZz1aOdU",
+     "title": "James Blake - Retrograde | Karaoke Version",
+     "channel": "Top KARAOKE ",
+     "channel_id": "UCKUJ80jvBX614jfUfzrxIiw",
+     "channel_is_verified": false,
+     "duration_sec": 224,
+     "view_count": 7001,
+     "description": "Karaoke Instrumental Lyrics Video This content is made on non-commercial basis."
+    },
+    {
+     "video_id": "XKxByM15KTc",
+     "title": "Murs In Retrograde (Instrumental)",
+     "channel": "MursTv",
+     "channel_id": "UC0jzVL5hkirDJCol3sKSgPA",
+     "channel_is_verified": true,
+     "duration_sec": 122,
+     "view_count": 543,
+     "description": "Provided to YouTube by DistroKid Murs In Retrograde (Instrumental) · Murs · DJ.Fresh Love & Rockets, Vol. 2 (Deluxe Edition) ..."
+    },
+    {
+     "video_id": "nL_DmwLuK24",
+     "title": "Dreas - Retrograde Changes (Instrumental)",
+     "channel": "INSTRUDEMENTAL",
+     "channel_id": "UCo-2mcRYuKr0eqIcSOhj-Nw",
+     "channel_is_verified": false,
+     "duration_sec": 270,
+     "view_count": 242,
+     "description": "DREAS - RETROGRADE CHANGES VA THE NOW FACTOR ISH 2005."
+    },
+    {
+     "video_id": "wPgfyeUeZDY",
+     "title": "Retrograde (Instrumental Version)",
+     "channel": "ImWesHarris",
+     "channel_id": "UCwx5SBE9iWNRB1zk41kSd6w",
+     "channel_is_verified": true,
+     "duration_sec": 174,
+     "view_count": 354,
+     "description": "Provided to YouTube by Artlist Retrograde (Instrumental Version) · Wes Harris INFRARED ℗ 2026 Artlist Original - Use This Song ..."
+    },
+    {
+     "video_id": "7Pa4o5EgwAY",
+     "title": "james blake RETROGRADE instrumental",
+     "channel": "Ayo InnSTRUMENTALS",
+     "channel_id": "UCma1prkygout2eZmZDO3Puw",
+     "channel_is_verified": false,
+     "duration_sec": 224,
+     "view_count": 1081,
+     "description": "jamesblake #retrograde #overgrown #instrumental #soul #electronic #alternative #indie #danceelectronic #polydor ..."
+    },
+    {
+     "video_id": "PCb9LZKUiok",
+     "title": "Retrograde-Jason Richardson instrumental",
+     "channel": "S.",
+     "channel_id": "UCp5M0e1IZn9qXeQB6RIbF8Q",
+     "channel_is_verified": false,
+     "duration_sec": 266,
+     "view_count": 416,
+     "description": ""
+    },
+    {
+     "video_id": "N9eXAxn2vHI",
+     "title": "Retrograde (Instrumental)",
+     "channel": "The Fretless",
+     "channel_id": "UCj3Em1jJuRIdTM7iij5sJZQ",
+     "channel_is_verified": true,
+     "duration_sec": 234,
+     "view_count": 137,
+     "description": "Provided to YouTube by BWSCD Inc Retrograde (Instrumental) · The Fretless Open House ℗ 2021 The Fretless Music Inc. under ..."
+    }
+   ]
+  },
+  {
+   "query": "Retrograde karaoke",
+   "results": [
+    {
+     "video_id": "-p99gEcHJaA",
+     "title": "Retrograde - James Blake | Karaoke Version | KaraFun",
+     "channel": "KaraFun Karaoke",
+     "channel_id": "UCbqcG1rdt9LMwOJN4PyGTKg",
+     "channel_is_verified": true,
+     "duration_sec": 233,
+     "view_count": 133300,
+     "description": "You wish to organize the best karaoke party? https://app.karafun.com/cKyd/youtube Try KaraFun App, available on all ..."
+    },
+    {
+     "video_id": "JuvFZz1aOdU",
+     "title": "James Blake - Retrograde | Karaoke Version",
+     "channel": "Top KARAOKE ",
+     "channel_id": "UCKUJ80jvBX614jfUfzrxIiw",
+     "channel_is_verified": false,
+     "duration_sec": 224,
+     "view_count": 7001,
+     "description": "Karaoke Instrumental Lyrics Video This content is made on non-commercial basis."
+    },
+    {
+     "video_id": "fYG2rNmSFi0",
+     "title": "James Blake - Retrograde (Piano Karaoke Version)",
+     "channel": "Piano Karaoke",
+     "channel_id": "UCxFoINrmEZxOgWMofuWsQcg",
+     "channel_is_verified": true,
+     "duration_sec": 198,
+     "view_count": 7745,
+     "description": "Piano Karaoke Instrumental for Retrograde by James Blake Retrograde is a hauntingly atmospheric track by English ..."
+    },
+    {
+     "video_id": "UsfdysPHhCo",
+     "title": "Retrograde - Alisson Shore, Because, Jom, Rhyne, Colt (KARAOKE VERSION)",
+     "channel": "Play or Sing",
+     "channel_id": "UCWjQEABY-Xm29DZaAk0y4qQ",
+     "channel_is_verified": true,
+     "duration_sec": 286,
+     "view_count": 11876,
+     "description": "DON'T FORGET TO \"SUBSCRIBE\" AND CLICK THE \"BELL ICON\" SO THAT YOU ARE ALWAYS UPDATED OF MY LATEST ..."
+    },
+    {
+     "video_id": "SSDwBJx3GNk",
+     "title": "RETROGRADE - WEAN & NAOMI karaoke beat gốc",
+     "channel": "Yama Da",
+     "channel_id": "UCb22xiNOBqi1ngvmnzDW6zg",
+     "channel_is_verified": false,
+     "duration_sec": 232,
+     "view_count": 16815,
+     "description": ""
+    },
+    {
+     "video_id": "XgdVBZeEGQ8",
+     "title": "Retrograde WeanNaomi 3022 karaoke",
+     "channel": "Dinh Bach Nguyen",
+     "channel_id": "UCHxvj5Y_zmvbdvHZ3nINRBA",
+     "channel_is_verified": false,
+     "duration_sec": 227,
+     "view_count": 151,
+     "description": ""
+    },
+    {
+     "video_id": "Bm-W-9Q0AtA",
+     "title": "James Blake - Retrograde (Instrumental)",
+     "channel": "Scalie Karaoke",
+     "channel_id": "UCItl4Ft1Z4k4ZXjWhwjtjvg",
+     "channel_is_verified": false,
+     "duration_sec": 225,
+     "view_count": 23226,
+     "description": ""
+    },
+    {
+     "video_id": "fQhUbOxtQ24",
+     "title": "Retrograde James Blake Karaoke #AirySings",
+     "channel": "Airy x Music",
+     "channel_id": "UCP5418zirrmMhNk1BBB-83g",
+     "channel_is_verified": false,
+     "duration_sec": 264,
+     "view_count": 82,
+     "description": "I used to be a pro singer and haven't sang in a while after taking a bit of a hiatus from the music industry, I take karaoke requests, ..."
+    }
+   ]
+  },
+  {
+   "query": "Retrograde backing track",
+   "results": [
+    {
+     "video_id": "JuvFZz1aOdU",
+     "title": "James Blake - Retrograde | Karaoke Version",
+     "channel": "Top KARAOKE ",
+     "channel_id": "UCKUJ80jvBX614jfUfzrxIiw",
+     "channel_is_verified": false,
+     "duration_sec": 224,
+     "view_count": 7001,
+     "description": "Karaoke Instrumental Lyrics Video This content is made on non-commercial basis."
+    },
+    {
+     "video_id": "pI3hKalpkYg",
+     "title": "Retrograde Recovery – Sound Bath",
+     "channel": "Fan Wu 帆寻深听",
+     "channel_id": "UCMyvwPAyHO4UMb56ksm9FRQ",
+     "channel_is_verified": true,
+     "duration_sec": 578,
+     "view_count": 344,
+     "description": "This week, I've created another track infused with the soothing resonance of singing bowls. Their gentle vibrations has a way of ..."
+    },
+    {
+     "video_id": "WYqpUaOqLl4",
+     "title": "Retrograde Connection",
+     "channel": "driftive dreams",
+     "channel_id": "UCOWpaQoG_ur3jyxde10K-7A",
+     "channel_is_verified": true,
+     "duration_sec": 239,
+     "view_count": 44,
+     "description": "Provided to YouTube by DistroKid Retrograde Connection · driftive dreams BACK TO 1996 ℗ Dream Media Released on: ..."
+    },
+    {
+     "video_id": "fYG2rNmSFi0",
+     "title": "James Blake - Retrograde (Piano Karaoke Version)",
+     "channel": "Piano Karaoke",
+     "channel_id": "UCxFoINrmEZxOgWMofuWsQcg",
+     "channel_is_verified": true,
+     "duration_sec": 198,
+     "view_count": 7745,
+     "description": "Piano Karaoke Instrumental for Retrograde by James Blake Retrograde is a hauntingly atmospheric track by English ..."
+    },
+    {
+     "video_id": "YvkMnxMKip4",
+     "title": "Bad Cop Bad Cop - Retrograde (bass backing track)",
+     "channel": "Bass Groove Minus Tracks",
+     "channel_id": "UC65HxF-XnmpS13Ea9ffiU9A",
+     "channel_is_verified": false,
+     "duration_sec": 195,
+     "view_count": 1,
+     "description": "This video features \"Retrograde\" by Bad Cop Bad Cop. My sincere appreciation to these musicians. Copyright Notice: All rights to ..."
+    },
+    {
+     "video_id": "yT5arQjDblQ",
+     "title": "Polyphia type math rock guitar backing track in A minor (insanity retrograde)",
+     "channel": "afkaustin",
+     "channel_id": "UCLHX-JmUM1Maqnn3qMkM_8A",
+     "channel_is_verified": false,
+     "duration_sec": 310,
+     "view_count": 20071,
+     "description": "Instrumental Hip Hop Prog Guitar Backing Track in a minor (insanity retrograde) by afkaustin. Polyphia style Shred hop backing ..."
+    },
+    {
+     "video_id": "I44z5RO9PFk",
+     "title": "Back to Retrograde",
+     "channel": "Release - Topic",
+     "channel_id": "UCQvbC0ejyg8GnxXyVHA_m0g",
+     "channel_is_verified": false,
+     "duration_sec": 156,
+     "view_count": 1,
+     "description": "Provided to YouTube by Sorelle Back to Retrograde · Sorelle Marble Eden ℗ 2026 Sorelle Released on: 2026-12-04 Main Artist: ..."
+    },
+    {
+     "video_id": "C9K7YvfJ3co",
+     "title": "🎧 RETROGRADE (Shadow Funk69) SLOWED ⚡ New Funk 2026 | Dark Vibe Edit 🖤🔥Full",
+     "channel": "🥷Shadow Funk69🎧",
+     "channel_id": "UCNzGZierM3ZDntff8TGsXZw",
+     "channel_is_verified": false,
+     "duration_sec": 98,
+     "view_count": 650926,
+     "description": "TRACK DETAILS: • Track Name: VIRAL PHONK PLAYLIST 2026 MIX (Various Artists) • Genre: Brazilian Phonk / Drift Phonk ..."
+    }
+   ]
+  },
+  {
+   "query": "Retrograde minus one",
+   "results": [
+    {
+     "video_id": "aBs2AN9GT_4",
+     "title": "Retrograde - Alisson Shore, Because, Jom, Rhyne, Colt (Official Lyric Video)",
+     "channel": "Alisson Shore",
+     "channel_id": "UCambDjtOe5ZgCxOPg22KZ1g",
+     "channel_is_verified": true,
+     "duration_sec": 279,
+     "view_count": 6720290,
+     "description": "AlissonShore #RETROGRADE SPOTIFY: https://spoti.fi/2JHiAel ITUNES: https://apple.co/32GXLHt Genius (Lyrics): ..."
+    },
+    {
+     "video_id": "Lu60bfVh6JE",
+     "title": "Silverstein - Retrograde (Official Music Video)",
+     "channel": "riserecords",
+     "channel_id": "UCxnS0WDBVfBnTP2e97DYDSA",
+     "channel_is_verified": true,
+     "duration_sec": 189,
+     "view_count": 1082292,
+     "description": "Purchase \"Dead Reflection\" here: https://RiseRecords.lnk.to/DeadReflection It all hangs in the balance, it's all a blur. This broken ..."
+    },
+    {
+     "video_id": "53QDvvvcHmw",
+     "title": "Retrograde Planets 2026 Full Calendar | Mercury, Venus, Mars, Jupiter, Saturn | Vakri Graha Effects",
+     "channel": "Astronomy Meets Astrology",
+     "channel_id": "UCZbytv4aYxqJv7FAzE_4q-A",
+     "channel_is_verified": false,
+     "duration_sec": 32,
+     "view_count": 711,
+     "description": "Retrograde planets in 2026 are one of the most searched astrology topics. People ask: When are the Mercury retrograde dates in ..."
+    },
+    {
+     "video_id": "sBzGGoBQVDA",
+     "title": "Apparent Retrograde Motion (Visual Explanation)",
+     "channel": "ScienceWorld",
+     "channel_id": "UCs9lU3KF6bVh49qDJnK6zbA",
+     "channel_is_verified": false,
+     "duration_sec": 163,
+     "view_count": 146015,
+     "description": "Short Video Series (SVS-0021) Apparent Retrograde Motion (Visual Explanation) Our FB Page: ..."
+    },
+    {
+     "video_id": "LGycDTuAn1c",
+     "title": "002. Stop Texting Your Ex During Mercury Retrograde (& Do This Instead)",
+     "channel": "The Spirit Daughter Podcast",
+     "channel_id": "UCXu4UvBnEPbik7Q6AyiNOgw",
+     "channel_is_verified": false,
+     "duration_sec": 1135,
+     "view_count": 502,
+     "description": "Mercury retrograde gets blamed for everything. But what if it is actually one of the most powerful tools you have for changing your ..."
+    },
+    {
+     "video_id": "NweVM4J8JwA",
+     "title": "How To Handle Retrograde Planets | Mercury Retrograde & Astrology",
+     "channel": "Bridget Nielsen",
+     "channel_id": "UCRLSPzWQ5GZ-Iry3K9lZaOw",
+     "channel_is_verified": false,
+     "duration_sec": 500,
+     "view_count": 4150,
+     "description": "How to handle retrograde planets, mercury retrograde and astrology. I share helpful perspectives on how to utilize mercury ..."
+    },
+    {
+     "video_id": "8pKO7L3hkHI",
+     "title": "You are being protected through mercury retrograde | ASMR REIKI",
+     "channel": "Healing & Beyond",
+     "channel_id": "UCb2KzMTnUAoPraHjlsagZOg",
+     "channel_is_verified": false,
+     "duration_sec": 1014,
+     "view_count": 83660,
+     "description": "Mercury retrograde is upon us, this period brings forward introspection & reflection. It is a great time for inner work to release ..."
+    },
+    {
+     "video_id": "NC640WblQTk",
+     "title": "silverstein-retrograde (audio lyric)",
+     "channel": "depresijiwa Lyric",
+     "channel_id": "UC19rWXBh5gk2dfPCc-b5Flg",
+     "channel_is_verified": false,
+     "duration_sec": 184,
+     "view_count": 2962,
+     "description": "silverstein#retrograde#deadrerfection follow youtube https://m.youtube.com/user/SilversteinOfficial instagram ..."
+    }
+   ]
+  },
+  {
+   "query": "Retrograde off vocal",
+   "results": [
+    {
+     "video_id": "JuvFZz1aOdU",
+     "title": "James Blake - Retrograde | Karaoke Version",
+     "channel": "Top KARAOKE ",
+     "channel_id": "UCKUJ80jvBX614jfUfzrxIiw",
+     "channel_is_verified": false,
+     "duration_sec": 224,
+     "view_count": 7001,
+     "description": "Karaoke Instrumental Lyrics Video This content is made on non-commercial basis."
+    },
+    {
+     "video_id": "fYG2rNmSFi0",
+     "title": "James Blake - Retrograde (Piano Karaoke Version)",
+     "channel": "Piano Karaoke",
+     "channel_id": "UCxFoINrmEZxOgWMofuWsQcg",
+     "channel_is_verified": true,
+     "duration_sec": 198,
+     "view_count": 7745,
+     "description": "Piano Karaoke Instrumental for Retrograde by James Blake Retrograde is a hauntingly atmospheric track by English ..."
+    },
+    {
+     "video_id": "Bm-W-9Q0AtA",
+     "title": "James Blake - Retrograde (Instrumental)",
+     "channel": "Scalie Karaoke",
+     "channel_id": "UCItl4Ft1Z4k4ZXjWhwjtjvg",
+     "channel_is_verified": false,
+     "duration_sec": 225,
+     "view_count": 23226,
+     "description": ""
+    },
+    {
+     "video_id": "-p99gEcHJaA",
+     "title": "Retrograde - James Blake | Karaoke Version | KaraFun",
+     "channel": "KaraFun Karaoke",
+     "channel_id": "UCbqcG1rdt9LMwOJN4PyGTKg",
+     "channel_is_verified": true,
+     "duration_sec": 233,
+     "view_count": 133300,
+     "description": "You wish to organize the best karaoke party? https://app.karafun.com/cKyd/youtube Try KaraFun App, available on all ..."
+    },
+    {
+     "video_id": "eizJr24vC_Y",
+     "title": "Retrograde - Wean Lê, Naomi (Instrumental)",
+     "channel": "Chí Goon",
+     "channel_id": "UCVBCsVZhZH7cp3HijweDmvA",
+     "channel_is_verified": false,
+     "duration_sec": 224,
+     "view_count": 113,
+     "description": ""
+    },
+    {
+     "video_id": "FfNK4XHMckM",
+     "title": "Retrograde - Dhruv (Karaoke/instrumental)",
+     "channel": "KingKaraoke",
+     "channel_id": "UCEoN-cWmgrFqaz24_Z6j8sQ",
+     "channel_is_verified": false,
+     "duration_sec": 220,
+     "view_count": 1262,
+     "description": "Please like, share and subscribe! Also comment which song you'd like to see a karaoke for ❤️ Original video: https: ..."
+    },
+    {
+     "video_id": "SSDwBJx3GNk",
+     "title": "RETROGRADE - WEAN & NAOMI karaoke beat gốc",
+     "channel": "Yama Da",
+     "channel_id": "UCb22xiNOBqi1ngvmnzDW6zg",
+     "channel_is_verified": false,
+     "duration_sec": 232,
+     "view_count": 16815,
+     "description": ""
+    },
+    {
+     "video_id": "FTyknRYMZnQ",
+     "title": "James Blake - Retrograde (Piano Karaoke Version) (HIGHER +3)",
+     "channel": "Piano Karaoke",
+     "channel_id": "UCxFoINrmEZxOgWMofuWsQcg",
+     "channel_is_verified": true,
+     "duration_sec": 198,
+     "view_count": 800,
+     "description": "Piano Karaoke Instrumental for Retrograde by James Blake (+3 Semitones Higher) \"Retrograde\" is a hauntingly atmospheric track ..."
+    }
+   ]
+  }
+ ]
+}

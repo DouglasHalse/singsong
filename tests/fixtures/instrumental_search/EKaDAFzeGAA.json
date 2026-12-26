@@ -1,0 +1,401 @@
+{
+ "version": 1,
+ "recorded_at": "2026-12-26",
+ "kind": "testset",
+ "results_per_query": 8,
+ "song": {
+  "video_id": "EKaDAFzeGAA",
+  "artist": "Nazo No Hito",
+  "title": "Tetris Effect - Stratosphere: So They Say - Theater Mode",
+  "duration_sec": 424
+ },
+ "expect": {
+  "testset_instrumental_available": false,
+  "review_instrumental_available": false,
+  "verified_candidate": null,
+  "genuine": [],
+  "vocal_upload": [],
+  "wrong": [],
+  "never_shortlist": [],
+  "leaked": [],
+  "ranked": [],
+  "notes": ""
+ },
+ "queries": [
+  {
+   "query": "Nazo No Hito Tetris Effect - Stratosphere: So They Say - Theater Mode instrumental",
+   "results": []
+  },
+  {
+   "query": "\"Nazo No Hito\" \"Tetris Effect - Stratosphere: So They Say - Theater Mode\" instrumental",
+   "results": []
+  },
+  {
+   "query": "Nazo No Hito Tetris Effect - Stratosphere: So They Say - Theater Mode karaoke",
+   "results": []
+  },
+  {
+   "query": "Nazo No Hito Tetris Effect - Stratosphere: So They Say - Theater Mode instrumental version",
+   "results": []
+  },
+  {
+   "query": "Nazo No Hito Tetris Effect - Stratosphere: So They Say - Theater Mode minus one",
+   "results": []
+  },
+  {
+   "query": "Tetris Effect - Stratosphere: So They Say - Theater Mode instrumental",
+   "results": [
+    {
+     "video_id": "oVdp-9ZwLJQ",
+     "title": "Tetris Effects - The Deep | Connected (I'm Yours Forever) Hydelic - Gameplay",
+     "channel": "High Ping Plays",
+     "channel_id": "UCUhFxP-E-BAG5g995heBYUA",
+     "channel_is_verified": false,
+     "duration_sec": 190,
+     "view_count": 29439,
+     "description": "Here is another of my favorite songs from Tetris Effect. Hope you enjoy :) Subscribe to the channel for more. Song Name: ..."
+    },
+    {
+     "video_id": "QeZne1wVyl0",
+     "title": "Tetris Effect - Metamorphosis: Always Been But Never Dreamed - Theater Mode",
+     "channel": "Nazo No Hito",
+     "channel_id": "UCoHYSFIRHDNbgDPbB2k_COw",
+     "channel_is_verified": false,
+     "duration_sec": 391,
+     "view_count": 847012,
+     "description": "This is the visual and music for the stage Metamorphosis (Always Been But Never Dreamed) for Tetris Effect on Theater mode. I ..."
+    },
+    {
+     "video_id": "TCp2BS_L0yE",
+     "title": "Tetris Effect - The Deep: Yours Forever - Theater Mode",
+     "channel": "Nazo No Hito",
+     "channel_id": "UCoHYSFIRHDNbgDPbB2k_COw",
+     "channel_is_verified": false,
+     "duration_sec": 320,
+     "view_count": 870476,
+     "description": "This is the visual and music for the stage The Deep (Yours Forever) for Tetris Effect on Theater mode. I own nothing here. All rights ..."
+    },
+    {
+     "video_id": "NmIiwj86OQA",
+     "title": "Tetris Effect - Ritual Passion: Flames - Theater Mode",
+     "channel": "Nazo No Hito",
+     "channel_id": "UCoHYSFIRHDNbgDPbB2k_COw",
+     "channel_is_verified": false,
+     "duration_sec": 209,
+     "view_count": 202291,
+     "description": "This is the visual and music for the stage Ritual Passion (Flames) for Tetris Effect on Theater mode. I own nothing here. All rights ..."
+    },
+    {
+     "video_id": "3d0UI7vSFE4",
+     "title": "Its finally done. 22 line zone (Impossibilitris) - Tetris effect: Connected",
+     "channel": "MelloBoo44",
+     "channel_id": "UC_Lq6vpd0N8c3m5yv37RNMA",
+     "channel_is_verified": false,
+     "duration_sec": 36,
+     "view_count": 330567,
+     "description": ""
+    },
+    {
+     "video_id": "KIZhR89IWj0",
+     "title": "So They Say",
+     "channel": "Hydelic - Topic",
+     "channel_id": "UCqoyUwx5ZJArLtXJ8wBPTaQ",
+     "channel_is_verified": false,
+     "duration_sec": 202,
+     "view_count": 376335,
+     "description": "Provided to YouTube by TuneCore So They Say · Hydelic Tetris Effect (Original Soundtrack) ℗ 2020 Enhance Released on: ..."
+    },
+    {
+     "video_id": "yGWIjV7BNEw",
+     "title": "Tetris Effect Original Soundtrack - Hydelic - Connected (Yours Forever) | PS4",
+     "channel": "PlayStation",
+     "channel_id": "UC-2Y8dQb0S6DtpxNgAKoJKA",
+     "channel_is_verified": true,
+     "duration_sec": 327,
+     "view_count": 654710,
+     "description": "Buy the Tetris® Effect Original Soundtrack: https://enhanceexperience.bandcamp.com/ Follow Hydelic Instagram: ..."
+    },
+    {
+     "video_id": "OS2lxTD2kfw",
+     "title": "Tetris Effect and Other Games with Immaculate Vibes",
+     "channel": "Jacob Geller",
+     "channel_id": "UCeTfBygNb1TahcNpZyELO8g",
+     "channel_is_verified": true,
+     "duration_sec": 1201,
+     "view_count": 416569,
+     "description": "With every passing day, the winds might blow stronger | Directly support me and watch exclusive videos by joining Nebula at ..."
+    }
+   ]
+  },
+  {
+   "query": "Tetris Effect - Stratosphere: So They Say - Theater Mode karaoke",
+   "results": [
+    {
+     "video_id": "QeZne1wVyl0",
+     "title": "Tetris Effect - Metamorphosis: Always Been But Never Dreamed - Theater Mode",
+     "channel": "Nazo No Hito",
+     "channel_id": "UCoHYSFIRHDNbgDPbB2k_COw",
+     "channel_is_verified": false,
+     "duration_sec": 391,
+     "view_count": 847012,
+     "description": "This is the visual and music for the stage Metamorphosis (Always Been But Never Dreamed) for Tetris Effect on Theater mode. I ..."
+    },
+    {
+     "video_id": "oVdp-9ZwLJQ",
+     "title": "Tetris Effects - The Deep | Connected (I'm Yours Forever) Hydelic - Gameplay",
+     "channel": "High Ping Plays",
+     "channel_id": "UCUhFxP-E-BAG5g995heBYUA",
+     "channel_is_verified": false,
+     "duration_sec": 190,
+     "view_count": 29439,
+     "description": "Here is another of my favorite songs from Tetris Effect. Hope you enjoy :) Subscribe to the channel for more. Song Name: ..."
+    },
+    {
+     "video_id": "NmIiwj86OQA",
+     "title": "Tetris Effect - Ritual Passion: Flames - Theater Mode",
+     "channel": "Nazo No Hito",
+     "channel_id": "UCoHYSFIRHDNbgDPbB2k_COw",
+     "channel_is_verified": false,
+     "duration_sec": 209,
+     "view_count": 202291,
+     "description": "This is the visual and music for the stage Ritual Passion (Flames) for Tetris Effect on Theater mode. I own nothing here. All rights ..."
+    },
+    {
+     "video_id": "TCp2BS_L0yE",
+     "title": "Tetris Effect - The Deep: Yours Forever - Theater Mode",
+     "channel": "Nazo No Hito",
+     "channel_id": "UCoHYSFIRHDNbgDPbB2k_COw",
+     "channel_is_verified": false,
+     "duration_sec": 320,
+     "view_count": 870476,
+     "description": "This is the visual and music for the stage The Deep (Yours Forever) for Tetris Effect on Theater mode. I own nothing here. All rights ..."
+    },
+    {
+     "video_id": "KIZhR89IWj0",
+     "title": "So They Say",
+     "channel": "Hydelic - Topic",
+     "channel_id": "UCqoyUwx5ZJArLtXJ8wBPTaQ",
+     "channel_is_verified": false,
+     "duration_sec": 202,
+     "view_count": 376335,
+     "description": "Provided to YouTube by TuneCore So They Say · Hydelic Tetris Effect (Original Soundtrack) ℗ 2020 Enhance Released on: ..."
+    },
+    {
+     "video_id": "xLR9AhDf7eg",
+     "title": "Tetris® Effect - Come Follow Me (Metamorphosis)",
+     "channel": "Oliver Reißig",
+     "channel_id": "UC8c_EObU2dyCDRN9vkHC8BA",
+     "channel_is_verified": false,
+     "duration_sec": 327,
+     "view_count": 72290,
+     "description": "TETRIS® EFFECT https://store.playstation.com/#!/de-de/tid=CUSA13643_00."
+    },
+    {
+     "video_id": "3d0UI7vSFE4",
+     "title": "Its finally done. 22 line zone (Impossibilitris) - Tetris effect: Connected",
+     "channel": "MelloBoo44",
+     "channel_id": "UC_Lq6vpd0N8c3m5yv37RNMA",
+     "channel_is_verified": false,
+     "duration_sec": 36,
+     "view_count": 330567,
+     "description": ""
+    },
+    {
+     "video_id": "OS2lxTD2kfw",
+     "title": "Tetris Effect and Other Games with Immaculate Vibes",
+     "channel": "Jacob Geller",
+     "channel_id": "UCeTfBygNb1TahcNpZyELO8g",
+     "channel_is_verified": true,
+     "duration_sec": 1201,
+     "view_count": 416569,
+     "description": "With every passing day, the winds might blow stronger | Directly support me and watch exclusive videos by joining Nebula at ..."
+    }
+   ]
+  },
+  {
+   "query": "Tetris Effect - Stratosphere: So They Say - Theater Mode backing track",
+   "results": [
+    {
+     "video_id": "EKaDAFzeGAA",
+     "title": "Tetris Effect - Stratosphere: So They Say - Theater Mode",
+     "channel": "Nazo No Hito",
+     "channel_id": "UCoHYSFIRHDNbgDPbB2k_COw",
+     "channel_is_verified": false,
+     "duration_sec": 424,
+     "view_count": 238638,
+     "description": "I would of uploaded these ones sooner, but YouTube locked me out my account, so it took me a few days to get back in to upload."
+    },
+    {
+     "video_id": "rcX7aHbjQ9c",
+     "title": "Tetris Effect - Stratosphere - Like Never Before - Marathon Mode 1080p 60fps - Relaxation",
+     "channel": "Coolage S",
+     "channel_id": "UCRdY1Dm8ziLvSVdAt_g4Ucg",
+     "channel_is_verified": false,
+     "duration_sec": 420,
+     "view_count": 1109,
+     "description": "Time to kick back and relax. This time with Stratosphere with the music Like Never Before in Tetris effect."
+    },
+    {
+     "video_id": "QeZne1wVyl0",
+     "title": "Tetris Effect - Metamorphosis: Always Been But Never Dreamed - Theater Mode",
+     "channel": "Nazo No Hito",
+     "channel_id": "UCoHYSFIRHDNbgDPbB2k_COw",
+     "channel_is_verified": false,
+     "duration_sec": 391,
+     "view_count": 847012,
+     "description": "This is the visual and music for the stage Metamorphosis (Always Been But Never Dreamed) for Tetris Effect on Theater mode. I ..."
+    },
+    {
+     "video_id": "KIZhR89IWj0",
+     "title": "So They Say",
+     "channel": "Hydelic - Topic",
+     "channel_id": "UCqoyUwx5ZJArLtXJ8wBPTaQ",
+     "channel_is_verified": false,
+     "duration_sec": 202,
+     "view_count": 376335,
+     "description": "Provided to YouTube by TuneCore So They Say · Hydelic Tetris Effect (Original Soundtrack) ℗ 2020 Enhance Released on: ..."
+    },
+    {
+     "video_id": "93fUpoFPGZw",
+     "title": "Tetris® Effect Epic Save",
+     "channel": "Gabe W",
+     "channel_id": "UCYZCmFGvO8cagWoGBb3Jsng",
+     "channel_is_verified": false,
+     "duration_sec": 29,
+     "view_count": 48,
+     "description": "Tetris® Effect https://store.playstation.com/#!/en-ca/tid=CUSA13594_00."
+    },
+    {
+     "video_id": "-ZnqFbmW4w8",
+     "title": "Tetris Effect Original Soundtrack Sampler - 05 So They Say [Radio Edit]",
+     "channel": "GAME MUSIC PLATFORM",
+     "channel_id": "UCzTQZpFzaunFUE9cBynrJFA",
+     "channel_is_verified": false,
+     "duration_sec": 187,
+     "view_count": 126,
+     "description": "Composed by Hydelic / Alina Renae / Kate Brady / Mechi Pieretti / Noboru Mutoh Arranged by Noboru Mutoh / Tetsuya Mizuguchi ..."
+    },
+    {
+     "video_id": "Gm1yfniJQn8",
+     "title": "Yin and Yang - Tetris Effect - Marathon Mode 1080p 60fps - Relaxation",
+     "channel": "Coolage S",
+     "channel_id": "UCRdY1Dm8ziLvSVdAt_g4Ucg",
+     "channel_is_verified": false,
+     "duration_sec": 463,
+     "view_count": 1111,
+     "description": "Time to kick back and relax. This time with Yin and Yang in Tetris effect."
+    },
+    {
+     "video_id": "116s5EZfQTM",
+     "title": "Tetris Rave | Tetris Effect: Connected | Ep. 1",
+     "channel": "Rawkward Gamers",
+     "channel_id": "UCmktF07oVtRCS7ULvV8gwcA",
+     "channel_is_verified": false,
+     "duration_sec": 1757,
+     "view_count": 22,
+     "description": "Thanks for Watching!! Subscribe for More!! Prefer NO COMMENTARY playthroughs? Check out Jon's Longplay channel!!"
+    }
+   ]
+  },
+  {
+   "query": "Tetris Effect - Stratosphere: So They Say - Theater Mode minus one",
+   "results": [
+    {
+     "video_id": "Xg8uvBBa-h8",
+     "title": "“Ok ok, y’know what?! You are really going to regret that…”",
+     "channel": "ALBOT classic",
+     "channel_id": "UCPJE36ZUtGseTqUCsdaEsog",
+     "channel_is_verified": false,
+     "duration_sec": 12,
+     "view_count": 7292,
+     "description": "AAAAAAAAAAAAAAAAAAAAAHHHHHH!”"
+    }
+   ]
+  },
+  {
+   "query": "Tetris Effect - Stratosphere: So They Say - Theater Mode off vocal",
+   "results": [
+    {
+     "video_id": "QeZne1wVyl0",
+     "title": "Tetris Effect - Metamorphosis: Always Been But Never Dreamed - Theater Mode",
+     "channel": "Nazo No Hito",
+     "channel_id": "UCoHYSFIRHDNbgDPbB2k_COw",
+     "channel_is_verified": false,
+     "duration_sec": 391,
+     "view_count": 847012,
+     "description": "This is the visual and music for the stage Metamorphosis (Always Been But Never Dreamed) for Tetris Effect on Theater mode. I ..."
+    },
+    {
+     "video_id": "NmIiwj86OQA",
+     "title": "Tetris Effect - Ritual Passion: Flames - Theater Mode",
+     "channel": "Nazo No Hito",
+     "channel_id": "UCoHYSFIRHDNbgDPbB2k_COw",
+     "channel_is_verified": false,
+     "duration_sec": 209,
+     "view_count": 202291,
+     "description": "This is the visual and music for the stage Ritual Passion (Flames) for Tetris Effect on Theater mode. I own nothing here. All rights ..."
+    },
+    {
+     "video_id": "TCp2BS_L0yE",
+     "title": "Tetris Effect - The Deep: Yours Forever - Theater Mode",
+     "channel": "Nazo No Hito",
+     "channel_id": "UCoHYSFIRHDNbgDPbB2k_COw",
+     "channel_is_verified": false,
+     "duration_sec": 320,
+     "view_count": 870476,
+     "description": "This is the visual and music for the stage The Deep (Yours Forever) for Tetris Effect on Theater mode. I own nothing here. All rights ..."
+    },
+    {
+     "video_id": "oVdp-9ZwLJQ",
+     "title": "Tetris Effects - The Deep | Connected (I'm Yours Forever) Hydelic - Gameplay",
+     "channel": "High Ping Plays",
+     "channel_id": "UCUhFxP-E-BAG5g995heBYUA",
+     "channel_is_verified": false,
+     "duration_sec": 190,
+     "view_count": 29439,
+     "description": "Here is another of my favorite songs from Tetris Effect. Hope you enjoy :) Subscribe to the channel for more. Song Name: ..."
+    },
+    {
+     "video_id": "yGWIjV7BNEw",
+     "title": "Tetris Effect Original Soundtrack - Hydelic - Connected (Yours Forever) | PS4",
+     "channel": "PlayStation",
+     "channel_id": "UC-2Y8dQb0S6DtpxNgAKoJKA",
+     "channel_is_verified": true,
+     "duration_sec": 327,
+     "view_count": 654710,
+     "description": "Buy the Tetris® Effect Original Soundtrack: https://enhanceexperience.bandcamp.com/ Follow Hydelic Instagram: ..."
+    },
+    {
+     "video_id": "M2V4EjNjJBg",
+     "title": "Tetris Effect Soundtrack - 1989",
+     "channel": "ecnadolep",
+     "channel_id": "UC0TMJucI5GvbnaL_sBYE3qA",
+     "channel_is_verified": false,
+     "duration_sec": 371,
+     "view_count": 154456,
+     "description": "Recorded in-game. The 1989 stage is unlocked after reaching level 50. Arrangement: Hydelic All rights go to their respective ..."
+    },
+    {
+     "video_id": "0BsGVs6-9WE",
+     "title": "Next Chapter",
+     "channel": "Hydelic - Topic",
+     "channel_id": "UCqoyUwx5ZJArLtXJ8wBPTaQ",
+     "channel_is_verified": false,
+     "duration_sec": 281,
+     "view_count": 468643,
+     "description": "Provided to YouTube by TuneCore Next Chapter · Hydelic Tetris Effect (Original Soundtrack) ℗ 2020 Enhance Released on: ..."
+    },
+    {
+     "video_id": "geGPkZD_zY4",
+     "title": "TETRIS EFFECT Grand Master Level 100 Expert Journey",
+     "channel": "Wumbotize",
+     "channel_id": "UCVx7kmzyY3z5T_jAgbDW-Fw",
+     "channel_is_verified": false,
+     "duration_sec": 6477,
+     "view_count": 330234,
+     "description": "Hit the 'Like' and 'Subscribe' button if you enjoyed the gameplay** Wumbo playing Tetris Effect for PS4! Timestamp your favorite ..."
+    }
+   ]
+  }
+ ]
+}

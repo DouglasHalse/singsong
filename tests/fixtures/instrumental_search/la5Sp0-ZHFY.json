@@ -1,0 +1,895 @@
+{
+ "version": 1,
+ "recorded_at": "2026-12-26",
+ "kind": "testset",
+ "results_per_query": 8,
+ "song": {
+  "video_id": "la5Sp0-ZHFY",
+  "artist": "2Pac",
+  "title": "Ambitionz Az A Ridah",
+  "duration_sec": 279
+ },
+ "expect": {
+  "testset_instrumental_available": true,
+  "review_instrumental_available": true,
+  "verified_candidate": "icX1Aka2_dk",
+  "genuine": [
+   "4f7IsSPu9ss",
+   "YeliCLpbgIU",
+   "a88cwX5KDsk",
+   "aczrGHQBy30",
+   "beNnMc66NyI",
+   "d1l9XacIOso",
+   "icX1Aka2_dk",
+   "kh1R19QpQ9o",
+   "vENFL8rFgdw"
+  ],
+  "vocal_upload": [],
+  "wrong": [],
+  "never_shortlist": [],
+  "leaked": [],
+  "ranked": [
+   "4f7IsSPu9ss",
+   "aczrGHQBy30",
+   "icX1Aka2_dk",
+   "YeliCLpbgIU",
+   "vENFL8rFgdw",
+   "d1l9XacIOso",
+   "a88cwX5KDsk",
+   "beNnMc66NyI"
+  ],
+  "notes": ""
+ },
+ "queries": [
+  {
+   "query": "2Pac Ambitionz Az A Ridah instrumental",
+   "results": [
+    {
+     "video_id": "4f7IsSPu9ss",
+     "title": "2pac - Ambitionz Az a Ridah (Instrumental) HD Quality",
+     "channel": "D Projects",
+     "channel_id": "UC4z8sp8tMq0JBLEOIBc87fg",
+     "channel_is_verified": false,
+     "duration_sec": 277,
+     "view_count": 3562862,
+     "description": "2pac #hiphop #makaveli #instrumental."
+    },
+    {
+     "video_id": "icX1Aka2_dk",
+     "title": "2Pac - Ambitionz Az A Ridah Instrumental",
+     "channel": "Audio Isolation",
+     "channel_id": "UCgtHghOpPgr1cb5kGmMev5w",
+     "channel_is_verified": false,
+     "duration_sec": 280,
+     "view_count": 159107,
+     "description": "Support our shop: https://www.etsy.com/uk/shop/ShadySlim62."
+    },
+    {
+     "video_id": "k-OIeWQl9FA",
+     "title": "2pac - ambitionz az a ridah (instrumental)",
+     "channel": "D. B",
+     "channel_id": "UCA3Wlm1ZOzOdARo4PFL0Vpg",
+     "channel_is_verified": false,
+     "duration_sec": 188,
+     "view_count": 924950,
+     "description": "2pac - ambitionz az a ridah (instrumental) LYRICS \"Ambitionz Az A Ridah [1] - [2Pac singing in background 2X] I won't deny it, I'm ..."
+    },
+    {
+     "video_id": "a88cwX5KDsk",
+     "title": "2Pac - Ambitionz Az A Ridah (Instrumental) (Prod. by Daz Dillinger)",
+     "channel": "JDub2012",
+     "channel_id": "UCFi2Iiz_54WiooFObHoQHhA",
+     "channel_is_verified": false,
+     "duration_sec": 276,
+     "view_count": 11176,
+     "description": "https://www.mediafire.com/file/co4e8kkycpe2v08/2Pac+-+Ambitionz+Az+A+Ridah+(Instrumental)+(Prod."
+    },
+    {
+     "video_id": "beNnMc66NyI",
+     "title": "2Pac - Ambitionz az a Ridah (Instrumental (Remake))",
+     "channel": "geniusbeat",
+     "channel_id": "UC7zC8HF520eiBLHxRcI7w3A",
+     "channel_is_verified": true,
+     "duration_sec": 276,
+     "view_count": 3410,
+     "description": "Remake by. Genius No unauthorized use. THIS BEAT FOR PURCHASE: breezybeat@hotmail.com ..."
+    },
+    {
+     "video_id": "d1l9XacIOso",
+     "title": "2Pac - Ambitionz Az a Ridah (Official Instrumental)",
+     "channel": "Djaytiger",
+     "channel_id": "UCvJqYFqzo48bUBnMgc4Iy9Q",
+     "channel_is_verified": true,
+     "duration_sec": 280,
+     "view_count": 9059,
+     "description": "The official instrumental to 2Pac's 'Ambitionz Az a Ridah' - the All Eyez on Me classic. A West Coast hip hop anthem, beat only."
+    },
+    {
+     "video_id": "aczrGHQBy30",
+     "title": "2Pac - Ambitionz Az A Ridah Instrumental (Remake)",
+     "channel": "BigBad Audio",
+     "channel_id": "UC6gAVBPiHg3bW6OeSMfS9wQ",
+     "channel_is_verified": false,
+     "duration_sec": 279,
+     "view_count": 286754,
+     "description": "For all those who want the Ambitionz Az A Ridah Instrumental remake to rhyme on, have fun! Original beat made by Daz Dillinger ..."
+    },
+    {
+     "video_id": "kh1R19QpQ9o",
+     "title": "Tupac - Ambitionz Az a Ridah (Instrumental (Remake))",
+     "channel": "geniusbeat",
+     "channel_id": "UC7zC8HF520eiBLHxRcI7w3A",
+     "channel_is_verified": true,
+     "duration_sec": 277,
+     "view_count": 195853,
+     "description": "2023 Remake: https://www.youtube.com/watch?v=beNnMc66NyI&ab_channel=geniusbeat Produced by. Genius ..."
+    }
+   ]
+  },
+  {
+   "query": "\"2Pac\" \"Ambitionz Az A Ridah\" instrumental",
+   "results": [
+    {
+     "video_id": "4f7IsSPu9ss",
+     "title": "2pac - Ambitionz Az a Ridah (Instrumental) HD Quality",
+     "channel": "D Projects",
+     "channel_id": "UC4z8sp8tMq0JBLEOIBc87fg",
+     "channel_is_verified": false,
+     "duration_sec": 277,
+     "view_count": 3562862,
+     "description": "2pac #hiphop #makaveli #instrumental."
+    },
+    {
+     "video_id": "icX1Aka2_dk",
+     "title": "2Pac - Ambitionz Az A Ridah Instrumental",
+     "channel": "Audio Isolation",
+     "channel_id": "UCgtHghOpPgr1cb5kGmMev5w",
+     "channel_is_verified": false,
+     "duration_sec": 280,
+     "view_count": 159107,
+     "description": "Support our shop: https://www.etsy.com/uk/shop/ShadySlim62."
+    },
+    {
+     "video_id": "77nB_9uIcN4",
+     "title": "2Pac - Ambitionz Az a Ridah",
+     "channel": "Seven Hip-Hop",
+     "channel_id": "UCjIILWUX89AHJmDpFCZ2-og",
+     "channel_is_verified": true,
+     "duration_sec": 279,
+     "view_count": 100755266,
+     "description": "2Pac performing Ambitionz Az a Ridah. From the album All Eyez On Me © 1996 DRR Lyrics: I won't deny it, I'm a straight ridah ..."
+    },
+    {
+     "video_id": "a88cwX5KDsk",
+     "title": "2Pac - Ambitionz Az A Ridah (Instrumental) (Prod. by Daz Dillinger)",
+     "channel": "JDub2012",
+     "channel_id": "UCFi2Iiz_54WiooFObHoQHhA",
+     "channel_is_verified": false,
+     "duration_sec": 276,
+     "view_count": 11176,
+     "description": "https://www.mediafire.com/file/co4e8kkycpe2v08/2Pac+-+Ambitionz+Az+A+Ridah+(Instrumental)+(Prod."
+    },
+    {
+     "video_id": "k-OIeWQl9FA",
+     "title": "2pac - ambitionz az a ridah (instrumental)",
+     "channel": "D. B",
+     "channel_id": "UCA3Wlm1ZOzOdARo4PFL0Vpg",
+     "channel_is_verified": false,
+     "duration_sec": 188,
+     "view_count": 924950,
+     "description": "2pac - ambitionz az a ridah (instrumental) LYRICS \"Ambitionz Az A Ridah [1] - [2Pac singing in background 2X] I won't deny it, I'm ..."
+    },
+    {
+     "video_id": "pDTFR7ivvgE",
+     "title": "2Pac - Ambitionz Az A Ridah",
+     "channel": "Blank Entertainment",
+     "channel_id": "UCi4tJyAaIS07gSFRZAKHS1Q",
+     "channel_is_verified": false,
+     "duration_sec": 279,
+     "view_count": 6183058,
+     "description": "2Pac performing Ambitionz Az A Ridah. From the album All Eyez on Me. Listen to the full All Eyez on Me album here: ..."
+    },
+    {
+     "video_id": "DwKd7NfZGd4",
+     "title": "Ronin Mode Tribute to Tupac Shakur Ambitionz Az A Ridah HQ Remastered/AI Digital Remastered 4K 60FPS",
+     "channel": "Ronin Mode and Ronin Mode Music",
+     "channel_id": "",
+     "channel_is_verified": true,
+     "duration_sec": 282,
+     "view_count": 2384792,
+     "description": "Ronin Mode Tribute to Tupac Shakur Ambitionz Az A Ridah HQ Remastered/AI Digital Remastered 4K 60FPS ..."
+    },
+    {
+     "video_id": "6r4abhWnW-Y",
+     "title": "TUPAC Ambitionz Az A Ridah",
+     "channel": "macoy2pac",
+     "channel_id": "UCdizClndoy-tho4dtrLnifQ",
+     "channel_is_verified": false,
+     "duration_sec": 285,
+     "view_count": 56319693,
+     "description": "CLIP TUPAC LOKO MACOY BEAT BOX."
+    }
+   ]
+  },
+  {
+   "query": "2Pac Ambitionz Az A Ridah karaoke",
+   "results": [
+    {
+     "video_id": "vENFL8rFgdw",
+     "title": "2PAC - TUPAC SHAKUR - AMBITIONZ AS A RIDAH karaoke",
+     "channel": "MusicKaraoke",
+     "channel_id": "UCdwO61VZMYpozDiAJ6ZI3pg",
+     "channel_is_verified": false,
+     "duration_sec": 279,
+     "view_count": 39692,
+     "description": "Video by MusicKaraoke."
+    },
+    {
+     "video_id": "4f7IsSPu9ss",
+     "title": "2pac - Ambitionz Az a Ridah (Instrumental) HD Quality",
+     "channel": "D Projects",
+     "channel_id": "UC4z8sp8tMq0JBLEOIBc87fg",
+     "channel_is_verified": false,
+     "duration_sec": 277,
+     "view_count": 3562862,
+     "description": "2pac #hiphop #makaveli #instrumental."
+    },
+    {
+     "video_id": "icX1Aka2_dk",
+     "title": "2Pac - Ambitionz Az A Ridah Instrumental",
+     "channel": "Audio Isolation",
+     "channel_id": "UCgtHghOpPgr1cb5kGmMev5w",
+     "channel_is_verified": false,
+     "duration_sec": 280,
+     "view_count": 159107,
+     "description": "Support our shop: https://www.etsy.com/uk/shop/ShadySlim62."
+    },
+    {
+     "video_id": "77nB_9uIcN4",
+     "title": "2Pac - Ambitionz Az a Ridah",
+     "channel": "Seven Hip-Hop",
+     "channel_id": "UCjIILWUX89AHJmDpFCZ2-og",
+     "channel_is_verified": true,
+     "duration_sec": 279,
+     "view_count": 100755266,
+     "description": "2Pac performing Ambitionz Az a Ridah. From the album All Eyez On Me © 1996 DRR Lyrics: I won't deny it, I'm a straight ridah ..."
+    },
+    {
+     "video_id": "VZ7fFtsIE-8",
+     "title": "2Pac - Ambitionz Az A Ridah (with lyrics)",
+     "channel": "MrNiCakk",
+     "channel_id": "UCbOBa3oTnpsSm0Lw0g8zxSA",
+     "channel_is_verified": false,
+     "duration_sec": 283,
+     "view_count": 13556560,
+     "description": "2Pac - Ambitionz Az A Ridah (with lyrics) R.I.P Tupac Amaru Shakur 13. September 1996. Please comment my video :) (Good ..."
+    },
+    {
+     "video_id": "DwKd7NfZGd4",
+     "title": "Ronin Mode Tribute to Tupac Shakur Ambitionz Az A Ridah HQ Remastered/AI Digital Remastered 4K 60FPS",
+     "channel": "Ronin Mode and Ronin Mode Music",
+     "channel_id": "",
+     "channel_is_verified": true,
+     "duration_sec": 282,
+     "view_count": 2384792,
+     "description": "Ronin Mode Tribute to Tupac Shakur Ambitionz Az A Ridah HQ Remastered/AI Digital Remastered 4K 60FPS ..."
+    },
+    {
+     "video_id": "a88cwX5KDsk",
+     "title": "2Pac - Ambitionz Az A Ridah (Instrumental) (Prod. by Daz Dillinger)",
+     "channel": "JDub2012",
+     "channel_id": "UCFi2Iiz_54WiooFObHoQHhA",
+     "channel_is_verified": false,
+     "duration_sec": 276,
+     "view_count": 11176,
+     "description": "https://www.mediafire.com/file/co4e8kkycpe2v08/2Pac+-+Ambitionz+Az+A+Ridah+(Instrumental)+(Prod."
+    },
+    {
+     "video_id": "o12Bh1VaEiU",
+     "title": "Hit 'Em Up - 2Pac & Outlawz | Karaoke Version | KaraFun",
+     "channel": "KaraFun Karaoke",
+     "channel_id": "UCbqcG1rdt9LMwOJN4PyGTKg",
+     "channel_is_verified": true,
+     "duration_sec": 318,
+     "view_count": 355289,
+     "description": "You wish to organize the best karaoke party? https://app.karafun.com/cKyd/youtube Try KaraFun App, available on all ..."
+    }
+   ]
+  },
+  {
+   "query": "2Pac Ambitionz Az A Ridah instrumental version",
+   "results": [
+    {
+     "video_id": "4f7IsSPu9ss",
+     "title": "2pac - Ambitionz Az a Ridah (Instrumental) HD Quality",
+     "channel": "D Projects",
+     "channel_id": "UC4z8sp8tMq0JBLEOIBc87fg",
+     "channel_is_verified": false,
+     "duration_sec": 277,
+     "view_count": 3562862,
+     "description": "2pac #hiphop #makaveli #instrumental."
+    },
+    {
+     "video_id": "icX1Aka2_dk",
+     "title": "2Pac - Ambitionz Az A Ridah Instrumental",
+     "channel": "Audio Isolation",
+     "channel_id": "UCgtHghOpPgr1cb5kGmMev5w",
+     "channel_is_verified": false,
+     "duration_sec": 280,
+     "view_count": 159107,
+     "description": "Support our shop: https://www.etsy.com/uk/shop/ShadySlim62."
+    },
+    {
+     "video_id": "77nB_9uIcN4",
+     "title": "2Pac - Ambitionz Az a Ridah",
+     "channel": "Seven Hip-Hop",
+     "channel_id": "UCjIILWUX89AHJmDpFCZ2-og",
+     "channel_is_verified": true,
+     "duration_sec": 279,
+     "view_count": 100755266,
+     "description": "2Pac performing Ambitionz Az a Ridah. From the album All Eyez On Me © 1996 DRR Lyrics: I won't deny it, I'm a straight ridah ..."
+    },
+    {
+     "video_id": "a88cwX5KDsk",
+     "title": "2Pac - Ambitionz Az A Ridah (Instrumental) (Prod. by Daz Dillinger)",
+     "channel": "JDub2012",
+     "channel_id": "UCFi2Iiz_54WiooFObHoQHhA",
+     "channel_is_verified": false,
+     "duration_sec": 276,
+     "view_count": 11176,
+     "description": "https://www.mediafire.com/file/co4e8kkycpe2v08/2Pac+-+Ambitionz+Az+A+Ridah+(Instrumental)+(Prod."
+    },
+    {
+     "video_id": "k-OIeWQl9FA",
+     "title": "2pac - ambitionz az a ridah (instrumental)",
+     "channel": "D. B",
+     "channel_id": "UCA3Wlm1ZOzOdARo4PFL0Vpg",
+     "channel_is_verified": false,
+     "duration_sec": 188,
+     "view_count": 924950,
+     "description": "2pac - ambitionz az a ridah (instrumental) LYRICS \"Ambitionz Az A Ridah [1] - [2Pac singing in background 2X] I won't deny it, I'm ..."
+    },
+    {
+     "video_id": "vENFL8rFgdw",
+     "title": "2PAC - TUPAC SHAKUR - AMBITIONZ AS A RIDAH karaoke",
+     "channel": "MusicKaraoke",
+     "channel_id": "UCdwO61VZMYpozDiAJ6ZI3pg",
+     "channel_is_verified": false,
+     "duration_sec": 279,
+     "view_count": 39692,
+     "description": "Video by MusicKaraoke."
+    },
+    {
+     "video_id": "aczrGHQBy30",
+     "title": "2Pac - Ambitionz Az A Ridah Instrumental (Remake)",
+     "channel": "BigBad Audio",
+     "channel_id": "UC6gAVBPiHg3bW6OeSMfS9wQ",
+     "channel_is_verified": false,
+     "duration_sec": 279,
+     "view_count": 286754,
+     "description": "For all those who want the Ambitionz Az A Ridah Instrumental remake to rhyme on, have fun! Original beat made by Daz Dillinger ..."
+    },
+    {
+     "video_id": "6r4abhWnW-Y",
+     "title": "TUPAC Ambitionz Az A Ridah",
+     "channel": "macoy2pac",
+     "channel_id": "UCdizClndoy-tho4dtrLnifQ",
+     "channel_is_verified": false,
+     "duration_sec": 285,
+     "view_count": 56319693,
+     "description": "CLIP TUPAC LOKO MACOY BEAT BOX."
+    }
+   ]
+  },
+  {
+   "query": "2Pac Ambitionz Az A Ridah minus one",
+   "results": [
+    {
+     "video_id": "4f7IsSPu9ss",
+     "title": "2pac - Ambitionz Az a Ridah (Instrumental) HD Quality",
+     "channel": "D Projects",
+     "channel_id": "UC4z8sp8tMq0JBLEOIBc87fg",
+     "channel_is_verified": false,
+     "duration_sec": 277,
+     "view_count": 3562862,
+     "description": "2pac #hiphop #makaveli #instrumental."
+    },
+    {
+     "video_id": "mpnOWw3lUlQ",
+     "title": "2Pac - Ambitionz Az A Ridah (528Hz)",
+     "channel": "Awakened Splashhh",
+     "channel_id": "UC_wnVWZGCh3ugutB60HZXRg",
+     "channel_is_verified": false,
+     "duration_sec": 276,
+     "view_count": 2924,
+     "description": "I do not own the rights to the music featured in this video. This channel is not monetized, and I do not earn any revenue from the ..."
+    },
+    {
+     "video_id": "87dmz7LYWtI",
+     "title": "Troublesome '96",
+     "channel": "2Pac",
+     "channel_id": "UCMIdeeBjp_60Jv7ROpRxK6Q",
+     "channel_is_verified": true,
+     "duration_sec": 278,
+     "view_count": 47473008,
+     "description": "Provided to YouTube by Universal Music Group Troublesome '96 · 2Pac Greatest Hits ℗ 1998 Interscope Records Released on: ..."
+    },
+    {
+     "video_id": "WBSuKZeRabY",
+     "title": "2pac ambitionz az a ridah mix",
+     "channel": "ינון חזן",
+     "channel_id": "UCMeAYEiTJsTq9g5J8gql9eQ",
+     "channel_is_verified": false,
+     "duration_sec": 227,
+     "view_count": 4002,
+     "description": "מיקס בין שיר של טופאק לשיר של אייס קיוב יצא מטורף."
+    },
+    {
+     "video_id": "x9bPGZIBt7Y",
+     "title": "Hail Mary",
+     "channel": "2Pac",
+     "channel_id": "UCMIdeeBjp_60Jv7ROpRxK6Q",
+     "channel_is_verified": true,
+     "duration_sec": 310,
+     "view_count": 71926284,
+     "description": "Provided to YouTube by Universal Music Group Hail Mary · Makaveli The Don Killuminati: The 7 Day Theory ℗ 1996 Amaru ..."
+    },
+    {
+     "video_id": "Kfx8tU3r6L4",
+     "title": "Ambitionz Az A Fighter - 2Pac (Street Fighter Soundtrack)",
+     "channel": "OfficialMovieSoundtrack",
+     "channel_id": "UCa777RzA_yRbVJwUJWG3cZw",
+     "channel_is_verified": false,
+     "duration_sec": 186,
+     "view_count": 19507,
+     "description": ""
+    },
+    {
+     "video_id": "o12Bh1VaEiU",
+     "title": "Hit 'Em Up - 2Pac & Outlawz | Karaoke Version | KaraFun",
+     "channel": "KaraFun Karaoke",
+     "channel_id": "UCbqcG1rdt9LMwOJN4PyGTKg",
+     "channel_is_verified": true,
+     "duration_sec": 318,
+     "view_count": 355289,
+     "description": "You wish to organize the best karaoke party? https://app.karafun.com/cKyd/youtube Try KaraFun App, available on all ..."
+    },
+    {
+     "video_id": "5gLoEBbZNis",
+     "title": "2Pac - Only God Can Judge Me",
+     "channel": "Seven Hip-Hop",
+     "channel_id": "UCjIILWUX89AHJmDpFCZ2-og",
+     "channel_is_verified": true,
+     "duration_sec": 298,
+     "view_count": 49590311,
+     "description": "2Pac performing Only God Can Judge Me. From the album All Eyez On Me © 1996 DRR Lyrics: Only God can judge me (that right ..."
+    }
+   ]
+  },
+  {
+   "query": "Ambitionz Az A Ridah instrumental",
+   "results": [
+    {
+     "video_id": "4f7IsSPu9ss",
+     "title": "2pac - Ambitionz Az a Ridah (Instrumental) HD Quality",
+     "channel": "D Projects",
+     "channel_id": "UC4z8sp8tMq0JBLEOIBc87fg",
+     "channel_is_verified": false,
+     "duration_sec": 277,
+     "view_count": 3562862,
+     "description": "2pac #hiphop #makaveli #instrumental."
+    },
+    {
+     "video_id": "icX1Aka2_dk",
+     "title": "2Pac - Ambitionz Az A Ridah Instrumental",
+     "channel": "Audio Isolation",
+     "channel_id": "UCgtHghOpPgr1cb5kGmMev5w",
+     "channel_is_verified": false,
+     "duration_sec": 280,
+     "view_count": 159107,
+     "description": "Support our shop: https://www.etsy.com/uk/shop/ShadySlim62."
+    },
+    {
+     "video_id": "a88cwX5KDsk",
+     "title": "2Pac - Ambitionz Az A Ridah (Instrumental) (Prod. by Daz Dillinger)",
+     "channel": "JDub2012",
+     "channel_id": "UCFi2Iiz_54WiooFObHoQHhA",
+     "channel_is_verified": false,
+     "duration_sec": 276,
+     "view_count": 11176,
+     "description": "https://www.mediafire.com/file/co4e8kkycpe2v08/2Pac+-+Ambitionz+Az+A+Ridah+(Instrumental)+(Prod."
+    },
+    {
+     "video_id": "k-OIeWQl9FA",
+     "title": "2pac - ambitionz az a ridah (instrumental)",
+     "channel": "D. B",
+     "channel_id": "UCA3Wlm1ZOzOdARo4PFL0Vpg",
+     "channel_is_verified": false,
+     "duration_sec": 188,
+     "view_count": 924950,
+     "description": "2pac - ambitionz az a ridah (instrumental) LYRICS \"Ambitionz Az A Ridah [1] - [2Pac singing in background 2X] I won't deny it, I'm ..."
+    },
+    {
+     "video_id": "77nB_9uIcN4",
+     "title": "2Pac - Ambitionz Az a Ridah",
+     "channel": "Seven Hip-Hop",
+     "channel_id": "UCjIILWUX89AHJmDpFCZ2-og",
+     "channel_is_verified": true,
+     "duration_sec": 279,
+     "view_count": 100755266,
+     "description": "2Pac performing Ambitionz Az a Ridah. From the album All Eyez On Me © 1996 DRR Lyrics: I won't deny it, I'm a straight ridah ..."
+    },
+    {
+     "video_id": "kh1R19QpQ9o",
+     "title": "Tupac - Ambitionz Az a Ridah (Instrumental (Remake))",
+     "channel": "geniusbeat",
+     "channel_id": "UC7zC8HF520eiBLHxRcI7w3A",
+     "channel_is_verified": true,
+     "duration_sec": 277,
+     "view_count": 195853,
+     "description": "2023 Remake: https://www.youtube.com/watch?v=beNnMc66NyI&ab_channel=geniusbeat Produced by. Genius ..."
+    },
+    {
+     "video_id": "beNnMc66NyI",
+     "title": "2Pac - Ambitionz az a Ridah (Instrumental (Remake))",
+     "channel": "geniusbeat",
+     "channel_id": "UC7zC8HF520eiBLHxRcI7w3A",
+     "channel_is_verified": true,
+     "duration_sec": 276,
+     "view_count": 3410,
+     "description": "Remake by. Genius No unauthorized use. THIS BEAT FOR PURCHASE: breezybeat@hotmail.com ..."
+    },
+    {
+     "video_id": "aczrGHQBy30",
+     "title": "2Pac - Ambitionz Az A Ridah Instrumental (Remake)",
+     "channel": "BigBad Audio",
+     "channel_id": "UC6gAVBPiHg3bW6OeSMfS9wQ",
+     "channel_is_verified": false,
+     "duration_sec": 279,
+     "view_count": 286754,
+     "description": "For all those who want the Ambitionz Az A Ridah Instrumental remake to rhyme on, have fun! Original beat made by Daz Dillinger ..."
+    }
+   ]
+  },
+  {
+   "query": "Ambitionz Az A Ridah karaoke",
+   "results": [
+    {
+     "video_id": "vENFL8rFgdw",
+     "title": "2PAC - TUPAC SHAKUR - AMBITIONZ AS A RIDAH karaoke",
+     "channel": "MusicKaraoke",
+     "channel_id": "UCdwO61VZMYpozDiAJ6ZI3pg",
+     "channel_is_verified": false,
+     "duration_sec": 279,
+     "view_count": 39692,
+     "description": "Video by MusicKaraoke."
+    },
+    {
+     "video_id": "VZ7fFtsIE-8",
+     "title": "2Pac - Ambitionz Az A Ridah (with lyrics)",
+     "channel": "MrNiCakk",
+     "channel_id": "UCbOBa3oTnpsSm0Lw0g8zxSA",
+     "channel_is_verified": false,
+     "duration_sec": 283,
+     "view_count": 13556560,
+     "description": "2Pac - Ambitionz Az A Ridah (with lyrics) R.I.P Tupac Amaru Shakur 13. September 1996. Please comment my video :) (Good ..."
+    },
+    {
+     "video_id": "DwKd7NfZGd4",
+     "title": "Ronin Mode Tribute to Tupac Shakur Ambitionz Az A Ridah HQ Remastered/AI Digital Remastered 4K 60FPS",
+     "channel": "Ronin Mode and Ronin Mode Music",
+     "channel_id": "",
+     "channel_is_verified": true,
+     "duration_sec": 282,
+     "view_count": 2384792,
+     "description": "Ronin Mode Tribute to Tupac Shakur Ambitionz Az A Ridah HQ Remastered/AI Digital Remastered 4K 60FPS ..."
+    },
+    {
+     "video_id": "4f7IsSPu9ss",
+     "title": "2pac - Ambitionz Az a Ridah (Instrumental) HD Quality",
+     "channel": "D Projects",
+     "channel_id": "UC4z8sp8tMq0JBLEOIBc87fg",
+     "channel_is_verified": false,
+     "duration_sec": 277,
+     "view_count": 3562862,
+     "description": "2pac #hiphop #makaveli #instrumental."
+    },
+    {
+     "video_id": "o12Bh1VaEiU",
+     "title": "Hit 'Em Up - 2Pac & Outlawz | Karaoke Version | KaraFun",
+     "channel": "KaraFun Karaoke",
+     "channel_id": "UCbqcG1rdt9LMwOJN4PyGTKg",
+     "channel_is_verified": true,
+     "duration_sec": 318,
+     "view_count": 355289,
+     "description": "You wish to organize the best karaoke party? https://app.karafun.com/cKyd/youtube Try KaraFun App, available on all ..."
+    },
+    {
+     "video_id": "icX1Aka2_dk",
+     "title": "2Pac - Ambitionz Az A Ridah Instrumental",
+     "channel": "Audio Isolation",
+     "channel_id": "UCgtHghOpPgr1cb5kGmMev5w",
+     "channel_is_verified": false,
+     "duration_sec": 280,
+     "view_count": 159107,
+     "description": "Support our shop: https://www.etsy.com/uk/shop/ShadySlim62."
+    },
+    {
+     "video_id": "77nB_9uIcN4",
+     "title": "2Pac - Ambitionz Az a Ridah",
+     "channel": "Seven Hip-Hop",
+     "channel_id": "UCjIILWUX89AHJmDpFCZ2-og",
+     "channel_is_verified": true,
+     "duration_sec": 279,
+     "view_count": 100755266,
+     "description": "2Pac performing Ambitionz Az a Ridah. From the album All Eyez On Me © 1996 DRR Lyrics: I won't deny it, I'm a straight ridah ..."
+    },
+    {
+     "video_id": "YeliCLpbgIU",
+     "title": "2pac - Ambitionz Az A Ridah (1996)(Dj Cvince Instrumental)",
+     "channel": "DjCvinceRemakes",
+     "channel_id": "UCzssxqMk9BEHt-Pa-CrQMsA",
+     "channel_is_verified": false,
+     "duration_sec": 276,
+     "view_count": 288450,
+     "description": "Dj Cvince Instrumental Remake Can be found on this \"Instrumental Remakes\" album along with many other remakes: ..."
+    }
+   ]
+  },
+  {
+   "query": "Ambitionz Az A Ridah backing track",
+   "results": [
+    {
+     "video_id": "icX1Aka2_dk",
+     "title": "2Pac - Ambitionz Az A Ridah Instrumental",
+     "channel": "Audio Isolation",
+     "channel_id": "UCgtHghOpPgr1cb5kGmMev5w",
+     "channel_is_verified": false,
+     "duration_sec": 280,
+     "view_count": 159107,
+     "description": "Support our shop: https://www.etsy.com/uk/shop/ShadySlim62."
+    },
+    {
+     "video_id": "4f7IsSPu9ss",
+     "title": "2pac - Ambitionz Az a Ridah (Instrumental) HD Quality",
+     "channel": "D Projects",
+     "channel_id": "UC4z8sp8tMq0JBLEOIBc87fg",
+     "channel_is_verified": false,
+     "duration_sec": 277,
+     "view_count": 3562862,
+     "description": "2pac #hiphop #makaveli #instrumental."
+    },
+    {
+     "video_id": "7Y21urQZJQw",
+     "title": "2pac - Ambitionz Az a Ridah (Instrumental Remake) // Prod.FÆDO //",
+     "channel": "FÆDO",
+     "channel_id": "UChEqFODVH1RJtp0kWMZuB8Q",
+     "channel_is_verified": false,
+     "duration_sec": 161,
+     "view_count": 1790,
+     "description": "Email: SebasCarCastillo@Gmail.com This Instrumental Remake draws inspiration from the unique sounds of 2pac's top charting ..."
+    },
+    {
+     "video_id": "d5zMOe9uv1A",
+     "title": "2Pac - Ambitionz Az A Ridah (OG + Retail Mix) (AV Edit)",
+     "channel": "AVEdit",
+     "channel_id": "UCiJTiQqoROA-QoM2upMdMnw",
+     "channel_is_verified": false,
+     "duration_sec": 280,
+     "view_count": 187,
+     "description": "The retail mix of this song when compared to the og demo seems like Pacs voice is lost a bit behind the instrumental (I get what ..."
+    },
+    {
+     "video_id": "77nB_9uIcN4",
+     "title": "2Pac - Ambitionz Az a Ridah",
+     "channel": "Seven Hip-Hop",
+     "channel_id": "UCjIILWUX89AHJmDpFCZ2-og",
+     "channel_is_verified": true,
+     "duration_sec": 279,
+     "view_count": 100755266,
+     "description": "2Pac performing Ambitionz Az a Ridah. From the album All Eyez On Me © 1996 DRR Lyrics: I won't deny it, I'm a straight ridah ..."
+    },
+    {
+     "video_id": "vENFL8rFgdw",
+     "title": "2PAC - TUPAC SHAKUR - AMBITIONZ AS A RIDAH karaoke",
+     "channel": "MusicKaraoke",
+     "channel_id": "UCdwO61VZMYpozDiAJ6ZI3pg",
+     "channel_is_verified": false,
+     "duration_sec": 279,
+     "view_count": 39692,
+     "description": "Video by MusicKaraoke."
+    },
+    {
+     "video_id": "ws5GCOQBk4Y",
+     "title": "2Pac-Ambitionz Az A Ridah A=432hz",
+     "channel": "Origen indisoluble",
+     "channel_id": "UCmYbMfp3yMG5tPLgazajpjQ",
+     "channel_is_verified": false,
+     "duration_sec": 280,
+     "view_count": 5235,
+     "description": "vídeo oficial: https://www.youtube.com/watch?v=cQZqPi1aHNo (Derechos de autor y monetizacion) Hola ;D ,hay tiene una buena ..."
+    },
+    {
+     "video_id": "aczrGHQBy30",
+     "title": "2Pac - Ambitionz Az A Ridah Instrumental (Remake)",
+     "channel": "BigBad Audio",
+     "channel_id": "UC6gAVBPiHg3bW6OeSMfS9wQ",
+     "channel_is_verified": false,
+     "duration_sec": 279,
+     "view_count": 286754,
+     "description": "For all those who want the Ambitionz Az A Ridah Instrumental remake to rhyme on, have fun! Original beat made by Daz Dillinger ..."
+    }
+   ]
+  },
+  {
+   "query": "Ambitionz Az A Ridah minus one",
+   "results": [
+    {
+     "video_id": "4f7IsSPu9ss",
+     "title": "2pac - Ambitionz Az a Ridah (Instrumental) HD Quality",
+     "channel": "D Projects",
+     "channel_id": "UC4z8sp8tMq0JBLEOIBc87fg",
+     "channel_is_verified": false,
+     "duration_sec": 277,
+     "view_count": 3562862,
+     "description": "2pac #hiphop #makaveli #instrumental."
+    },
+    {
+     "video_id": "mpnOWw3lUlQ",
+     "title": "2Pac - Ambitionz Az A Ridah (528Hz)",
+     "channel": "Awakened Splashhh",
+     "channel_id": "UC_wnVWZGCh3ugutB60HZXRg",
+     "channel_is_verified": false,
+     "duration_sec": 276,
+     "view_count": 2924,
+     "description": "I do not own the rights to the music featured in this video. This channel is not monetized, and I do not earn any revenue from the ..."
+    },
+    {
+     "video_id": "WBSuKZeRabY",
+     "title": "2pac ambitionz az a ridah mix",
+     "channel": "ינון חזן",
+     "channel_id": "UCMeAYEiTJsTq9g5J8gql9eQ",
+     "channel_is_verified": false,
+     "duration_sec": 227,
+     "view_count": 4002,
+     "description": "מיקס בין שיר של טופאק לשיר של אייס קיוב יצא מטורף."
+    },
+    {
+     "video_id": "OS8YtgrbXRQ",
+     "title": "Ambitionz az a Ridah (remix) - Hitman Da Prince",
+     "channel": "HDPofficial",
+     "channel_id": "UChFemFznooubFZbQOdK-uNw",
+     "channel_is_verified": false,
+     "duration_sec": 144,
+     "view_count": 67,
+     "description": "Hitman Da Prince - No Name 2 (mixtape) Follow @hitmandaprince , @Team_gmb."
+    },
+    {
+     "video_id": "Kfx8tU3r6L4",
+     "title": "Ambitionz Az A Fighter - 2Pac (Street Fighter Soundtrack)",
+     "channel": "OfficialMovieSoundtrack",
+     "channel_id": "UCa777RzA_yRbVJwUJWG3cZw",
+     "channel_is_verified": false,
+     "duration_sec": 186,
+     "view_count": 19507,
+     "description": ""
+    },
+    {
+     "video_id": "kS1O6Xv6kn4",
+     "title": "Peysoh - Ambitionz Freestyle ( Dir. by @mr.realmovie)",
+     "channel": "Peysoh",
+     "channel_id": "UCCaKmp6qSzaWQBFHRuJIQ4w",
+     "channel_is_verified": false,
+     "duration_sec": 111,
+     "view_count": 4684819,
+     "description": "Ambitionz Freestyle: https://music.empi.re/nokizzy My socials Instagram: @peysoh3322 Videographer Instagram: @mr.realmovie."
+    },
+    {
+     "video_id": "MoD7tnzgwL8",
+     "title": "AMBITIONS OF A RIDER (REMIX)",
+     "channel": "crazythoroughbreed13",
+     "channel_id": "UC_ITg8JdGJvVU7HBFaEJi4A",
+     "channel_is_verified": false,
+     "duration_sec": 94,
+     "view_count": 437,
+     "description": "HIT ME UP AND TELL ME WHATCHU THINK......."
+    },
+    {
+     "video_id": "vD9Xu6spk2o",
+     "title": "Wale - Ambitionz Freestyle",
+     "channel": "Keenan L",
+     "channel_id": "UCH0tMdqeFnOB5aTStQWfDCg",
+     "channel_is_verified": false,
+     "duration_sec": 181,
+     "view_count": 767,
+     "description": "Wale - Ambitionz Freestyle Eleven One Eleven."
+    }
+   ]
+  },
+  {
+   "query": "Ambitionz Az A Ridah off vocal",
+   "results": [
+    {
+     "video_id": "4f7IsSPu9ss",
+     "title": "2pac - Ambitionz Az a Ridah (Instrumental) HD Quality",
+     "channel": "D Projects",
+     "channel_id": "UC4z8sp8tMq0JBLEOIBc87fg",
+     "channel_is_verified": false,
+     "duration_sec": 277,
+     "view_count": 3562862,
+     "description": "2pac #hiphop #makaveli #instrumental."
+    },
+    {
+     "video_id": "vENFL8rFgdw",
+     "title": "2PAC - TUPAC SHAKUR - AMBITIONZ AS A RIDAH karaoke",
+     "channel": "MusicKaraoke",
+     "channel_id": "UCdwO61VZMYpozDiAJ6ZI3pg",
+     "channel_is_verified": false,
+     "duration_sec": 279,
+     "view_count": 39692,
+     "description": "Video by MusicKaraoke."
+    },
+    {
+     "video_id": "icX1Aka2_dk",
+     "title": "2Pac - Ambitionz Az A Ridah Instrumental",
+     "channel": "Audio Isolation",
+     "channel_id": "UCgtHghOpPgr1cb5kGmMev5w",
+     "channel_is_verified": false,
+     "duration_sec": 280,
+     "view_count": 159107,
+     "description": "Support our shop: https://www.etsy.com/uk/shop/ShadySlim62."
+    },
+    {
+     "video_id": "yCDeWUaVgz4",
+     "title": "My Ambitionz Az a Ridah - INSTRUMENTAL - Tupac",
+     "channel": "Sodus",
+     "channel_id": "UCplEKBhd0qGHBfTwaZXSqFA",
+     "channel_is_verified": false,
+     "duration_sec": 188,
+     "view_count": 428,
+     "description": "This is a FANMADE instrumental. I did not steal the song, I made a remake of the instrumental for my viewers. If you want a FREE ..."
+    },
+    {
+     "video_id": "a88cwX5KDsk",
+     "title": "2Pac - Ambitionz Az A Ridah (Instrumental) (Prod. by Daz Dillinger)",
+     "channel": "JDub2012",
+     "channel_id": "UCFi2Iiz_54WiooFObHoQHhA",
+     "channel_is_verified": false,
+     "duration_sec": 276,
+     "view_count": 11176,
+     "description": "https://www.mediafire.com/file/co4e8kkycpe2v08/2Pac+-+Ambitionz+Az+A+Ridah+(Instrumental)+(Prod."
+    },
+    {
+     "video_id": "cCV_Hidvo6U",
+     "title": "2Pac // Ambitionz az a Ridah // INSTRUMENTAL // REMASTERED",
+     "channel": "90s Hip Hop Instrumental",
+     "channel_id": "UCLVSnWKcQkCXCegvrxPmDCw",
+     "channel_is_verified": false,
+     "duration_sec": 188,
+     "view_count": 826,
+     "description": ""
+    },
+    {
+     "video_id": "77nB_9uIcN4",
+     "title": "2Pac - Ambitionz Az a Ridah",
+     "channel": "Seven Hip-Hop",
+     "channel_id": "UCjIILWUX89AHJmDpFCZ2-og",
+     "channel_is_verified": true,
+     "duration_sec": 279,
+     "view_count": 100755266,
+     "description": "2Pac performing Ambitionz Az a Ridah. From the album All Eyez On Me © 1996 DRR Lyrics: I won't deny it, I'm a straight ridah ..."
+    },
+    {
+     "video_id": "JN1D22dT8ik",
+     "title": "2 Pac - Ambitionz Az A Ridah (Instrumental)",
+     "channel": "Audio Cubby",
+     "channel_id": "UCixk_O-Id1-f6sr803BOsOQ",
+     "channel_is_verified": false,
+     "duration_sec": 192,
+     "view_count": 518,
+     "description": "2 Pac - Ambitionz Az A Ridah (Instrumental) NEED BEATS FOR YOUR PROJECT? Envy (Instrumental) ..."
+    }
+   ]
+  }
+ ]
+}

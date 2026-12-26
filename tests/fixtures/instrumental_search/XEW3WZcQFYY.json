@@ -1,0 +1,880 @@
+{
+ "version": 1,
+ "recorded_at": "2026-12-26",
+ "kind": "testset",
+ "results_per_query": 8,
+ "song": {
+  "video_id": "XEW3WZcQFYY",
+  "artist": "Lemaitre",
+  "title": "Not Too Late",
+  "duration_sec": 197
+ },
+ "expect": {
+  "testset_instrumental_available": false,
+  "review_instrumental_available": false,
+  "verified_candidate": null,
+  "genuine": [],
+  "vocal_upload": [],
+  "wrong": [
+   "CznhHSxlDbU"
+  ],
+  "never_shortlist": [
+   "CznhHSxlDbU"
+  ],
+  "leaked": [],
+  "ranked": [],
+  "notes": ""
+ },
+ "queries": [
+  {
+   "query": "Lemaitre Not Too Late instrumental",
+   "results": [
+    {
+     "video_id": "14Go3Jm1knc",
+     "title": "Lemaitre - Not Too Late (Audio)",
+     "channel": "LemaitreMusic",
+     "channel_id": "UCux_hBqKE0nh7xLbWsYARHw",
+     "channel_is_verified": true,
+     "duration_sec": 195,
+     "view_count": 2008191,
+     "description": "Download “1749” EP on iTunes: http://smarturl.it/1749?IQid=YT.nottoolate Download Lemaitre's “Singularity” EP: ..."
+    },
+    {
+     "video_id": "qLKStHW-GYY",
+     "title": "Lemaitre - Not Too Late - Synthesia - Piano Cover",
+     "channel": "spades",
+     "channel_id": "UC0T0A0PAEMzaGeqa398S6EQ",
+     "channel_is_verified": false,
+     "duration_sec": 172,
+     "view_count": 1237,
+     "description": "Check the sheet music out here! : https://musescore.com/user/28856250/scores/5329202 (Not by me!) Recorded on Streamlabs ..."
+    },
+    {
+     "video_id": "b1SHjxiUEa4",
+     "title": "Not Too Late - Lemaitre on expert+! | Beat Saber",
+     "channel": "null",
+     "channel_id": "UCFO6tT8ZIHES3rutaEFtjCA",
+     "channel_is_verified": false,
+     "duration_sec": 218,
+     "view_count": 281,
+     "description": "Happy new year all! I hope this decade is just as good, if not better than the last. Song on Beat Saver: ..."
+    },
+    {
+     "video_id": "9wO319sOFzk",
+     "title": "Lemaitre - Not Too Late",
+     "channel": "Upbeat",
+     "channel_id": "UCRqDTvyZHDh4I9NnJvDXIBQ",
+     "channel_is_verified": false,
+     "duration_sec": 198,
+     "view_count": 195,
+     "description": "Get it on iTunes: http://apple.co/1m8Uf1 ▻Lemaitre: https://twitter.com/LemaitreMusic https://soundcloud.com/serious-url ..."
+    },
+    {
+     "video_id": "WolYhY6WcBM",
+     "title": "Lemaitre - Cut To Black (Instrumental)",
+     "channel": "LemaitreMusic",
+     "channel_id": "UCux_hBqKE0nh7xLbWsYARHw",
+     "channel_is_verified": true,
+     "duration_sec": 202,
+     "view_count": 202565,
+     "description": "An instrumental version of Cut to Black created for you guys! Listen to our EP Relativity by Nite which we just released. Check out ..."
+    },
+    {
+     "video_id": "oxOok8dhNGs",
+     "title": "Lemaitre - Not Too Late [Cover Art]",
+     "channel": "Sean's House",
+     "channel_id": "UCDcREMXRcAojDqSVVDI7VpQ",
+     "channel_is_verified": false,
+     "duration_sec": 197,
+     "view_count": 590,
+     "description": "Stream - https://spoti.fi/2KIwfPK -- ▽ Follow Lemaitre Soundcloud | http://www.soundcloud.com/serious-url Website ..."
+    },
+    {
+     "video_id": "rTu4SqGIsHw",
+     "title": "Free J Cole Type Beat: \"Not Too Late\"| Hip Hop Instrumental",
+     "channel": "BALHEAD BEATZ PRODUCTIONS",
+     "channel_id": "UCqyJlPlcTIoPA8cTx0kZ_jg",
+     "channel_is_verified": false,
+     "duration_sec": 159,
+     "view_count": 123,
+     "description": "Free J Cole Type Beat: \"Not Too Late\"| Hip Hop Instrumental Prod. by Balhead Beatz Productions Free Download Available Here: ..."
+    },
+    {
+     "video_id": "q93ss_uxt4s",
+     "title": "[Kazoo Cover] Lemaitre - Not Too Late (Slazo Theme)",
+     "channel": "cheese hoarder ♡",
+     "channel_id": "UCrO7DYbHG53LGkxWFNKiGJg",
+     "channel_is_verified": false,
+     "duration_sec": 195,
+     "view_count": 463,
+     "description": "abomination /əbɒmɪˈneɪʃ(ə)n/ noun a thing that causes disgust or loathing. \"concrete abominations masquerading as hotels\" ..."
+    }
+   ]
+  },
+  {
+   "query": "\"Lemaitre\" \"Not Too Late\" instrumental",
+   "results": [
+    {
+     "video_id": "14Go3Jm1knc",
+     "title": "Lemaitre - Not Too Late (Audio)",
+     "channel": "LemaitreMusic",
+     "channel_id": "UCux_hBqKE0nh7xLbWsYARHw",
+     "channel_is_verified": true,
+     "duration_sec": 195,
+     "view_count": 2008224,
+     "description": "Download “1749” EP on iTunes: http://smarturl.it/1749?IQid=YT.nottoolate Download Lemaitre's “Singularity” EP: ..."
+    },
+    {
+     "video_id": "qLKStHW-GYY",
+     "title": "Lemaitre - Not Too Late - Synthesia - Piano Cover",
+     "channel": "spades",
+     "channel_id": "UC0T0A0PAEMzaGeqa398S6EQ",
+     "channel_is_verified": false,
+     "duration_sec": 172,
+     "view_count": 1237,
+     "description": "Check the sheet music out here! : https://musescore.com/user/28856250/scores/5329202 (Not by me!) Recorded on Streamlabs ..."
+    },
+    {
+     "video_id": "b1SHjxiUEa4",
+     "title": "Not Too Late - Lemaitre on expert+! | Beat Saber",
+     "channel": "null",
+     "channel_id": "UCFO6tT8ZIHES3rutaEFtjCA",
+     "channel_is_verified": false,
+     "duration_sec": 218,
+     "view_count": 281,
+     "description": "Happy new year all! I hope this decade is just as good, if not better than the last. Song on Beat Saver: ..."
+    },
+    {
+     "video_id": "9wO319sOFzk",
+     "title": "Lemaitre - Not Too Late",
+     "channel": "Upbeat",
+     "channel_id": "UCRqDTvyZHDh4I9NnJvDXIBQ",
+     "channel_is_verified": false,
+     "duration_sec": 198,
+     "view_count": 195,
+     "description": "Get it on iTunes: http://apple.co/1m8Uf1 ▻Lemaitre: https://twitter.com/LemaitreMusic https://soundcloud.com/serious-url ..."
+    },
+    {
+     "video_id": "q93ss_uxt4s",
+     "title": "[Kazoo Cover] Lemaitre - Not Too Late (Slazo Theme)",
+     "channel": "cheese hoarder ♡",
+     "channel_id": "UCrO7DYbHG53LGkxWFNKiGJg",
+     "channel_is_verified": false,
+     "duration_sec": 195,
+     "view_count": 463,
+     "description": "abomination /əbɒmɪˈneɪʃ(ə)n/ noun a thing that causes disgust or loathing. \"concrete abominations masquerading as hotels\" ..."
+    },
+    {
+     "video_id": "oxOok8dhNGs",
+     "title": "Lemaitre - Not Too Late [Cover Art]",
+     "channel": "Sean's House",
+     "channel_id": "UCDcREMXRcAojDqSVVDI7VpQ",
+     "channel_is_verified": false,
+     "duration_sec": 197,
+     "view_count": 590,
+     "description": "Stream - https://spoti.fi/2KIwfPK -- ▽ Follow Lemaitre Soundcloud | http://www.soundcloud.com/serious-url Website ..."
+    },
+    {
+     "video_id": "WolYhY6WcBM",
+     "title": "Lemaitre - Cut To Black (Instrumental)",
+     "channel": "LemaitreMusic",
+     "channel_id": "UCux_hBqKE0nh7xLbWsYARHw",
+     "channel_is_verified": true,
+     "duration_sec": 202,
+     "view_count": 202565,
+     "description": "An instrumental version of Cut to Black created for you guys! Listen to our EP Relativity by Nite which we just released. Check out ..."
+    },
+    {
+     "video_id": "e9AS60_lEqc",
+     "title": "Lemaitre - Not too late / Sub Español",
+     "channel": "Capoeira",
+     "channel_id": "UCdRtCRZghNN7WuWs2ukv5_A",
+     "channel_is_verified": false,
+     "duration_sec": 195,
+     "view_count": 671,
+     "description": "Versión de la canción Not too late de Lemaitre traducida al Español."
+    }
+   ]
+  },
+  {
+   "query": "Lemaitre Not Too Late karaoke",
+   "results": [
+    {
+     "video_id": "14Go3Jm1knc",
+     "title": "Lemaitre - Not Too Late (Audio)",
+     "channel": "LemaitreMusic",
+     "channel_id": "UCux_hBqKE0nh7xLbWsYARHw",
+     "channel_is_verified": true,
+     "duration_sec": 195,
+     "view_count": 2008224,
+     "description": "Download “1749” EP on iTunes: http://smarturl.it/1749?IQid=YT.nottoolate Download Lemaitre's “Singularity” EP: ..."
+    },
+    {
+     "video_id": "8FQlhUQPUFo",
+     "title": "Lemaitre, Hannah Storm - Care (Official Music Video)",
+     "channel": "LemaitreMusic",
+     "channel_id": "UCux_hBqKE0nh7xLbWsYARHw",
+     "channel_is_verified": true,
+     "duration_sec": 258,
+     "view_count": 23424,
+     "description": "Thanks for listening. Stream \"Care\" wherever you please: https://imperial.lnk.to/Care ▻Exclusive Merch: ..."
+    },
+    {
+     "video_id": "ADQm1gzGabQ",
+     "title": "Cut to Black (Instrumental)",
+     "channel": "LemaitreMusic",
+     "channel_id": "UCux_hBqKE0nh7xLbWsYARHw",
+     "channel_is_verified": true,
+     "duration_sec": 202,
+     "view_count": 7730,
+     "description": "Provided to YouTube by Lucille AB Cut to Black (Instrumental) · Lemaitre Relativity By Nite ℗ 2013 Lemaitre. Distributed by Bad ..."
+    },
+    {
+     "video_id": "1t3hpDuQow0",
+     "title": "Not Too Late",
+     "channel": "Irene May Aguas (Aeyo)",
+     "channel_id": "UCmap1N73LichBk9Xdx-1vUw",
+     "channel_is_verified": false,
+     "duration_sec": 201,
+     "view_count": 664,
+     "description": "My cover of Not Too Late by Norah Jones."
+    },
+    {
+     "video_id": "vljv5bJlEJ8",
+     "title": "Lemaitre - Iron Pyrite",
+     "channel": "LemaitreMusic",
+     "channel_id": "UCux_hBqKE0nh7xLbWsYARHw",
+     "channel_is_verified": true,
+     "duration_sec": 220,
+     "view_count": 982932,
+     "description": "Iron Pyrite from our freshly only one week old EP Relativity 3! Check out Iron Pyrite on Spotify: https://spoti.fi/2MxgD4c Apple ..."
+    },
+    {
+     "video_id": "tmvo2rP7Y4E",
+     "title": "Lemaitre - Higher (feat. Maty Noyes)",
+     "channel": "Santiago Martínez Carlos",
+     "channel_id": "UCSHU6kHk0vNog3jVYlAGwkA",
+     "channel_is_verified": false,
+     "duration_sec": 232,
+     "view_count": 674,
+     "description": "Hi all ! new video! author: Lemaitre song: Higher (feat. Maty Noyes) Lemaitre Spotify: http://smarturl.it/lemaitrespotify?IQ... Website: ..."
+    },
+    {
+     "video_id": "6RQLQPrscQ0",
+     "title": "Blutengel - Not Too Late Lyrics_1",
+     "channel": "Merissa Mullinix",
+     "channel_id": "UC8UHXWnPJegP4Uox9HAl7kw",
+     "channel_is_verified": false,
+     "duration_sec": 96,
+     "view_count": 312,
+     "description": "Blutengel - Not Too Late Lyrics_1."
+    },
+    {
+     "video_id": "XQBIIOaN1VM",
+     "title": "Not Too Late - Official Acoustic Music Video",
+     "channel": "Adam Bevins",
+     "channel_id": "UCUE5KGABd98owgl6vNaGONg",
+     "channel_is_verified": false,
+     "duration_sec": 198,
+     "view_count": 586,
+     "description": "Here's the finished video for the acoustic of my original song, \"Not Too Late\"! Bass guitar done by Graham Bevins Backing vocals ..."
+    }
+   ]
+  },
+  {
+   "query": "Lemaitre Not Too Late instrumental version",
+   "results": [
+    {
+     "video_id": "14Go3Jm1knc",
+     "title": "Lemaitre - Not Too Late (Audio)",
+     "channel": "LemaitreMusic",
+     "channel_id": "UCux_hBqKE0nh7xLbWsYARHw",
+     "channel_is_verified": true,
+     "duration_sec": 195,
+     "view_count": 2008224,
+     "description": "Download “1749” EP on iTunes: http://smarturl.it/1749?IQid=YT.nottoolate Download Lemaitre's “Singularity” EP: ..."
+    },
+    {
+     "video_id": "qLKStHW-GYY",
+     "title": "Lemaitre - Not Too Late - Synthesia - Piano Cover",
+     "channel": "spades",
+     "channel_id": "UC0T0A0PAEMzaGeqa398S6EQ",
+     "channel_is_verified": false,
+     "duration_sec": 172,
+     "view_count": 1237,
+     "description": "Check the sheet music out here! : https://musescore.com/user/28856250/scores/5329202 (Not by me!) Recorded on Streamlabs ..."
+    },
+    {
+     "video_id": "b1SHjxiUEa4",
+     "title": "Not Too Late - Lemaitre on expert+! | Beat Saber",
+     "channel": "null",
+     "channel_id": "UCFO6tT8ZIHES3rutaEFtjCA",
+     "channel_is_verified": false,
+     "duration_sec": 218,
+     "view_count": 281,
+     "description": "Happy new year all! I hope this decade is just as good, if not better than the last. Song on Beat Saver: ..."
+    },
+    {
+     "video_id": "q93ss_uxt4s",
+     "title": "[Kazoo Cover] Lemaitre - Not Too Late (Slazo Theme)",
+     "channel": "cheese hoarder ♡",
+     "channel_id": "UCrO7DYbHG53LGkxWFNKiGJg",
+     "channel_is_verified": false,
+     "duration_sec": 195,
+     "view_count": 463,
+     "description": "abomination /əbɒmɪˈneɪʃ(ə)n/ noun a thing that causes disgust or loathing. \"concrete abominations masquerading as hotels\" ..."
+    },
+    {
+     "video_id": "9wO319sOFzk",
+     "title": "Lemaitre - Not Too Late",
+     "channel": "Upbeat",
+     "channel_id": "UCRqDTvyZHDh4I9NnJvDXIBQ",
+     "channel_is_verified": false,
+     "duration_sec": 198,
+     "view_count": 195,
+     "description": "Get it on iTunes: http://apple.co/1m8Uf1 ▻Lemaitre: https://twitter.com/LemaitreMusic https://soundcloud.com/serious-url ..."
+    },
+    {
+     "video_id": "WolYhY6WcBM",
+     "title": "Lemaitre - Cut To Black (Instrumental)",
+     "channel": "LemaitreMusic",
+     "channel_id": "UCux_hBqKE0nh7xLbWsYARHw",
+     "channel_is_verified": true,
+     "duration_sec": 202,
+     "view_count": 202565,
+     "description": "An instrumental version of Cut to Black created for you guys! Listen to our EP Relativity by Nite which we just released. Check out ..."
+    },
+    {
+     "video_id": "oxOok8dhNGs",
+     "title": "Lemaitre - Not Too Late [Cover Art]",
+     "channel": "Sean's House",
+     "channel_id": "UCDcREMXRcAojDqSVVDI7VpQ",
+     "channel_is_verified": false,
+     "duration_sec": 197,
+     "view_count": 590,
+     "description": "Stream - https://spoti.fi/2KIwfPK -- ▽ Follow Lemaitre Soundcloud | http://www.soundcloud.com/serious-url Website ..."
+    },
+    {
+     "video_id": "2a-lcZR7NXA",
+     "title": "Lemaitre - Not Too Late [Electronica]",
+     "channel": "The French Shuffle",
+     "channel_id": "UCP_N26KMvRWigmFxJAwM69g",
+     "channel_is_verified": false,
+     "duration_sec": 196,
+     "view_count": 131,
+     "description": "Follow Lemaitre: https://soundcloud.com/serious-url/ Follow The French Shuffle: ○ Website: https://frenchshuffle.com/ ..."
+    }
+   ]
+  },
+  {
+   "query": "Lemaitre Not Too Late minus one",
+   "results": [
+    {
+     "video_id": "cVwPcPwLdaY",
+     "title": "Playing To Lose (Acoustic)",
+     "channel": "LemaitreMusic",
+     "channel_id": "UCux_hBqKE0nh7xLbWsYARHw",
+     "channel_is_verified": true,
+     "duration_sec": 194,
+     "view_count": 10595,
+     "description": "Provided to YouTube by Universal Music Group Playing To Lose (Acoustic) · Lemaitre · Stanaj Playing To Lose ℗ 2016 ..."
+    },
+    {
+     "video_id": "bE-A8hnRUmE",
+     "title": "Lemaitre - Rocket Girl (ft. Betty Who)",
+     "channel": "Toaster Boi",
+     "channel_id": "UC_DJz6nrZl1D2dK3JutfN5A",
+     "channel_is_verified": false,
+     "duration_sec": 240,
+     "view_count": 152,
+     "description": "YOU CAN CALL ME ROCKET GIRLLLLLLLLLLLLLLLLLLLLLLLLLLLL idk this is a good song with a really unique awesome beat."
+    },
+    {
+     "video_id": "qyBBHC9d5D8",
+     "title": "Lemaitre - Rocket Girl AUDIOSURF 2",
+     "channel": "TempleTonne",
+     "channel_id": "UCYv7ABf6aKoQn2mR9ltw5Iw",
+     "channel_is_verified": false,
+     "duration_sec": 243,
+     "view_count": 243,
+     "description": "https://youtu.be/bfwOdpur01M I'm coming down, I'm headed out Chasing the cosmic constellation in the stars That speed of sound ..."
+    },
+    {
+     "video_id": "_-k3YtOu9IA",
+     "title": "Lemaitre - Higher (feat. Maty Noyes)",
+     "channel": "CloudKid",
+     "channel_id": "UCSa8IUd1uEjlREMa21I3ZPQ",
+     "channel_is_verified": true,
+     "duration_sec": 232,
+     "view_count": 4220616,
+     "description": "Lemaitre - Higher (feat. Maty Noyes) ✓ Spotify Playlist: http://cldkid.com/spotify ✓ Snapchat: cldkid Download: ..."
+    },
+    {
+     "video_id": "IvIpTXRFtas",
+     "title": "Lemaitre - Machine",
+     "channel": "LemaitreMusic",
+     "channel_id": "UCux_hBqKE0nh7xLbWsYARHw",
+     "channel_is_verified": true,
+     "duration_sec": 230,
+     "view_count": 827161,
+     "description": "listen to \"Machine\": https://lemaitre.lnk.to/machineYD listen to remix of \"Machine\": https://lemaitre.lnk.to/machinecoucheron listen to ..."
+    },
+    {
+     "video_id": "U5z8ONuMmOU",
+     "title": "Lemaitre - Closer ft. Jennie A.",
+     "channel": "LemaitreMusic",
+     "channel_id": "UCux_hBqKE0nh7xLbWsYARHw",
+     "channel_is_verified": true,
+     "duration_sec": 230,
+     "view_count": 8241444,
+     "description": "Closer” as heard in the Google Pixel Phone commercial: https://youtu.be/Rykmwn0SMWU \"Closer\" appears on Chapter One."
+    },
+    {
+     "video_id": "vljv5bJlEJ8",
+     "title": "Lemaitre - Iron Pyrite",
+     "channel": "LemaitreMusic",
+     "channel_id": "UCux_hBqKE0nh7xLbWsYARHw",
+     "channel_is_verified": true,
+     "duration_sec": 220,
+     "view_count": 982932,
+     "description": "Iron Pyrite from our freshly only one week old EP Relativity 3! Check out Iron Pyrite on Spotify: https://spoti.fi/2MxgD4c Apple ..."
+    },
+    {
+     "video_id": "M94vOyffoqs",
+     "title": "Lemaitre - Stepping Stone ft. Mark Johns",
+     "channel": "LemaitreMusic",
+     "channel_id": "UCux_hBqKE0nh7xLbWsYARHw",
+     "channel_is_verified": true,
+     "duration_sec": 179,
+     "view_count": 1664795,
+     "description": "appears on Chapter One. listen / download: https://lemaitre.lnk.to/chapterone Save Lemaitre's “Chapter One” to your collection on ..."
+    }
+   ]
+  },
+  {
+   "query": "Not Too Late instrumental",
+   "results": [
+    {
+     "video_id": "-IfDB1WoGnk",
+     "title": "Three Days Grace - Never Too Late [Official Instrumental]",
+     "channel": "Arika Miyata",
+     "channel_id": "UC6rD9IaW86EfWz3K8R7uB0w",
+     "channel_is_verified": false,
+     "duration_sec": 209,
+     "view_count": 174815,
+     "description": "The first ever Real instrumental of Never too late on youtube? well it seems like it! but hey i uploaded it right after it's out! Enjoy the ..."
+    },
+    {
+     "video_id": "_QQlqm2XafQ",
+     "title": "Kali Uchis - Not Too Late (interlude) (Instrumental)",
+     "channel": "Rockstar Beats",
+     "channel_id": "UCFgkXjg-pLtO4JbOy677gNQ",
+     "channel_is_verified": false,
+     "duration_sec": 156,
+     "view_count": 5325,
+     "description": "DOWNLOAD LINK: https://hypeddit.com/mpfbss Originally produced by Clairmont The Second Get access to ALL instrumentals ..."
+    },
+    {
+     "video_id": "CznhHSxlDbU",
+     "title": "ATEEZ - NOT TOO LATE [OFFICIAL INSTRUMENTAL]",
+     "channel": "Minkkiway",
+     "channel_id": "UC3xd1v1R6e_mKhkNkLDOPww",
+     "channel_is_verified": false,
+     "duration_sec": 199,
+     "view_count": 16611,
+     "description": "Clean Instrumental Official Download link: ..."
+    },
+    {
+     "video_id": "rGpI1wjBuD0",
+     "title": "wifiskeleton - Nope your too late i already died (Official Instrumental)",
+     "channel": "yeezyszn",
+     "channel_id": "UCE_7Oo9Rpj2-N4Ag7DSDfiA",
+     "channel_is_verified": false,
+     "duration_sec": 91,
+     "view_count": 618703,
+     "description": "ARTIST: wifiskeleton PRODUCER: i wanna be a jack-o-lantern & wifiskeleton DESCRIPTION: This is the actual and official ..."
+    },
+    {
+     "video_id": "OC8EjHL5UBs",
+     "title": "Three Days Grace • Never Too Late (CC Karaoke / Instrumental)",
+     "channel": "CC Karaoke X",
+     "channel_id": "UCTQHT1Gj_D_Bc7P1REuMoAg",
+     "channel_is_verified": false,
+     "duration_sec": 209,
+     "view_count": 29780,
+     "description": "www.karaokenerds.com."
+    },
+    {
+     "video_id": "wehTNIcMLjA",
+     "title": "Not Too Late Instrumental",
+     "channel": "abigail the bubbles",
+     "channel_id": "UCOezXBhEAJ9mBLVb17Pub4Q",
+     "channel_is_verified": false,
+     "duration_sec": 130,
+     "view_count": 2209,
+     "description": "Series: Princess Trixie Sparkle."
+    },
+    {
+     "video_id": "Gr-e3pxRKes",
+     "title": "\"Too Late\" (with hook) | Rap Instrumental | Sad Rap Beat With Hook",
+     "channel": "Beats With Hooks",
+     "channel_id": "UCa0xgbfY_4hoSSB6BgctR8A",
+     "channel_is_verified": true,
+     "duration_sec": 241,
+     "view_count": 54271,
+     "description": "\"Too Late\" (with hook) ⚡ Purchase link: https://bsta.rs/eDgH2q Website: https://freekvanworkum.net/ Instagram: ..."
+    },
+    {
+     "video_id": "n9Y2Eb4BaSg",
+     "title": "Night at Work | Instrumental Chill Music Mix",
+     "channel": "Fluidified",
+     "channel_id": "UCTPjZ7UC8NgcZI8UKzb3rLw",
+     "channel_is_verified": true,
+     "duration_sec": 3504,
+     "view_count": 16222036,
+     "description": "Night at Work | Instrumental Chill Music Mix An instrumental chill mix featuring the finest in deep, calm and atmospheric electronic ..."
+    }
+   ]
+  },
+  {
+   "query": "Not Too Late karaoke",
+   "results": [
+    {
+     "video_id": "gpt5GaEBQxw",
+     "title": "Never Too Late - Three Days Grace | Karaoke Version | KaraFun",
+     "channel": "KaraFun Karaoke",
+     "channel_id": "UCbqcG1rdt9LMwOJN4PyGTKg",
+     "channel_is_verified": true,
+     "duration_sec": 218,
+     "view_count": 515222,
+     "description": "You wish to organize the best karaoke party? https://app.karafun.com/cKyd/youtube Try KaraFun App, available on all ..."
+    },
+    {
+     "video_id": "OC8EjHL5UBs",
+     "title": "Three Days Grace • Never Too Late (CC Karaoke / Instrumental)",
+     "channel": "CC Karaoke X",
+     "channel_id": "UCTQHT1Gj_D_Bc7P1REuMoAg",
+     "channel_is_verified": false,
+     "duration_sec": 209,
+     "view_count": 29780,
+     "description": "www.karaokenerds.com."
+    },
+    {
+     "video_id": "-D-IgJaVMmQ",
+     "title": "Camp Rock 2 - Demi Lovato - It's Not Too Late (Karaoke Instrumental)",
+     "channel": "Liam Lovatry",
+     "channel_id": "UCQEJezS1aM_bJ_yrsVthReQ",
+     "channel_is_verified": false,
+     "duration_sec": 217,
+     "view_count": 4412,
+     "description": ""
+    },
+    {
+     "video_id": "NfWUsFw1i5k",
+     "title": "Norah Jones - Not Too Late (Karaoke Version)",
+     "channel": "PARTY TYME KARAOKE CHANNEL",
+     "channel_id": "UCWLqO9ztz16a_Ko4YB9PnFQ",
+     "channel_is_verified": true,
+     "duration_sec": 220,
+     "view_count": 621,
+     "description": "Karaoke sing-along version of 'Not Too Late' made popular by Norah Jones, produced by Party Tyme Karaoke. Do you want to ..."
+    },
+    {
+     "video_id": "3PWFZaOY35o",
+     "title": "Never Too Late - Three Days Grace (Acoustic Karaoke)",
+     "channel": "ComboJam",
+     "channel_id": "UCFGhh5Ivox8iK7ksRF5sq5g",
+     "channel_is_verified": false,
+     "duration_sec": 222,
+     "view_count": 56042,
+     "description": "Never Too Late by Three Days Grace acoustic version karaoke instrumental in Guitar, Acoustic Bass, Cajon."
+    },
+    {
+     "video_id": "Hj5aankHvAk",
+     "title": "Kylie Minogue   Never Too Late  Karaoke",
+     "channel": "FT Karaoke",
+     "channel_id": "UCkbY40ptglNEPCvR1DVHyYA",
+     "channel_is_verified": false,
+     "duration_sec": 202,
+     "view_count": 5827,
+     "description": ""
+    },
+    {
+     "video_id": "2j-7cuQs_Pg",
+     "title": "Nope your too late i already died - wifiskeleton (Karaoke Songs With Lyrics - Original Key)",
+     "channel": "Musisi Karaoke",
+     "channel_id": "UCJw1qyMF4m3ZIBWdhogkcsw",
+     "channel_is_verified": true,
+     "duration_sec": 102,
+     "view_count": 186080,
+     "description": "Nope your too late i already died wifiskeleton i wanna be a jack-o-lantern Karaoke Songs With Lyrics in Original Key Karaoke ..."
+    },
+    {
+     "video_id": "qOXyGxgvFto",
+     "title": "Elton John & Brandi Carlile - Never Too Late (Karaoke Version) with Lyrics On Screen",
+     "channel": "Zoom Karaoke Official",
+     "channel_id": "UCrk8mp-ugqtAbjif6JARjlw",
+     "channel_is_verified": true,
+     "duration_sec": 230,
+     "view_count": 505,
+     "description": "Elton John & Brandi Carlile - Never Too Late (Karaoke Version with Lyrics) Instrumental in Original Key. Song Lyrics: (Intro) ..."
+    }
+   ]
+  },
+  {
+   "query": "Not Too Late backing track",
+   "results": [
+    {
+     "video_id": "-bFtgSUyPsc",
+     "title": "Three Days Grace - Never Too Late (Backing Track Guitar)",
+     "channel": "Guilherme Santana Fagundes",
+     "channel_id": "UC7mTdH4NuiglYMO3T3sFcrw",
+     "channel_is_verified": false,
+     "duration_sec": 202,
+     "view_count": 26497,
+     "description": "The guitar starts on the fifth beat."
+    },
+    {
+     "video_id": "8qZuulRQPIg",
+     "title": "Three Days Grace - Never Too Late 2.0 [Guitar Backing Track w/vocals]",
+     "channel": "SoLoRockMX",
+     "channel_id": "UCrAtqEakklblgomBKu91AFA",
+     "channel_is_verified": false,
+     "duration_sec": 219,
+     "view_count": 8582,
+     "description": "NEVER TOO LATE version 2.0| --------------------------------------------------------------------- Original Song: ..."
+    },
+    {
+     "video_id": "VbPxOPza1nE",
+     "title": "Three Days Grace - Never Too Late | Guitar Backing Track",
+     "channel": "FinalStem Guitar",
+     "channel_id": "UCaJw8blv2FLoYQKrokODNuw",
+     "channel_is_verified": false,
+     "duration_sec": 212,
+     "view_count": 247,
+     "description": "Practice guitar with this no guitar backing track of Never Too Late by Three Days Grace. The guitar part has been removed so you ..."
+    },
+    {
+     "video_id": "FN9C_fJ_Iyg",
+     "title": "Never Too late three days grace backtrack with tabs (no Guitar)",
+     "channel": "waleed ahmed",
+     "channel_id": "UCrUvr-WohuT5lGypYL83PWQ",
+     "channel_is_verified": false,
+     "duration_sec": 213,
+     "view_count": 649,
+     "description": ""
+    },
+    {
+     "video_id": "N6n0WGk6Gdw",
+     "title": "Never Too Late (Backing Track)",
+     "channel": "Kylie Minogue",
+     "channel_id": "UCyd8nl1opqfEVwJer32vURA",
+     "channel_is_verified": true,
+     "duration_sec": 202,
+     "view_count": 5963,
+     "description": "Provided to YouTube by PAL Productions Limited Never Too Late (Backing Track) · Kylie Minogue Never Too Late ℗ 1989 KDB ..."
+    },
+    {
+     "video_id": "r_IYu4aP6Bs",
+     "title": "Never too late-Three Days Grace (Backing track guitar w/vocals)",
+     "channel": "SoLoRockMX",
+     "channel_id": "UCrAtqEakklblgomBKu91AFA",
+     "channel_is_verified": false,
+     "duration_sec": 218,
+     "view_count": 29005,
+     "description": "Resouerces Used: Audio vocals by Link in the grace https://youtu.be/piX1FRC5pXE Audio drums by Danny ..."
+    },
+    {
+     "video_id": "pOzbi25z0X8",
+     "title": "Three Days Grace - Never Too Late Acoustic (guitar backing track)",
+     "channel": "Guitar Alchemy Minus Tracks",
+     "channel_id": "UCprENv-xGJf3cnDlL1ehZ7w",
+     "channel_is_verified": false,
+     "duration_sec": 212,
+     "view_count": 416,
+     "description": "This video features \"Never Too Late Acoustic\" by Three Days Grace. My sincere appreciation to these musicians. Copyright ..."
+    },
+    {
+     "video_id": "pSrL7XIEyRc",
+     "title": "Never Too Much - BackingTrack Guitar! #pauljacksonjr #backingtrackguitar",
+     "channel": "Timbres e Dicas!",
+     "channel_id": "UCiixE6x1SraEQYRhIufTGDA",
+     "channel_is_verified": false,
+     "duration_sec": 304,
+     "view_count": 12235,
+     "description": "Salve Galera!! SE INSCREVA NO CANAL!! Seu like é muito importante! Grupo no Zap (Bate Papo Musical, Dicas e mais."
+    }
+   ]
+  },
+  {
+   "query": "Not Too Late minus one",
+   "results": [
+    {
+     "video_id": "s75Ak1itmLM",
+     "title": "Laufey - Too Little Too Late (Official Lyric Video with Chords)",
+     "channel": "Laufey",
+     "channel_id": "UChpKl3waLmccNeYH9LGYjUQ",
+     "channel_is_verified": true,
+     "duration_sec": 233,
+     "view_count": 7714360,
+     "description": "Stream or download \"Too Little, Too Late\" from my new album, A Matter of Time, out now: https://laufey.ffm.to/amatteroftime ..."
+    },
+    {
+     "video_id": "NSgp39bXsS0",
+     "title": "Before It's Too Late | Minus One | Piano Accompaniment",
+     "channel": "Baptist Music Slides",
+     "channel_id": "UCKhAT2bwmW3XdNuNL7Rq14A",
+     "channel_is_verified": false,
+     "duration_sec": 277,
+     "view_count": 8361,
+     "description": ""
+    },
+    {
+     "video_id": "3vCD1mQlDlg",
+     "title": "Laufey - From The Start (Karaoke Version)",
+     "channel": "Sing King",
+     "channel_id": "UCwTRjvjVge51X-ILJ4i22ew",
+     "channel_is_verified": true,
+     "duration_sec": 185,
+     "view_count": 25575127,
+     "description": "Want to request your favourite songs, share your performances, and meet other singers? Join our Discord community: ..."
+    },
+    {
+     "video_id": "iP0TusLTw40",
+     "title": "Never Too Late -The Detty Sisters",
+     "channel": "The Detty Sisters",
+     "channel_id": "UC96DdNewBpuUURGkioC5_xg",
+     "channel_is_verified": true,
+     "duration_sec": 219,
+     "view_count": 2743697,
+     "description": "Hey Y 'all! Here is our new music video to the song \"Never Too Late\" from our album titled \"Old Highway\". With the current events ..."
+    },
+    {
+     "video_id": "gymyKFgAF4E",
+     "title": "JoJo - Too Little, Too Late (Karaoke Version)",
+     "channel": "Sing King",
+     "channel_id": "UCwTRjvjVge51X-ILJ4i22ew",
+     "channel_is_verified": true,
+     "duration_sec": 270,
+     "view_count": 888900,
+     "description": "Want to request your favourite songs, share your performances, and meet other singers? Join our Discord community: ..."
+    },
+    {
+     "video_id": "t8BrJJ-tsOc",
+     "title": "Before It's Too Late | Baptist Music Virtual Ministry | Ensemble",
+     "channel": "Baptist Music Virtual Ministry",
+     "channel_id": "UCZiYDdlE9l0HNs40VelMn3Q",
+     "channel_is_verified": true,
+     "duration_sec": 277,
+     "view_count": 67383,
+     "description": "... Just call on His name; Let Jesus save you by His grace, Before it's too late.\" BEFORE IT'S TOO LATE (MINUS ONE and SATB ..."
+    },
+    {
+     "video_id": "aRvHChqgRJw",
+     "title": "Laufey - Goddess (Karaoke Version)",
+     "channel": "Sing King",
+     "channel_id": "UCwTRjvjVge51X-ILJ4i22ew",
+     "channel_is_verified": true,
+     "duration_sec": 285,
+     "view_count": 661629,
+     "description": "Want to request your favourite songs, share your performances, and meet other singers? Join our Discord community: ..."
+    },
+    {
+     "video_id": "G146k8TV4N4",
+     "title": "Laufey - Promise (Karaoke Version)",
+     "channel": "Sing King",
+     "channel_id": "UCwTRjvjVge51X-ILJ4i22ew",
+     "channel_is_verified": true,
+     "duration_sec": 242,
+     "view_count": 3760225,
+     "description": "Want to request your favourite songs, share your performances, and meet other singers? Join our Discord community: ..."
+    }
+   ]
+  },
+  {
+   "query": "Not Too Late off vocal",
+   "results": [
+    {
+     "video_id": "IWNIDrpVRug",
+     "title": "Not Too Late (interlude) - Kali Uchis (Backing vocals)",
+     "channel": "Endlessly Uchis ",
+     "channel_id": "UCsViAzjbZngpcPXcXUqDIww",
+     "channel_is_verified": false,
+     "duration_sec": 158,
+     "view_count": 609,
+     "description": "Backing vocals: @isit_ivan_itis Audio edited by me #backgroundmusic #kaliuchis #lyrics #musica #sinmiedo #viralvideo #zsa ..."
+    },
+    {
+     "video_id": "hXJxITzsrUc",
+     "title": "밤하늘 (Not Too Late) - ATEEZ(에이티즈) (KY.71671) / KY KARAOKE",
+     "channel": "금영 노래방 공식 유튜브 채널",
+     "channel_id": "UCDqaUIUSJP5EVMEI178Zfag",
+     "channel_is_verified": true,
+     "duration_sec": 203,
+     "view_count": 658,
+     "description": "\"☆ 곡 정보 ☆ 번호 : 71671 제목 : 밤하늘 (Not Too Late) 가수 : ATEEZ(에이티즈) 작사가 : Eden,LEEZ,Ollou.. 작곡가 : Eden,LEEZ ..."
+    },
+    {
+     "video_id": "m2c3nTo_T_Y",
+     "title": "nope your too late i already died – 8bits instrumental (TikTok Version) [Slowed]",
+     "channel": "MAEL7WX ",
+     "channel_id": "UCzcuz6EzB2AI51sL9bw6s0Q",
+     "channel_is_verified": false,
+     "duration_sec": 103,
+     "view_count": 35777,
+     "description": "nope your too late i already died – 8bits instrumental (TikTok Version) [Slowed] Welcome to another slowed experience."
+    },
+    {
+     "video_id": "wehTNIcMLjA",
+     "title": "Not Too Late Instrumental",
+     "channel": "abigail the bubbles",
+     "channel_id": "UCOezXBhEAJ9mBLVb17Pub4Q",
+     "channel_is_verified": false,
+     "duration_sec": 130,
+     "view_count": 2209,
+     "description": "Series: Princess Trixie Sparkle."
+    },
+    {
+     "video_id": "6c1GF_9NunA",
+     "title": "Demi Lovato - It's Not Too Late (Karaoke Instrument) (Higher Key +1)",
+     "channel": "Liam Lovatry",
+     "channel_id": "UCQEJezS1aM_bJ_yrsVthReQ",
+     "channel_is_verified": false,
+     "duration_sec": 217,
+     "view_count": 272,
+     "description": ""
+    },
+    {
+     "video_id": "NfWUsFw1i5k",
+     "title": "Norah Jones - Not Too Late (Karaoke Version)",
+     "channel": "PARTY TYME KARAOKE CHANNEL",
+     "channel_id": "UCWLqO9ztz16a_Ko4YB9PnFQ",
+     "channel_is_verified": true,
+     "duration_sec": 220,
+     "view_count": 621,
+     "description": "Karaoke sing-along version of 'Not Too Late' made popular by Norah Jones, produced by Party Tyme Karaoke. Do you want to ..."
+    },
+    {
+     "video_id": "q1CKUTeECKk",
+     "title": "Too Late   Journey   Karaoke",
+     "channel": "TimCasto",
+     "channel_id": "UChDNvWqkJKjUyF-Rkunh_qA",
+     "channel_is_verified": false,
+     "duration_sec": 185,
+     "view_count": 661,
+     "description": "I've never seen a decent karaoke version of this song so I made one myself. This track was created by removing the lead vocal ..."
+    },
+    {
+     "video_id": "Azx1AJ-quVQ",
+     "title": "nope your too late i already died · remika archive · Remika Instrumental",
+     "channel": "Mr 106",
+     "channel_id": "UCv6XDqOZsJ6KE0vXZgq10Og",
+     "channel_is_verified": false,
+     "duration_sec": 114,
+     "view_count": 39447,
+     "description": "nope your too late i already died · remika archive · Remika Instrumental."
+    }
+   ]
+  }
+ ]
+}

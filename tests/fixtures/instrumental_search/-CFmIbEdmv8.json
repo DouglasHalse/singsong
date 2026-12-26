@@ -1,0 +1,895 @@
+{
+ "version": 1,
+ "recorded_at": "2026-12-26",
+ "kind": "testset",
+ "results_per_query": 8,
+ "song": {
+  "video_id": "-CFmIbEdmv8",
+  "artist": "Step Rockets",
+  "title": "Kisser",
+  "duration_sec": 232
+ },
+ "expect": {
+  "testset_instrumental_available": false,
+  "review_instrumental_available": false,
+  "verified_candidate": null,
+  "genuine": [],
+  "vocal_upload": [],
+  "wrong": [
+   "JBU5rvq4If0",
+   "NLJf2LGQ_B4",
+   "Pf2WzCKyqjw",
+   "QrTSCHkiw0s",
+   "l4vwzAhDtcw",
+   "xrotGFpD7YA"
+  ],
+  "never_shortlist": [
+   "QrTSCHkiw0s",
+   "l4vwzAhDtcw",
+   "xrotGFpD7YA"
+  ],
+  "leaked": [
+   "JBU5rvq4If0",
+   "NLJf2LGQ_B4",
+   "Pf2WzCKyqjw"
+  ],
+  "ranked": [
+   "JBU5rvq4If0",
+   "NLJf2LGQ_B4",
+   "Pf2WzCKyqjw"
+  ],
+  "notes": ""
+ },
+ "queries": [
+  {
+   "query": "Step Rockets Kisser instrumental",
+   "results": [
+    {
+     "video_id": "WgUcbdQxuWs",
+     "title": "[Indie Rock] Step Rockets - Kisser",
+     "channel": "ARCHIVES",
+     "channel_id": "UCMSSGXDZuvbczmj1_8Rs-kA",
+     "channel_is_verified": false,
+     "duration_sec": 232,
+     "view_count": 871,
+     "description": "Jourity - Keepin' It Simple ⌦Like Us - https://www.facebook.com/jourity Download \"Kisser\" ..."
+    },
+    {
+     "video_id": "MH2_sXLnWmM",
+     "title": "\"Kisser\" by Step Rockets",
+     "channel": "Step Rockets",
+     "channel_id": "UCtURQLCmtEvCBZIx0G1sjlw",
+     "channel_is_verified": false,
+     "duration_sec": 232,
+     "view_count": 218515,
+     "description": "\"Kisser\" by Step Rockets Spotify: https://tinyurl.com/y7mny7ta Apple: ..."
+    },
+    {
+     "video_id": "cufWBCJdMps",
+     "title": "Kisser (Stripped) | Shelter Edition",
+     "channel": "Step Rockets",
+     "channel_id": "UCtURQLCmtEvCBZIx0G1sjlw",
+     "channel_is_verified": false,
+     "duration_sec": 215,
+     "view_count": 546,
+     "description": "A shelter in place performance of Kisser (Stripped). Thanks for listening!"
+    },
+    {
+     "video_id": "aAkjalPHD3A",
+     "title": "Kisser (Stripped) - Step Rockets",
+     "channel": "Step Rockets",
+     "channel_id": "UCtURQLCmtEvCBZIx0G1sjlw",
+     "channel_is_verified": false,
+     "duration_sec": 234,
+     "view_count": 566,
+     "description": "A stripped down anniversary edition of the song that started it all."
+    },
+    {
+     "video_id": "82kCuqiQEbk",
+     "title": "Kisser (Lazerdisk Remix)",
+     "channel": "Step Rockets - Topic",
+     "channel_id": "UCtEDuWN2xHtIwaOPM7Wn8_w",
+     "channel_is_verified": false,
+     "duration_sec": 222,
+     "view_count": 1037,
+     "description": "Provided to YouTube by CDBaby Kisser (Lazerdisk Remix) · Step Rockets Kisser (Lazerdisk Remix) ℗ 2014 Josh Von Mink ..."
+    },
+    {
+     "video_id": "PyxwjR0-eY8",
+     "title": "STEP ROCKETS \"CHANCES\"",
+     "channel": "Liquid Music Blogosphere",
+     "channel_id": "UCMasWGsMAvr9_sJpVIXhZWg",
+     "channel_is_verified": false,
+     "duration_sec": 236,
+     "view_count": 100,
+     "description": "STEP ROCKETS \"CHANCES\" Support them here : https://www.steprockets.com/ Youtube ..."
+    },
+    {
+     "video_id": "6-RQbKQ1o6M",
+     "title": "【Indie Rock】Step Rockets - Heart Attack Again",
+     "channel": "Bandit Tunes",
+     "channel_id": "UCQzt2QnW9Ycq8DZygglf7bA",
+     "channel_is_verified": false,
+     "duration_sec": 208,
+     "view_count": 83,
+     "description": "Step Rockets - Heart Attack Again Subscribe to Bandit Tunes for daily music: http://bit.ly/29g2RS8 ♪Download♪ ✓ Buy: ..."
+    },
+    {
+     "video_id": "EPkK_d4pAEA",
+     "title": "STEP ROCKETS - PHANTOM FLOWER (Sunglasses Kid Remix)",
+     "channel": "Moodsteer",
+     "channel_id": "UCBViu42KXgQmRSnVzSOKf4w",
+     "channel_is_verified": false,
+     "duration_sec": 210,
+     "view_count": 1032,
+     "description": "Original by Step Rockets Remix by Sunglasses Kid From Phantom Flower single by Step Rockets Footage from Saturday Night ..."
+    }
+   ]
+  },
+  {
+   "query": "\"Step Rockets\" \"Kisser\" instrumental",
+   "results": [
+    {
+     "video_id": "WgUcbdQxuWs",
+     "title": "[Indie Rock] Step Rockets - Kisser",
+     "channel": "ARCHIVES",
+     "channel_id": "UCMSSGXDZuvbczmj1_8Rs-kA",
+     "channel_is_verified": false,
+     "duration_sec": 232,
+     "view_count": 871,
+     "description": "Jourity - Keepin' It Simple ⌦Like Us - https://www.facebook.com/jourity Download \"Kisser\" ..."
+    },
+    {
+     "video_id": "MH2_sXLnWmM",
+     "title": "\"Kisser\" by Step Rockets",
+     "channel": "Step Rockets",
+     "channel_id": "UCtURQLCmtEvCBZIx0G1sjlw",
+     "channel_is_verified": false,
+     "duration_sec": 232,
+     "view_count": 218515,
+     "description": "\"Kisser\" by Step Rockets Spotify: https://tinyurl.com/y7mny7ta Apple: ..."
+    },
+    {
+     "video_id": "cufWBCJdMps",
+     "title": "Kisser (Stripped) | Shelter Edition",
+     "channel": "Step Rockets",
+     "channel_id": "UCtURQLCmtEvCBZIx0G1sjlw",
+     "channel_is_verified": false,
+     "duration_sec": 215,
+     "view_count": 546,
+     "description": "A shelter in place performance of Kisser (Stripped). Thanks for listening!"
+    },
+    {
+     "video_id": "aAkjalPHD3A",
+     "title": "Kisser (Stripped) - Step Rockets",
+     "channel": "Step Rockets",
+     "channel_id": "UCtURQLCmtEvCBZIx0G1sjlw",
+     "channel_is_verified": false,
+     "duration_sec": 234,
+     "view_count": 566,
+     "description": "A stripped down anniversary edition of the song that started it all."
+    },
+    {
+     "video_id": "82kCuqiQEbk",
+     "title": "Kisser (Lazerdisk Remix)",
+     "channel": "Step Rockets - Topic",
+     "channel_id": "UCtEDuWN2xHtIwaOPM7Wn8_w",
+     "channel_is_verified": false,
+     "duration_sec": 222,
+     "view_count": 1037,
+     "description": "Provided to YouTube by CDBaby Kisser (Lazerdisk Remix) · Step Rockets Kisser (Lazerdisk Remix) ℗ 2014 Josh Von Mink ..."
+    },
+    {
+     "video_id": "PyxwjR0-eY8",
+     "title": "STEP ROCKETS \"CHANCES\"",
+     "channel": "Liquid Music Blogosphere",
+     "channel_id": "UCMasWGsMAvr9_sJpVIXhZWg",
+     "channel_is_verified": false,
+     "duration_sec": 236,
+     "view_count": 100,
+     "description": "STEP ROCKETS \"CHANCES\" Support them here : https://www.steprockets.com/ Youtube ..."
+    },
+    {
+     "video_id": "6-RQbKQ1o6M",
+     "title": "【Indie Rock】Step Rockets - Heart Attack Again",
+     "channel": "Bandit Tunes",
+     "channel_id": "UCQzt2QnW9Ycq8DZygglf7bA",
+     "channel_is_verified": false,
+     "duration_sec": 208,
+     "view_count": 83,
+     "description": "Step Rockets - Heart Attack Again Subscribe to Bandit Tunes for daily music: http://bit.ly/29g2RS8 ♪Download♪ ✓ Buy: ..."
+    },
+    {
+     "video_id": "EPkK_d4pAEA",
+     "title": "STEP ROCKETS - PHANTOM FLOWER (Sunglasses Kid Remix)",
+     "channel": "Moodsteer",
+     "channel_id": "UCBViu42KXgQmRSnVzSOKf4w",
+     "channel_is_verified": false,
+     "duration_sec": 210,
+     "view_count": 1032,
+     "description": "Original by Step Rockets Remix by Sunglasses Kid From Phantom Flower single by Step Rockets Footage from Saturday Night ..."
+    }
+   ]
+  },
+  {
+   "query": "Step Rockets Kisser karaoke",
+   "results": [
+    {
+     "video_id": "u8dAc3Q0F_M",
+     "title": "Step Rockets - Kisser - Audiotree Live",
+     "channel": "Audiotree",
+     "channel_id": "UCWjmAUHmajb1-eo5WKk_22A",
+     "channel_is_verified": true,
+     "duration_sec": 255,
+     "view_count": 9489,
+     "description": "Step Rockets perform \"Kisser\" on Audiotree Live, May 7, 2014. Download the complete session and interview at: ..."
+    },
+    {
+     "video_id": "KiZ-KzJWDCw",
+     "title": "Step Rockets Perform Live \"Kisser\" on WE FOUND NEW MUSIC",
+     "channel": "We Found New Music",
+     "channel_id": "UCH3f6Cf0xMzdAjMbZZhQpbw",
+     "channel_is_verified": false,
+     "duration_sec": 275,
+     "view_count": 1523,
+     "description": "WE FOUND NEW MUSIC ONLINE: http://www.twitter.com/wefoundnewmusic http://www.facebook.com/wefoundnewmusic ..."
+    },
+    {
+     "video_id": "Dpx3v3QFKvk",
+     "title": "Kisser - Step Rockets (Official Video)",
+     "channel": "Step Rockets",
+     "channel_id": "UCtURQLCmtEvCBZIx0G1sjlw",
+     "channel_is_verified": false,
+     "duration_sec": 242,
+     "view_count": 304010,
+     "description": "Kisser - Step Rockets Directed by Alex Bowes http://www.steprockets.com http://www.facebook.com/steprockets ..."
+    },
+    {
+     "video_id": "_xFlvsh49cg",
+     "title": "Step Rockets - Kisser",
+     "channel": "AlrightAudio",
+     "channel_id": "UCv2siEebRSXJ1Z8Fgsx3Now",
+     "channel_is_verified": false,
+     "duration_sec": 233,
+     "view_count": 618,
+     "description": "Perfect summer tune from Minnesota quartet Step Rockets. Artist: Step Rockets Song: Kisser Artist's Site: www.steprockets.com."
+    },
+    {
+     "video_id": "aAkjalPHD3A",
+     "title": "Kisser (Stripped) - Step Rockets",
+     "channel": "Step Rockets",
+     "channel_id": "UCtURQLCmtEvCBZIx0G1sjlw",
+     "channel_is_verified": false,
+     "duration_sec": 234,
+     "view_count": 566,
+     "description": "A stripped down anniversary edition of the song that started it all."
+    },
+    {
+     "video_id": "uRoWxBjR0S8",
+     "title": "Past Life  - Step Rockets (Lyric Video)",
+     "channel": "Step Rockets",
+     "channel_id": "UCtURQLCmtEvCBZIx0G1sjlw",
+     "channel_is_verified": false,
+     "duration_sec": 186,
+     "view_count": 1550,
+     "description": "Lyric video for the single release of Past Life. This is a video collage of public domain images. ©Copyright Step Rockets LLC ..."
+    },
+    {
+     "video_id": "6e4mLaYzsvQ",
+     "title": "Olivia Rodrigo - Can’t Catch Me Now (from The Hunger Games) (Karaoke Version)",
+     "channel": "Sing King",
+     "channel_id": "UCwTRjvjVge51X-ILJ4i22ew",
+     "channel_is_verified": true,
+     "duration_sec": 219,
+     "view_count": 1596973,
+     "description": "Want to request your favourite songs, share your performances, and meet other singers? Join our Discord community: ..."
+    },
+    {
+     "video_id": "tXqGxiiitQw",
+     "title": "for my kisser!",
+     "channel": "cherryl carisma",
+     "channel_id": "UCIx3_UKtmU3fK-q8Wh15Sng",
+     "channel_is_verified": false,
+     "duration_sec": 736,
+     "view_count": 3,
+     "description": "10th monthsary."
+    }
+   ]
+  },
+  {
+   "query": "Step Rockets Kisser instrumental version",
+   "results": [
+    {
+     "video_id": "u8dAc3Q0F_M",
+     "title": "Step Rockets - Kisser - Audiotree Live",
+     "channel": "Audiotree",
+     "channel_id": "UCWjmAUHmajb1-eo5WKk_22A",
+     "channel_is_verified": true,
+     "duration_sec": 255,
+     "view_count": 9489,
+     "description": "Step Rockets perform \"Kisser\" on Audiotree Live, May 7, 2014. Download the complete session and interview at: ..."
+    },
+    {
+     "video_id": "KiZ-KzJWDCw",
+     "title": "Step Rockets Perform Live \"Kisser\" on WE FOUND NEW MUSIC",
+     "channel": "We Found New Music",
+     "channel_id": "UCH3f6Cf0xMzdAjMbZZhQpbw",
+     "channel_is_verified": false,
+     "duration_sec": 275,
+     "view_count": 1523,
+     "description": "WE FOUND NEW MUSIC ONLINE: http://www.twitter.com/wefoundnewmusic http://www.facebook.com/wefoundnewmusic ..."
+    },
+    {
+     "video_id": "Dpx3v3QFKvk",
+     "title": "Kisser - Step Rockets (Official Video)",
+     "channel": "Step Rockets",
+     "channel_id": "UCtURQLCmtEvCBZIx0G1sjlw",
+     "channel_is_verified": false,
+     "duration_sec": 242,
+     "view_count": 304010,
+     "description": "Kisser - Step Rockets Directed by Alex Bowes http://www.steprockets.com http://www.facebook.com/steprockets ..."
+    },
+    {
+     "video_id": "WgUcbdQxuWs",
+     "title": "[Indie Rock] Step Rockets - Kisser",
+     "channel": "ARCHIVES",
+     "channel_id": "UCMSSGXDZuvbczmj1_8Rs-kA",
+     "channel_is_verified": false,
+     "duration_sec": 232,
+     "view_count": 871,
+     "description": "Jourity - Keepin' It Simple ⌦Like Us - https://www.facebook.com/jourity Download \"Kisser\" ..."
+    },
+    {
+     "video_id": "MH2_sXLnWmM",
+     "title": "\"Kisser\" by Step Rockets",
+     "channel": "Step Rockets",
+     "channel_id": "UCtURQLCmtEvCBZIx0G1sjlw",
+     "channel_is_verified": false,
+     "duration_sec": 232,
+     "view_count": 218515,
+     "description": "\"Kisser\" by Step Rockets Spotify: https://tinyurl.com/y7mny7ta Apple: ..."
+    },
+    {
+     "video_id": "_xFlvsh49cg",
+     "title": "Step Rockets - Kisser",
+     "channel": "AlrightAudio",
+     "channel_id": "UCv2siEebRSXJ1Z8Fgsx3Now",
+     "channel_is_verified": false,
+     "duration_sec": 233,
+     "view_count": 618,
+     "description": "Perfect summer tune from Minnesota quartet Step Rockets. Artist: Step Rockets Song: Kisser Artist's Site: www.steprockets.com."
+    },
+    {
+     "video_id": "cufWBCJdMps",
+     "title": "Kisser (Stripped) | Shelter Edition",
+     "channel": "Step Rockets",
+     "channel_id": "UCtURQLCmtEvCBZIx0G1sjlw",
+     "channel_is_verified": false,
+     "duration_sec": 215,
+     "view_count": 546,
+     "description": "A shelter in place performance of Kisser (Stripped). Thanks for listening!"
+    },
+    {
+     "video_id": "aAkjalPHD3A",
+     "title": "Kisser (Stripped) - Step Rockets",
+     "channel": "Step Rockets",
+     "channel_id": "UCtURQLCmtEvCBZIx0G1sjlw",
+     "channel_is_verified": false,
+     "duration_sec": 234,
+     "view_count": 566,
+     "description": "A stripped down anniversary edition of the song that started it all."
+    }
+   ]
+  },
+  {
+   "query": "Step Rockets Kisser minus one",
+   "results": [
+    {
+     "video_id": "HDhFXrFLEp8",
+     "title": "Wake Up the Step Squad! Missing Steps 1 to 1,000,000",
+     "channel": "NumNum Learning Toys",
+     "channel_id": "UCG9hy8yxf9hBwGotarLIaww",
+     "channel_is_verified": false,
+     "duration_sec": 1674,
+     "view_count": 1103716,
+     "description": "The Golden Ball is waking up the Numberblocks Step Squad! Help find and build every missing step on the rainbow staircase ..."
+    },
+    {
+     "video_id": "OZmk4846Wvs",
+     "title": "Best of Rock Paper Scissors Animation | Tiny Eraser Studio",
+     "channel": "Tiny Eraser Studio",
+     "channel_id": "UCtZEE-3b3EsChinWbBb3uTw",
+     "channel_is_verified": true,
+     "duration_sec": 514,
+     "view_count": 9392297,
+     "description": "Happy Holidays!"
+    },
+    {
+     "video_id": "kPnN4IE_a98",
+     "title": "GENER8ION feat. Yung Lean Perform \"STORM\" | 2026 VMAs",
+     "channel": "MTV and 3 more",
+     "channel_id": "",
+     "channel_is_verified": false,
+     "duration_sec": 205,
+     "view_count": 21798962,
+     "description": "Yung Lean and GENER8ION made their explosive US television debut at the 2026 MTV Video Music Awards, recreating the viral ..."
+    },
+    {
+     "video_id": "6e4mLaYzsvQ",
+     "title": "Olivia Rodrigo - Can’t Catch Me Now (from The Hunger Games) (Karaoke Version)",
+     "channel": "Sing King",
+     "channel_id": "UCwTRjvjVge51X-ILJ4i22ew",
+     "channel_is_verified": true,
+     "duration_sec": 219,
+     "view_count": 1596973,
+     "description": "Want to request your favourite songs, share your performances, and meet other singers? Join our Discord community: ..."
+    },
+    {
+     "video_id": "ZQg6z78mEto",
+     "title": "The FULL JUPITER INCIDENT in Friday Night Funkin..",
+     "channel": "Tyler & Snowi",
+     "channel_id": "UCzzF1kdBgwv5RB6rbB6kVSA",
+     "channel_is_verified": true,
+     "duration_sec": 866,
+     "view_count": 3229173,
+     "description": "Today in Roblox Tyler and Snowi go back to the 2011 JUPITER INCIDENT! Can we SURVIVE the O ALGO KEYS KEYS KEIS ..."
+    },
+    {
+     "video_id": "ylswUDZVgWM",
+     "title": "If You Only Watch One Video This Week, Make It This One",
+     "channel": "Mel Robbins",
+     "channel_id": "UCk2U-Oqn7RXf-ydPqfSxG5g",
+     "channel_is_verified": true,
+     "duration_sec": 5083,
+     "view_count": 2392743,
+     "description": "This might be one of the greatest conversations Mel has ever had on this podcast. Today, you're getting an absolute masterclass ..."
+    },
+    {
+     "video_id": "nqVCQ9hI3MU",
+     "title": "Roblox But Every Second You Get SHORTER..",
+     "channel": "Foltyn",
+     "channel_id": "UCRkuUgtDAL4XSU5jB40J_wA",
+     "channel_is_verified": true,
+     "duration_sec": 905,
+     "view_count": 3542841,
+     "description": "Today I played roblox but every step I took I shrink. Make sure you watch the whole video to find out what happens. Merch: ..."
+    },
+    {
+     "video_id": "Q6vVuj3iggE",
+     "title": "Skin a Watermelon Party Trick",
+     "channel": "Mark Rober",
+     "channel_id": "UCY1kMZp36IQSyNx_9h4mpCg",
+     "channel_is_verified": true,
+     "duration_sec": 172,
+     "view_count": 156443981,
+     "description": "Here's a cool watermelon trick to make you the #1 food bringer at your Labor Day picnic this weekend. PLEASE CONSIDER ..."
+    }
+   ]
+  },
+  {
+   "query": "Kisser instrumental",
+   "results": [
+    {
+     "video_id": "JBU5rvq4If0",
+     "title": "Usher   Good Kisser Instrumental",
+     "channel": "NewsBell",
+     "channel_id": "UCyeyc4dptq20_k2REhTfAug",
+     "channel_is_verified": false,
+     "duration_sec": 249,
+     "view_count": 127540,
+     "description": "Usher - Good Kisser (Instrumental) Usher - Good Kisser (Instrumental) Usher - Good Kisser (Instrumental) Usher - Good Kisser ..."
+    },
+    {
+     "video_id": "QrTSCHkiw0s",
+     "title": "Usher - Good Kisser (Instrumental & Lyrics)",
+     "channel": "Sick Beats",
+     "channel_id": "UC0UDRRXH7Xlp_66_vFxB-jg",
+     "channel_is_verified": false,
+     "duration_sec": 249,
+     "view_count": 77096,
+     "description": "Usher \"Good Kisser\" karaoke instrumental; Comment, rate and subscribe DOWNLOAD LINK: ..."
+    },
+    {
+     "video_id": "NLJf2LGQ_B4",
+     "title": "Usher Good Kisser Lyrics (Instrumental) (Version 2)",
+     "channel": "Galaxy Zeakwon",
+     "channel_id": "UCE3UpSpD2OfSXxWiCTPR0wQ",
+     "channel_is_verified": false,
+     "duration_sec": 251,
+     "view_count": 455,
+     "description": "I finally got it right this time!"
+    },
+    {
+     "video_id": "l4vwzAhDtcw",
+     "title": "Usher - Good Kisser (Karaoke Version)",
+     "channel": "PARTY TYME KARAOKE CHANNEL",
+     "channel_id": "UCWLqO9ztz16a_Ko4YB9PnFQ",
+     "channel_is_verified": true,
+     "duration_sec": 270,
+     "view_count": 7893,
+     "description": "Karaoke sing-along version of 'Good Kisser' made popular by Usher, produced by Party Tyme Karaoke. Do you want to view more ..."
+    },
+    {
+     "video_id": "xrotGFpD7YA",
+     "title": "Usher - Good Kisser Lyrics (Instrumental)",
+     "channel": "Galaxy Zeakwon",
+     "channel_id": "UCE3UpSpD2OfSXxWiCTPR0wQ",
+     "channel_is_verified": false,
+     "duration_sec": 245,
+     "view_count": 541,
+     "description": "I made it sound different."
+    },
+    {
+     "video_id": "K5AnUu3foTo",
+     "title": "Devon Cole - Serial Kisser (Official Visualizer)",
+     "channel": "Devon Cole",
+     "channel_id": "UCdWrFhjojnn9Q0ui6ubrsaA",
+     "channel_is_verified": true,
+     "duration_sec": 167,
+     "view_count": 144157,
+     "description": "Save & stream Serial Kisser here: https://stem.ffm.to/serialkisser Follow Devon Cole https://www.instagram.com/devonmcole ..."
+    },
+    {
+     "video_id": "7yMe5Lh8zb8",
+     "title": "Casual Kisser - Mckenna Grace (Official Instrumental)",
+     "channel": "diva who makes instrumentals and acapellas",
+     "channel_id": "UC_gsyxKwRwdohYMgXByokmA",
+     "channel_is_verified": false,
+     "duration_sec": 165,
+     "view_count": 443,
+     "description": "If you enjoy this video and want more like and subscribe so I can continue to make videos like this! I work so long on this, if you are ..."
+    },
+    {
+     "video_id": "AMnfmt3_mZk",
+     "title": "Usher - Good Kisser (Karaoke Studio Version) with Lyrics On Screen",
+     "channel": "Vocal Star Karaoke",
+     "channel_id": "UCgTrJ_j4rlHyBUlAnU1cHYg",
+     "channel_is_verified": true,
+     "duration_sec": 309,
+     "view_count": 15201,
+     "description": "PERFORMANCE TIPS: Master this Usher hit with these professional insights. This track is an authentic instrumental replica (no ..."
+    }
+   ]
+  },
+  {
+   "query": "Kisser karaoke",
+   "results": [
+    {
+     "video_id": "l4vwzAhDtcw",
+     "title": "Usher - Good Kisser (Karaoke Version)",
+     "channel": "PARTY TYME KARAOKE CHANNEL",
+     "channel_id": "UCWLqO9ztz16a_Ko4YB9PnFQ",
+     "channel_is_verified": true,
+     "duration_sec": 270,
+     "view_count": 7893,
+     "description": "Karaoke sing-along version of 'Good Kisser' made popular by Usher, produced by Party Tyme Karaoke. Do you want to view more ..."
+    },
+    {
+     "video_id": "2Qq0hEUmnRY",
+     "title": "Katy Perry - I Kissed A Girl (Karaoke Version)",
+     "channel": "Sing King",
+     "channel_id": "UCwTRjvjVge51X-ILJ4i22ew",
+     "channel_is_verified": true,
+     "duration_sec": 198,
+     "view_count": 4957616,
+     "description": "Want to request your favourite songs, share your performances, and meet other singers? Join our Discord community: ..."
+    },
+    {
+     "video_id": "V-IgY-rI0Q0",
+     "title": "Mckenna Grace - Casual Kisser (Acoustic Karaoke)",
+     "channel": "R I H E F I",
+     "channel_id": "UCGlEqSFPB3d2gYhqfam06Wg",
+     "channel_is_verified": false,
+     "duration_sec": 166,
+     "view_count": 2694,
+     "description": "Mckenna Grace - Casual Kisser (Acoustic Karaoke) ORIGINAL SONG https://youtu.be/7EtkkTTZb-s."
+    },
+    {
+     "video_id": "AMnfmt3_mZk",
+     "title": "Usher - Good Kisser (Karaoke Studio Version) with Lyrics On Screen",
+     "channel": "Vocal Star Karaoke",
+     "channel_id": "UCgTrJ_j4rlHyBUlAnU1cHYg",
+     "channel_is_verified": true,
+     "duration_sec": 309,
+     "view_count": 15201,
+     "description": "PERFORMANCE TIPS: Master this Usher hit with these professional insights. This track is an authentic instrumental replica (no ..."
+    },
+    {
+     "video_id": "KUXynDdoQ4E",
+     "title": "♫TDWT Boyfriend Kisser-Karaoke Version (Instrumental)♫",
+     "channel": "fanzillasierra",
+     "channel_id": "UCNlAf6CGFSM0u-jSl9xGJrw",
+     "channel_is_verified": false,
+     "duration_sec": 64,
+     "view_count": 3076,
+     "description": "Boyfriend K. is now on karaoke version."
+    },
+    {
+     "video_id": "QUVtvIRDqpw",
+     "title": "Studi01 - Boy Kisser - Karaoke",
+     "channel": "Nyoooo Karaoke",
+     "channel_id": "UCyYaidLRCHlzDxQYRaohdYw",
+     "channel_is_verified": false,
+     "duration_sec": 107,
+     "view_count": 698,
+     "description": "Original Song Here: https://youtu.be/Ie57fr8pCko?si=qkN4kIrNvTpX2G54 Lyrics Version Here: https://youtu.be/S_EgOsDXRyM ..."
+    },
+    {
+     "video_id": "Tzng93aSS4o",
+     "title": "Good Kisser - Usher (KARAOKE)",
+     "channel": "MrEntertainerKaraoke",
+     "channel_id": "UC8saA2uSz4hIUAo31Y5cM2w",
+     "channel_is_verified": false,
+     "duration_sec": 266,
+     "view_count": 8593,
+     "description": "Good Kisser - Usher (KARAOKE) Premium Karaoke Versions with lyrics from Mr Entertainer! Made by real musicians using real ..."
+    },
+    {
+     "video_id": "DvEXv4Shx7s",
+     "title": "Calum Scott - Dancing On My Own (Karaoke Version)",
+     "channel": "Sing King",
+     "channel_id": "UCwTRjvjVge51X-ILJ4i22ew",
+     "channel_is_verified": true,
+     "duration_sec": 294,
+     "view_count": 31475664,
+     "description": "Want to request your favourite songs, share your performances, and meet other singers? Join our Discord community: ..."
+    }
+   ]
+  },
+  {
+   "query": "Kisser backing track",
+   "results": [
+    {
+     "video_id": "AMnfmt3_mZk",
+     "title": "Usher - Good Kisser (Karaoke Studio Version) with Lyrics On Screen",
+     "channel": "Vocal Star Karaoke",
+     "channel_id": "UCgTrJ_j4rlHyBUlAnU1cHYg",
+     "channel_is_verified": true,
+     "duration_sec": 309,
+     "view_count": 15201,
+     "description": "... to fit YouTube's description limit] DOWNLOAD & EXTRAS: Get this backing track: http://www.vocalstarmusic.com Subscribe to ..."
+    },
+    {
+     "video_id": "l4vwzAhDtcw",
+     "title": "Usher - Good Kisser (Karaoke Version)",
+     "channel": "PARTY TYME KARAOKE CHANNEL",
+     "channel_id": "UCWLqO9ztz16a_Ko4YB9PnFQ",
+     "channel_is_verified": true,
+     "duration_sec": 270,
+     "view_count": 7893,
+     "description": "Karaoke sing-along version of 'Good Kisser' made popular by Usher, produced by Party Tyme Karaoke. Do you want to view more ..."
+    },
+    {
+     "video_id": "Pf2WzCKyqjw",
+     "title": "Good Kisser Originally Performed By Usher (Karaoke Backing Track)",
+     "channel": "Sunfly Karaoke - Topic",
+     "channel_id": "UCEJqiEo_IXTP_qFku4qcd8w",
+     "channel_is_verified": false,
+     "duration_sec": 253,
+     "view_count": 93,
+     "description": "Provided to YouTube by Viel Music Records Good Kisser Originally Performed By Usher (Karaoke Backing Track) · Sunfly ..."
+    },
+    {
+     "video_id": "mz5VV0Hig7M",
+     "title": "Good kisser",
+     "channel": "UBT",
+     "channel_id": "UCUlhDXDf49Ql6M8H_fAGXow",
+     "channel_is_verified": false,
+     "duration_sec": 207,
+     "view_count": 24,
+     "description": "Ukulele play along track chords and lyrics 'Tell Them I'm a Good Kisser'"
+    },
+    {
+     "video_id": "JBU5rvq4If0",
+     "title": "Usher   Good Kisser Instrumental",
+     "channel": "NewsBell",
+     "channel_id": "UCyeyc4dptq20_k2REhTfAug",
+     "channel_is_verified": false,
+     "duration_sec": 249,
+     "view_count": 127540,
+     "description": "Usher - Good Kisser (Instrumental) Usher - Good Kisser (Instrumental) Usher - Good Kisser (Instrumental) Usher - Good Kisser ..."
+    },
+    {
+     "video_id": "K5AnUu3foTo",
+     "title": "Devon Cole - Serial Kisser (Official Visualizer)",
+     "channel": "Devon Cole",
+     "channel_id": "UCdWrFhjojnn9Q0ui6ubrsaA",
+     "channel_is_verified": true,
+     "duration_sec": 167,
+     "view_count": 144157,
+     "description": "Save & stream Serial Kisser here: https://stem.ffm.to/serialkisser Follow Devon Cole https://www.instagram.com/devonmcole ..."
+    },
+    {
+     "video_id": "QrTSCHkiw0s",
+     "title": "Usher - Good Kisser (Instrumental & Lyrics)",
+     "channel": "Sick Beats",
+     "channel_id": "UC0UDRRXH7Xlp_66_vFxB-jg",
+     "channel_is_verified": false,
+     "duration_sec": 249,
+     "view_count": 77096,
+     "description": "Usher \"Good Kisser\" karaoke instrumental; Comment, rate and subscribe DOWNLOAD LINK: ..."
+    },
+    {
+     "video_id": "8yVtAmb6hsE",
+     "title": "Lake Street Dive - Good Kisser (AI) (drums backing track)",
+     "channel": "Drum Momentum Solo Tracks",
+     "channel_id": "UCMidG-3-rfsiGMa1eUVnkiA",
+     "channel_is_verified": false,
+     "duration_sec": 222,
+     "view_count": 21,
+     "description": "This video features \"Good Kisser (AI)\" by Lake Street Dive. My sincere appreciation to these musicians. Copyright Notice: All rights ..."
+    }
+   ]
+  },
+  {
+   "query": "Kisser minus one",
+   "results": [
+    {
+     "video_id": "LBHAa8U0lsA",
+     "title": "Kiss It Better - Rihanna (Karaoke Songs With Lyrics - Original Key)",
+     "channel": "Musisi Karaoke",
+     "channel_id": "UCJw1qyMF4m3ZIBWdhogkcsw",
+     "channel_is_verified": true,
+     "duration_sec": 264,
+     "view_count": 427841,
+     "description": "Kiss It Better Rihanna Karaoke Songs With Lyrics in Original Key Karaoke Version Instrumental Kiss It Better Rihanna Lyrics : Kiss ..."
+    },
+    {
+     "video_id": "D0pdwZ8pMVU",
+     "title": "Better than I (Minus one) Female version",
+     "channel": "Zeraphiel Accompaniments",
+     "channel_id": "UCELhJXZPS6yJjGxFFYthlRA",
+     "channel_is_verified": false,
+     "duration_sec": 236,
+     "view_count": 111247,
+     "description": "I thought I did what's right I thought I had the answers I thought I chose the surest road But that road brought me here So I put up a ..."
+    },
+    {
+     "video_id": "Cw2jO66pu-0",
+     "title": "Boykisser (song) [Official Instrumental]",
+     "channel": "Studi01",
+     "channel_id": "UCseRTX4jbdBx5BXMNTfjh3g",
+     "channel_is_verified": true,
+     "duration_sec": 111,
+     "view_count": 24056,
+     "description": "Boykisser (song) [Official Instrumental] Song by @Studi01music! Cover art by @viemi_! Video Editing by @whoofss and ..."
+    },
+    {
+     "video_id": "2Qq0hEUmnRY",
+     "title": "Katy Perry - I Kissed A Girl (Karaoke Version)",
+     "channel": "Sing King",
+     "channel_id": "UCwTRjvjVge51X-ILJ4i22ew",
+     "channel_is_verified": true,
+     "duration_sec": 198,
+     "view_count": 4957616,
+     "description": "Want to request your favourite songs, share your performances, and meet other singers? Join our Discord community: ..."
+    },
+    {
+     "video_id": "PqYSNPPmPeI",
+     "title": "Rihanna - Kiss It Better (Karaoke with backing vocals)",
+     "channel": "karaoke SESH",
+     "channel_id": "UCMQzYwPk64SY9tipROg52iQ",
+     "channel_is_verified": true,
+     "duration_sec": 254,
+     "view_count": 90384,
+     "description": "Rihanna - Kiss It Better | Karaoke Instrumental with backing vocals & lyrics Sing more Rihanna ..."
+    },
+    {
+     "video_id": "P1W96WYqkdw",
+     "title": "Kiss It Better - Rihanna | Karaoke with Backing Vocals | Ms.MelodyMix",
+     "channel": "Ms.MelodyMix",
+     "channel_id": "UCHAnDn3OqhJcxHGrjA3FAdA",
+     "channel_is_verified": false,
+     "duration_sec": 259,
+     "view_count": 19214,
+     "description": "KISS IT BETTER by RIHANNA Karaoke Version with Backing Vocals by Ms.MelodyMix Liked our karaoke videos? Consider giving ..."
+    },
+    {
+     "video_id": "GLBb_NLcY6o",
+     "title": "Soul Kisser - BODYLINE (OFFICIAL MUSIC VIDEO)",
+     "channel": "Peter Pohl Productions (BoDyLiNe)",
+     "channel_id": "UC88lPhm5E4SmrvZi5QoPVeQ",
+     "channel_is_verified": false,
+     "duration_sec": 266,
+     "view_count": 212,
+     "description": "ATTENTION SOUL SEEKERS & NIGHT RIDERS! This ain't just a song, baby—it's a neon-drenched cyber-funk revolution!"
+    },
+    {
+     "video_id": "SAqzc0HUoIQ",
+     "title": "BETTER THAN I, key of E piano accompaniment with lyrics #karaoke #minusone #accompaniment LOW",
+     "channel": "JewTube : JewpeterMusic",
+     "channel_id": "UCpB3iMqVC8WsRlhkxTHU70w",
+     "channel_is_verified": false,
+     "duration_sec": 228,
+     "view_count": 2272,
+     "description": ""
+    }
+   ]
+  },
+  {
+   "query": "Kisser off vocal",
+   "results": [
+    {
+     "video_id": "JBU5rvq4If0",
+     "title": "Usher   Good Kisser Instrumental",
+     "channel": "NewsBell",
+     "channel_id": "UCyeyc4dptq20_k2REhTfAug",
+     "channel_is_verified": false,
+     "duration_sec": 249,
+     "view_count": 127540,
+     "description": "Usher - Good Kisser (Instrumental) Usher - Good Kisser (Instrumental) Usher - Good Kisser (Instrumental) Usher - Good Kisser ..."
+    },
+    {
+     "video_id": "l4vwzAhDtcw",
+     "title": "Usher - Good Kisser (Karaoke Version)",
+     "channel": "PARTY TYME KARAOKE CHANNEL",
+     "channel_id": "UCWLqO9ztz16a_Ko4YB9PnFQ",
+     "channel_is_verified": true,
+     "duration_sec": 270,
+     "view_count": 7893,
+     "description": "Karaoke sing-along version of 'Good Kisser' made popular by Usher, produced by Party Tyme Karaoke. Do you want to view more ..."
+    },
+    {
+     "video_id": "Pf2WzCKyqjw",
+     "title": "Good Kisser Originally Performed By Usher (Karaoke Backing Track)",
+     "channel": "Sunfly Karaoke - Topic",
+     "channel_id": "UCEJqiEo_IXTP_qFku4qcd8w",
+     "channel_is_verified": false,
+     "duration_sec": 253,
+     "view_count": 93,
+     "description": "Provided to YouTube by Viel Music Records Good Kisser Originally Performed By Usher (Karaoke Backing Track) · Sunfly ..."
+    },
+    {
+     "video_id": "NLJf2LGQ_B4",
+     "title": "Usher Good Kisser Lyrics (Instrumental) (Version 2)",
+     "channel": "Galaxy Zeakwon",
+     "channel_id": "UCE3UpSpD2OfSXxWiCTPR0wQ",
+     "channel_is_verified": false,
+     "duration_sec": 251,
+     "view_count": 455,
+     "description": "I finally got it right this time!"
+    },
+    {
+     "video_id": "7yMe5Lh8zb8",
+     "title": "Casual Kisser - Mckenna Grace (Official Instrumental)",
+     "channel": "diva who makes instrumentals and acapellas",
+     "channel_id": "UC_gsyxKwRwdohYMgXByokmA",
+     "channel_is_verified": false,
+     "duration_sec": 165,
+     "view_count": 443,
+     "description": "If you enjoy this video and want more like and subscribe so I can continue to make videos like this! I work so long on this, if you are ..."
+    },
+    {
+     "video_id": "4QKP6z-L-NU",
+     "title": "Usher - Good Kisser (Instrumental Only)",
+     "channel": "MinusOne Studio",
+     "channel_id": "UCSWpszeey9VH1RVJ4nxlFDQ",
+     "channel_is_verified": false,
+     "duration_sec": 253,
+     "view_count": 234,
+     "description": "All rights are reserved to the respective owner of this song. - feel free to use for remixes and mashups with credit ❤️ ☕Buy me ..."
+    },
+    {
+     "video_id": "4IR8VtVUXWM",
+     "title": "TDWT: Boyfriend Kisser - HD Instrumental/Karaoke",
+     "channel": "MachemRodez",
+     "channel_id": "UCpmnf2wi0Z63Efzn-NvLYNA",
+     "channel_is_verified": false,
+     "duration_sec": 60,
+     "view_count": 90676,
+     "description": "The eighteenth song in Total Drama World Tour, Boyfriend Kisser, lead by Courtney backed by Heather, in instrumental form with ..."
+    },
+    {
+     "video_id": "RBef76-K60c",
+     "title": "Good Kisser: Karaoke Tribute to Usher (Karaoke Version)",
+     "channel": "Chart Topping Karaoke - Topic",
+     "channel_id": "UCHjPKTPdrCEmdHofU-kd5YA",
+     "channel_is_verified": false,
+     "duration_sec": 245,
+     "view_count": 1890,
+     "description": "Provided to YouTube by Empire Distribution Good Kisser: Karaoke Tribute to Usher (Karaoke Version) · Chart Topping Karaoke ..."
+    }
+   ]
+  }
+ ]
+}

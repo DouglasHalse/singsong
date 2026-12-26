@@ -1,0 +1,880 @@
+{
+ "version": 1,
+ "recorded_at": "2026-12-26",
+ "kind": "testset",
+ "results_per_query": 8,
+ "song": {
+  "video_id": "iqVixt8PtzI",
+  "artist": "Dropout",
+  "title": "You Always Win",
+  "duration_sec": 280
+ },
+ "expect": {
+  "testset_instrumental_available": false,
+  "review_instrumental_available": false,
+  "verified_candidate": null,
+  "genuine": [],
+  "vocal_upload": [],
+  "wrong": [
+   "zfZyJI_IuoY"
+  ],
+  "never_shortlist": [
+   "zfZyJI_IuoY"
+  ],
+  "leaked": [],
+  "ranked": [],
+  "notes": ""
+ },
+ "queries": [
+  {
+   "query": "Dropout You Always Win instrumental",
+   "results": [
+    {
+     "video_id": "a3LNk6DlmMY",
+     "title": "【Electro】Dropout  - You Always Win",
+     "channel": "Wolf Den Network",
+     "channel_id": "UC_FQq9WyDolVStE1gt2tY-Q",
+     "channel_is_verified": false,
+     "duration_sec": 281,
+     "view_count": 344,
+     "description": "Dropout https://soundcloud.com/dropoutofficial https://www.facebook.com/dropoutmusic... https://twitter.com/Dropoutmusik ▷ Art: ..."
+    },
+    {
+     "video_id": "W7rlZLw9m10",
+     "title": "The Dropout | Trailer | Hulu",
+     "channel": "Hulu",
+     "channel_id": "UCE5mQnNl8Q4H2qcv4ikaXeA",
+     "channel_is_verified": true,
+     "duration_sec": 146,
+     "view_count": 13058356,
+     "description": "Money. Romance. Tragedy. Deception. Hulu's limited series “The Dropout,” the story of Elizabeth Holmes (Amanda Seyfried) and ..."
+    },
+    {
+     "video_id": "Ga8Mf1XmgiY",
+     "title": "[FREE] OLD KANYE WEST COLLEGE DROPOUT TYPE BEAT \"THROUGH THE STORM\"",
+     "channel": "LOVEKXVI",
+     "channel_id": "UCvBO_SxbI4b3hUrtlhbsUAw",
+     "channel_is_verified": false,
+     "duration_sec": 157,
+     "view_count": 631397,
+     "description": "Kanye West College Dropout Type Beat Download | Purchase (Untagged): https://bsta.rs/1d38d3c09 IMPORTANT: For any use ..."
+    },
+    {
+     "video_id": "LD2hzP8CNCE",
+     "title": "I Don't Know the Real You by Every Place I Cry (Official Music Video) | MP3 [New Dropout Series]",
+     "channel": "Dropout and mp3show",
+     "channel_id": "",
+     "channel_is_verified": false,
+     "duration_sec": 210,
+     "view_count": 286827,
+     "description": "Here's the official music video for I Don't Know the Real You by Every Place I Cry (Zach Reino, Jess McKenna, Ross Bryant, and ..."
+    },
+    {
+     "video_id": "HakgXyYAKfQ",
+     "title": "Dropout Presents an Improvised Reunion for a Movie that Doesn’t Exist, The Song Of The Squid.",
+     "channel": "Vulture",
+     "channel_id": "UCG-cY3xD3S-oEkdM_5xHMxw",
+     "channel_is_verified": true,
+     "duration_sec": 1978,
+     "view_count": 662131,
+     "description": "For 25 years, the Tribeca Festival has been known for reuniting the cast and crews of some of the greatest films ever made ..."
+    },
+    {
+     "video_id": "prRmZJu5H58",
+     "title": "Dropout Price Change Announcement",
+     "channel": "Dropout",
+     "channel_id": "UCPDXXXJj9nax0fr0Wfc048g",
+     "channel_is_verified": true,
+     "duration_sec": 138,
+     "view_count": 573689,
+     "description": "For the first time since 2022, Dropout will be increasing subscription prices. The cost of a Dropout subscription will be $1 more per ..."
+    },
+    {
+     "video_id": "sphvc7qnieM",
+     "title": "[FREE] OLD KANYE WEST COLLEGE DROPOUT TYPE BEAT \"WIN OR LOSE\"",
+     "channel": "QUEST",
+     "channel_id": "UCKJEJ_n67e948eYqpQ00v1w",
+     "channel_is_verified": false,
+     "duration_sec": 238,
+     "view_count": 217,
+     "description": "Purchasing: Email or DM to buy beats!! Contact me: Email: beatsquest3@gmail.com Instagram: ..."
+    },
+    {
+     "video_id": "XlUsHqMkN_w",
+     "title": "The SHOCKING Sample Secrets in Kanye's College Dropout",
+     "channel": "Digging The Greats",
+     "channel_id": "UCGSg3iQgRQ5M9CpluqkMAZg",
+     "channel_is_verified": true,
+     "duration_sec": 925,
+     "view_count": 110931,
+     "description": "This past week, Kanye West's debut album, \"The College Dropout\" turned 20. This was a groundbreaking album that catapulted ..."
+    }
+   ]
+  },
+  {
+   "query": "\"Dropout\" \"You Always Win\" instrumental",
+   "results": [
+    {
+     "video_id": "a3LNk6DlmMY",
+     "title": "【Electro】Dropout  - You Always Win",
+     "channel": "Wolf Den Network",
+     "channel_id": "UC_FQq9WyDolVStE1gt2tY-Q",
+     "channel_is_verified": false,
+     "duration_sec": 281,
+     "view_count": 344,
+     "description": "Dropout https://soundcloud.com/dropoutofficial https://www.facebook.com/dropoutmusic... https://twitter.com/Dropoutmusik ▷ Art: ..."
+    },
+    {
+     "video_id": "finF_gVrwfg",
+     "title": "Dropout - You Always Win",
+     "channel": "HYVE",
+     "channel_id": "UCNtoNK2XwuiOJhyNMBYTWLw",
+     "channel_is_verified": false,
+     "duration_sec": 296,
+     "view_count": 703,
+     "description": "Dropout - You Always Win OUT NOW on HYVE Dropout Facebook: https://www.facebook.com/dropoutmusic... Dropout Twitter: ..."
+    },
+    {
+     "video_id": "0QkfbC20HJ0",
+     "title": "DROPOUT- \"Manimal\" (Live @ 529 11/20/2012)",
+     "channel": "percussius",
+     "channel_id": "UCO3Ck5sWVedx0YBvH_9zofQ",
+     "channel_is_verified": false,
+     "duration_sec": 233,
+     "view_count": 260,
+     "description": "Video from DROPOUT's set at the 529 in East Atlanta, November, 20 2012."
+    },
+    {
+     "video_id": "a4NrXezR5y8",
+     "title": "[ELECTRONIC POP] Dropout & The Ready Set - Paycheck",
+     "channel": "Vital EDM",
+     "channel_id": "UCM3sYnaN67Epz3vrZxPRRMA",
+     "channel_is_verified": true,
+     "duration_sec": 228,
+     "view_count": 3704,
+     "description": "Available now: https://open.spotify.com/album/2nNVg1SyLwdyz6wgBTxsVN Welcome to the Vital EDM music channel! The best in ..."
+    },
+    {
+     "video_id": "KfnjdwkYxoU",
+     "title": "Dropout - Hollywood Horror [LYRICS]",
+     "channel": "Nexlyr",
+     "channel_id": "UCjdD1JwSyoQgEonzjHH7_LA",
+     "channel_is_verified": false,
+     "duration_sec": 199,
+     "view_count": 718,
+     "description": "https://goo.gl/deyHyg I do not own ANY of the soundtrack, property and rights for audio go to Dropout."
+    },
+    {
+     "video_id": "54_B1toWwJ4",
+     "title": "Dropout - Come Undone (Premiere & Free)",
+     "channel": "GhoulishEDM",
+     "channel_id": "UCskGZCCm_3Q2g2Jef48B8kQ",
+     "channel_is_verified": false,
+     "duration_sec": 211,
+     "view_count": 116,
+     "description": "GhoulishEDM • ~Getcha Ghoul On~ v(=∩_∩=)ﾌ ............ ♫ Subscribe for more: https://goo.gl/lFLQq7 ♪ ♫ Missed my last video?"
+    },
+    {
+     "video_id": "Ey2ioJYYEo4",
+     "title": "Dropout - Undone",
+     "channel": "Euphoria",
+     "channel_id": "UCrvStcA5UnkdUgqdBlAZQ_A",
+     "channel_is_verified": false,
+     "duration_sec": 211,
+     "view_count": 534,
+     "description": "Heard this song yesterday and had to upload it! Haven't uploaded something like this in a while. Enjoy EUPHORIA! Subscribe for ..."
+    },
+    {
+     "video_id": "Kff6fZ6vmek",
+     "title": "ReggaeTears Always Win",
+     "channel": "Robert Stephenson",
+     "channel_id": "UCoIHDJxSi1peXz07CFV3Vuw",
+     "channel_is_verified": false,
+     "duration_sec": 211,
+     "view_count": 76,
+     "description": "Reggae Version Of Alicia Keys's Tears Always Qin. A Digital House Music Production."
+    }
+   ]
+  },
+  {
+   "query": "Dropout You Always Win karaoke",
+   "results": [
+    {
+     "video_id": "qfMrLeQUBJk",
+     "title": "Brennan Lee Mulligan's \"Yes Or No?\" Monologue | Game Changer Animated",
+     "channel": "Dropout",
+     "channel_id": "UCPDXXXJj9nax0fr0Wfc048g",
+     "channel_is_verified": true,
+     "duration_sec": 150,
+     "view_count": 2158454,
+     "description": "One question: \"Yes or no?\" One problem - no matter what Brennan answers, he can't seem to get a single point...but he does ..."
+    },
+    {
+     "video_id": "s5alVfACeBY",
+     "title": "Faouzia - UNETHICAL (Karaoke Version)",
+     "channel": "Sing King",
+     "channel_id": "UCwTRjvjVge51X-ILJ4i22ew",
+     "channel_is_verified": true,
+     "duration_sec": 221,
+     "view_count": 2577281,
+     "description": "Want to request your favourite songs, share your performances, and meet other singers? Join our Discord community: ..."
+    },
+    {
+     "video_id": "JUJmjX84p8I",
+     "title": "Katherine Lynn-Rose - Top of My School [Karaoke]",
+     "channel": "FakeyOke",
+     "channel_id": "UCvtLVf1qXFe_hmxlaB4Gh8Q",
+     "channel_is_verified": false,
+     "duration_sec": 165,
+     "view_count": 611509,
+     "description": ""
+    },
+    {
+     "video_id": "BzkFQl2bJV8",
+     "title": "Frankie Avalon - Beauty School Drop Out (Karaoke Version)",
+     "channel": "Zoom Karaoke Official",
+     "channel_id": "UCrk8mp-ugqtAbjif6JARjlw",
+     "channel_is_verified": true,
+     "duration_sec": 241,
+     "view_count": 517935,
+     "description": "Frankie Avalon - Beauty School Drop Out (Karaoke Version with Lyrics) Instrumental in Original Key. Oops! We got a couple of ..."
+    },
+    {
+     "video_id": "EVNFbhrJC-o",
+     "title": "Grease - Summer Nights (Karaoke Version)",
+     "channel": "Sing King",
+     "channel_id": "UCwTRjvjVge51X-ILJ4i22ew",
+     "channel_is_verified": true,
+     "duration_sec": 232,
+     "view_count": 3157839,
+     "description": "Want to request your favourite songs, share your performances, and meet other singers? Join our Discord community: ..."
+    },
+    {
+     "video_id": "a3LNk6DlmMY",
+     "title": "【Electro】Dropout  - You Always Win",
+     "channel": "Wolf Den Network",
+     "channel_id": "UC_FQq9WyDolVStE1gt2tY-Q",
+     "channel_is_verified": false,
+     "duration_sec": 281,
+     "view_count": 344,
+     "description": "Dropout https://soundcloud.com/dropoutofficial https://www.facebook.com/dropoutmusic... https://twitter.com/Dropoutmusik ▷ Art: ..."
+    },
+    {
+     "video_id": "AoBgky24JlQ",
+     "title": "Dion & The Belmonts - A Teenager In Love (Karaoke Version) with Lyrics On Screen",
+     "channel": "Zoom Karaoke Official",
+     "channel_id": "UCrk8mp-ugqtAbjif6JARjlw",
+     "channel_is_verified": true,
+     "duration_sec": 167,
+     "view_count": 107778,
+     "description": "Dion & The Belmonts - A Teenager In Love (Karaoke Version with Lyrics) Instrumental in Original Key. Song Lyrics: (Intro) (Upbeat ..."
+    },
+    {
+     "video_id": "Oc4yXge1T-Y",
+     "title": "Murder Mystery Game Show | Game Changer [Full Episode]",
+     "channel": "Dropout and Sam Reich",
+     "channel_id": "",
+     "channel_is_verified": false,
+     "duration_sec": 1508,
+     "view_count": 5855771,
+     "description": "Become a member of our channel today [ http://bit.ly/2kpp0oz ] for access to OUR ENTIRE DROPOUT LIBRARY (including full ..."
+    }
+   ]
+  },
+  {
+   "query": "Dropout You Always Win instrumental version",
+   "results": [
+    {
+     "video_id": "a3LNk6DlmMY",
+     "title": "【Electro】Dropout  - You Always Win",
+     "channel": "Wolf Den Network",
+     "channel_id": "UC_FQq9WyDolVStE1gt2tY-Q",
+     "channel_is_verified": false,
+     "duration_sec": 281,
+     "view_count": 344,
+     "description": "Dropout https://soundcloud.com/dropoutofficial https://www.facebook.com/dropoutmusic... https://twitter.com/Dropoutmusik ▷ Art: ..."
+    },
+    {
+     "video_id": "s5alVfACeBY",
+     "title": "Faouzia - UNETHICAL (Karaoke Version)",
+     "channel": "Sing King",
+     "channel_id": "UCwTRjvjVge51X-ILJ4i22ew",
+     "channel_is_verified": true,
+     "duration_sec": 221,
+     "view_count": 2577281,
+     "description": "Want to request your favourite songs, share your performances, and meet other singers? Join our Discord community: ..."
+    },
+    {
+     "video_id": "V-6m0jW0X9E",
+     "title": "The Sound Impression Challenge | Game Changer [Full Episode]",
+     "channel": "Dropout and Sam Reich",
+     "channel_id": "",
+     "channel_is_verified": false,
+     "duration_sec": 1446,
+     "view_count": 14202878,
+     "description": "Winning the game is easy... if you can figure out how to play. Game Changer, a new game show from DROPOUT! Subscribe ..."
+    },
+    {
+     "video_id": "Ga8Mf1XmgiY",
+     "title": "[FREE] OLD KANYE WEST COLLEGE DROPOUT TYPE BEAT \"THROUGH THE STORM\"",
+     "channel": "LOVEKXVI",
+     "channel_id": "UCvBO_SxbI4b3hUrtlhbsUAw",
+     "channel_is_verified": false,
+     "duration_sec": 157,
+     "view_count": 631397,
+     "description": "Kanye West College Dropout Type Beat Download | Purchase (Untagged): https://bsta.rs/1d38d3c09 IMPORTANT: For any use ..."
+    },
+    {
+     "video_id": "BzkFQl2bJV8",
+     "title": "Frankie Avalon - Beauty School Drop Out (Karaoke Version)",
+     "channel": "Zoom Karaoke Official",
+     "channel_id": "UCrk8mp-ugqtAbjif6JARjlw",
+     "channel_is_verified": true,
+     "duration_sec": 241,
+     "view_count": 517935,
+     "description": "Frankie Avalon - Beauty School Drop Out (Karaoke Version with Lyrics) Instrumental in Original Key. Oops! We got a couple of ..."
+    },
+    {
+     "video_id": "sphvc7qnieM",
+     "title": "[FREE] OLD KANYE WEST COLLEGE DROPOUT TYPE BEAT \"WIN OR LOSE\"",
+     "channel": "QUEST",
+     "channel_id": "UCKJEJ_n67e948eYqpQ00v1w",
+     "channel_is_verified": false,
+     "duration_sec": 238,
+     "view_count": 217,
+     "description": "Purchasing: Email or DM to buy beats!! Contact me: Email: beatsquest3@gmail.com Instagram: ..."
+    },
+    {
+     "video_id": "5VLQUITaQPE",
+     "title": "YoungBoy Never Broke Again - Dropout (Official Video)",
+     "channel": "YoungBoy Never Broke Again",
+     "channel_id": "UClW4jraMKz6Qj69lJf-tODA",
+     "channel_is_verified": true,
+     "duration_sec": 130,
+     "view_count": 42871120,
+     "description": "LONGLIVE AJ LONGLIVE BOOZILLA FOREVER THADUMPWAY 38BABY2 COMING SOON..... YoungBoy Never Broke Again ..."
+    },
+    {
+     "video_id": "JUJmjX84p8I",
+     "title": "Katherine Lynn-Rose - Top of My School [Karaoke]",
+     "channel": "FakeyOke",
+     "channel_id": "UCvtLVf1qXFe_hmxlaB4Gh8Q",
+     "channel_is_verified": false,
+     "duration_sec": 165,
+     "view_count": 611509,
+     "description": ""
+    }
+   ]
+  },
+  {
+   "query": "Dropout You Always Win minus one",
+   "results": [
+    {
+     "video_id": "qfMrLeQUBJk",
+     "title": "Brennan Lee Mulligan's \"Yes Or No?\" Monologue | Game Changer Animated",
+     "channel": "Dropout",
+     "channel_id": "UCPDXXXJj9nax0fr0Wfc048g",
+     "channel_is_verified": true,
+     "duration_sec": 150,
+     "view_count": 2158454,
+     "description": "One question: \"Yes or no?\" One problem - no matter what Brennan answers, he can't seem to get a single point...but he does ..."
+    },
+    {
+     "video_id": "hjmiDzLJ9VQ",
+     "title": "Sam Tortures Brennan With a Bird Trivia Contest He Cannot Win",
+     "channel": "Dropout",
+     "channel_id": "UCPDXXXJj9nax0fr0Wfc048g",
+     "channel_is_verified": true,
+     "duration_sec": 250,
+     "view_count": 3807730,
+     "description": "Brennan knows bird facts...or does he? From the Game Changer episode \"As a Cucumber\", which challenges contestants to keep ..."
+    },
+    {
+     "video_id": "88et7YlmzTs",
+     "title": "Brennan Lee Mulligan loses his mind on game changer",
+     "channel": "Cimmerian Blue",
+     "channel_id": "UCTe_b4DdNlSaXGZura8oT9w",
+     "channel_is_verified": false,
+     "duration_sec": 138,
+     "view_count": 5619062,
+     "description": "GOD- Excellent monologue by @Phyllyislosing on TikTok https://vm.tiktok.com/ZMJwwQmjC/"
+    },
+    {
+     "video_id": "BzkFQl2bJV8",
+     "title": "Frankie Avalon - Beauty School Drop Out (Karaoke Version)",
+     "channel": "Zoom Karaoke Official",
+     "channel_id": "UCrk8mp-ugqtAbjif6JARjlw",
+     "channel_is_verified": true,
+     "duration_sec": 241,
+     "view_count": 517935,
+     "description": "Frankie Avalon - Beauty School Drop Out (Karaoke Version with Lyrics) Instrumental in Original Key. Oops! We got a couple of ..."
+    },
+    {
+     "video_id": "1L_K5UreMo4",
+     "title": "Brennan Lee Mulligan's Second Place Monologue - Game Changer Animated",
+     "channel": "DeepBlueInk",
+     "channel_id": "UCNxrB1_wm8FCy_-VFB91UmQ",
+     "channel_is_verified": true,
+     "duration_sec": 115,
+     "view_count": 1211117,
+     "description": "From Game Changer, Season 6, Episode 1: \"Second Place\" on Dropout! https://www.dropout.tv/ Go get it! Hey all! New Dropout ..."
+    },
+    {
+     "video_id": "N4vf8N6GpdM",
+     "title": "Grammar Nazis",
+     "channel": "Dropout",
+     "channel_id": "UCPDXXXJj9nax0fr0Wfc048g",
+     "channel_is_verified": true,
+     "duration_sec": 207,
+     "view_count": 25106764,
+     "description": "CLICK FOR THAT CHEESY MEATY GOODNESS http://bit.ly/ykCeQ2 See more http://www.collegehumor.com LIKE us on: ..."
+    },
+    {
+     "video_id": "ISpjXX6mIXc",
+     "title": "The Bare minimum king",
+     "channel": "FrogNation",
+     "channel_id": "UCxYtYyBxyHdmTRo6VqlTB8A",
+     "channel_is_verified": false,
+     "duration_sec": 150,
+     "view_count": 1384562,
+     "description": "From Season 6 Episode 1 of Game changer titled \"Second Place\" featuring Ally Beardsley, Brennan Lee Mulligan and Oscar ..."
+    },
+    {
+     "video_id": "aQTJl2bwoZQ",
+     "title": "31 Words That Sound Like Slurs But Aren't",
+     "channel": "Dropout",
+     "channel_id": "UCPDXXXJj9nax0fr0Wfc048g",
+     "channel_is_verified": true,
+     "duration_sec": 172,
+     "view_count": 20607038,
+     "description": "Support CollegeHumor by signing up for DROPOUT: https://signup.dropout.tv. Tons of exclusive content, ad-free, for only $5 a ..."
+    }
+   ]
+  },
+  {
+   "query": "You Always Win instrumental",
+   "results": [
+    {
+     "video_id": "zfZyJI_IuoY",
+     "title": "wura merce (you always win instrumental)",
+     "channel": " JOY DRUMMER ",
+     "channel_id": "UCBGSUY_lqgGqILeHeIRvLPA",
+     "channel_is_verified": false,
+     "duration_sec": 253,
+     "view_count": 153,
+     "description": ""
+    },
+    {
+     "video_id": "fFvqck9bsl0",
+     "title": "You Always Win",
+     "channel": "Fresh Start Worship - Topic",
+     "channel_id": "UCMF0xR0nTQq6FQ9CbCkxpww",
+     "channel_is_verified": false,
+     "duration_sec": 234,
+     "view_count": 393415,
+     "description": "Provided to YouTube by TuneCore You Always Win · Fresh Start Worship You Always Win ℗ 2025 Fresh Start Worship Released ..."
+    },
+    {
+     "video_id": "DwaoUQLjwBU",
+     "title": "아이유(IU) - Love wins all(Instrumental)",
+     "channel": "RockCrabSinabro",
+     "channel_id": "UC8RxNWfxd_XLmb4-eANgboQ",
+     "channel_is_verified": false,
+     "duration_sec": 272,
+     "view_count": 548889,
+     "description": "https://youtu.be/JleoAppaxi0 Composed by 서동환 Lyrics by 아이유(IU) Arranged by 서동환."
+    },
+    {
+     "video_id": "f9QzUMvhNsk",
+     "title": "\"JUMP\" | Trap Type Beat | Freestyle Beat | Type Beat | Hard Type Beat | Rap Type Beat 2026",
+     "channel": "INNER BEATS",
+     "channel_id": "UCq5fQGigedsxflTva6IV5Jw",
+     "channel_is_verified": false,
+     "duration_sec": 144,
+     "view_count": 239843,
+     "description": "\"JUMP\" | Trap Type Beat | Freestyle Beat | Type Beat | Hard Type Beat | Rap Type Beat 2026 Free Download/License: ..."
+    },
+    {
+     "video_id": "5NTOE62nSvY",
+     "title": "[FREE FOR PROFIT] Luhh Dyl Type Beat - \"Anthem\" (Prod. Geekinz)",
+     "channel": "Geekinz",
+     "channel_id": "UCgOF5F6E4KkxLSmGMHTRhiw",
+     "channel_is_verified": true,
+     "duration_sec": 125,
+     "view_count": 3276,
+     "description": "Free Download: https://mega.nz/file/DfZWjYZT#ocEy9KKJMt8MpFVELLN9R-ZZ24VKbUfVArGIYno7xig Key Information ..."
+    },
+    {
+     "video_id": "hmHGWZgWpfk",
+     "title": "We Win - 8 hour Warfare Intercession  Instrumental",
+     "channel": "Kyle Lovett Warfare & Worship Music",
+     "channel_id": "UC0TbWiduqk0EpaETvWBz6FQ",
+     "channel_is_verified": false,
+     "duration_sec": 29734,
+     "view_count": 338109,
+     "description": "We Win - 8 hour Warfare Intercession Instrumental Join this channel to get access to perks: ..."
+    },
+    {
+     "video_id": "L6Q0WJ3Ay68",
+     "title": "TRAP TYPE BEAT - \"WINNER\" | FREESTYLE BEAT | HARD TYPE BEAT | FREE RAP INSTRUMENTAL 2026 | FREE BEAT",
+     "channel": "theskybeats",
+     "channel_id": "UCkqhSJuZLdsUTYWNWuuIQKA",
+     "channel_is_verified": true,
+     "duration_sec": 131,
+     "view_count": 432343,
+     "description": "Purchase Link - Untagged (FOR PROFIT USE): https://bsta.rs/W0GyRl ⏬ Free Download - Tagged (ONLY FOR NON PROFIT ..."
+    },
+    {
+     "video_id": "DEgZCblV52k",
+     "title": "Let The Spirit Pray | Instrumental Worship Music | Worship Instrumental Prophetic",
+     "channel": "Braam Official ",
+     "channel_id": "UCD0zRERBLG2aGY3q3k0iPvQ",
+     "channel_is_verified": true,
+     "duration_sec": 14091,
+     "view_count": 99462,
+     "description": "Let The Spirit Pray | Instrumental Worship Music | Worship Instrumental by ELIJAH OYELADE Instrumental worship music - Let ..."
+    }
+   ]
+  },
+  {
+   "query": "You Always Win karaoke",
+   "results": [
+    {
+     "video_id": "BbdyUBX0hlI",
+     "title": "IU - Love wins all (Karaoke Version)",
+     "channel": "Sing King",
+     "channel_id": "UCwTRjvjVge51X-ILJ4i22ew",
+     "channel_is_verified": true,
+     "duration_sec": 275,
+     "view_count": 1337076,
+     "description": "Want to request your favourite songs, share your performances, and meet other singers? Join our Discord community: ..."
+    },
+    {
+     "video_id": "E1cRwPqKJvg",
+     "title": "Tears Always Win (Karaoke) - Alicia Keys",
+     "channel": "Tracks Planet Karaoke",
+     "channel_id": "UCTFGGO_KwXGPQUlyXw16tcA",
+     "channel_is_verified": false,
+     "duration_sec": 245,
+     "view_count": 24363,
+     "description": "Sing along with this Karaoke Version of Tears Always Win as made famous by Alicia Keys and enjoy it! Tears Always Win is a ..."
+    },
+    {
+     "video_id": "FZqeU0TnNRM",
+     "title": "ABBA - The Winner Takes It All (Karaoke Version)",
+     "channel": "Sing King",
+     "channel_id": "UCwTRjvjVge51X-ILJ4i22ew",
+     "channel_is_verified": true,
+     "duration_sec": 309,
+     "view_count": 10973677,
+     "description": "Want to request your favourite songs, share your performances, and meet other singers? Join our Discord community: ..."
+    },
+    {
+     "video_id": "s5alVfACeBY",
+     "title": "Faouzia - UNETHICAL (Karaoke Version)",
+     "channel": "Sing King",
+     "channel_id": "UCwTRjvjVge51X-ILJ4i22ew",
+     "channel_is_verified": true,
+     "duration_sec": 221,
+     "view_count": 2577281,
+     "description": "Want to request your favourite songs, share your performances, and meet other singers? Join our Discord community: ..."
+    },
+    {
+     "video_id": "BBEkmzEfYZc",
+     "title": "RAYE - Oscar Winning Tears. (Karaoke Version)",
+     "channel": "Sing King",
+     "channel_id": "UCwTRjvjVge51X-ILJ4i22ew",
+     "channel_is_verified": true,
+     "duration_sec": 191,
+     "view_count": 2238322,
+     "description": "Want to request your favourite songs, share your performances, and meet other singers? Join our Discord community: ..."
+    },
+    {
+     "video_id": "N43lUzTnFVo",
+     "title": "SIENNA SPIRO - You Stole The Show (Karaoke Version)",
+     "channel": "Sing King",
+     "channel_id": "UCwTRjvjVge51X-ILJ4i22ew",
+     "channel_is_verified": true,
+     "duration_sec": 209,
+     "view_count": 1421452,
+     "description": "Want to request your favourite songs, share your performances, and meet other singers? Join our Discord community: ..."
+    },
+    {
+     "video_id": "jb2T4ZXL6R4",
+     "title": "James Arthur - Say You Won't Let Go (Karaoke Version)",
+     "channel": "Sing King",
+     "channel_id": "UCwTRjvjVge51X-ILJ4i22ew",
+     "channel_is_verified": true,
+     "duration_sec": 247,
+     "view_count": 39573725,
+     "description": "Want to request your favourite songs, share your performances, and meet other singers? Join our Discord community: ..."
+    },
+    {
+     "video_id": "13yP4A2WE-M",
+     "title": "One Direction - You and I (Karaoke Version)",
+     "channel": "Sing King",
+     "channel_id": "UCwTRjvjVge51X-ILJ4i22ew",
+     "channel_is_verified": true,
+     "duration_sec": 267,
+     "view_count": 5856778,
+     "description": "Want to request your favourite songs, share your performances, and meet other singers? Join our Discord community: ..."
+    }
+   ]
+  },
+  {
+   "query": "You Always Win backing track",
+   "results": [
+    {
+     "video_id": "lkB9w50wGPI",
+     "title": "There Will Never Be Another You (140 bpm) : Backing Track",
+     "channel": "Guitare Improvisation",
+     "channel_id": "UC1-BjQoTDrJA4UI1tgGEsIQ",
+     "channel_is_verified": true,
+     "duration_sec": 335,
+     "view_count": 2181927,
+     "description": "Download all my 1350+ Backing Tracks: https://www.patreon.com/cw/guitareimprovisation 🏝️ My new Brazilian project: ..."
+    },
+    {
+     "video_id": "hGpzCm-r3CU",
+     "title": "Andy James - The Wind That Shakes the Heart (Backing track)",
+     "channel": "WarKa",
+     "channel_id": "UCGzSNIbJQwrVtnQchf3zI7g",
+     "channel_is_verified": false,
+     "duration_sec": 265,
+     "view_count": 200988,
+     "description": "Andy James The Wind That Shakes the Heart Backing track Guitar starting at 0:31 Here's the latest video of my band: ..."
+    },
+    {
+     "video_id": "M0LacgNHZro",
+     "title": "Toto - Child's Anthem (GUITAR BACKING TRACK)",
+     "channel": "lalalongtraxx",
+     "channel_id": "UCCEgKsQoUwCrIMguxPZrB8Q",
+     "channel_is_verified": false,
+     "duration_sec": 167,
+     "view_count": 13200,
+     "description": "Get the full song and the multitrack https://buymeacoffee.com/lalalongtracks/e/422924 Subscribe to my page ..."
+    },
+    {
+     "video_id": "M-D-BEnzESs",
+     "title": "Toto - Rosanna Guitar Solo Backing Track",
+     "channel": "Innkeeper Studio Backing Tracks",
+     "channel_id": "UC1_BayJnxHEaA1TrkWwSvNw",
+     "channel_is_verified": false,
+     "duration_sec": 26,
+     "view_count": 327261,
+     "description": "Thanks For Watching! Please like, comment and subscribe! ——————————————————————————— Backing ..."
+    },
+    {
+     "video_id": "_p5-Zm1zEMk",
+     "title": "Rock Guitar Backing Track Joe Satriani Style #2  Em 137bpm",
+     "channel": "Vito Astone Music",
+     "channel_id": "UCb8nSXWYje82OQ62NZbw2tw",
+     "channel_is_verified": true,
+     "duration_sec": 272,
+     "view_count": 1451457,
+     "description": "Download and more exclusive content on my Patreon:https://www.patreon.com/vitoastonemusic SITE:https://www.astonevito.it ..."
+    },
+    {
+     "video_id": "jVJPeIsR2H0",
+     "title": "Toto - Hold The Line (Backing Track For Guitar w/original voice) #multitrack #backingtrack #stems",
+     "channel": "lalalongTracks",
+     "channel_id": "UCj_62R_8F2ab29ClKHKpe0A",
+     "channel_is_verified": false,
+     "duration_sec": 238,
+     "view_count": 450866,
+     "description": "Get this song and the multitrack https://ko-fi.com/s/ea3a372899 https://buymeacoffee.com/lalalongtracks/e/232005 Songs List ..."
+    },
+    {
+     "video_id": "JETXdfleBVo",
+     "title": "Empty Streets Blues – Slow Blues Backing Track in Am | For Practice",
+     "channel": "SoloGuitarSessions",
+     "channel_id": "UCY_pGSImVfAJADT5XBUv23g",
+     "channel_is_verified": false,
+     "duration_sec": 241,
+     "view_count": 1592017,
+     "description": "Welcome to \"Empty Streets Blues\" — a deeply melancholic slow blues backing track in A Minor, crafted for soulful guitar ..."
+    },
+    {
+     "video_id": "KvMf1pXJX4M",
+     "title": "Prettier With Your Mask Off - Jade LeMac (Piano Karaoke Backing Track)",
+     "channel": "SimpliciKeys",
+     "channel_id": "UCyzs5XiY2bUOTDksjQuJJHQ",
+     "channel_is_verified": false,
+     "duration_sec": 251,
+     "view_count": 102,
+     "description": "Prettier With Your Mask Off - Jade LeMac #pianokaraoke #backingtrack Buy our BRAND NEW online Piano Course here: ..."
+    }
+   ]
+  },
+  {
+   "query": "You Always Win minus one",
+   "results": [
+    {
+     "video_id": "h3q7SaXhCPE",
+     "title": "'Godzilla Minus One' Wins Best Visual Effects | 96th Oscars (2024)",
+     "channel": "Oscars",
+     "channel_id": "UCb-vZWBeWA5Q2818JmmJiqQ",
+     "channel_is_verified": true,
+     "duration_sec": 340,
+     "view_count": 817568,
+     "description": "Arnold Schwarzenegger and Danny DeVito present Takashi Yamazaki, Kiyoko Shibuya, Masaki Takahashi and Tatsuji Nojima ..."
+    },
+    {
+     "video_id": "9HYbx9gILtg",
+     "title": "Godzilla minus one but Godzilla wins",
+     "channel": "neozilla stop motion",
+     "channel_id": "UCbttgXRJZtG1SpqQRNc82Ig",
+     "channel_is_verified": false,
+     "duration_sec": 45,
+     "view_count": 117516,
+     "description": ""
+    },
+    {
+     "video_id": "jmbQmQ17X3E",
+     "title": "Godzilla Minus One Exclusive Movie Clip - Boat Attack (2023)",
+     "channel": "Rotten Tomatoes Coming Soon",
+     "channel_id": "UCkR0GY0ue02aMyM-oxwgg9g",
+     "channel_is_verified": true,
+     "duration_sec": 40,
+     "view_count": 8264160,
+     "description": "Check out the new clip for Godzilla Minus One starring Ryunosuke Kamiki! ▻ Buy Tickets to Godzilla Minus One: ..."
+    },
+    {
+     "video_id": "-oknXxz__X4",
+     "title": "Godzilla Minus One (2023): Atomic breath scene (No background music)",
+     "channel": "ゴジラ_-0.0",
+     "channel_id": "UCSBoBNbVRFsyF9JZIZ8a8vA",
+     "channel_is_verified": false,
+     "duration_sec": 31,
+     "view_count": 2426247,
+     "description": "I don't own this content all credit goes to: Toho studio and Takashi Yamasaki work."
+    },
+    {
+     "video_id": "U6aV6OjBRLM",
+     "title": "Why Godzilla Minus One DESTROYS Modern Hollywood | Video Essay",
+     "channel": "Movie Overload",
+     "channel_id": "UCmYPng4SEGkY0inhTfK5LTg",
+     "channel_is_verified": true,
+     "duration_sec": 1128,
+     "view_count": 2130850,
+     "description": "In this Video Essay, we take a look at Godzilla Minus One and why it destroys Modern Hollywood. Toho has released a new ..."
+    },
+    {
+     "video_id": "VvSrHIX5a-0",
+     "title": "GODZILLA MINUS ONE Official Trailer 2",
+     "channel": "GODZILLA OFFICIAL by TOHO",
+     "channel_id": "UCBuRIFDuaSY9dDr0p_qTlHw",
+     "channel_is_verified": false,
+     "duration_sec": 119,
+     "view_count": 19071800,
+     "description": "GODZILLA MINUS ONE On December 1, a new reign begins. Tickets are now on sale: https://ow.ly/EybW50Q3MG1 Written and ..."
+    },
+    {
+     "video_id": "1hlqBwdfVxA",
+     "title": "Test #26: Godzilla (Minus One) Demo",
+     "channel": "Tea Common Shark",
+     "channel_id": "UCRFOkqlK3Ldg1G3IJhiHjuw",
+     "channel_is_verified": true,
+     "duration_sec": 36,
+     "view_count": 3655634,
+     "description": "A pretty straightforward test for the old Gman's movements & his icon beam attack. This video of which might have us consider ..."
+    },
+    {
+     "video_id": "L8CKxulrpFs",
+     "title": "Honest Trailers | Godzilla Minus One",
+     "channel": "Screen Junkies",
+     "channel_id": "UCOpcACMWblDls9Z6GERVi1A",
+     "channel_is_verified": true,
+     "duration_sec": 372,
+     "view_count": 1306909,
+     "description": "Honest Trailers | Godzilla Minus One Voice Narration: Jon Bailey aka Epic Voice Guy Title Design: Robert Holtby Written by: ..."
+    }
+   ]
+  },
+  {
+   "query": "You Always Win off vocal",
+   "results": [
+    {
+     "video_id": "syC1d4-xVD8",
+     "title": "Rodland of Pipes - OST - The Pipes Will Always Win (Instrumental)",
+     "channel": "Justin Jones Games",
+     "channel_id": "UCaRyCVhVqB7eIbV1shp64fA",
+     "channel_is_verified": false,
+     "duration_sec": 122,
+     "view_count": 18707,
+     "description": "The ending song of the game Rodland of Pipes. Instrumental version. Get it on Steam ..."
+    },
+    {
+     "video_id": "XQhaLzeBLCA",
+     "title": "Bee Gees - You Win Again (Easy Karaoke Version)",
+     "channel": "Easy Karaoke",
+     "channel_id": "UC-tDkOgdiO7FPav2sF5nkUg",
+     "channel_is_verified": true,
+     "duration_sec": 230,
+     "view_count": 20950,
+     "description": "SING THIS ONE: Step into the spotlight with this classic hit that captures the signature sound and emotional intensity of the Bee ..."
+    },
+    {
+     "video_id": "ZA9c0p2bNDA",
+     "title": "Wicked Always Wins | Rebecca Mader Original Karaoke",
+     "channel": "ElmoDIY",
+     "channel_id": "UCHiAk-1AyfeqSvJdwDdXyhw",
+     "channel_is_verified": false,
+     "duration_sec": 194,
+     "view_count": 509,
+     "description": "Once Upon A Time Wicked Always Wins Rebecca Mader Original Karaoke Song."
+    },
+    {
+     "video_id": "iQ3HFjr9CF0",
+     "title": "Karaoke - LOVE ALWAYS WINS - Tone Nữ | Tóc Tiên | Thanh Âm Việt Nam | Beat Chuẩn",
+     "channel": "Avatar Karaoke",
+     "channel_id": "UCRwAoRhUYDPbBAJnWWGORoQ",
+     "channel_is_verified": false,
+     "duration_sec": 183,
+     "view_count": 1706,
+     "description": "Karaoke - LOVE ALWAYS WINS - Tone Nữ | Tóc Tiên | Thanh Âm Việt Nam | Beat Chuẩn KARAOKE VIDEO DESCRIPTION ..."
+    },
+    {
+     "video_id": "S3B1rjCSIYE",
+     "title": "Rebecca Mader - Wicked Always Wins (from Once Upon A Time) [KARAOKE]",
+     "channel": "DarkMatterBuildr Plays",
+     "channel_id": "UCVRpkSwO_ewgvJ3xhnffkLQ",
+     "channel_is_verified": false,
+     "duration_sec": 197,
+     "view_count": 2072,
+     "description": "I do not own this song. All rights reserved to the original artist. Please support the original creators!"
+    },
+    {
+     "video_id": "lbHHxSixnXI",
+     "title": "[TJ노래방] Open Always Wins - 투모로우바이투게더 / TJ Karaoke",
+     "channel": "TJ노래방 공식 유튜브채널",
+     "channel_id": "UCZUhx8ClCv6paFW7qi3qljg",
+     "channel_is_verified": true,
+     "duration_sec": 143,
+     "view_count": 2526,
+     "description": "Open Always Wins -- 투모로우바이투게더 TJ 노래방 곡번호.77848 TJ KARAOKE 유튜브 노래방으로 노래 연습하고 TJ 노래방에 ..."
+    },
+    {
+     "video_id": "BbdyUBX0hlI",
+     "title": "IU - Love wins all (Karaoke Version)",
+     "channel": "Sing King",
+     "channel_id": "UCwTRjvjVge51X-ILJ4i22ew",
+     "channel_is_verified": true,
+     "duration_sec": 275,
+     "view_count": 1337076,
+     "description": "Want to request your favourite songs, share your performances, and meet other singers? Join our Discord community: ..."
+    },
+    {
+     "video_id": "C3QxKtqDepU",
+     "title": "TXT – Open Always Wins | Instrumental",
+     "channel": "Janette",
+     "channel_id": "UCKpuWoEUZDFxkfu6dpfNt9g",
+     "channel_is_verified": false,
+     "duration_sec": 143,
+     "view_count": 1978,
+     "description": "౨ৎ˚ Notice ; *°:⋆ You can freely use this instrumental/acapella but credits is required. *°:⋆ Reposts is prohibited, if I find reposts ..."
+    }
+   ]
+  }
+ ]
+}

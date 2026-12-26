@@ -1,0 +1,901 @@
+{
+ "version": 1,
+ "recorded_at": "2026-12-26",
+ "kind": "testset",
+ "results_per_query": 8,
+ "song": {
+  "video_id": "dRHcHCz5ruY",
+  "artist": "Halsey",
+  "title": "Gasoline",
+  "duration_sec": 200
+ },
+ "expect": {
+  "testset_instrumental_available": true,
+  "review_instrumental_available": true,
+  "verified_candidate": "7AvCbBsDXGM",
+  "genuine": [
+   "7AvCbBsDXGM",
+   "CcFgB4faXPY",
+   "Q8huGOYl1eY",
+   "QFrlCrcxsgw",
+   "bP2u1nnamBc",
+   "nZWWMlEt1iY",
+   "uLQYXx98RjQ",
+   "vqDzPNbAn4w",
+   "xACzkme8Ecw"
+  ],
+  "vocal_upload": [],
+  "wrong": [
+   "1H-GgyyEsfs"
+  ],
+  "never_shortlist": [],
+  "leaked": [
+   "1H-GgyyEsfs"
+  ],
+  "ranked": [
+   "CcFgB4faXPY",
+   "7AvCbBsDXGM",
+   "QFrlCrcxsgw",
+   "uLQYXx98RjQ",
+   "Q8huGOYl1eY",
+   "vqDzPNbAn4w",
+   "bP2u1nnamBc",
+   "xACzkme8Ecw",
+   "nZWWMlEt1iY",
+   "1H-GgyyEsfs"
+  ],
+  "notes": ""
+ },
+ "queries": [
+  {
+   "query": "Halsey Gasoline instrumental",
+   "results": [
+    {
+     "video_id": "CcFgB4faXPY",
+     "title": "Halsey-Gasoline(instrumental)",
+     "channel": "sweerty",
+     "channel_id": "UC2UIoiQOuKMxma2yl2vpEEw",
+     "channel_is_verified": false,
+     "duration_sec": 198,
+     "view_count": 2037959,
+     "description": ""
+    },
+    {
+     "video_id": "7AvCbBsDXGM",
+     "title": "Halsey - Gasoline (Official Instrumental)",
+     "channel": "Instrumanic",
+     "channel_id": "UC6MQK5ng3I2Ta11BmW-dcLQ",
+     "channel_is_verified": false,
+     "duration_sec": 198,
+     "view_count": 3687744,
+     "description": "Are you insane like me? Been in pain like me? Bought a hundred dollar bottle of champagne like me? Just to pour that ..."
+    },
+    {
+     "video_id": "55YwXHy0Gp0",
+     "title": "Halsey — Gasoline | 1h loop best part instrumental",
+     "channel": "Bearthebubble",
+     "channel_id": "UC-h_42U-FtDZEfPShBdvQdQ",
+     "channel_is_verified": false,
+     "duration_sec": 3667,
+     "view_count": 613961,
+     "description": "All rights belong to their respective owners. If any owner of track/background used in this mix is unhappy, feel free to contact me if ..."
+    },
+    {
+     "video_id": "26TNmBHytrw",
+     "title": "Halsey - Gasoline (Instrumental, Slowed) | the Last Samurai's Silent Struggle",
+     "channel": "dinard ",
+     "channel_id": "UCk3a75cJu0PG7fwvQrRB8SA",
+     "channel_is_verified": false,
+     "duration_sec": 244,
+     "view_count": 389735,
+     "description": ""
+    },
+    {
+     "video_id": "h6CgF-VHXg4",
+     "title": "halsey - gasoline (instrumental) //slowed n reverb//",
+     "channel": "Mericale",
+     "channel_id": "UCG6FokGM2hrk2puHMuLdxbQ",
+     "channel_is_verified": false,
+     "duration_sec": 220,
+     "view_count": 1580814,
+     "description": "Remember, I don't appropriate music, all copyrights belong to their owners! Original audio: ..."
+    },
+    {
+     "video_id": "eejE_1qX1MU",
+     "title": "Halsey - Gasoline Instrumental [Best Part Loop]",
+     "channel": "Lu Xian",
+     "channel_id": "UCTpKsj0KzQsekQxLhzt-etQ",
+     "channel_is_verified": false,
+     "duration_sec": 221,
+     "view_count": 148391,
+     "description": ""
+    },
+    {
+     "video_id": "uLQYXx98RjQ",
+     "title": "Halsey - Gasoline [Instrumental]",
+     "channel": "Technomental",
+     "channel_id": "UC54bIfMMb1x3EwkgX-jq3yQ",
+     "channel_is_verified": false,
+     "duration_sec": 198,
+     "view_count": 37936,
+     "description": ""
+    },
+    {
+     "video_id": "xACzkme8Ecw",
+     "title": "Gasoline - Halsey (Original x Orchestral) | Instrumental",
+     "channel": "thisisnotadream",
+     "channel_id": "UCm1mcmX9dGdxgXg4x9Uy-lg",
+     "channel_is_verified": false,
+     "duration_sec": 196,
+     "view_count": 664,
+     "description": ""
+    }
+   ]
+  },
+  {
+   "query": "\"Halsey\" \"Gasoline\" instrumental",
+   "results": [
+    {
+     "video_id": "CcFgB4faXPY",
+     "title": "Halsey-Gasoline(instrumental)",
+     "channel": "sweerty",
+     "channel_id": "UC2UIoiQOuKMxma2yl2vpEEw",
+     "channel_is_verified": false,
+     "duration_sec": 198,
+     "view_count": 2037959,
+     "description": ""
+    },
+    {
+     "video_id": "55YwXHy0Gp0",
+     "title": "Halsey — Gasoline | 1h loop best part instrumental",
+     "channel": "Bearthebubble",
+     "channel_id": "UC-h_42U-FtDZEfPShBdvQdQ",
+     "channel_is_verified": false,
+     "duration_sec": 3667,
+     "view_count": 613961,
+     "description": "All rights belong to their respective owners. If any owner of track/background used in this mix is unhappy, feel free to contact me if ..."
+    },
+    {
+     "video_id": "7AvCbBsDXGM",
+     "title": "Halsey - Gasoline (Official Instrumental)",
+     "channel": "Instrumanic",
+     "channel_id": "UC6MQK5ng3I2Ta11BmW-dcLQ",
+     "channel_is_verified": false,
+     "duration_sec": 198,
+     "view_count": 3687744,
+     "description": "Are you insane like me? Been in pain like me? Bought a hundred dollar bottle of champagne like me? Just to pour that ..."
+    },
+    {
+     "video_id": "JeciLrJWoO8",
+     "title": "Halsey - 'Gasoline' instrumental (slowed and reverb)",
+     "channel": "LUNAWANNA",
+     "channel_id": "UCBB_G2VaznYim8hTap2CkLg",
+     "channel_is_verified": false,
+     "duration_sec": 245,
+     "view_count": 2685,
+     "description": "Music belongs to the rightful owners. Edit by me] song: Gasoline Artist: Halsey. enjoy :) . . . . Credit to the rightful owners for the ..."
+    },
+    {
+     "video_id": "h6CgF-VHXg4",
+     "title": "halsey - gasoline (instrumental) //slowed n reverb//",
+     "channel": "Mericale",
+     "channel_id": "UCG6FokGM2hrk2puHMuLdxbQ",
+     "channel_is_verified": false,
+     "duration_sec": 220,
+     "view_count": 1580814,
+     "description": "Remember, I don't appropriate music, all copyrights belong to their owners! Original audio: ..."
+    },
+    {
+     "video_id": "eejE_1qX1MU",
+     "title": "Halsey - Gasoline Instrumental [Best Part Loop]",
+     "channel": "Lu Xian",
+     "channel_id": "UCTpKsj0KzQsekQxLhzt-etQ",
+     "channel_is_verified": false,
+     "duration_sec": 221,
+     "view_count": 148391,
+     "description": ""
+    },
+    {
+     "video_id": "xACzkme8Ecw",
+     "title": "Gasoline - Halsey (Original x Orchestral) | Instrumental",
+     "channel": "thisisnotadream",
+     "channel_id": "UCm1mcmX9dGdxgXg4x9Uy-lg",
+     "channel_is_verified": false,
+     "duration_sec": 196,
+     "view_count": 664,
+     "description": ""
+    },
+    {
+     "video_id": "26TNmBHytrw",
+     "title": "Halsey - Gasoline (Instrumental, Slowed) | the Last Samurai's Silent Struggle",
+     "channel": "dinard ",
+     "channel_id": "UCk3a75cJu0PG7fwvQrRB8SA",
+     "channel_is_verified": false,
+     "duration_sec": 244,
+     "view_count": 389735,
+     "description": ""
+    }
+   ]
+  },
+  {
+   "query": "Halsey Gasoline karaoke",
+   "results": [
+    {
+     "video_id": "nZWWMlEt1iY",
+     "title": "Halsey - Gasoline (Karaoke Version)",
+     "channel": "Sing King",
+     "channel_id": "UCwTRjvjVge51X-ILJ4i22ew",
+     "channel_is_verified": true,
+     "duration_sec": 215,
+     "view_count": 1867770,
+     "description": "Want to request your favourite songs, share your performances, and meet other singers? Join our Discord community: ..."
+    },
+    {
+     "video_id": "vqDzPNbAn4w",
+     "title": "Halsey - Gasoline [KARAOKE VERSION]",
+     "channel": "Liquid Courage Karaoke",
+     "channel_id": "UC2GU2vEB3XiUChnTnhuis-g",
+     "channel_is_verified": false,
+     "duration_sec": 198,
+     "view_count": 4214,
+     "description": ""
+    },
+    {
+     "video_id": "bP2u1nnamBc",
+     "title": "Gasoline - Halsey | Karaoke Version | KaraFun",
+     "channel": "KaraFun Karaoke",
+     "channel_id": "UCbqcG1rdt9LMwOJN4PyGTKg",
+     "channel_is_verified": true,
+     "duration_sec": 202,
+     "view_count": 2519,
+     "description": "You wish to organize the best karaoke party? https://app.karafun.com/cKyd/youtube Try KaraFun App, available on all ..."
+    },
+    {
+     "video_id": "QFrlCrcxsgw",
+     "title": "Halsey - Gasoline [Karaoke/Instrumental]",
+     "channel": "Cozy Karaoke",
+     "channel_id": "UCddzAa44RkBsWjTCbZLgUCQ",
+     "channel_is_verified": false,
+     "duration_sec": 198,
+     "view_count": 76524,
+     "description": "Like, Comment & Subscribe! - Singer: Halsey - Song: Gasoline - Year: 2015 - Album: Badlands Instrumental Karaoke Karaoke ..."
+    },
+    {
+     "video_id": "Q8huGOYl1eY",
+     "title": "Halsey - Gasoline (Karaoke Version)",
+     "channel": "Karaoke Office",
+     "channel_id": "UCR0kPElUivbuZC7Myr7Tg1Q",
+     "channel_is_verified": false,
+     "duration_sec": 198,
+     "view_count": 4686,
+     "description": "karaoke #english #pop #2021 #halsey #gasoline Welcome to Karaoke Office – Your Ultimate Karaoke Destination! Unleash ..."
+    },
+    {
+     "video_id": "BE5x_jQq9A4",
+     "title": "Gasoline - Halsey (Lyrics) 🎵",
+     "channel": "Pillow",
+     "channel_id": "UC8DBdOsq1zu-PbKHG8kNV0g",
+     "channel_is_verified": false,
+     "duration_sec": 194,
+     "view_count": 10273276,
+     "description": "Check out PillowQuotes: https://www.youtube.com/@PillowQuotes Gasoline - Halsey (Lyrics) Lyrics video for \"Gasoline\" by Halsey ..."
+    },
+    {
+     "video_id": "c3LmNdgNFy8",
+     "title": "Halsey - Control (Karaoke Version)",
+     "channel": "Sing King",
+     "channel_id": "UCwTRjvjVge51X-ILJ4i22ew",
+     "channel_is_verified": true,
+     "duration_sec": 252,
+     "view_count": 1062110,
+     "description": "Want to request your favourite songs, share your performances, and meet other singers? Join our Discord community: ..."
+    },
+    {
+     "video_id": "7AvCbBsDXGM",
+     "title": "Halsey - Gasoline (Official Instrumental)",
+     "channel": "Instrumanic",
+     "channel_id": "UC6MQK5ng3I2Ta11BmW-dcLQ",
+     "channel_is_verified": false,
+     "duration_sec": 198,
+     "view_count": 3687744,
+     "description": "Are you insane like me? Been in pain like me? Bought a hundred dollar bottle of champagne like me? Just to pour that ..."
+    }
+   ]
+  },
+  {
+   "query": "Halsey Gasoline instrumental version",
+   "results": [
+    {
+     "video_id": "7AvCbBsDXGM",
+     "title": "Halsey - Gasoline (Official Instrumental)",
+     "channel": "Instrumanic",
+     "channel_id": "UC6MQK5ng3I2Ta11BmW-dcLQ",
+     "channel_is_verified": false,
+     "duration_sec": 198,
+     "view_count": 3687744,
+     "description": "Are you insane like me? Been in pain like me? Bought a hundred dollar bottle of champagne like me? Just to pour that ..."
+    },
+    {
+     "video_id": "CcFgB4faXPY",
+     "title": "Halsey-Gasoline(instrumental)",
+     "channel": "sweerty",
+     "channel_id": "UC2UIoiQOuKMxma2yl2vpEEw",
+     "channel_is_verified": false,
+     "duration_sec": 198,
+     "view_count": 2037959,
+     "description": ""
+    },
+    {
+     "video_id": "55YwXHy0Gp0",
+     "title": "Halsey — Gasoline | 1h loop best part instrumental",
+     "channel": "Bearthebubble",
+     "channel_id": "UC-h_42U-FtDZEfPShBdvQdQ",
+     "channel_is_verified": false,
+     "duration_sec": 3667,
+     "view_count": 613961,
+     "description": "All rights belong to their respective owners. If any owner of track/background used in this mix is unhappy, feel free to contact me if ..."
+    },
+    {
+     "video_id": "26TNmBHytrw",
+     "title": "Halsey - Gasoline (Instrumental, Slowed) | the Last Samurai's Silent Struggle",
+     "channel": "dinard ",
+     "channel_id": "UCk3a75cJu0PG7fwvQrRB8SA",
+     "channel_is_verified": false,
+     "duration_sec": 244,
+     "view_count": 389735,
+     "description": ""
+    },
+    {
+     "video_id": "h6CgF-VHXg4",
+     "title": "halsey - gasoline (instrumental) //slowed n reverb//",
+     "channel": "Mericale",
+     "channel_id": "UCG6FokGM2hrk2puHMuLdxbQ",
+     "channel_is_verified": false,
+     "duration_sec": 220,
+     "view_count": 1580814,
+     "description": "Remember, I don't appropriate music, all copyrights belong to their owners! Original audio: ..."
+    },
+    {
+     "video_id": "eejE_1qX1MU",
+     "title": "Halsey - Gasoline Instrumental [Best Part Loop]",
+     "channel": "Lu Xian",
+     "channel_id": "UCTpKsj0KzQsekQxLhzt-etQ",
+     "channel_is_verified": false,
+     "duration_sec": 221,
+     "view_count": 148391,
+     "description": ""
+    },
+    {
+     "video_id": "nZWWMlEt1iY",
+     "title": "Halsey - Gasoline (Karaoke Version)",
+     "channel": "Sing King",
+     "channel_id": "UCwTRjvjVge51X-ILJ4i22ew",
+     "channel_is_verified": true,
+     "duration_sec": 215,
+     "view_count": 1867770,
+     "description": "Want to request your favourite songs, share your performances, and meet other singers? Join our Discord community: ..."
+    },
+    {
+     "video_id": "uLQYXx98RjQ",
+     "title": "Halsey - Gasoline [Instrumental]",
+     "channel": "Technomental",
+     "channel_id": "UC54bIfMMb1x3EwkgX-jq3yQ",
+     "channel_is_verified": false,
+     "duration_sec": 198,
+     "view_count": 37936,
+     "description": ""
+    }
+   ]
+  },
+  {
+   "query": "Halsey Gasoline minus one",
+   "results": [
+    {
+     "video_id": "nZWWMlEt1iY",
+     "title": "Halsey - Gasoline (Karaoke Version)",
+     "channel": "Sing King",
+     "channel_id": "UCwTRjvjVge51X-ILJ4i22ew",
+     "channel_is_verified": true,
+     "duration_sec": 215,
+     "view_count": 1867770,
+     "description": "Want to request your favourite songs, share your performances, and meet other singers? Join our Discord community: ..."
+    },
+    {
+     "video_id": "55YwXHy0Gp0",
+     "title": "Halsey — Gasoline | 1h loop best part instrumental",
+     "channel": "Bearthebubble",
+     "channel_id": "UC-h_42U-FtDZEfPShBdvQdQ",
+     "channel_is_verified": false,
+     "duration_sec": 3667,
+     "view_count": 613961,
+     "description": "All rights belong to their respective owners. If any owner of track/background used in this mix is unhappy, feel free to contact me if ..."
+    },
+    {
+     "video_id": "CcFgB4faXPY",
+     "title": "Halsey-Gasoline(instrumental)",
+     "channel": "sweerty",
+     "channel_id": "UC2UIoiQOuKMxma2yl2vpEEw",
+     "channel_is_verified": false,
+     "duration_sec": 198,
+     "view_count": 2037959,
+     "description": ""
+    },
+    {
+     "video_id": "7AvCbBsDXGM",
+     "title": "Halsey - Gasoline (Official Instrumental)",
+     "channel": "Instrumanic",
+     "channel_id": "UC6MQK5ng3I2Ta11BmW-dcLQ",
+     "channel_is_verified": false,
+     "duration_sec": 198,
+     "view_count": 3687744,
+     "description": "Are you insane like me? Been in pain like me? Bought a hundred dollar bottle of champagne like me? Just to pour that ..."
+    },
+    {
+     "video_id": "qgzTejJdSW0",
+     "title": "Risa - Halsey – Gasoline minus",
+     "channel": "K Fest",
+     "channel_id": "UCAzUpKysrrDOisnyhsbBgcg",
+     "channel_is_verified": false,
+     "duration_sec": 133,
+     "view_count": 3324,
+     "description": "KFEST PYATIGORSK 21.09.2025."
+    },
+    {
+     "video_id": "dRHcHCz5ruY",
+     "title": "Gasoline",
+     "channel": "Halsey",
+     "channel_id": "UCOCgB3xd-B-1qAm-hR9OLrA",
+     "channel_is_verified": true,
+     "duration_sec": 200,
+     "view_count": 89732773,
+     "description": "Provided to YouTube by Universal Music Group Gasoline · Halsey BADLANDS ℗ 2015 Astralwerks Released on: 2015-08-28 ..."
+    },
+    {
+     "video_id": "BE5x_jQq9A4",
+     "title": "Gasoline - Halsey (Lyrics) 🎵",
+     "channel": "Pillow",
+     "channel_id": "UC8DBdOsq1zu-PbKHG8kNV0g",
+     "channel_is_verified": false,
+     "duration_sec": 194,
+     "view_count": 10273276,
+     "description": "Check out PillowQuotes: https://www.youtube.com/@PillowQuotes Gasoline - Halsey (Lyrics) Lyrics video for \"Gasoline\" by Halsey ..."
+    },
+    {
+     "video_id": "h6CgF-VHXg4",
+     "title": "halsey - gasoline (instrumental) //slowed n reverb//",
+     "channel": "Mericale",
+     "channel_id": "UCG6FokGM2hrk2puHMuLdxbQ",
+     "channel_is_verified": false,
+     "duration_sec": 220,
+     "view_count": 1580814,
+     "description": "Remember, I don't appropriate music, all copyrights belong to their owners! Original audio: ..."
+    }
+   ]
+  },
+  {
+   "query": "Gasoline instrumental",
+   "results": [
+    {
+     "video_id": "CcFgB4faXPY",
+     "title": "Halsey-Gasoline(instrumental)",
+     "channel": "sweerty",
+     "channel_id": "UC2UIoiQOuKMxma2yl2vpEEw",
+     "channel_is_verified": false,
+     "duration_sec": 198,
+     "view_count": 2037959,
+     "description": ""
+    },
+    {
+     "video_id": "55YwXHy0Gp0",
+     "title": "Halsey — Gasoline | 1h loop best part instrumental",
+     "channel": "Bearthebubble",
+     "channel_id": "UC-h_42U-FtDZEfPShBdvQdQ",
+     "channel_is_verified": false,
+     "duration_sec": 3667,
+     "view_count": 613961,
+     "description": "All rights belong to their respective owners. If any owner of track/background used in this mix is unhappy, feel free to contact me if ..."
+    },
+    {
+     "video_id": "7AvCbBsDXGM",
+     "title": "Halsey - Gasoline (Official Instrumental)",
+     "channel": "Instrumanic",
+     "channel_id": "UC6MQK5ng3I2Ta11BmW-dcLQ",
+     "channel_is_verified": false,
+     "duration_sec": 198,
+     "view_count": 3687744,
+     "description": "Are you insane like me? Been in pain like me? Bought a hundred dollar bottle of champagne like me? Just to pour that ..."
+    },
+    {
+     "video_id": "h6CgF-VHXg4",
+     "title": "halsey - gasoline (instrumental) //slowed n reverb//",
+     "channel": "Mericale",
+     "channel_id": "UCG6FokGM2hrk2puHMuLdxbQ",
+     "channel_is_verified": false,
+     "duration_sec": 220,
+     "view_count": 1580814,
+     "description": "Remember, I don't appropriate music, all copyrights belong to their owners! Original audio: ..."
+    },
+    {
+     "video_id": "26TNmBHytrw",
+     "title": "Halsey - Gasoline (Instrumental, Slowed) | the Last Samurai's Silent Struggle",
+     "channel": "dinard ",
+     "channel_id": "UCk3a75cJu0PG7fwvQrRB8SA",
+     "channel_is_verified": false,
+     "duration_sec": 244,
+     "view_count": 389735,
+     "description": ""
+    },
+    {
+     "video_id": "rvf-hmbJvyI",
+     "title": "Halsey gasoline instrumental (slowed +reverb) best part ",
+     "channel": "reisfavs",
+     "channel_id": "UCRcBWoe49yC2_Gpti1yp7Ag",
+     "channel_is_verified": false,
+     "duration_sec": 72,
+     "view_count": 9183,
+     "description": "I don't claim any rights to this song. #music #anime #calm #infinitycastle #eyesclosed #jisoo #nostalgia #relashionships #zayn ..."
+    },
+    {
+     "video_id": "eejE_1qX1MU",
+     "title": "Halsey - Gasoline Instrumental [Best Part Loop]",
+     "channel": "Lu Xian",
+     "channel_id": "UCTpKsj0KzQsekQxLhzt-etQ",
+     "channel_is_verified": false,
+     "duration_sec": 221,
+     "view_count": 148391,
+     "description": ""
+    },
+    {
+     "video_id": "LD6pXHBcBSA",
+     "title": "The Weeknd - Gasoline (Instrumental)",
+     "channel": "Rockstar Beats",
+     "channel_id": "UCHLESQodu55Zyq5FcnZSJMg",
+     "channel_is_verified": false,
+     "duration_sec": 213,
+     "view_count": 51205,
+     "description": "DOWNLOAD LINK: https://hypeddit.com/47hywz Originally produced by The Weeknd & Oneohtrix Point Never Follow The ..."
+    }
+   ]
+  },
+  {
+   "query": "Gasoline karaoke",
+   "results": [
+    {
+     "video_id": "nZWWMlEt1iY",
+     "title": "Halsey - Gasoline (Karaoke Version)",
+     "channel": "Sing King",
+     "channel_id": "UCwTRjvjVge51X-ILJ4i22ew",
+     "channel_is_verified": true,
+     "duration_sec": 215,
+     "view_count": 1867770,
+     "description": "Want to request your favourite songs, share your performances, and meet other singers? Join our Discord community: ..."
+    },
+    {
+     "video_id": "xQkpihmnjJw",
+     "title": "La gasolina - Daddy Yankee | Karaoke Version | KaraFun",
+     "channel": "KaraFun Karaoke",
+     "channel_id": "UCbqcG1rdt9LMwOJN4PyGTKg",
+     "channel_is_verified": true,
+     "duration_sec": 203,
+     "view_count": 389783,
+     "description": "You wish to organize the best karaoke party? 💻 📱📺 https://app.karafun.com/cKyd/youtube Try KaraFun App, available on all ..."
+    },
+    {
+     "video_id": "vqDzPNbAn4w",
+     "title": "Halsey - Gasoline [KARAOKE VERSION]",
+     "channel": "Liquid Courage Karaoke",
+     "channel_id": "UC2GU2vEB3XiUChnTnhuis-g",
+     "channel_is_verified": false,
+     "duration_sec": 198,
+     "view_count": 4214,
+     "description": ""
+    },
+    {
+     "video_id": "6trQopNGR1g",
+     "title": "Måneskin - Gasoline (Karaoke)",
+     "channel": "CAL Good Vibes",
+     "channel_id": "UCF4f_R_oy7Y_m5zdoeB9_1A",
+     "channel_is_verified": false,
+     "duration_sec": 222,
+     "view_count": 4749,
+     "description": "\"Gasoline\" by Måneskin."
+    },
+    {
+     "video_id": "FFhhPlfvWZY",
+     "title": "I Prevail - Gasoline [Karaoke Instrumental]",
+     "channel": "Core Karaoke",
+     "channel_id": "UCSF7N_WTuXC59OKlj7bibGg",
+     "channel_is_verified": false,
+     "duration_sec": 157,
+     "view_count": 17466,
+     "description": "Karaoke Instrumental + CDG Lyrics."
+    },
+    {
+     "video_id": "q6PAGwtoBwU",
+     "title": "Karaoké pompe à essence !",
+     "channel": "cesar_oasis",
+     "channel_id": "UChWxctH-ffBFk0BrrK1z9LA",
+     "channel_is_verified": false,
+     "duration_sec": 286,
+     "view_count": 1475321,
+     "description": ""
+    },
+    {
+     "video_id": "K0LoDctOtak",
+     "title": "Haim,Taylor Swift   Gasoline  (Karaoke Version) Lyrics",
+     "channel": "sing2karaoke",
+     "channel_id": "UC2c4Xv8YGb5-jYMpPBtJu8A",
+     "channel_is_verified": true,
+     "duration_sec": 211,
+     "view_count": 440,
+     "description": "This is a karaoke version of the original song. The karaoke version of this song was recorded from scratch in our studio. None of ..."
+    },
+    {
+     "video_id": "SgXYw06MteQ",
+     "title": "Audioslave • Gasoline (CC Karaoke / Instrumental)",
+     "channel": "CC Karaoke",
+     "channel_id": "UCwXOPyNfdUIhsM4NykfhPFw",
+     "channel_is_verified": true,
+     "duration_sec": 279,
+     "view_count": 1684,
+     "description": "Karaoke Instrumental + CDG Lyrics Authentic backing track Karaoke Search Engine: https://www.karaokenerds.com/"
+    }
+   ]
+  },
+  {
+   "query": "Gasoline backing track",
+   "results": [
+    {
+     "video_id": "m6JZqu5tEwM",
+     "title": "Audioslave - Gasoline Backing Track w/ Vocals",
+     "channel": "Joey Six String",
+     "channel_id": "UCwNsR8uxSCElKo9P4O3f6dA",
+     "channel_is_verified": false,
+     "duration_sec": 280,
+     "view_count": 6990,
+     "description": "Educational Content."
+    },
+    {
+     "video_id": "PMyqH-kXrGw",
+     "title": "I Prevail - Gasoline (Guitar backing track)",
+     "channel": "Василий Пупкин",
+     "channel_id": "UCNZbM5kXasDvvr_4TmOgsfw",
+     "channel_is_verified": false,
+     "duration_sec": 157,
+     "view_count": 6088,
+     "description": ""
+    },
+    {
+     "video_id": "2-gVrLxTQj8",
+     "title": "Seether - Gasoline (guitar backing track)",
+     "channel": "Guitar Minus Tracks",
+     "channel_id": "UC2bYqm4ctyvZPRzapqHy9lg",
+     "channel_is_verified": false,
+     "duration_sec": 169,
+     "view_count": 1282,
+     "description": "This video features \"Gasoline\" by Seether. My sincere appreciation to these musicians. Copyright Notice: All rights to the music ..."
+    },
+    {
+     "video_id": "1H-GgyyEsfs",
+     "title": "Gasoline Måneskin Backing track with vocals no guitar",
+     "channel": "Alexander Díaz",
+     "channel_id": "UCJQNLQMzcVFsfG2BDjftMKA",
+     "channel_is_verified": false,
+     "duration_sec": 226,
+     "view_count": 673,
+     "description": ""
+    },
+    {
+     "video_id": "vqDzPNbAn4w",
+     "title": "Halsey - Gasoline [KARAOKE VERSION]",
+     "channel": "Liquid Courage Karaoke",
+     "channel_id": "UC2GU2vEB3XiUChnTnhuis-g",
+     "channel_is_verified": false,
+     "duration_sec": 198,
+     "view_count": 4214,
+     "description": ""
+    },
+    {
+     "video_id": "55YwXHy0Gp0",
+     "title": "Halsey — Gasoline | 1h loop best part instrumental",
+     "channel": "Bearthebubble",
+     "channel_id": "UC-h_42U-FtDZEfPShBdvQdQ",
+     "channel_is_verified": false,
+     "duration_sec": 3667,
+     "view_count": 613961,
+     "description": "All rights belong to their respective owners. If any owner of track/background used in this mix is unhappy, feel free to contact me if ..."
+    },
+    {
+     "video_id": "MLXSvHOHdrM",
+     "title": "i prevail - gasoline (Guitarless, Guitar backing track)",
+     "channel": "Backing Tracks",
+     "channel_id": "UCTaWAcIqQebb-8AaU6_Ivug",
+     "channel_is_verified": false,
+     "duration_sec": 154,
+     "view_count": 405,
+     "description": "Support channel: https://www.buymeacoffee.com/yudoto Guitar Backing Track for Practice and Remixing i prevail - gasoline ..."
+    },
+    {
+     "video_id": "OFRjA8m43zM",
+     "title": "Gasoline Audioslave Backing track with vocals Not guitar",
+     "channel": "Alexander Díaz",
+     "channel_id": "UCJQNLQMzcVFsfG2BDjftMKA",
+     "channel_is_verified": false,
+     "duration_sec": 284,
+     "view_count": 116,
+     "description": ""
+    }
+   ]
+  },
+  {
+   "query": "Gasoline minus one",
+   "results": [
+    {
+     "video_id": "CcFgB4faXPY",
+     "title": "Halsey-Gasoline(instrumental)",
+     "channel": "sweerty",
+     "channel_id": "UC2UIoiQOuKMxma2yl2vpEEw",
+     "channel_is_verified": false,
+     "duration_sec": 198,
+     "view_count": 2037959,
+     "description": ""
+    },
+    {
+     "video_id": "qgzTejJdSW0",
+     "title": "Risa - Halsey – Gasoline minus",
+     "channel": "K Fest",
+     "channel_id": "UCAzUpKysrrDOisnyhsbBgcg",
+     "channel_is_verified": false,
+     "duration_sec": 133,
+     "view_count": 3324,
+     "description": "KFEST PYATIGORSK 21.09.2025."
+    },
+    {
+     "video_id": "SJVH11MFY7I",
+     "title": "P!nk ft. Nate Ruess - Just Give Me A Reason (Karaoke Version)",
+     "channel": "Sing King",
+     "channel_id": "UCwTRjvjVge51X-ILJ4i22ew",
+     "channel_is_verified": true,
+     "duration_sec": 262,
+     "view_count": 39413697,
+     "description": "Want to request your favourite songs, share your performances, and meet other singers? Join our Discord community: ..."
+    },
+    {
+     "video_id": "vKQoWudZdPM",
+     "title": "Can Minus One Godzillasaurus Survive Skull Island? - Here's what could happen..",
+     "channel": "Goji Center",
+     "channel_id": "UCghPFyXBc8ObPyoJ9ifeN0Q",
+     "channel_is_verified": true,
+     "duration_sec": 1117,
+     "view_count": 704422,
+     "description": "Check out our merch store here! https://gojicenter.creator-spring.com/ Join our membership and enjoy the perks such as ..."
+    },
+    {
+     "video_id": "SMmpo2c87XA",
+     "title": "LEAVE THE MEMORIES ALONE [ FUEL ] INSTRUMENTAL | MINUS ONE",
+     "channel": "SYNCTUNADO",
+     "channel_id": "UCyJb_PVHJ1PzA7dcsnH2IZA",
+     "channel_is_verified": false,
+     "duration_sec": 238,
+     "view_count": 695,
+     "description": "Instrumental Minus One Backing Track."
+    },
+    {
+     "video_id": "ZjZjXuHmXcQ",
+     "title": "The STORY and SCIENCE of GODZILLA MINUS ONE",
+     "channel": "WhittyGuy",
+     "channel_id": "UCoeaFjHnnOFhN5v_tPV7djw",
+     "channel_is_verified": false,
+     "duration_sec": 1541,
+     "view_count": 20511,
+     "description": "godzilla Today I review the most recent Godzilla movie from Toho: Godzilla Minus One. I talk about the fantastic story of its hero ..."
+    },
+    {
+     "video_id": "tWURZublhVs",
+     "title": "Crowbar - Euphoria Minus One",
+     "channel": "max1349",
+     "channel_id": "UCzR28SESc3oFiygO_cCp_Ug",
+     "channel_is_verified": false,
+     "duration_sec": 205,
+     "view_count": 7569,
+     "description": "Lyrics: War it's been a long time coming from the underground Blood I've got to fuel my fire With the strength I've found stay strong ..."
+    },
+    {
+     "video_id": "VRdWrPePwBk",
+     "title": "Madball - Born Strong | Cover Backing Track (Minus Guitars)",
+     "channel": "EDY SXC",
+     "channel_id": "UCTCEFYz9egIUJGKb89oBclA",
+     "channel_is_verified": false,
+     "duration_sec": 127,
+     "view_count": 626,
+     "description": "... #BassCover #DrumCover #NoDrums #NoGuitars #NoBass #MinusOne #DrumLess #GuitarLess #BassLess #Track #Cover."
+    }
+   ]
+  },
+  {
+   "query": "Gasoline off vocal",
+   "results": [
+    {
+     "video_id": "7AvCbBsDXGM",
+     "title": "Halsey - Gasoline (Official Instrumental)",
+     "channel": "Instrumanic",
+     "channel_id": "UC6MQK5ng3I2Ta11BmW-dcLQ",
+     "channel_is_verified": false,
+     "duration_sec": 198,
+     "view_count": 3687744,
+     "description": "Are you insane like me? Been in pain like me? Bought a hundred dollar bottle of champagne like me? Just to pour that ..."
+    },
+    {
+     "video_id": "CcFgB4faXPY",
+     "title": "Halsey-Gasoline(instrumental)",
+     "channel": "sweerty",
+     "channel_id": "UC2UIoiQOuKMxma2yl2vpEEw",
+     "channel_is_verified": false,
+     "duration_sec": 198,
+     "view_count": 2037959,
+     "description": ""
+    },
+    {
+     "video_id": "55YwXHy0Gp0",
+     "title": "Halsey — Gasoline | 1h loop best part instrumental",
+     "channel": "Bearthebubble",
+     "channel_id": "UC-h_42U-FtDZEfPShBdvQdQ",
+     "channel_is_verified": false,
+     "duration_sec": 3667,
+     "view_count": 613961,
+     "description": "All rights belong to their respective owners. If any owner of track/background used in this mix is unhappy, feel free to contact me if ..."
+    },
+    {
+     "video_id": "nZWWMlEt1iY",
+     "title": "Halsey - Gasoline (Karaoke Version)",
+     "channel": "Sing King",
+     "channel_id": "UCwTRjvjVge51X-ILJ4i22ew",
+     "channel_is_verified": true,
+     "duration_sec": 215,
+     "view_count": 1867770,
+     "description": "Want to request your favourite songs, share your performances, and meet other singers? Join our Discord community: ..."
+    },
+    {
+     "video_id": "QFrlCrcxsgw",
+     "title": "Halsey - Gasoline [Karaoke/Instrumental]",
+     "channel": "Cozy Karaoke",
+     "channel_id": "UCddzAa44RkBsWjTCbZLgUCQ",
+     "channel_is_verified": false,
+     "duration_sec": 198,
+     "view_count": 76524,
+     "description": "Like, Comment & Subscribe! - Singer: Halsey - Song: Gasoline - Year: 2015 - Album: Badlands Instrumental Karaoke Karaoke ..."
+    },
+    {
+     "video_id": "SgXYw06MteQ",
+     "title": "Audioslave • Gasoline (CC Karaoke / Instrumental)",
+     "channel": "CC Karaoke",
+     "channel_id": "UCwXOPyNfdUIhsM4NykfhPFw",
+     "channel_is_verified": true,
+     "duration_sec": 279,
+     "view_count": 1684,
+     "description": "Karaoke Instrumental + CDG Lyrics Authentic backing track Karaoke Search Engine: https://www.karaokenerds.com/"
+    },
+    {
+     "video_id": "_RCLJe3N93w",
+     "title": "[FULL VER] Fuel / フューエル / Fyuueru | Utsu-P | Instrumental / Offvocal | PJSK",
+     "channel": "Banana Leeks",
+     "channel_id": "UCuUn63pYxMbi1ScD_5q-0Eg",
+     "channel_is_verified": false,
+     "duration_sec": 211,
+     "view_count": 35504,
+     "description": "This instrument is official Link: https://youtu.be/HkcAuqAsWfY?si=Nk8_Z4pUiVii6EAH ..."
+    },
+    {
+     "video_id": "vqDzPNbAn4w",
+     "title": "Halsey - Gasoline [KARAOKE VERSION]",
+     "channel": "Liquid Courage Karaoke",
+     "channel_id": "UC2GU2vEB3XiUChnTnhuis-g",
+     "channel_is_verified": false,
+     "duration_sec": 198,
+     "view_count": 4214,
+     "description": ""
+    }
+   ]
+  }
+ ]
+}

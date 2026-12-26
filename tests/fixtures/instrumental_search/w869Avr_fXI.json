@@ -1,0 +1,923 @@
+{
+ "version": 1,
+ "recorded_at": "2026-12-26",
+ "kind": "hard_case",
+ "results_per_query": 8,
+ "song": {
+  "video_id": "w869Avr_fXI",
+  "artist": "Caesars",
+  "title": "Jerk It Out",
+  "duration_sec": 188
+ },
+ "expect": {
+  "testset_instrumental_available": null,
+  "review_instrumental_available": true,
+  "verified_candidate": "6P83Ignwdck",
+  "genuine": [
+   "64owdj0lpPA",
+   "6P83Ignwdck",
+   "8YATlXVaOP4",
+   "BSuKuT71zAU",
+   "Ilg7QyOCRwQ",
+   "J-1kfAg4lsY",
+   "RyrqSoVB55c",
+   "iAf9xz2MYBw",
+   "jt2xsFVXkmE",
+   "lB01y-J5d2c",
+   "nW31cHrjQ_k",
+   "p_3Hh03FeuQ",
+   "yXWrzNTjA7o",
+   "yiIVgvFRmnQ"
+  ],
+  "vocal_upload": [
+   "EeELkNrQr-A",
+   "XOB0r6n_rEg",
+   "cg10FeEYSSQ"
+  ],
+  "wrong": [],
+  "never_shortlist": [
+   "AVSPtkwMKW0",
+   "MKYEYKYWRaM",
+   "PvmQF0WdHsk",
+   "UZPc5NeN5mQ",
+   "ZW_47TT_q-k"
+  ],
+  "leaked": [
+   "EeELkNrQr-A",
+   "XOB0r6n_rEg",
+   "cg10FeEYSSQ"
+  ],
+  "ranked": [
+   "6P83Ignwdck",
+   "jt2xsFVXkmE",
+   "EeELkNrQr-A",
+   "XOB0r6n_rEg",
+   "RyrqSoVB55c",
+   "8YATlXVaOP4",
+   "p_3Hh03FeuQ",
+   "64owdj0lpPA",
+   "yiIVgvFRmnQ",
+   "iAf9xz2MYBw",
+   "lB01y-J5d2c",
+   "yXWrzNTjA7o",
+   "Ilg7QyOCRwQ",
+   "cg10FeEYSSQ",
+   "BSuKuT71zAU",
+   "J-1kfAg4lsY",
+   "nW31cHrjQ_k"
+  ],
+  "notes": "Hard case from the 0.1.2/0.1.3 reports: verified instrumentals 6P83Ignwdck, jt2xsFVXkmE, 8YATlXVaOP4, p_3Hh03FeuQ, yiIVgvFRmnQ and yXWrzNTjA7o were audio-checked clean in T19; XOB0r6n_rEg is a vocal upload titled 'instrumental backing track' (audio check rejects); the bass/drum/vocal stems must never be shortlisted."
+ },
+ "queries": [
+  {
+   "query": "Caesars Jerk It Out instrumental",
+   "results": [
+    {
+     "video_id": "6P83Ignwdck",
+     "title": "The Caesars - Jerk it out (INSTRUMENTAL - no vocals) LET'S GO!!",
+     "channel": "Big Feet",
+     "channel_id": "UCpMoH5YFNMgWCfJxuGuKnRA",
+     "channel_is_verified": false,
+     "duration_sec": 197,
+     "view_count": 246313,
+     "description": "Jerk it out without vocals."
+    },
+    {
+     "video_id": "8YATlXVaOP4",
+     "title": "Caesars-Jerk it out(instrumental)",
+     "channel": "Vladimirovich",
+     "channel_id": "UCWlqctXJTzDSPctHubv49ag",
+     "channel_is_verified": false,
+     "duration_sec": 197,
+     "view_count": 3506,
+     "description": ""
+    },
+    {
+     "video_id": "p_3Hh03FeuQ",
+     "title": "Caesars - Jerk It Out (instrumental)",
+     "channel": "Fí After Midnight",
+     "channel_id": "UCKj8OmxgDSvKMKDgTeowakA",
+     "channel_is_verified": false,
+     "duration_sec": 198,
+     "view_count": 4473,
+     "description": "Created with https://x-minus.pro/ai."
+    },
+    {
+     "video_id": "yXWrzNTjA7o",
+     "title": "Caesars - Jerk It Out (Instrumental Version)",
+     "channel": "Smashing3study",
+     "channel_id": "UCfX8f41CBexKdxO_jqtFboA",
+     "channel_is_verified": false,
+     "duration_sec": 198,
+     "view_count": 100,
+     "description": ""
+    },
+    {
+     "video_id": "w869Avr_fXI",
+     "title": "Caesars Palace - Jerk It Out (Official Video)",
+     "channel": "Warner Music Sweden",
+     "channel_id": "UCU-0c1hN3jzWTdIetJCUULw",
+     "channel_is_verified": true,
+     "duration_sec": 189,
+     "view_count": 31914177,
+     "description": "CeasersPalace #JerkItOut."
+    },
+    {
+     "video_id": "jt2xsFVXkmE",
+     "title": "Caesers Palace - Jerk It Out (instrumental)",
+     "channel": "Roy instrumentales",
+     "channel_id": "UCL9zQ789yRgcB6VJDhG-Yew",
+     "channel_is_verified": false,
+     "duration_sec": 184,
+     "view_count": 419,
+     "description": "Voici ma version instrumentale de Jerk It Out de Caesers Palace ! Ce n'est pas l'instrumentale de la musique originale mais d'une ..."
+    },
+    {
+     "video_id": "cg10FeEYSSQ",
+     "title": "Caesars - Jerk It Out (Karaoke Version) with Lyrics On Screen",
+     "channel": "Zoom Karaoke Official",
+     "channel_id": "UCrk8mp-ugqtAbjif6JARjlw",
+     "channel_is_verified": true,
+     "duration_sec": 207,
+     "view_count": 3903,
+     "description": "Caesars - Jerk It Out (Karaoke Version with Lyrics) Instrumental in Original Key. The version without backing vocals is here: ..."
+    },
+    {
+     "video_id": "htzVsCDu9Zo",
+     "title": "Caesars Performs \"Jerk It Out\" - 6/26/2005",
+     "channel": "Conan Fanatic",
+     "channel_id": "UC_5-6nxVl4wNmx0tzJCj5XA",
+     "channel_is_verified": false,
+     "duration_sec": 233,
+     "view_count": 134137,
+     "description": "Live on Late Night with Conan O'Brien."
+    }
+   ]
+  },
+  {
+   "query": "\"Caesars\" \"Jerk It Out\" instrumental",
+   "results": [
+    {
+     "video_id": "6P83Ignwdck",
+     "title": "The Caesars - Jerk it out (INSTRUMENTAL - no vocals) LET'S GO!!",
+     "channel": "Big Feet",
+     "channel_id": "UCpMoH5YFNMgWCfJxuGuKnRA",
+     "channel_is_verified": false,
+     "duration_sec": 197,
+     "view_count": 246313,
+     "description": "Jerk it out without vocals."
+    },
+    {
+     "video_id": "8YATlXVaOP4",
+     "title": "Caesars-Jerk it out(instrumental)",
+     "channel": "Vladimirovich",
+     "channel_id": "UCWlqctXJTzDSPctHubv49ag",
+     "channel_is_verified": false,
+     "duration_sec": 197,
+     "view_count": 3506,
+     "description": ""
+    },
+    {
+     "video_id": "w869Avr_fXI",
+     "title": "Caesars Palace - Jerk It Out (Official Video)",
+     "channel": "Warner Music Sweden",
+     "channel_id": "UCU-0c1hN3jzWTdIetJCUULw",
+     "channel_is_verified": true,
+     "duration_sec": 189,
+     "view_count": 31914177,
+     "description": "CeasersPalace #JerkItOut."
+    },
+    {
+     "video_id": "p_3Hh03FeuQ",
+     "title": "Caesars - Jerk It Out (instrumental)",
+     "channel": "Fí After Midnight",
+     "channel_id": "UCKj8OmxgDSvKMKDgTeowakA",
+     "channel_is_verified": false,
+     "duration_sec": 198,
+     "view_count": 4473,
+     "description": "Created with https://x-minus.pro/ai."
+    },
+    {
+     "video_id": "yXWrzNTjA7o",
+     "title": "Caesars - Jerk It Out (Instrumental Version)",
+     "channel": "Smashing3study",
+     "channel_id": "UCfX8f41CBexKdxO_jqtFboA",
+     "channel_is_verified": false,
+     "duration_sec": 198,
+     "view_count": 100,
+     "description": ""
+    },
+    {
+     "video_id": "htzVsCDu9Zo",
+     "title": "Caesars Performs \"Jerk It Out\" - 6/26/2005",
+     "channel": "Conan Fanatic",
+     "channel_id": "UC_5-6nxVl4wNmx0tzJCj5XA",
+     "channel_is_verified": false,
+     "duration_sec": 233,
+     "view_count": 134137,
+     "description": "Live on Late Night with Conan O'Brien."
+    },
+    {
+     "video_id": "lB01y-J5d2c",
+     "title": "The Caesars - Jerk It Out Instrumental (Karaoke)",
+     "channel": "DragonMeatBurger",
+     "channel_id": "UCFiXf9C-DlE5d7LwXJf6_Mg",
+     "channel_is_verified": false,
+     "duration_sec": 199,
+     "view_count": 405,
+     "description": "Wind me up put me down start me up and watch me go!"
+    },
+    {
+     "video_id": "64owdj0lpPA",
+     "title": "Jerky (Caesars Jerk It Out Instrumental Remake)",
+     "channel": "DJ Frigid Fire",
+     "channel_id": "UCPH7iTjNQHY06liD9WLWRig",
+     "channel_is_verified": false,
+     "duration_sec": 197,
+     "view_count": 586,
+     "description": "Made in NanoStudio Remake of the Instrumental of Caesars Jerk It Out (https://www.youtube.com/watch?v=w869Avr_fXI)"
+    }
+   ]
+  },
+  {
+   "query": "Caesars Jerk It Out karaoke",
+   "results": [
+    {
+     "video_id": "iAf9xz2MYBw",
+     "title": "Caesars - Jerk It Out (Easy Karaoke Version) with Lyrics On Screen",
+     "channel": "Easy Karaoke",
+     "channel_id": "UC-tDkOgdiO7FPav2sF5nkUg",
+     "channel_is_verified": true,
+     "duration_sec": 201,
+     "view_count": 10244,
+     "description": "SING THIS ONE: Get ready to bring the high-energy indie vibes with this iconic track. Performing this song is all about maintaining ..."
+    },
+    {
+     "video_id": "cg10FeEYSSQ",
+     "title": "Caesars - Jerk It Out (Karaoke Version) with Lyrics On Screen",
+     "channel": "Zoom Karaoke Official",
+     "channel_id": "UCrk8mp-ugqtAbjif6JARjlw",
+     "channel_is_verified": true,
+     "duration_sec": 207,
+     "view_count": 3903,
+     "description": "Caesars - Jerk It Out (Karaoke Version with Lyrics) Instrumental in Original Key. The version without backing vocals is here: ..."
+    },
+    {
+     "video_id": "yiIVgvFRmnQ",
+     "title": "Jerk It Out in the style of Caesars karaoke track with lyrics (no lead vocal)",
+     "channel": "Stingray Karaoke",
+     "channel_id": "UCYi9TC1HC_U2kaRAK6I4FSQ",
+     "channel_is_verified": true,
+     "duration_sec": 206,
+     "view_count": 359256,
+     "description": "Download \"Jerk It Out\" in the style of Caesars in MP4 or MP3+G formats available here: https://karaoke.stingray.com/search/song?"
+    },
+    {
+     "video_id": "J-1kfAg4lsY",
+     "title": "Caesars - Jerk It Out (Karaoke Version)",
+     "channel": "PARTY TYME KARAOKE CHANNEL",
+     "channel_id": "UCWLqO9ztz16a_Ko4YB9PnFQ",
+     "channel_is_verified": true,
+     "duration_sec": 207,
+     "view_count": 567,
+     "description": "Karaoke sing-along version of 'Jerk It Out' made popular by Caesars, produced by Party Tyme Karaoke. Do you want to view more ..."
+    },
+    {
+     "video_id": "EeELkNrQr-A",
+     "title": "Caesars Jerk It Out Karaoke",
+     "channel": "Caneca de Fogo",
+     "channel_id": "UCbIRxECrEJHmpuWAbxzzwzg",
+     "channel_is_verified": false,
+     "duration_sec": 191,
+     "view_count": 322,
+     "description": "Let's sing all night long, and Jerk it Out #jerkitout #caesars #pimenta #canecadefogo."
+    },
+    {
+     "video_id": "8YATlXVaOP4",
+     "title": "Caesars-Jerk it out(instrumental)",
+     "channel": "Vladimirovich",
+     "channel_id": "UCWlqctXJTzDSPctHubv49ag",
+     "channel_is_verified": false,
+     "duration_sec": 197,
+     "view_count": 3506,
+     "description": ""
+    },
+    {
+     "video_id": "nW31cHrjQ_k",
+     "title": "Jerk It Out (Karaoke Version)",
+     "channel": "The Cover Lovers - Topic",
+     "channel_id": "UCjb-T7IVwNEUjqosiA7FE1g",
+     "channel_is_verified": false,
+     "duration_sec": 202,
+     "view_count": 735,
+     "description": "Provided to YouTube by The Orchard Enterprises Jerk It Out (Karaoke Version) · The Cover Lovers Karaoke Madness ℗ 2014 ..."
+    },
+    {
+     "video_id": "6P83Ignwdck",
+     "title": "The Caesars - Jerk it out (INSTRUMENTAL - no vocals) LET'S GO!!",
+     "channel": "Big Feet",
+     "channel_id": "UCpMoH5YFNMgWCfJxuGuKnRA",
+     "channel_is_verified": false,
+     "duration_sec": 197,
+     "view_count": 246313,
+     "description": "Jerk it out without vocals."
+    }
+   ]
+  },
+  {
+   "query": "Caesars Jerk It Out instrumental version",
+   "results": [
+    {
+     "video_id": "6P83Ignwdck",
+     "title": "The Caesars - Jerk it out (INSTRUMENTAL - no vocals) LET'S GO!!",
+     "channel": "Big Feet",
+     "channel_id": "UCpMoH5YFNMgWCfJxuGuKnRA",
+     "channel_is_verified": false,
+     "duration_sec": 197,
+     "view_count": 246313,
+     "description": "Jerk it out without vocals."
+    },
+    {
+     "video_id": "8YATlXVaOP4",
+     "title": "Caesars-Jerk it out(instrumental)",
+     "channel": "Vladimirovich",
+     "channel_id": "UCWlqctXJTzDSPctHubv49ag",
+     "channel_is_verified": false,
+     "duration_sec": 197,
+     "view_count": 3506,
+     "description": ""
+    },
+    {
+     "video_id": "p_3Hh03FeuQ",
+     "title": "Caesars - Jerk It Out (instrumental)",
+     "channel": "Fí After Midnight",
+     "channel_id": "UCKj8OmxgDSvKMKDgTeowakA",
+     "channel_is_verified": false,
+     "duration_sec": 198,
+     "view_count": 4473,
+     "description": "Created with https://x-minus.pro/ai."
+    },
+    {
+     "video_id": "yXWrzNTjA7o",
+     "title": "Caesars - Jerk It Out (Instrumental Version)",
+     "channel": "Smashing3study",
+     "channel_id": "UCfX8f41CBexKdxO_jqtFboA",
+     "channel_is_verified": false,
+     "duration_sec": 198,
+     "view_count": 100,
+     "description": ""
+    },
+    {
+     "video_id": "jt2xsFVXkmE",
+     "title": "Caesers Palace - Jerk It Out (instrumental)",
+     "channel": "Roy instrumentales",
+     "channel_id": "UCL9zQ789yRgcB6VJDhG-Yew",
+     "channel_is_verified": false,
+     "duration_sec": 184,
+     "view_count": 419,
+     "description": "Voici ma version instrumentale de Jerk It Out de Caesers Palace ! Ce n'est pas l'instrumentale de la musique originale mais d'une ..."
+    },
+    {
+     "video_id": "q89U5-teH9o",
+     "title": "Caesars Palace - Jerk it Out (instrumental & seamless first part loop)",
+     "channel": "edward egor",
+     "channel_id": "UC-tyZ8xcFETLYb0pdTd9U5A",
+     "channel_is_verified": false,
+     "duration_sec": 325,
+     "view_count": 1077,
+     "description": "enjoy ;) originals: https://www.youtube.com/watch?v=6P83Ignwdck (instrumental) https://www.youtube.com/watch?v=w869Avr_fXI."
+    },
+    {
+     "video_id": "lB01y-J5d2c",
+     "title": "The Caesars - Jerk It Out Instrumental (Karaoke)",
+     "channel": "DragonMeatBurger",
+     "channel_id": "UCFiXf9C-DlE5d7LwXJf6_Mg",
+     "channel_is_verified": false,
+     "duration_sec": 199,
+     "view_count": 405,
+     "description": "Wind me up put me down start me up and watch me go!"
+    },
+    {
+     "video_id": "PvmQF0WdHsk",
+     "title": "Caesars Palace - Jerk It Out(Instrumental Edit)",
+     "channel": "fdsvffs",
+     "channel_id": "UCKKsFdfn-DwE5rjTKYtrtsw",
+     "channel_is_verified": false,
+     "duration_sec": 196,
+     "view_count": 47429,
+     "description": "caesars palace - jerk it out instrumental version."
+    }
+   ]
+  },
+  {
+   "query": "Caesars Jerk It Out minus one",
+   "results": [
+    {
+     "video_id": "6P83Ignwdck",
+     "title": "The Caesars - Jerk it out (INSTRUMENTAL - no vocals) LET'S GO!!",
+     "channel": "Big Feet",
+     "channel_id": "UCpMoH5YFNMgWCfJxuGuKnRA",
+     "channel_is_verified": false,
+     "duration_sec": 197,
+     "view_count": 246313,
+     "description": "Jerk it out without vocals."
+    },
+    {
+     "video_id": "G9szeP7Kw5E",
+     "title": "Caesars - Jerk It Out DRUMLESS",
+     "channel": "EthanoppDrums",
+     "channel_id": "UCpoxpPXgjNbm6TNbqqkydlw",
+     "channel_is_verified": false,
+     "duration_sec": 201,
+     "view_count": 498,
+     "description": "All song requests are being handled through Discord: https://discord.gg/GqJedc7 Twitch: https://www.twitch.tv/ethanopp Twitter: ..."
+    },
+    {
+     "video_id": "_iuS6ee6Ajc",
+     "title": "JERK IT OUT (Caesars) suonata da: Joel",
+     "channel": "Lugano Rock School",
+     "channel_id": "UCTe0GliEj4UFVuD0eeIHy6w",
+     "channel_is_verified": false,
+     "duration_sec": 100,
+     "view_count": 143,
+     "description": "20200723 Trinity College London, Rock & Pop: Guitar Grade 1 Jerk it Out è un singolo della band svedese Caesars, pubblicato ..."
+    },
+    {
+     "video_id": "mXcy5rFWgig",
+     "title": "Melissa | JERK IT OUT (Caesars) | Grade 1 - Trinity College London",
+     "channel": "Lugano Rock School",
+     "channel_id": "UCTe0GliEj4UFVuD0eeIHy6w",
+     "channel_is_verified": false,
+     "duration_sec": 103,
+     "view_count": 89,
+     "description": "5.06.2023 Trinity College London, Rock & Pop: Guitar Grade 1 Jerk it Out è un singolo della band svedese Caesars, pubblicato ..."
+    },
+    {
+     "video_id": "tVUn2HqhoN0",
+     "title": "Warren Zevon   Werewolves of London MINUS BASS",
+     "channel": "Digital Split",
+     "channel_id": "UCNffIuBcz49SHpnDVQ5WdWg",
+     "channel_is_verified": false,
+     "duration_sec": 221,
+     "view_count": 335,
+     "description": "My Patreon: https://www.patreon.com/joh_ph My Email: hendrixfreak@yahoo.com."
+    },
+    {
+     "video_id": "TfTE3XdZSqY",
+     "title": "Down To Nothing - Come Out and Play (Offspring cover)",
+     "channel": "katimus3000",
+     "channel_id": "UCwWxgcd-2vRJP0_9jTS-mMw",
+     "channel_is_verified": false,
+     "duration_sec": 66,
+     "view_count": 105,
+     "description": "Kingdom RVA."
+    },
+    {
+     "video_id": "CHlMTIsCNJI",
+     "title": "The Deals - Bologna (Official Lyric Video)",
+     "channel": "The Deals",
+     "channel_id": "UC1-vHDbsfLctB9zJk8LVK7g",
+     "channel_is_verified": false,
+     "duration_sec": 124,
+     "view_count": 394,
+     "description": "Bologna is the second single from The Deals forthcoming debut, Clear And Severe, out 1/15 via Hobbies PREORDER \"Clear And ..."
+    },
+    {
+     "video_id": "pXvTAb8S6gM",
+     "title": "Caesar- President Kimball (OFFICIAL MUSIC VIDEO)",
+     "channel": "Andrés Hernandez",
+     "channel_id": "UCIQ-fjJf_pguzjsheF0hBBQ",
+     "channel_is_verified": false,
+     "duration_sec": 231,
+     "view_count": 9646,
+     "description": "Caesar's first music video."
+    }
+   ]
+  },
+  {
+   "query": "Jerk It Out instrumental",
+   "results": [
+    {
+     "video_id": "6P83Ignwdck",
+     "title": "The Caesars - Jerk it out (INSTRUMENTAL - no vocals) LET'S GO!!",
+     "channel": "Big Feet",
+     "channel_id": "UCpMoH5YFNMgWCfJxuGuKnRA",
+     "channel_is_verified": false,
+     "duration_sec": 197,
+     "view_count": 246313,
+     "description": "Jerk it out without vocals."
+    },
+    {
+     "video_id": "8YATlXVaOP4",
+     "title": "Caesars-Jerk it out(instrumental)",
+     "channel": "Vladimirovich",
+     "channel_id": "UCWlqctXJTzDSPctHubv49ag",
+     "channel_is_verified": false,
+     "duration_sec": 197,
+     "view_count": 3506,
+     "description": ""
+    },
+    {
+     "video_id": "p_3Hh03FeuQ",
+     "title": "Caesars - Jerk It Out (instrumental)",
+     "channel": "Fí After Midnight",
+     "channel_id": "UCKj8OmxgDSvKMKDgTeowakA",
+     "channel_is_verified": false,
+     "duration_sec": 198,
+     "view_count": 4473,
+     "description": "Created with https://x-minus.pro/ai."
+    },
+    {
+     "video_id": "w869Avr_fXI",
+     "title": "Caesars Palace - Jerk It Out (Official Video)",
+     "channel": "Warner Music Sweden",
+     "channel_id": "UCU-0c1hN3jzWTdIetJCUULw",
+     "channel_is_verified": true,
+     "duration_sec": 189,
+     "view_count": 31914177,
+     "description": "CeasersPalace #JerkItOut."
+    },
+    {
+     "video_id": "3zSGpkk9yBQ",
+     "title": "Bongo Cat- Jerk It Out (Original by Hotra)",
+     "channel": "Bongo Cat",
+     "channel_id": "UCysE66arkg1APZ9CzCeKmlA",
+     "channel_is_verified": false,
+     "duration_sec": 23,
+     "view_count": 466176,
+     "description": ""
+    },
+    {
+     "video_id": "wgivTqOZntc",
+     "title": "The Time - Jerk Out #3 (Official Music Video)",
+     "channel": "RHINO",
+     "channel_id": "UCWEtnEiVwUy7mwFeshyAWLA",
+     "channel_is_verified": true,
+     "duration_sec": 347,
+     "view_count": 1356757,
+     "description": "You're watching the official music video for The Time - \"Jerk Out #3\" from the album 'Pandemonium' (1990) Subscribe to the ..."
+    },
+    {
+     "video_id": "esO-MHCEnx4",
+     "title": "Jerk Out • Mazarati",
+     "channel": "Mpls Sound",
+     "channel_id": "UCP5m66qGZ1qVDW4DvAflzlA",
+     "channel_is_verified": false,
+     "duration_sec": 431,
+     "view_count": 28615,
+     "description": ""
+    },
+    {
+     "video_id": "-cTYJg_lURw",
+     "title": "How to Play “Jerk it Out” Intro on Stylophone",
+     "channel": "Eccentric Escapade",
+     "channel_id": "UCvPK0zKMfLcu6nfJM4HyFaw",
+     "channel_is_verified": false,
+     "duration_sec": 7,
+     "view_count": 107377,
+     "description": "Notes for the popular Stylophone/Jerk it Out meme."
+    }
+   ]
+  },
+  {
+   "query": "Jerk It Out karaoke",
+   "results": [
+    {
+     "video_id": "cg10FeEYSSQ",
+     "title": "Caesars - Jerk It Out (Karaoke Version) with Lyrics On Screen",
+     "channel": "Zoom Karaoke Official",
+     "channel_id": "UCrk8mp-ugqtAbjif6JARjlw",
+     "channel_is_verified": true,
+     "duration_sec": 207,
+     "view_count": 3903,
+     "description": "Caesars - Jerk It Out (Karaoke Version with Lyrics) Instrumental in Original Key. The version without backing vocals is here: ..."
+    },
+    {
+     "video_id": "iAf9xz2MYBw",
+     "title": "Caesars - Jerk It Out (Easy Karaoke Version) with Lyrics On Screen",
+     "channel": "Easy Karaoke",
+     "channel_id": "UC-tDkOgdiO7FPav2sF5nkUg",
+     "channel_is_verified": true,
+     "duration_sec": 201,
+     "view_count": 10244,
+     "description": "SING THIS ONE: Get ready to bring the high-energy indie vibes with this iconic track. Performing this song is all about maintaining ..."
+    },
+    {
+     "video_id": "yiIVgvFRmnQ",
+     "title": "Jerk It Out in the style of Caesars karaoke track with lyrics (no lead vocal)",
+     "channel": "Stingray Karaoke",
+     "channel_id": "UCYi9TC1HC_U2kaRAK6I4FSQ",
+     "channel_is_verified": true,
+     "duration_sec": 206,
+     "view_count": 359256,
+     "description": "Download \"Jerk It Out\" in the style of Caesars in MP4 or MP3+G formats available here: https://karaoke.stingray.com/search/song?"
+    },
+    {
+     "video_id": "J-1kfAg4lsY",
+     "title": "Caesars - Jerk It Out (Karaoke Version)",
+     "channel": "PARTY TYME KARAOKE CHANNEL",
+     "channel_id": "UCWLqO9ztz16a_Ko4YB9PnFQ",
+     "channel_is_verified": true,
+     "duration_sec": 207,
+     "view_count": 567,
+     "description": "Karaoke sing-along version of 'Jerk It Out' made popular by Caesars, produced by Party Tyme Karaoke. Do you want to view more ..."
+    },
+    {
+     "video_id": "w869Avr_fXI",
+     "title": "Caesars Palace - Jerk It Out (Official Video)",
+     "channel": "Warner Music Sweden",
+     "channel_id": "UCU-0c1hN3jzWTdIetJCUULw",
+     "channel_is_verified": true,
+     "duration_sec": 189,
+     "view_count": 31914177,
+     "description": "CeasersPalace #JerkItOut."
+    },
+    {
+     "video_id": "EeELkNrQr-A",
+     "title": "Caesars Jerk It Out Karaoke",
+     "channel": "Caneca de Fogo",
+     "channel_id": "UCbIRxECrEJHmpuWAbxzzwzg",
+     "channel_is_verified": false,
+     "duration_sec": 191,
+     "view_count": 322,
+     "description": "Let's sing all night long, and Jerk it Out #jerkitout #caesars #pimenta #canecadefogo."
+    },
+    {
+     "video_id": "BSuKuT71zAU",
+     "title": "Caesars - Jerk It Out (Karaoke Version) with Lyrics On Screen",
+     "channel": "Zoom Karaoke Official",
+     "channel_id": "UCrk8mp-ugqtAbjif6JARjlw",
+     "channel_is_verified": true,
+     "duration_sec": 206,
+     "view_count": 579,
+     "description": "Caesars - Jerk It Out (Karaoke Version with Lyrics) Instrumental in Original Key. The version with backing vocals is here: ..."
+    },
+    {
+     "video_id": "6P83Ignwdck",
+     "title": "The Caesars - Jerk it out (INSTRUMENTAL - no vocals) LET'S GO!!",
+     "channel": "Big Feet",
+     "channel_id": "UCpMoH5YFNMgWCfJxuGuKnRA",
+     "channel_is_verified": false,
+     "duration_sec": 197,
+     "view_count": 246313,
+     "description": "Jerk it out without vocals."
+    }
+   ]
+  },
+  {
+   "query": "Jerk It Out backing track",
+   "results": [
+    {
+     "video_id": "UZPc5NeN5mQ",
+     "title": "Jerk It Out - Backing",
+     "channel": "Nicholson Guitar Tuition",
+     "channel_id": "UC2vV3JetYvcksl1GN5Iwafg",
+     "channel_is_verified": false,
+     "duration_sec": 106,
+     "view_count": 17255,
+     "description": "Trinity grade 1 guitar."
+    },
+    {
+     "video_id": "AVSPtkwMKW0",
+     "title": "Jerk It Out Trinity Grade 1 Guitar",
+     "channel": "Atom Music School",
+     "channel_id": "UC2P5wyWKWxGy77uFEX33nig",
+     "channel_is_verified": false,
+     "duration_sec": 218,
+     "view_count": 163435,
+     "description": "HEY! Thanks for tuning in. These Videos are great resource to help you learn the Rockschool and Trinity pieces. I have created ..."
+    },
+    {
+     "video_id": "cg10FeEYSSQ",
+     "title": "Caesars - Jerk It Out (Karaoke Version) with Lyrics On Screen",
+     "channel": "Zoom Karaoke Official",
+     "channel_id": "UCrk8mp-ugqtAbjif6JARjlw",
+     "channel_is_verified": true,
+     "duration_sec": 207,
+     "view_count": 3903,
+     "description": "Caesars - Jerk It Out (Karaoke Version with Lyrics) Instrumental in Original Key. The version without backing vocals is here: ..."
+    },
+    {
+     "video_id": "6P83Ignwdck",
+     "title": "The Caesars - Jerk it out (INSTRUMENTAL - no vocals) LET'S GO!!",
+     "channel": "Big Feet",
+     "channel_id": "UCpMoH5YFNMgWCfJxuGuKnRA",
+     "channel_is_verified": false,
+     "duration_sec": 197,
+     "view_count": 246313,
+     "description": "Jerk it out without vocals."
+    },
+    {
+     "video_id": "MKYEYKYWRaM",
+     "title": "Caesars - Jerk It Out (bass backing track)",
+     "channel": "Bass Groove Minus Tracks",
+     "channel_id": "UC65HxF-XnmpS13Ea9ffiU9A",
+     "channel_is_verified": false,
+     "duration_sec": 192,
+     "view_count": 103,
+     "description": "This video features \"Jerk It Out\" by Caesars. My sincere appreciation to these musicians. Copyright Notice: All rights to the music ..."
+    },
+    {
+     "video_id": "ZW_47TT_q-k",
+     "title": "Caesars - Jerk It Out (drumless) - 134 BPM",
+     "channel": "DrumLess",
+     "channel_id": "UCYPrWn--LHiIB2ZwqtB2onQ",
+     "channel_is_verified": false,
+     "duration_sec": 197,
+     "view_count": 5443,
+     "description": "Please support the channel: https://bit.ly/3bbzmi5 (us-dollar) Por favor, apoie o canal: https://bit.ly/3hzJPWJ (Brasil - em Reais) ..."
+    },
+    {
+     "video_id": "XOB0r6n_rEg",
+     "title": "Caesars - Jerk It Out (instrumental backing track)",
+     "channel": "Instrumental Forge Minus Tracks",
+     "channel_id": "UCxvILu6KDuSDub_TjuMl7ZA",
+     "channel_is_verified": false,
+     "duration_sec": 192,
+     "view_count": 54,
+     "description": "This video features \"Jerk It Out\" by Caesars. My sincere appreciation to these musicians. Copyright Notice: All rights to the music ..."
+    },
+    {
+     "video_id": "yiIVgvFRmnQ",
+     "title": "Jerk It Out in the style of Caesars karaoke track with lyrics (no lead vocal)",
+     "channel": "Stingray Karaoke",
+     "channel_id": "UCYi9TC1HC_U2kaRAK6I4FSQ",
+     "channel_is_verified": true,
+     "duration_sec": 206,
+     "view_count": 359256,
+     "description": "Download \"Jerk It Out\" in the style of Caesars in MP4 or MP3+G formats available here: https://karaoke.stingray.com/search/song?"
+    }
+   ]
+  },
+  {
+   "query": "Jerk It Out minus one",
+   "results": [
+    {
+     "video_id": "6P83Ignwdck",
+     "title": "The Caesars - Jerk it out (INSTRUMENTAL - no vocals) LET'S GO!!",
+     "channel": "Big Feet",
+     "channel_id": "UCpMoH5YFNMgWCfJxuGuKnRA",
+     "channel_is_verified": false,
+     "duration_sec": 197,
+     "view_count": 246313,
+     "description": "Jerk it out without vocals."
+    },
+    {
+     "video_id": "G9szeP7Kw5E",
+     "title": "Caesars - Jerk It Out DRUMLESS",
+     "channel": "EthanoppDrums",
+     "channel_id": "UCpoxpPXgjNbm6TNbqqkydlw",
+     "channel_is_verified": false,
+     "duration_sec": 201,
+     "view_count": 498,
+     "description": "All song requests are being handled through Discord: https://discord.gg/GqJedc7 Twitch: https://www.twitch.tv/ethanopp Twitter: ..."
+    },
+    {
+     "video_id": "_iuS6ee6Ajc",
+     "title": "JERK IT OUT (Caesars) suonata da: Joel",
+     "channel": "Lugano Rock School",
+     "channel_id": "UCTe0GliEj4UFVuD0eeIHy6w",
+     "channel_is_verified": false,
+     "duration_sec": 100,
+     "view_count": 143,
+     "description": "20200723 Trinity College London, Rock & Pop: Guitar Grade 1 Jerk it Out è un singolo della band svedese Caesars, pubblicato ..."
+    },
+    {
+     "video_id": "mXcy5rFWgig",
+     "title": "Melissa | JERK IT OUT (Caesars) | Grade 1 - Trinity College London",
+     "channel": "Lugano Rock School",
+     "channel_id": "UCTe0GliEj4UFVuD0eeIHy6w",
+     "channel_is_verified": false,
+     "duration_sec": 103,
+     "view_count": 89,
+     "description": "5.06.2023 Trinity College London, Rock & Pop: Guitar Grade 1 Jerk it Out è un singolo della band svedese Caesars, pubblicato ..."
+    },
+    {
+     "video_id": "Y-kS3DUJ6P4",
+     "title": "Oliver Tree - Jerk (Official Karaoke Instrumental) | SongJam",
+     "channel": "Songjam: Official Karaoke",
+     "channel_id": "UCLYRNIeTQNmx1E9jVAFxSlA",
+     "channel_is_verified": false,
+     "duration_sec": 150,
+     "view_count": 93376,
+     "description": "Sing along to the official karaoke instrumental of Oliver Tree's Jerk. Subscribe https://bit.ly/2YYdl0s & click - new videos every ..."
+    },
+    {
+     "video_id": "h6HX9kqEj2k",
+     "title": "Oliver Tree, Robin Schulz - Miss You (Karaoke Version)",
+     "channel": "Sing King",
+     "channel_id": "UCwTRjvjVge51X-ILJ4i22ew",
+     "channel_is_verified": true,
+     "duration_sec": 202,
+     "view_count": 377024,
+     "description": "Want to request your favourite songs, share your performances, and meet other singers? Join our Discord community: ..."
+    },
+    {
+     "video_id": "Pm9d7F5TqJc",
+     "title": "Oliver Tree • Hurt (CC) 🎤 [Karaoke] [Instrumental Lyrics]",
+     "channel": "CC Karaoke",
+     "channel_id": "UCwXOPyNfdUIhsM4NykfhPFw",
+     "channel_is_verified": true,
+     "duration_sec": 160,
+     "view_count": 148858,
+     "description": "Karaoke Instrumental + CDG Lyrics Authentic backing track."
+    },
+    {
+     "video_id": "61XzqvrbGIY",
+     "title": "Oliver Tree - Life Goes On (Official Karaoke Instrumental) | SongJam",
+     "channel": "Songjam: Official Karaoke",
+     "channel_id": "UCLYRNIeTQNmx1E9jVAFxSlA",
+     "channel_is_verified": false,
+     "duration_sec": 165,
+     "view_count": 643769,
+     "description": "Sing along to the official karaoke instrumental of Oliver Tree's Life Goes On. Subscribe https://bit.ly/2YYdl0s & click - new videos ..."
+    }
+   ]
+  },
+  {
+   "query": "Jerk It Out off vocal",
+   "results": [
+    {
+     "video_id": "cg10FeEYSSQ",
+     "title": "Caesars - Jerk It Out (Karaoke Version) with Lyrics On Screen",
+     "channel": "Zoom Karaoke Official",
+     "channel_id": "UCrk8mp-ugqtAbjif6JARjlw",
+     "channel_is_verified": true,
+     "duration_sec": 207,
+     "view_count": 3903,
+     "description": "Caesars - Jerk It Out (Karaoke Version with Lyrics) Instrumental in Original Key. The version without backing vocals is here: ..."
+    },
+    {
+     "video_id": "6P83Ignwdck",
+     "title": "The Caesars - Jerk it out (INSTRUMENTAL - no vocals) LET'S GO!!",
+     "channel": "Big Feet",
+     "channel_id": "UCpMoH5YFNMgWCfJxuGuKnRA",
+     "channel_is_verified": false,
+     "duration_sec": 197,
+     "view_count": 246313,
+     "description": "Jerk it out without vocals."
+    },
+    {
+     "video_id": "RyrqSoVB55c",
+     "title": "Jerk It Out [In the Style of Caesars] (Karaoke Version)",
+     "channel": "The Karaoke Channel - Topic",
+     "channel_id": "UC7y9dY4zbrBplD3SnA4xPcw",
+     "channel_is_verified": false,
+     "duration_sec": 195,
+     "view_count": 899,
+     "description": "Provided to YouTube by The Orchard Enterprises Jerk It Out [In the Style of Caesars] (Karaoke Version) · The Karaoke Channel ..."
+    },
+    {
+     "video_id": "iAf9xz2MYBw",
+     "title": "Caesars - Jerk It Out (Easy Karaoke Version) with Lyrics On Screen",
+     "channel": "Easy Karaoke",
+     "channel_id": "UC-tDkOgdiO7FPav2sF5nkUg",
+     "channel_is_verified": true,
+     "duration_sec": 201,
+     "view_count": 10244,
+     "description": "SING THIS ONE: Get ready to bring the high-energy indie vibes with this iconic track. Performing this song is all about maintaining ..."
+    },
+    {
+     "video_id": "yiIVgvFRmnQ",
+     "title": "Jerk It Out in the style of Caesars karaoke track with lyrics (no lead vocal)",
+     "channel": "Stingray Karaoke",
+     "channel_id": "UCYi9TC1HC_U2kaRAK6I4FSQ",
+     "channel_is_verified": true,
+     "duration_sec": 206,
+     "view_count": 359256,
+     "description": "Download \"Jerk It Out\" in the style of Caesars in MP4 or MP3+G formats available here: https://karaoke.stingray.com/search/song?"
+    },
+    {
+     "video_id": "w869Avr_fXI",
+     "title": "Caesars Palace - Jerk It Out (Official Video)",
+     "channel": "Warner Music Sweden",
+     "channel_id": "UCU-0c1hN3jzWTdIetJCUULw",
+     "channel_is_verified": true,
+     "duration_sec": 189,
+     "view_count": 31914177,
+     "description": "CeasersPalace #JerkItOut."
+    },
+    {
+     "video_id": "Ilg7QyOCRwQ",
+     "title": "Jerk It Out (Made Popular By Caesars) [Karaoke Version]",
+     "channel": "Release - Topic",
+     "channel_id": "UCBcnXQVrkPFuoS1_lfZ1D6g",
+     "channel_is_verified": false,
+     "duration_sec": 201,
+     "view_count": 353,
+     "description": "Provided to YouTube by Universal Music Group Jerk It Out (Made Popular By Caesars) [Karaoke Version] · Party Tyme Karaoke ..."
+    },
+    {
+     "video_id": "J-1kfAg4lsY",
+     "title": "Caesars - Jerk It Out (Karaoke Version)",
+     "channel": "PARTY TYME KARAOKE CHANNEL",
+     "channel_id": "UCWLqO9ztz16a_Ko4YB9PnFQ",
+     "channel_is_verified": true,
+     "duration_sec": 207,
+     "view_count": 567,
+     "description": "Karaoke sing-along version of 'Jerk It Out' made popular by Caesars, produced by Party Tyme Karaoke. Do you want to view more ..."
+    }
+   ]
+  }
+ ]
+}

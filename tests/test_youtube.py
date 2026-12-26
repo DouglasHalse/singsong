@@ -65,6 +65,34 @@ def test_entry_to_result_keeps_view_count():
     assert result is not None and result.view_count == 246311
 
 
+def test_entry_to_result_collects_identity_metadata():
+    description = "x" * 500
+    result = _entry_to_result(
+        {
+            "id": "origAAAAAAA",
+            "title": "Creep (Instrumental)",
+            "duration": 239,
+            "channel": "Radiohead - Topic",
+            "channel_id": "UC1234567890",
+            "channel_is_verified": True,
+            "description": description,
+        }
+    )
+    assert result is not None
+    assert result.channel_id == "UC1234567890"
+    assert result.channel_is_verified is True
+    assert len(result.description) == 200
+    assert result.description == description[:200]
+
+
+def test_entry_to_result_defaults_identity_metadata_when_absent():
+    result = _entry_to_result({"id": "origAAAAAAA", "title": "Creep", "duration": 239, "channel": "Radiohead"})
+    assert result is not None
+    assert result.channel_id == ""
+    assert result.channel_is_verified is False
+    assert result.description == ""
+
+
 def test_caption_word_count_ignores_music_tags_and_speaker_markers():
     payload = (
         '{"events":[{"segs":[{"utf8":"[music] >> Wind me up, put me down"},'

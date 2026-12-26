@@ -52,15 +52,20 @@ def candidate(video_id="instBBBBBBB", title="Radiohead - Creep (Instrumental)", 
 
 
 class FakeYouTube:
-    def __init__(self, candidates=None, vocal_ids=None):
+    def __init__(self, candidates=None, vocal_ids=None, search_delay=0.0):
         self.candidates = candidates or []
         self.vocal_ids = set(vocal_ids or [])
         self.queries = []
+        self.limits = []
         self.vocal_checks = []
         self.audio_fetches = []
+        self.search_delay = search_delay
 
     def search(self, query, limit=8):
         self.queries.append(query)
+        self.limits.append(limit)
+        if self.search_delay:
+            time.sleep(self.search_delay)
         return list(self.candidates)
 
     def has_sung_vocals(self, video_id):
@@ -143,6 +148,9 @@ def build(
     detector=DEFAULT_DETECTOR,
     vocal_cache=None,
     vocal_timeout_sec=None,
+    search_delay=0.0,
+    search_budget_sec=None,
+    youtube=None,
 ):
     ids = iter([f"song-{i}" for i in range(1, 30)])
     store = RoomStore(tmp_path / "state.json", room_code="ABCD", id_factory=lambda: next(ids))
@@ -152,13 +160,15 @@ def build(
         events.append(state.model_copy(deep=True))
 
     lyrics = FakeLyrics({"Creep": synced()} if docs is None else docs)
-    youtube = FakeYouTube(candidates or [], vocal_ids)
+    youtube = youtube or FakeYouTube(candidates or [], vocal_ids, search_delay=search_delay)
     aligner = FakeAligner(alignments or {})
     if detector is DEFAULT_DETECTOR:
         detector = FakeDetector()
     extra = {}
     if vocal_timeout_sec is not None:
         extra["vocal_timeout_sec"] = vocal_timeout_sec
+    if search_budget_sec is not None:
+        extra["search_budget_sec"] = search_budget_sec
     manager = PrepManager(
         store,
         publish,
@@ -661,3 +671,54 @@ async def test_vocal_rejections_do_not_consume_alignment_attempts(tmp_path):
     assert got is not None
     assert got.tier is Tier.INSTRUMENTAL_VERIFIED
     assert got.instrumental_video_id == "instBBBBBBB"
+
+
+async def test_candidate_discovery_runs_expanded_queries_with_eight_results(tmp_path):
+    manager, store, lyrics, youtube, aligner, events = build(tmp_path, candidates=[])
+    item = store.add_song(make_song())
+    await manager.drain()
+    got = store.find_song(item.id)
+    assert got is not None
+    assert len(youtube.queries) == 10
+    assert set(youtube.limits) == {8}
+    assert youtube.queries[0] == "Radiohead Creep instrumental"
+    assert '"Radiohead" "Creep" instrumental' in youtube.queries
+    assert "Creep off vocal" in youtube.queries
+
+
+async def test_candidate_discovery_stops_at_search_budget(tmp_path):
+    manager, store, lyrics, youtube, aligner, events = build(
+        tmp_path, candidates=[], search_delay=0.4, search_budget_sec=1.2
+    )
+    item = store.add_song(make_song())
+    await manager.drain()
+    got = store.find_song(item.id)
+    assert got is not None
+    assert got.tier is Tier.VOCAL_SYNCED
+    assert len(youtube.queries) == 1
+
+
+async def test_candidate_search_timeout_skips_query_and_continues(tmp_path, monkeypatch):
+    class SlowFirstYouTube(FakeYouTube):
+        def search(self, query, limit=8):
+            self.queries.append(query)
+            self.limits.append(limit)
+            if query == "slow query":
+                time.sleep(0.5)
+            return list(self.candidates)
+
+    monkeypatch.setattr("singsong.prep.build_queries", lambda artist, title: ["slow query", "fast query"])
+    monkeypatch.setattr("singsong.prep.SEARCH_QUERY_TIMEOUT_SEC", 0.15)
+    youtube = SlowFirstYouTube(candidates=[candidate()])
+    manager, store, lyrics, youtube, aligner, events = build(
+        tmp_path,
+        candidates=[candidate()],
+        alignments={"instBBBBBBB": VERIFIED},
+        youtube=youtube,
+    )
+    item = store.add_song(make_song())
+    await manager.drain()
+    got = store.find_song(item.id)
+    assert got is not None
+    assert got.tier is Tier.INSTRUMENTAL_VERIFIED
+    assert youtube.queries == ["slow query", "fast query"]

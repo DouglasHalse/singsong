@@ -1,0 +1,806 @@
+{
+ "version": 1,
+ "recorded_at": "2026-12-26",
+ "kind": "testset",
+ "results_per_query": 8,
+ "song": {
+  "video_id": "RrbQ1FAmLK4",
+  "artist": "Lincoln Jesser",
+  "title": "Wicked Son",
+  "duration_sec": 234
+ },
+ "expect": {
+  "testset_instrumental_available": false,
+  "review_instrumental_available": false,
+  "verified_candidate": null,
+  "genuine": [],
+  "vocal_upload": [],
+  "wrong": [],
+  "never_shortlist": [],
+  "leaked": [],
+  "ranked": [],
+  "notes": ""
+ },
+ "queries": [
+  {
+   "query": "Lincoln Jesser Wicked Son instrumental",
+   "results": [
+    {
+     "video_id": "L_6ND617zvs",
+     "title": "Lincoln Jesser - Wicked Son [Relaxation Corner]",
+     "channel": "Relaxation Corner",
+     "channel_id": "UC-Q0x60FaLCZmNPgiDtS9Tw",
+     "channel_is_verified": false,
+     "duration_sec": 241,
+     "view_count": 45,
+     "description": ""
+    },
+    {
+     "video_id": "nJoIOGFzYXc",
+     "title": "Lincoln Jesser - Something Right",
+     "channel": "SmoothestSounds",
+     "channel_id": "UCZn2C_zyzOjJ_z7BUMT8rZg",
+     "channel_is_verified": false,
+     "duration_sec": 224,
+     "view_count": 1830,
+     "description": "Dont forget to subscribe : http://goo.gl/xsOrQP Support Us : Twitter : https://twitter.com/SmoothestSounds Google+ ..."
+    },
+    {
+     "video_id": "F8KtTUhwqoE",
+     "title": "Slippin'",
+     "channel": "DOLF - Topic",
+     "channel_id": "UCYPL34YXQ_LskUvqlf0fpuA",
+     "channel_is_verified": false,
+     "duration_sec": 163,
+     "view_count": 4695,
+     "description": "Provided to YouTube by Virgin Music Group Slippin' · DOLF Nighttime ℗ 2017 Barong Family Released on: 2017-08-11 ..."
+    },
+    {
+     "video_id": "r0_yv1xpdz0",
+     "title": "Labrinth ft. Emeli Sande - Beneath Your Beautiful (Jesser ReMode)",
+     "channel": "JesserOfficial",
+     "channel_id": "UCZrxXIFVdPl_j31Z6dIWfkg",
+     "channel_is_verified": false,
+     "duration_sec": 127,
+     "view_count": 122,
+     "description": "Labrinth ft. Emeli Sande - Beneath Your Beautiful (Jesser ReMode) Próximamente en descarga gratuita desde mi página de ..."
+    },
+    {
+     "video_id": "bugYaETLcEk",
+     "title": "silver haze",
+     "channel": "Premiumkites",
+     "channel_id": "UC480SQpDQvMelqmXWikzQMA",
+     "channel_is_verified": false,
+     "duration_sec": 385,
+     "view_count": 1447,
+     "description": ""
+    },
+    {
+     "video_id": "vvQL9BuoIiM",
+     "title": "Mike Perry - The Ocean ft. Shy Martin [Relaxation Corner]",
+     "channel": "Relaxation Corner",
+     "channel_id": "UC-Q0x60FaLCZmNPgiDtS9Tw",
+     "channel_is_verified": false,
+     "duration_sec": 186,
+     "view_count": 34,
+     "description": ""
+    },
+    {
+     "video_id": "60SmpHRMRio",
+     "title": "Eternal - Use Your Mind (Official Music Video)",
+     "channel": "ProMixxRecords",
+     "channel_id": "UCJJJKlhrA2RPd-MFJfKf4mw",
+     "channel_is_verified": false,
+     "duration_sec": 249,
+     "view_count": 417,
+     "description": "Download this track FOR FREE @ http://soundcloud.com/eternalsmusic/use-your-mind #DeclassifyThe28Pages (Written ..."
+    },
+    {
+     "video_id": "XeXgbi7eYSA",
+     "title": "Rainy Day Ambience (with Muffled Electronic/Alt. Music)",
+     "channel": "Chaotic Comfort",
+     "channel_id": "UC_h9Y-ghEOKnbQxDSSTLdvg",
+     "channel_is_verified": false,
+     "duration_sec": 3562,
+     "view_count": 792,
+     "description": "Youʻre chilling in bed while someone is playing music from another room. Songs used: Bobby Green- Changing Me Myon ..."
+    }
+   ]
+  },
+  {
+   "query": "\"Lincoln Jesser\" \"Wicked Son\" instrumental",
+   "results": [
+    {
+     "video_id": "L_6ND617zvs",
+     "title": "Lincoln Jesser - Wicked Son [Relaxation Corner]",
+     "channel": "Relaxation Corner",
+     "channel_id": "UC-Q0x60FaLCZmNPgiDtS9Tw",
+     "channel_is_verified": false,
+     "duration_sec": 241,
+     "view_count": 45,
+     "description": ""
+    },
+    {
+     "video_id": "nJoIOGFzYXc",
+     "title": "Lincoln Jesser - Something Right",
+     "channel": "SmoothestSounds",
+     "channel_id": "UCZn2C_zyzOjJ_z7BUMT8rZg",
+     "channel_is_verified": false,
+     "duration_sec": 224,
+     "view_count": 1830,
+     "description": "Dont forget to subscribe : http://goo.gl/xsOrQP Support Us : Twitter : https://twitter.com/SmoothestSounds Google+ ..."
+    },
+    {
+     "video_id": "F8KtTUhwqoE",
+     "title": "Slippin'",
+     "channel": "DOLF - Topic",
+     "channel_id": "UCYPL34YXQ_LskUvqlf0fpuA",
+     "channel_is_verified": false,
+     "duration_sec": 163,
+     "view_count": 4695,
+     "description": "Provided to YouTube by Virgin Music Group Slippin' · DOLF Nighttime ℗ 2017 Barong Family Released on: 2017-08-11 ..."
+    },
+    {
+     "video_id": "r0_yv1xpdz0",
+     "title": "Labrinth ft. Emeli Sande - Beneath Your Beautiful (Jesser ReMode)",
+     "channel": "JesserOfficial",
+     "channel_id": "UCZrxXIFVdPl_j31Z6dIWfkg",
+     "channel_is_verified": false,
+     "duration_sec": 127,
+     "view_count": 122,
+     "description": "Labrinth ft. Emeli Sande - Beneath Your Beautiful (Jesser ReMode) Próximamente en descarga gratuita desde mi página de ..."
+    },
+    {
+     "video_id": "bugYaETLcEk",
+     "title": "silver haze",
+     "channel": "Premiumkites",
+     "channel_id": "UC480SQpDQvMelqmXWikzQMA",
+     "channel_is_verified": false,
+     "duration_sec": 385,
+     "view_count": 1447,
+     "description": ""
+    },
+    {
+     "video_id": "62pJQMD8tl4",
+     "title": "CRAY BOY HEADS / Juicy J, Wiz Khalifa, Ty Dolla $ign “Shell Shocked”",
+     "channel": "hiro DANCE",
+     "channel_id": "UCjVziedcSKukddgGKizzYrw",
+     "channel_is_verified": false,
+     "duration_sec": 56,
+     "view_count": 1981,
+     "description": "Juicy J, Wiz Khalifa, Ty Dolla $ign “Shell Shocked” *Choreo by hiro(CRAY BOY HEADS) Dancer： hiro Barrera ..."
+    },
+    {
+     "video_id": "FHEN-PQ-Pa0",
+     "title": "Tori Kelly - Should’ve Been Us | Yuko Nakamura @NATIVE sapporo",
+     "channel": "DanceStudioNATIVE",
+     "channel_id": "UCAXYX9o6vh_nAZ6mvpeOy8w",
+     "channel_is_verified": false,
+     "duration_sec": 153,
+     "view_count": 410,
+     "description": "DANCE STUDIO NATIVE ダンススタジオ ネイティブ 札幌市中央区南２条西４丁目１２−６ PASSE2-4ビル３階 TEL/FAX ..."
+    },
+    {
+     "video_id": "DTNeDsDvlkg",
+     "title": "YUKO ft Irene - CONFESSIONS (LYRIC VIDEO)",
+     "channel": "JOHN YUKO",
+     "channel_id": "UCLTNV0peonAPn54j8D423Pw",
+     "channel_is_verified": false,
+     "duration_sec": 156,
+     "view_count": 626,
+     "description": "Track number 7 on the album \"Mysterious Mysteries\" Follow Duke on: https://www.instagram.com/duk3john/ ..."
+    }
+   ]
+  },
+  {
+   "query": "Lincoln Jesser Wicked Son karaoke",
+   "results": [
+    {
+     "video_id": "13fIEmd_Fms",
+     "title": "Wicked Son",
+     "channel": "Release - Topic",
+     "channel_id": "UCve8yNEIx5HjDzE3Sc0HUKQ",
+     "channel_is_verified": false,
+     "duration_sec": 234,
+     "view_count": 420,
+     "description": "Provided to YouTube by The Orchard Enterprises Wicked Son · Lincoln Jesser Modern Color ℗ 2014 Indie-Pop Released on: ..."
+    },
+    {
+     "video_id": "17NzuNg2HbQ",
+     "title": "The Interview Show with Lincoln Jesser 2015-21",
+     "channel": "Scott Wood",
+     "channel_id": "UCFwe6bJJNdCdZe9BFy3wNxw",
+     "channel_is_verified": false,
+     "duration_sec": 1770,
+     "view_count": 42,
+     "description": "Lincoln Jesser led me inside Mansions on the Moon's luxury tour van so that we'd have a quiet place to do this interview. (You can ..."
+    },
+    {
+     "video_id": "3EQBJ_uxu8M",
+     "title": "Right By You",
+     "channel": "Lincoln Jesser",
+     "channel_id": "UCoovChOBE8FT-sov8DxWrDg",
+     "channel_is_verified": true,
+     "duration_sec": 204,
+     "view_count": 49940,
+     "description": "Provided to YouTube by SOURCE Right By You · Lincoln Jesser Right By You ℗ 2017 SOURCE / SpinninRecords.com under ..."
+    },
+    {
+     "video_id": "2rHvcr69O-8",
+     "title": "Bad Boys",
+     "channel": "Fréne - Topic",
+     "channel_id": "UC7eTRpd2v-0WSt_TLxIa0jQ",
+     "channel_is_verified": false,
+     "duration_sec": 209,
+     "view_count": 8108,
+     "description": "Provided to YouTube by Stem Disintermedia Inc. Bad Boys · Fréne · Lincoln Jesser Bad Boys ℗ 2020 heatwave Released on: ..."
+    },
+    {
+     "video_id": "CLByoL9i5Oo",
+     "title": "Wicked Son",
+     "channel": "Matthew Heller",
+     "channel_id": "UCWJBFt6u5qHOtxPAL1IgiyA",
+     "channel_is_verified": true,
+     "duration_sec": 183,
+     "view_count": 12,
+     "description": "Provided to YouTube by CDBaby Wicked Son · Matthew Heller Matthew Heller ℗ 2012 Matthew Heller Released on: 2012-02-07 ..."
+    },
+    {
+     "video_id": "Ne8mjO8OCAc",
+     "title": "The Wicked Sons",
+     "channel": "Jones Reading Company - Topic",
+     "channel_id": "UCQ_dYU0CSDNiu955FIJUNPA",
+     "channel_is_verified": false,
+     "duration_sec": 125,
+     "view_count": 47,
+     "description": "Provided to YouTube by The Orchard Enterprises The Wicked Sons · Jones Reading Company Short Stories for Kids, Vol."
+    },
+    {
+     "video_id": "GAcB-2jyTFc",
+     "title": "Lunariae - BORN TO BREATHE | Cinematic Country Electronic • Freedom Road",
+     "channel": "Lunaria",
+     "channel_id": "UCr8MSjaxw9xmdCMqvrZ14nQ",
+     "channel_is_verified": true,
+     "duration_sec": 233,
+     "view_count": 5390310,
+     "description": "A cinematic country-electronic anthem about freedom, wild roads and the feeling of breaking free. Country instruments, Americana ..."
+    },
+    {
+     "video_id": "2CAXX7bqHgs",
+     "title": "Motions - Shoffy",
+     "channel": "Melody Music",
+     "channel_id": "UCI2Xwt9vH8-GrpSPo0XAQ_g",
+     "channel_is_verified": false,
+     "duration_sec": 221,
+     "view_count": 337,
+     "description": "Thank for listening :) SUBSCRIBE for MORE..."
+    }
+   ]
+  },
+  {
+   "query": "Lincoln Jesser Wicked Son instrumental version",
+   "results": [
+    {
+     "video_id": "L_6ND617zvs",
+     "title": "Lincoln Jesser - Wicked Son [Relaxation Corner]",
+     "channel": "Relaxation Corner",
+     "channel_id": "UC-Q0x60FaLCZmNPgiDtS9Tw",
+     "channel_is_verified": false,
+     "duration_sec": 241,
+     "view_count": 45,
+     "description": ""
+    },
+    {
+     "video_id": "17NzuNg2HbQ",
+     "title": "The Interview Show with Lincoln Jesser 2015-21",
+     "channel": "Scott Wood",
+     "channel_id": "UCFwe6bJJNdCdZe9BFy3wNxw",
+     "channel_is_verified": false,
+     "duration_sec": 1770,
+     "view_count": 42,
+     "description": "Lincoln Jesser led me inside Mansions on the Moon's luxury tour van so that we'd have a quiet place to do this interview. (You can ..."
+    },
+    {
+     "video_id": "nJoIOGFzYXc",
+     "title": "Lincoln Jesser - Something Right",
+     "channel": "SmoothestSounds",
+     "channel_id": "UCZn2C_zyzOjJ_z7BUMT8rZg",
+     "channel_is_verified": false,
+     "duration_sec": 224,
+     "view_count": 1830,
+     "description": "Dont forget to subscribe : http://goo.gl/xsOrQP Support Us : Twitter : https://twitter.com/SmoothestSounds Google+ ..."
+    },
+    {
+     "video_id": "r0_yv1xpdz0",
+     "title": "Labrinth ft. Emeli Sande - Beneath Your Beautiful (Jesser ReMode)",
+     "channel": "JesserOfficial",
+     "channel_id": "UCZrxXIFVdPl_j31Z6dIWfkg",
+     "channel_is_verified": false,
+     "duration_sec": 127,
+     "view_count": 122,
+     "description": "Labrinth ft. Emeli Sande - Beneath Your Beautiful (Jesser ReMode) Próximamente en descarga gratuita desde mi página de ..."
+    },
+    {
+     "video_id": "F8KtTUhwqoE",
+     "title": "Slippin'",
+     "channel": "DOLF - Topic",
+     "channel_id": "UCYPL34YXQ_LskUvqlf0fpuA",
+     "channel_is_verified": false,
+     "duration_sec": 163,
+     "view_count": 4695,
+     "description": "Provided to YouTube by Virgin Music Group Slippin' · DOLF Nighttime ℗ 2017 Barong Family Released on: 2017-08-11 ..."
+    },
+    {
+     "video_id": "bugYaETLcEk",
+     "title": "silver haze",
+     "channel": "Premiumkites",
+     "channel_id": "UC480SQpDQvMelqmXWikzQMA",
+     "channel_is_verified": false,
+     "duration_sec": 385,
+     "view_count": 1447,
+     "description": ""
+    },
+    {
+     "video_id": "60SmpHRMRio",
+     "title": "Eternal - Use Your Mind (Official Music Video)",
+     "channel": "ProMixxRecords",
+     "channel_id": "UCJJJKlhrA2RPd-MFJfKf4mw",
+     "channel_is_verified": false,
+     "duration_sec": 249,
+     "view_count": 417,
+     "description": "Download this track FOR FREE @ http://soundcloud.com/eternalsmusic/use-your-mind #DeclassifyThe28Pages (Written ..."
+    },
+    {
+     "video_id": "vvQL9BuoIiM",
+     "title": "Mike Perry - The Ocean ft. Shy Martin [Relaxation Corner]",
+     "channel": "Relaxation Corner",
+     "channel_id": "UC-Q0x60FaLCZmNPgiDtS9Tw",
+     "channel_is_verified": false,
+     "duration_sec": 186,
+     "view_count": 34,
+     "description": ""
+    }
+   ]
+  },
+  {
+   "query": "Lincoln Jesser Wicked Son minus one",
+   "results": [
+    {
+     "video_id": "hMXDDGZC4Wk",
+     "title": "LINUS YOUNG - SISTER (BalconyTV)",
+     "channel": "BalconyTV",
+     "channel_id": "UCdjZk4tVh36cykHUWBWnR4w",
+     "channel_is_verified": false,
+     "duration_sec": 425,
+     "view_count": 6378,
+     "description": "LINUS YOUNG performs the song \"SISTER\" for BalconyTV. Subscribe to us right now at http://bit.ly/15yj4oc 'Like' us on Facebook ..."
+    }
+   ]
+  },
+  {
+   "query": "Wicked Son instrumental",
+   "results": [
+    {
+     "video_id": "1ehIlq6I6Z0",
+     "title": "Iron Maiden - Seventh Son Of A Seventh Son (Instrumental) [Studio Version]",
+     "channel": "Apostolowitz Art",
+     "channel_id": "UC17jognUTA0bI7Ghm0ftzaA",
+     "channel_is_verified": false,
+     "duration_sec": 593,
+     "view_count": 122500,
+     "description": "Iron Maiden - Seventh Son Of A Seventh Son Original master backing track for vocalists i.e. use this track when you feel brave ..."
+    },
+    {
+     "video_id": "XIJ1C6LmqYI",
+     "title": "Chris Isaak - Wicked Game (Official Instrumental)",
+     "channel": "Music Channel",
+     "channel_id": "UCXm8iSR0AWkhrXAHFlrr9vQ",
+     "channel_is_verified": false,
+     "duration_sec": 284,
+     "view_count": 180716,
+     "description": "(Karaoke Version)"
+    },
+    {
+     "video_id": "JRwM3tTLjjE",
+     "title": "Avenged Sevenfold - The Wicked End [Instrumental]",
+     "channel": "RYS",
+     "channel_id": "UCZiOxGzuoDlyWVdpMoP4O6g",
+     "channel_is_verified": true,
+     "duration_sec": 432,
+     "view_count": 35182,
+     "description": "The Wicked End instrumental track. Download this track here: https://goo.gl/WkcPqr ..."
+    },
+    {
+     "video_id": "JhxiAuHoQjI",
+     "title": "Wicked ✧ One Short Day (Instrumental)",
+     "channel": "pastelmoon",
+     "channel_id": "UC-8yZZXRtF_vpEOWA-LsAfQ",
+     "channel_is_verified": false,
+     "duration_sec": 394,
+     "view_count": 18636,
+     "description": "Fetch the Griiiiimmerieeeee!! ✧ Instrumental Playlist: ..."
+    },
+    {
+     "video_id": "KrWQp7kWz8Y",
+     "title": "Fortunate Son (Creedence Clearwater Revival) INSTRUMENTAL COVER",
+     "channel": "Lito Levenbach",
+     "channel_id": "UCMN6tnTNW9xHAk1pWBJXodA",
+     "channel_is_verified": true,
+     "duration_sec": 153,
+     "view_count": 149632,
+     "description": "Here I play all the instrumental parts of CCR's classic from 1969. Pretty much the first song I ever learned on guitar, drums and ..."
+    },
+    {
+     "video_id": "TNDbH3o46-Q",
+     "title": "Wicked Son Montuno Trumpet - Vibe for Instrumental Cafes",
+     "channel": "Instrumental Study Music - Topic",
+     "channel_id": "UC_0DajFlmV4xBNODDq-ZAkg",
+     "channel_is_verified": false,
+     "duration_sec": 117,
+     "view_count": 2,
+     "description": "Provided to YouTube by Digital Music Marketing Wicked Son Montuno Trumpet - Vibe for Instrumental Cafes · Instrumental Study ..."
+    },
+    {
+     "video_id": "kLy_cdR-NRI",
+     "title": "Love Is Wicked [Instrumental]",
+     "channel": "Morrhoppan",
+     "channel_id": "UCDUf4Ihr36wj69hZgVZecKQ",
+     "channel_is_verified": false,
+     "duration_sec": 226,
+     "view_count": 776401,
+     "description": ""
+    },
+    {
+     "video_id": "nvRx1gJ1seE",
+     "title": "What Do You Want to Play? (Official Instrumental) Song from Spooky Month: The Wacky Wicked Woods",
+     "channel": "Bryan Teoh",
+     "channel_id": "UC4CMPAasIkuSrZ8Sr-ei66Q",
+     "channel_is_verified": false,
+     "duration_sec": 109,
+     "view_count": 44771,
+     "description": "OFFICIAL Instrumental (no vocal) version of \"What Do You Want to Play?\" The song was written for Spooky Month: The Wacky ..."
+    }
+   ]
+  },
+  {
+   "query": "Wicked Son karaoke",
+   "results": [
+    {
+     "video_id": "6S1ho7B-ui0",
+     "title": "Wicked Game - Chris Isaak | Karaoke Version | KaraFun",
+     "channel": "KaraFun Karaoke",
+     "channel_id": "UCbqcG1rdt9LMwOJN4PyGTKg",
+     "channel_is_verified": true,
+     "duration_sec": 290,
+     "view_count": 5759585,
+     "description": "You wish to organize the best karaoke party? https://app.karafun.com/cKyd/youtube Try KaraFun App, available on all ..."
+    },
+    {
+     "video_id": "0NpPmuaBXZg",
+     "title": "Cynthia Erivo, Ariana Grande - Defying Gravity (From Wicked The Soundtrack) (Karaoke Version)",
+     "channel": "Sing King",
+     "channel_id": "UCwTRjvjVge51X-ILJ4i22ew",
+     "channel_is_verified": true,
+     "duration_sec": 454,
+     "view_count": 6496792,
+     "description": "Want to request your favourite songs, share your performances, and meet other singers? Join our Discord community: ..."
+    },
+    {
+     "video_id": "LHDOYGz_iGs",
+     "title": "Wicked - Popular  (Karaoke Version)",
+     "channel": "Sing King",
+     "channel_id": "UCwTRjvjVge51X-ILJ4i22ew",
+     "channel_is_verified": true,
+     "duration_sec": 213,
+     "view_count": 3406113,
+     "description": "Want to request your favourite songs, share your performances, and meet other singers? Join our Discord community: ..."
+    },
+    {
+     "video_id": "C-tbyJLrTPc",
+     "title": "The Animals - House of the Rising Sun (Karaoke Version)",
+     "channel": "Sing King",
+     "channel_id": "UCwTRjvjVge51X-ILJ4i22ew",
+     "channel_is_verified": true,
+     "duration_sec": 282,
+     "view_count": 4373167,
+     "description": "Want to request your favourite songs, share your performances, and meet other singers? Join our Discord community: ..."
+    },
+    {
+     "video_id": "6S96FV0PLY8",
+     "title": "Wicked - No Good Deed (Karaoke Version)",
+     "channel": "Sing King",
+     "channel_id": "UCwTRjvjVge51X-ILJ4i22ew",
+     "channel_is_verified": true,
+     "duration_sec": 214,
+     "view_count": 620967,
+     "description": "Want to request your favourite songs, share your performances, and meet other singers? Join our Discord community: ..."
+    },
+    {
+     "video_id": "_ce778S_3iI",
+     "title": "Wicked - Defying Gravity (Karaoke Version)",
+     "channel": "Sing King",
+     "channel_id": "UCwTRjvjVge51X-ILJ4i22ew",
+     "channel_is_verified": true,
+     "duration_sec": 384,
+     "view_count": 7286272,
+     "description": "Want to request your favourite songs, share your performances, and meet other singers? Join our Discord community: ..."
+    },
+    {
+     "video_id": "Ax53N3FTrPU",
+     "title": "What Is This Feeling Karaoke (Elphaba Part Only) - Wicked Duet",
+     "channel": "Duet With Anna",
+     "channel_id": "UCLN5sRFKy_Bm1uDtpn2_NkQ",
+     "channel_is_verified": false,
+     "duration_sec": 229,
+     "view_count": 230355,
+     "description": "Sing the Glinda part of \"What Is This Feeling\" (Loathing) from Wicked with on-screen karaoke lyrics while I sing Elphaba's part!"
+    },
+    {
+     "video_id": "TVfBPM2lVjU",
+     "title": "Zara Larsson - Midnight Sun (Karaoke Version)",
+     "channel": "Sing King",
+     "channel_id": "UCwTRjvjVge51X-ILJ4i22ew",
+     "channel_is_verified": true,
+     "duration_sec": 191,
+     "view_count": 6829097,
+     "description": "Want to request your favourite songs, share your performances, and meet other singers? Join our Discord community: ..."
+    }
+   ]
+  },
+  {
+   "query": "Wicked Son backing track",
+   "results": [
+    {
+     "video_id": "--FtzsuSMTw",
+     "title": "Chris Isaak - Wicked Game (Guitar Backing Track w/original vocals) #multitrack #backingtrack #stems",
+     "channel": "lalalongTracks",
+     "channel_id": "UCj_62R_8F2ab29ClKHKpe0A",
+     "channel_is_verified": false,
+     "duration_sec": 296,
+     "view_count": 463868,
+     "description": "New version and a new link to get the isolated tracks. https://youtu.be/Vwitg1fkkN4?si=JP-77C9ZyPsqtNGW."
+    },
+    {
+     "video_id": "6S1ho7B-ui0",
+     "title": "Wicked Game - Chris Isaak | Karaoke Version | KaraFun",
+     "channel": "KaraFun Karaoke",
+     "channel_id": "UCbqcG1rdt9LMwOJN4PyGTKg",
+     "channel_is_verified": true,
+     "duration_sec": 290,
+     "view_count": 5759585,
+     "description": "You wish to organize the best karaoke party? https://app.karafun.com/cKyd/youtube Try KaraFun App, available on all ..."
+    },
+    {
+     "video_id": "RpkHZ3csAWk",
+     "title": "Wicked Game Style B Dorian Jam (Older Version) | Guitar Backing Track",
+     "channel": "Now YOU Shred Backing Tracks",
+     "channel_id": "UCB5UyVmGFCOMkVjB6Z2Zq0A",
+     "channel_is_verified": true,
+     "duration_sec": 332,
+     "view_count": 69092,
+     "description": "YouTube video: https://www.youtube.com/watch?v=RpkHZ3csAWk New version here: ..."
+    },
+    {
+     "video_id": "6S96FV0PLY8",
+     "title": "Wicked - No Good Deed (Karaoke Version)",
+     "channel": "Sing King",
+     "channel_id": "UCwTRjvjVge51X-ILJ4i22ew",
+     "channel_is_verified": true,
+     "duration_sec": 214,
+     "view_count": 620967,
+     "description": "Want to request your favourite songs, share your performances, and meet other singers? Join our Discord community: ..."
+    },
+    {
+     "video_id": "0NpPmuaBXZg",
+     "title": "Cynthia Erivo, Ariana Grande - Defying Gravity (From Wicked The Soundtrack) (Karaoke Version)",
+     "channel": "Sing King",
+     "channel_id": "UCwTRjvjVge51X-ILJ4i22ew",
+     "channel_is_verified": true,
+     "duration_sec": 454,
+     "view_count": 6496792,
+     "description": "Want to request your favourite songs, share your performances, and meet other singers? Join our Discord community: ..."
+    },
+    {
+     "video_id": "uledr6Pv8CQ",
+     "title": "Cynthia Erivo, Wicked: The Musical - I'm Not That Girl (Karaoke)",
+     "channel": "karaoke SESH",
+     "channel_id": "UCMQzYwPk64SY9tipROg52iQ",
+     "channel_is_verified": true,
+     "duration_sec": 238,
+     "view_count": 557093,
+     "description": "Cynthia Erivo, Wicked: The Musical - I'm Not That Girl | Karaoke Instrumental with Lyrics SUBSCRIBE ..."
+    },
+    {
+     "video_id": "LHDOYGz_iGs",
+     "title": "Wicked - Popular  (Karaoke Version)",
+     "channel": "Sing King",
+     "channel_id": "UCwTRjvjVge51X-ILJ4i22ew",
+     "channel_is_verified": true,
+     "duration_sec": 213,
+     "view_count": 3406113,
+     "description": "Want to request your favourite songs, share your performances, and meet other singers? Join our Discord community: ..."
+    },
+    {
+     "video_id": "DJQqWbvwpPg",
+     "title": "Ariana Grande and Cynthia Erivo Perform a Song About Wicked | The Tonight Show",
+     "channel": "The Tonight Show Starring Jimmy Fallon",
+     "channel_id": "UC8-Th83bH_thdKZDJCrn88g",
+     "channel_is_verified": true,
+     "duration_sec": 45,
+     "view_count": 28117256,
+     "description": "Ariana Grande, Cynthia Erivo and Jeff Goldblum describe their respective characters from Wicked over a catchy beat. The Tonight ..."
+    }
+   ]
+  },
+  {
+   "query": "Wicked Son minus one",
+   "results": [
+    {
+     "video_id": "6S1ho7B-ui0",
+     "title": "Wicked Game - Chris Isaak | Karaoke Version | KaraFun",
+     "channel": "KaraFun Karaoke",
+     "channel_id": "UCbqcG1rdt9LMwOJN4PyGTKg",
+     "channel_is_verified": true,
+     "duration_sec": 290,
+     "view_count": 5759585,
+     "description": "You wish to organize the best karaoke party? https://app.karafun.com/cKyd/youtube Try KaraFun App, available on all ..."
+    },
+    {
+     "video_id": "0NpPmuaBXZg",
+     "title": "Cynthia Erivo, Ariana Grande - Defying Gravity (From Wicked The Soundtrack) (Karaoke Version)",
+     "channel": "Sing King",
+     "channel_id": "UCwTRjvjVge51X-ILJ4i22ew",
+     "channel_is_verified": true,
+     "duration_sec": 454,
+     "view_count": 6496792,
+     "description": "Want to request your favourite songs, share your performances, and meet other singers? Join our Discord community: ..."
+    },
+    {
+     "video_id": "LHDOYGz_iGs",
+     "title": "Wicked - Popular  (Karaoke Version)",
+     "channel": "Sing King",
+     "channel_id": "UCwTRjvjVge51X-ILJ4i22ew",
+     "channel_is_verified": true,
+     "duration_sec": 213,
+     "view_count": 3406113,
+     "description": "Want to request your favourite songs, share your performances, and meet other singers? Join our Discord community: ..."
+    },
+    {
+     "video_id": "uledr6Pv8CQ",
+     "title": "Cynthia Erivo, Wicked: The Musical - I'm Not That Girl (Karaoke)",
+     "channel": "karaoke SESH",
+     "channel_id": "UCMQzYwPk64SY9tipROg52iQ",
+     "channel_is_verified": true,
+     "duration_sec": 238,
+     "view_count": 557093,
+     "description": "Cynthia Erivo, Wicked: The Musical - I'm Not That Girl | Karaoke Instrumental with Lyrics SUBSCRIBE ..."
+    },
+    {
+     "video_id": "_ce778S_3iI",
+     "title": "Wicked - Defying Gravity (Karaoke Version)",
+     "channel": "Sing King",
+     "channel_id": "UCwTRjvjVge51X-ILJ4i22ew",
+     "channel_is_verified": true,
+     "duration_sec": 384,
+     "view_count": 7286272,
+     "description": "Want to request your favourite songs, share your performances, and meet other singers? Join our Discord community: ..."
+    },
+    {
+     "video_id": "zvgOrLP11uY",
+     "title": "“On My Own” (Karaoke) – Les Misérables | Lyrics on Screen",
+     "channel": "CurtainUp Karaoke",
+     "channel_id": "UCj7S40KeV1AHEz9CEGNJ34w",
+     "channel_is_verified": true,
+     "duration_sec": 255,
+     "view_count": 5785241,
+     "description": "\"On My Own\" from Les Misérables karaoke with lyrics on screen, original key. Buy this “On My Own” backing track from Les ..."
+    },
+    {
+     "video_id": "gCrqBZlxSyA",
+     "title": "R.E.M - Losing My Religion (Karaoke Version)",
+     "channel": "Sing King",
+     "channel_id": "UCwTRjvjVge51X-ILJ4i22ew",
+     "channel_is_verified": true,
+     "duration_sec": 272,
+     "view_count": 4507208,
+     "description": "Want to request your favourite songs, share your performances, and meet other singers? Join our Discord community: ..."
+    },
+    {
+     "video_id": "ejHBvxDl5pA",
+     "title": "Minus One - Psycho 5",
+     "channel": "Minus One TV",
+     "channel_id": "UCjBa11S5C42I4i5f5sA1xhQ",
+     "channel_is_verified": true,
+     "duration_sec": 295,
+     "view_count": 1770,
+     "description": "Psycho 5, off the album Red Black White, released by Mighty Music 2019 www.minusoneband.com ..."
+    }
+   ]
+  },
+  {
+   "query": "Wicked Son off vocal",
+   "results": [
+    {
+     "video_id": "LHDOYGz_iGs",
+     "title": "Wicked - Popular  (Karaoke Version)",
+     "channel": "Sing King",
+     "channel_id": "UCwTRjvjVge51X-ILJ4i22ew",
+     "channel_is_verified": true,
+     "duration_sec": 213,
+     "view_count": 3406113,
+     "description": "Want to request your favourite songs, share your performances, and meet other singers? Join our Discord community: ..."
+    },
+    {
+     "video_id": "6S1ho7B-ui0",
+     "title": "Wicked Game - Chris Isaak | Karaoke Version | KaraFun",
+     "channel": "KaraFun Karaoke",
+     "channel_id": "UCbqcG1rdt9LMwOJN4PyGTKg",
+     "channel_is_verified": true,
+     "duration_sec": 290,
+     "view_count": 5759585,
+     "description": "You wish to organize the best karaoke party? https://app.karafun.com/cKyd/youtube Try KaraFun App, available on all ..."
+    },
+    {
+     "video_id": "0NpPmuaBXZg",
+     "title": "Cynthia Erivo, Ariana Grande - Defying Gravity (From Wicked The Soundtrack) (Karaoke Version)",
+     "channel": "Sing King",
+     "channel_id": "UCwTRjvjVge51X-ILJ4i22ew",
+     "channel_is_verified": true,
+     "duration_sec": 454,
+     "view_count": 6496792,
+     "description": "Want to request your favourite songs, share your performances, and meet other singers? Join our Discord community: ..."
+    },
+    {
+     "video_id": "J1UO32k-3Gk",
+     "title": "Wicked The Musical Medley | One Voice Children's Choir Broadway cover",
+     "channel": "One Voice Children's Choir",
+     "channel_id": "UCRa07c47CSfHHC7DbXMgbuQ",
+     "channel_is_verified": true,
+     "duration_sec": 454,
+     "view_count": 2619871,
+     "description": "Add it to your playlist today : https://ffm.to/ovcc-Wicked Over the years, we've dreamed of singing some of our favorite songs ..."
+    },
+    {
+     "video_id": "XIJ1C6LmqYI",
+     "title": "Chris Isaak - Wicked Game (Official Instrumental)",
+     "channel": "Music Channel",
+     "channel_id": "UCXm8iSR0AWkhrXAHFlrr9vQ",
+     "channel_is_verified": false,
+     "duration_sec": 284,
+     "view_count": 180716,
+     "description": "(Karaoke Version)"
+    },
+    {
+     "video_id": "SyJ_FqGu4h8",
+     "title": "Defying Gravity (WICKED) - 12-Year-Old Claire and Crosby Family",
+     "channel": "The Crosbys",
+     "channel_id": "UCfrREf-q6PbTxNgsB5XAp6A",
+     "channel_is_verified": true,
+     "duration_sec": 238,
+     "view_count": 3446483,
+     "description": "Join Club Crosby to get extra content like bonus videos, live streams, sheet music, and music tracks that you can use for your own ..."
+    },
+    {
+     "video_id": "x-zGL8SzqjM",
+     "title": "Herman Lie | Wicked Game (Chris Isaak) | Blind auditions | The Voice Norway 2025",
+     "channel": "The Voice Norway",
+     "channel_id": "UC6dtjRVZ61_Y-HohzJ24ObA",
+     "channel_is_verified": true,
+     "duration_sec": 141,
+     "view_count": 9606689,
+     "description": "Song: \"Wicked Game\" Artist: Herman Lie Composer/copywriter: C. Isaak Band: Hugo Risdal (gitar), Eiolf Ødegård (keys), Fredrik ..."
+    },
+    {
+     "video_id": "KC8vBpIM0CQ",
+     "title": "Heartless (Max Hatter Part Only - Karaoke) - Descendants: Wicked Wonderland",
+     "channel": "Clark On Stage",
+     "channel_id": "UCMxL6Te3DLWyvaa5dyu3o0g",
+     "channel_is_verified": true,
+     "duration_sec": 225,
+     "view_count": 152079,
+     "description": "Sing along with me to some MUSICALS/MOVIES/SERIES song duets that are uploaded here every FRIDAY. Today's karaoke ..."
+    }
+   ]
+  }
+ ]
+}

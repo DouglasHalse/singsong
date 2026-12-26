@@ -1,0 +1,880 @@
+{
+ "version": 1,
+ "recorded_at": "2026-12-26",
+ "kind": "testset",
+ "results_per_query": 8,
+ "song": {
+  "video_id": "6N3nwKHZNio",
+  "artist": "Drifters Play",
+  "title": "Catherine: Full Body OST - YO!!!",
+  "duration_sec": 95
+ },
+ "expect": {
+  "testset_instrumental_available": true,
+  "review_instrumental_available": true,
+  "verified_candidate": "Au77TB14xHo",
+  "genuine": [
+   "Au77TB14xHo"
+  ],
+  "vocal_upload": [],
+  "wrong": [],
+  "never_shortlist": [],
+  "leaked": [],
+  "ranked": [
+   "Au77TB14xHo"
+  ],
+  "notes": ""
+ },
+ "queries": [
+  {
+   "query": "Drifters Play Catherine: Full Body OST - YO!!! instrumental",
+   "results": [
+    {
+     "video_id": "rYTRVQPMQTY",
+     "title": "Catherine: Full Body OST - Main Menu",
+     "channel": "Drifters Play",
+     "channel_id": "UCilYnS5gcgFeTsCE50-hJsg",
+     "channel_is_verified": false,
+     "duration_sec": 301,
+     "view_count": 50157,
+     "description": "I don't know the name of this track but, it's the song that plays during the main menu of Catherine: Full Body."
+    },
+    {
+     "video_id": "l7gyxXnqHmI",
+     "title": "Audrey Hepburn - Moon River (Lyrics)",
+     "channel": "A Cozy Place",
+     "channel_id": "UC84w8eQNUAhNDOnWvaOdz2A",
+     "channel_is_verified": false,
+     "duration_sec": 260,
+     "view_count": 3946425,
+     "description": "Moonriver #Lyricsvideo #Lyrics Title of the song: Moon River ❤️ Singer : Audery Hepburn Credits to the rightful owners ..."
+    },
+    {
+     "video_id": "fvgDwXw7xWg",
+     "title": "I AM FREE  | The Ultimate Feel-Good Soul Song | The Harmony Sessions",
+     "channel": "The Harmony Sessions (Official)",
+     "channel_id": "UCRcSqYc8KOSEkvnYoAE46DQ",
+     "channel_is_verified": true,
+     "duration_sec": 221,
+     "view_count": 3302735,
+     "description": "I AM FREE — The Harmony Sessions** A celebration of freedom, love, happiness, and simply being yourself. “I Am Free” is a ..."
+    },
+    {
+     "video_id": "GArYfc1qX-M",
+     "title": "Yusuf / Cat Stevens – Viña Del Mar Festival, Chile 2015 (Full Concert)",
+     "channel": "Yusuf / Cat Stevens",
+     "channel_id": "UCo0pv-U5bTDLlfdROjmCCGg",
+     "channel_is_verified": true,
+     "duration_sec": 6200,
+     "view_count": 6087905,
+     "description": "SUBSCRIBE https://yusufcatstevens.lnk.to/subscribe and ENABLE Yusuf / Cat Stevens performs live at the Viña Del Mar ..."
+    },
+    {
+     "video_id": "zd7c5tQCs1I",
+     "title": "Catch the Ice Dude",
+     "channel": "TheDude",
+     "channel_id": "UCaIGlN4-zeuM0i4jswYutCQ",
+     "channel_is_verified": false,
+     "duration_sec": 79,
+     "view_count": 53218024,
+     "description": "Check out my music video http://www.youtube.com/watch?v=95LIVMZDLfk&feature=player_embedded (SYSKILL!) Copyright ..."
+    },
+    {
+     "video_id": "zUrCOuIew1M",
+     "title": "Blaze of Gunfire - Octane Drive - RetroSynth Records 2019",
+     "channel": "RetroSynth",
+     "channel_id": "UCH93im8hMIhPVV1J_xDUBZg",
+     "channel_is_verified": false,
+     "duration_sec": 181,
+     "view_count": 799,
+     "description": "RetroSynth Records, music provided by Blaze of Gunfire - Octane Drive Footage: Band of the Hand (1986) Video edit by Scott ..."
+    },
+    {
+     "video_id": "ZsDJLaqw5Tc",
+     "title": "Fleetwood Mac - You Make Loving Fun (Live) (Official Video) [HD]",
+     "channel": "Fleetwood Mac",
+     "channel_id": "UCAb60rVrvVQVfSgrX1UWb0g",
+     "channel_is_verified": true,
+     "duration_sec": 287,
+     "view_count": 7045558,
+     "description": "Fleetwood Mac perform \"You Make Loving Fun\" live at Studio Instrument Rentals in 1976. This performance, direct by Michael ..."
+    },
+    {
+     "video_id": "0iN-hemcKc8",
+     "title": "Neil Diamond - Sweet Caroline (Lyrics)",
+     "channel": "Young Pilgrim Music",
+     "channel_id": "UCWpKIOIbbLSro1rSyAcGPsw",
+     "channel_is_verified": false,
+     "duration_sec": 208,
+     "view_count": 18281139,
+     "description": "Support The Channel - https://www.buymeacoffee.com/YoungPilgrim."
+    }
+   ]
+  },
+  {
+   "query": "\"Drifters Play\" \"Catherine: Full Body OST - YO!!!\" instrumental",
+   "results": [
+    {
+     "video_id": "rYTRVQPMQTY",
+     "title": "Catherine: Full Body OST - Main Menu",
+     "channel": "Drifters Play",
+     "channel_id": "UCilYnS5gcgFeTsCE50-hJsg",
+     "channel_is_verified": false,
+     "duration_sec": 301,
+     "view_count": 50157,
+     "description": "I don't know the name of this track but, it's the song that plays during the main menu of Catherine: Full Body."
+    },
+    {
+     "video_id": "fvgDwXw7xWg",
+     "title": "I AM FREE  | The Ultimate Feel-Good Soul Song | The Harmony Sessions",
+     "channel": "The Harmony Sessions (Official)",
+     "channel_id": "UCRcSqYc8KOSEkvnYoAE46DQ",
+     "channel_is_verified": true,
+     "duration_sec": 221,
+     "view_count": 3302735,
+     "description": "I AM FREE — The Harmony Sessions** A celebration of freedom, love, happiness, and simply being yourself. “I Am Free” is a ..."
+    },
+    {
+     "video_id": "ZsDJLaqw5Tc",
+     "title": "Fleetwood Mac - You Make Loving Fun (Live) (Official Video) [HD]",
+     "channel": "Fleetwood Mac",
+     "channel_id": "UCAb60rVrvVQVfSgrX1UWb0g",
+     "channel_is_verified": true,
+     "duration_sec": 287,
+     "view_count": 7045558,
+     "description": "Fleetwood Mac perform \"You Make Loving Fun\" live at Studio Instrument Rentals in 1976. This performance, direct by Michael ..."
+    },
+    {
+     "video_id": "GzT4p-OaJ5c",
+     "title": "Keith Urban - The Fighter ft. Carrie Underwood (Official Music Video) ft. Carrie Underwood",
+     "channel": "Keith Urban",
+     "channel_id": "UCHYqkMN0UwbyN0krs1pahXQ",
+     "channel_is_verified": true,
+     "duration_sec": 188,
+     "view_count": 138763649,
+     "description": "RIPCORD available now http://umgn.us/RIPCORD Purchase Keith Urban's latest music: http://umgn.us/keithurbanpurchase ..."
+    },
+    {
+     "video_id": "G8CFuZ9MseQ",
+     "title": "Code Geass Opening | COLORS by FLOW",
+     "channel": "Crunchyroll",
+     "channel_id": "UC6pGDc4bFGD1_36IKv3FnYg",
+     "channel_is_verified": true,
+     "duration_sec": 90,
+     "view_count": 26048250,
+     "description": "Watch Code Geass on Crunchyroll! https://got.cr/cc-cgop Code Geass \"COLORS\" by FLOW. Rebellion begins with a burst of ..."
+    },
+    {
+     "video_id": "GArYfc1qX-M",
+     "title": "Yusuf / Cat Stevens – Viña Del Mar Festival, Chile 2015 (Full Concert)",
+     "channel": "Yusuf / Cat Stevens",
+     "channel_id": "UCo0pv-U5bTDLlfdROjmCCGg",
+     "channel_is_verified": true,
+     "duration_sec": 6200,
+     "view_count": 6087905,
+     "description": "SUBSCRIBE https://yusufcatstevens.lnk.to/subscribe and ENABLE Yusuf / Cat Stevens performs live at the Viña Del Mar ..."
+    },
+    {
+     "video_id": "9xqjCkH2hxA",
+     "title": "Joe Dolan - Good looking woman",
+     "channel": "Д Е",
+     "channel_id": "UCVe1ukthjQj3TkOh3I7ZbGw",
+     "channel_is_verified": false,
+     "duration_sec": 171,
+     "view_count": 1153137,
+     "description": "Joe Dolan - Good looking woman."
+    },
+    {
+     "video_id": "uirBWk-qd9A",
+     "title": "Breakfast at Tiffany's (3/9) Movie CLIP - Moon River (1961) HD",
+     "channel": "Movieclips",
+     "channel_id": "UC3gNmTGu-TTbFPpfSs5kNkg",
+     "channel_is_verified": true,
+     "duration_sec": 136,
+     "view_count": 10650752,
+     "description": "Breakfast at Tiffany's movie clips: http://j.mp/1BcPMOI BUY THE MOVIE: http://amzn.to/rVUTNN Don't miss the HOTTEST NEW ..."
+    }
+   ]
+  },
+  {
+   "query": "Drifters Play Catherine: Full Body OST - YO!!! karaoke",
+   "results": [
+    {
+     "video_id": "rYTRVQPMQTY",
+     "title": "Catherine: Full Body OST - Main Menu",
+     "channel": "Drifters Play",
+     "channel_id": "UCilYnS5gcgFeTsCE50-hJsg",
+     "channel_is_verified": false,
+     "duration_sec": 301,
+     "view_count": 50157,
+     "description": "I don't know the name of this track but, it's the song that plays during the main menu of Catherine: Full Body."
+    },
+    {
+     "video_id": "sBM7rlTIM_w",
+     "title": "\"All You Wanna Do\" (Karaoke) – Six: The Musical | Lyrics on Screen",
+     "channel": "CurtainUp Karaoke",
+     "channel_id": "UCj7S40KeV1AHEz9CEGNJ34w",
+     "channel_is_verified": true,
+     "duration_sec": 428,
+     "view_count": 1359563,
+     "description": "This is a karaoke track for \"All You Wanna Do\" from SIX: THE MUSICAL. It features the complete band accompaniment and rolls ..."
+    },
+    {
+     "video_id": "skLcmItbh9w",
+     "title": "Oleta Adams - Get Here (Karaoke Version)",
+     "channel": "Sing King",
+     "channel_id": "UCwTRjvjVge51X-ILJ4i22ew",
+     "channel_is_verified": true,
+     "duration_sec": 286,
+     "view_count": 1356874,
+     "description": "Want to request your favourite songs, share your performances, and meet other singers? Join our Discord community: ..."
+    },
+    {
+     "video_id": "pJTJSEo-fn4",
+     "title": "Six The Musical - Ex Wives (Karaoke Studio Version) with Lyrics On Screen",
+     "channel": "Vocal Star Karaoke",
+     "channel_id": "UCgTrJ_j4rlHyBUlAnU1cHYg",
+     "channel_is_verified": true,
+     "duration_sec": 352,
+     "view_count": 185784,
+     "description": "PERFORMANCE TIPS: Master this Six The Musical hit with these professional insights. This track is an authentic instrumental ..."
+    },
+    {
+     "video_id": "5zGdD6CGPhs",
+     "title": "Oh, Pretty Woman - Roy Orbison | Karaoke Version | KaraFun",
+     "channel": "KaraFun Karaoke",
+     "channel_id": "UCbqcG1rdt9LMwOJN4PyGTKg",
+     "channel_is_verified": true,
+     "duration_sec": 182,
+     "view_count": 4582511,
+     "description": "You wish to organize the best karaoke party? https://app.karafun.com/cKyd/youtube Try KaraFun App, available on all ..."
+    },
+    {
+     "video_id": "8OSPdXDNMfM",
+     "title": "Karaoke BEFORE THE NEXT TEARDROP FALLS - Music By Lanno Mbauth",
+     "channel": "Junior Nino",
+     "channel_id": "UCXxNun1_JbxVVWUgUfzKNPA",
+     "channel_is_verified": false,
+     "duration_sec": 262,
+     "view_count": 3730034,
+     "description": "If she brings you happiness Then I wish you both the best It's your happiness that matters most of all But if she ever breaks your ..."
+    },
+    {
+     "video_id": "UPd80vvFNtY",
+     "title": "Kate Bush - Running Up That Hill (A Deal With God) (Karaoke Version)",
+     "channel": "Sing King",
+     "channel_id": "UCwTRjvjVge51X-ILJ4i22ew",
+     "channel_is_verified": true,
+     "duration_sec": 307,
+     "view_count": 2252275,
+     "description": "Want to request your favourite songs, share your performances, and meet other singers? Join our Discord community: ..."
+    },
+    {
+     "video_id": "z417ShGzy4w",
+     "title": "\"Naughty\" from Matilda: The Musical - Karaoke Track with Lyrics on Screen",
+     "channel": "CurtainUp Karaoke",
+     "channel_id": "UCj7S40KeV1AHEz9CEGNJ34w",
+     "channel_is_verified": true,
+     "duration_sec": 237,
+     "view_count": 1320179,
+     "description": "\"Naughty\" from Matilda karaoke with lyrics on screen, original key. Buy this “Naughty” backing track from Matilda the Musical: ..."
+    }
+   ]
+  },
+  {
+   "query": "Drifters Play Catherine: Full Body OST - YO!!! instrumental version",
+   "results": [
+    {
+     "video_id": "rYTRVQPMQTY",
+     "title": "Catherine: Full Body OST - Main Menu",
+     "channel": "Drifters Play",
+     "channel_id": "UCilYnS5gcgFeTsCE50-hJsg",
+     "channel_is_verified": false,
+     "duration_sec": 301,
+     "view_count": 50157,
+     "description": "I don't know the name of this track but, it's the song that plays during the main menu of Catherine: Full Body."
+    },
+    {
+     "video_id": "fvgDwXw7xWg",
+     "title": "I AM FREE  | The Ultimate Feel-Good Soul Song | The Harmony Sessions",
+     "channel": "The Harmony Sessions (Official)",
+     "channel_id": "UCRcSqYc8KOSEkvnYoAE46DQ",
+     "channel_is_verified": true,
+     "duration_sec": 221,
+     "view_count": 3302735,
+     "description": "I AM FREE — The Harmony Sessions** A celebration of freedom, love, happiness, and simply being yourself. “I Am Free” is a ..."
+    },
+    {
+     "video_id": "ZsDJLaqw5Tc",
+     "title": "Fleetwood Mac - You Make Loving Fun (Live) (Official Video) [HD]",
+     "channel": "Fleetwood Mac",
+     "channel_id": "UCAb60rVrvVQVfSgrX1UWb0g",
+     "channel_is_verified": true,
+     "duration_sec": 287,
+     "view_count": 7045558,
+     "description": "Fleetwood Mac perform \"You Make Loving Fun\" live at Studio Instrument Rentals in 1976. This performance, direct by Michael ..."
+    },
+    {
+     "video_id": "GzT4p-OaJ5c",
+     "title": "Keith Urban - The Fighter ft. Carrie Underwood (Official Music Video) ft. Carrie Underwood",
+     "channel": "Keith Urban",
+     "channel_id": "UCHYqkMN0UwbyN0krs1pahXQ",
+     "channel_is_verified": true,
+     "duration_sec": 188,
+     "view_count": 138763649,
+     "description": "RIPCORD available now http://umgn.us/RIPCORD Purchase Keith Urban's latest music: http://umgn.us/keithurbanpurchase ..."
+    },
+    {
+     "video_id": "e4Tdwa7zyjQ",
+     "title": "Glennis Grace: STUNNING 39-Year-Old Singer Tribute To Whitney Houston! | America's Got Talent",
+     "channel": "Talent Recap",
+     "channel_id": "UCSWwb_YyNB8vuC1VDcfPPaQ",
+     "channel_is_verified": true,
+     "duration_sec": 300,
+     "view_count": 10593525,
+     "description": "Hey, if you hadn't had a chance to watch HERE are the best AGT 2023 auditions https://youtu.be/V55xv4zaXL8 What?"
+    },
+    {
+     "video_id": "GArYfc1qX-M",
+     "title": "Yusuf / Cat Stevens – Viña Del Mar Festival, Chile 2015 (Full Concert)",
+     "channel": "Yusuf / Cat Stevens",
+     "channel_id": "UCo0pv-U5bTDLlfdROjmCCGg",
+     "channel_is_verified": true,
+     "duration_sec": 6200,
+     "view_count": 6087905,
+     "description": "SUBSCRIBE https://yusufcatstevens.lnk.to/subscribe and ENABLE Yusuf / Cat Stevens performs live at the Viña Del Mar ..."
+    },
+    {
+     "video_id": "X6WQRduPdhg",
+     "title": "P!nk, Brandi Carlile & Zac Brown Band - \"Coat of Many Colors\" (Dolly Parton) | 2022 Induction",
+     "channel": "Rock & Roll Hall of Fame",
+     "channel_id": "UClh2CI968a1tE8pQ31pg_Ww",
+     "channel_is_verified": true,
+     "duration_sec": 183,
+     "view_count": 800839,
+     "description": "DollyParton \"Coat of Many Colors\" performed by @PinkVideoVault @BrandiCarlile & @zacbrownband Subscribe to the Rock ..."
+    },
+    {
+     "video_id": "G8CFuZ9MseQ",
+     "title": "Code Geass Opening | COLORS by FLOW",
+     "channel": "Crunchyroll",
+     "channel_id": "UC6pGDc4bFGD1_36IKv3FnYg",
+     "channel_is_verified": true,
+     "duration_sec": 90,
+     "view_count": 26048250,
+     "description": "Watch Code Geass on Crunchyroll! https://got.cr/cc-cgop Code Geass \"COLORS\" by FLOW. Rebellion begins with a burst of ..."
+    }
+   ]
+  },
+  {
+   "query": "Drifters Play Catherine: Full Body OST - YO!!! minus one",
+   "results": [
+    {
+     "video_id": "621Nk3Ubz4A",
+     "title": "Dan Hartman - I Can Dream About You",
+     "channel": "DanHartmanVEVO",
+     "channel_id": "UC4k2tozuXMOhCD1XshE-XRg",
+     "channel_is_verified": true,
+     "duration_sec": 267,
+     "view_count": 76792959,
+     "description": "Music video by Dan Hartman performing I Can Dream About You. (C) 2004 Geffen Records."
+    },
+    {
+     "video_id": "fqDl0uZMsiw",
+     "title": "Katy Perry - Thinking Of You (Lyrics)",
+     "channel": "Audioandlyrics",
+     "channel_id": "UChWcegNjI5qZV-8jBgFAJ6A",
+     "channel_is_verified": false,
+     "duration_sec": 251,
+     "view_count": 30721283,
+     "description": "I take requests just comment! Artist: Katy Perry Song: Thinking Of You Album: One Of The Boys Year: 2008 Follow Katy Perry: ..."
+    },
+    {
+     "video_id": "dhU-Omwg2rU",
+     "title": "Charity Gayle - Thank You Jesus for the Blood (Live)",
+     "channel": "Charity Gayle",
+     "channel_id": "UCIfcyaWxjySIXHQO_Yt26rQ",
+     "channel_is_verified": true,
+     "duration_sec": 327,
+     "view_count": 104080691,
+     "description": "Thank You Jesus for the Blood” by Charity Gayle (Live) | Written by Charity Gayle, Ryan Kennedy, Steven Musso, David Gentiles, ..."
+    },
+    {
+     "video_id": "Ewzp8v5vInE",
+     "title": "I Am Still Here Waiting for You (Female Vocal)| Country Love Song |SOUTHERN BRIA|Country lyric video",
+     "channel": "Southern Bria and 5 more",
+     "channel_id": "",
+     "channel_is_verified": false,
+     "duration_sec": 334,
+     "view_count": 1902776,
+     "description": "Support SOUTHERN BRIA by liking, sharing, and subscribing to the channel for more country love songs and original lyric videos ..."
+    },
+    {
+     "video_id": "mEWDr_bfp60",
+     "title": "The More I Seek You (Chapel Sessions) | feat. Jessie Harris | Gateway Worship",
+     "channel": "Gateway Worship",
+     "channel_id": "UCeu-nBG7189QmZmiVVE1oUg",
+     "channel_is_verified": true,
+     "duration_sec": 292,
+     "view_count": 8947672,
+     "description": "Listen to \"The More I Seek You\" (Chapel Sessions) on digital music platforms: https://gatewayworship.lnk.to/chapelsessions ..."
+    },
+    {
+     "video_id": "uMgz40hvySQ",
+     "title": "Charlotte de Witte WE1 | Tomorrowland 2026",
+     "channel": "Tomorrowland and Charlotte de Witte",
+     "channel_id": "",
+     "channel_is_verified": false,
+     "duration_sec": 3571,
+     "view_count": 1459033,
+     "description": "Watch the most wonderful performances from Tomorrowland. Follow Tomorrowland Instagram: https://tomorrow.land/IG TikTok: ..."
+    },
+    {
+     "video_id": "kgI_BjpBl4s",
+     "title": "Moana - Where You Are [Karaoke]",
+     "channel": "FakeyOke",
+     "channel_id": "UCvtLVf1qXFe_hmxlaB4Gh8Q",
+     "channel_is_verified": false,
+     "duration_sec": 214,
+     "view_count": 446364,
+     "description": "\"Where You Are\" [Karaoke] Performed by: Christopher Jackson, Rachel House, Nicole Scherzinger, Auli'i Cravalho, Louise Bush ..."
+    },
+    {
+     "video_id": "hvnmj1uvJ0o",
+     "title": "My Way - KATSEYE (캣츠아이) (Karaoke Version)",
+     "channel": "Jammin' Karaoke",
+     "channel_id": "UCMjBYWn-mfaO9WlvWRgzu6w",
+     "channel_is_verified": false,
+     "duration_sec": 207,
+     "view_count": 2089986,
+     "description": "Our own karaoke version of one of the latest trending Pop songs from KATSEYE (캣츠아이). Thanks for all your support to this ..."
+    }
+   ]
+  },
+  {
+   "query": "Catherine: Full Body OST - YO!!! instrumental",
+   "results": [
+    {
+     "video_id": "1j_j0vjCb34",
+     "title": "YO (Acid Jazz) Studio Instrumental - Catherine: Full Body",
+     "channel": "ALX",
+     "channel_id": "UCy9EP9zsr1vJOY0d9tEIRKA",
+     "channel_is_verified": false,
+     "duration_sec": 98,
+     "view_count": 629,
+     "description": "Studio Instrumental of YO from Catherine Full Body All credits to ATLUS and Studio Zero ALX HQ Isolation Files (Including this ..."
+    },
+    {
+     "video_id": "Au77TB14xHo",
+     "title": "Catherine: Full Body (OST) - Yo! (Acid Jazz Version) [Instrumental]",
+     "channel": "Smu The DJ",
+     "channel_id": "UCvcyBw6B7Nm-BsSsGGyisVQ",
+     "channel_is_verified": false,
+     "duration_sec": 98,
+     "view_count": 7033,
+     "description": "Edited with Phonic Mind Vocal Remover. The \"Acid Jazz\" Version of Catherine's \"Yo\" Intro Track got the Instrumental Treatment."
+    },
+    {
+     "video_id": "ouBnx9P1l6A",
+     "title": "YO (Acid Jazz Ver.) (Catherine Full Body)",
+     "channel": "Virtual Korewa",
+     "channel_id": "UCd8sO4RnvGMr3N52CSt47EA",
+     "channel_is_verified": false,
+     "duration_sec": 96,
+     "view_count": 118872,
+     "description": "Provided to YouTube by RepostNetwork YO (Acid Jazz Ver.) (Catherine Full Body) · Virtual Korewa · Tokyo Town · Acid Jazz ..."
+    },
+    {
+     "video_id": "EFQUUgOOb_E",
+     "title": "Virtual Korewa & Tokyo Town - YO (Acid Jazz Ver.) (Catherine Full Body) [Official Instrumental]",
+     "channel": "Virtual Korewa",
+     "channel_id": "UCd8sO4RnvGMr3N52CSt47EA",
+     "channel_is_verified": false,
+     "duration_sec": 98,
+     "view_count": 259,
+     "description": "Check out the official instrumental of \"YO (Acid Jazz Ver.) (Catherine Full Body)\" by Virtual Korewa and Acid Jazz prod by Tokyo ..."
+    },
+    {
+     "video_id": "DZ7_Htbd5Qw",
+     "title": "YO (Acid Jazz ver) Instrumental - Catherine: Full Body",
+     "channel": "Leizer",
+     "channel_id": "UCFm1bo5LizJXnGwerPX35dg",
+     "channel_is_verified": false,
+     "duration_sec": 98,
+     "view_count": 801,
+     "description": "Unofficial instrumental made using https://mvsep.com/ Composer(s): Masanori Akita Vocals: L-VOKAL & Meitsuki Lyrics: All rights ..."
+    },
+    {
+     "video_id": "1CIJiNiypXg",
+     "title": "YO (Acid Jazz Ver.) (Catherine Full Body) [Extended]",
+     "channel": "Virtual Korewa",
+     "channel_id": "UCd8sO4RnvGMr3N52CSt47EA",
+     "channel_is_verified": false,
+     "duration_sec": 926,
+     "view_count": 22755,
+     "description": "Provided to YouTube by RepostNetwork YO (Acid Jazz Ver.) (Catherine Full Body) [Extended] · Virtual Korewa · Tokyo Town · Acid ..."
+    },
+    {
+     "video_id": "-jHrauODk2Q",
+     "title": "Virtual Korewa & Tokyo Town - YO (Acid Jazz Ver.) (Catherine Full Body) [Official Audio]",
+     "channel": "Virtual Korewa",
+     "channel_id": "UCd8sO4RnvGMr3N52CSt47EA",
+     "channel_is_verified": false,
+     "duration_sec": 96,
+     "view_count": 2312,
+     "description": "Check out the official audio of \"YO (Acid Jazz Ver.) (Catherine Full Body)\" by Virtual Korewa and Acid Jazz prod by Tokyo Town."
+    },
+    {
+     "video_id": "oxdEA24Xc50",
+     "title": "YO (Catherine)",
+     "channel": "Virtual Korewa",
+     "channel_id": "UCd8sO4RnvGMr3N52CSt47EA",
+     "channel_is_verified": false,
+     "duration_sec": 72,
+     "view_count": 1512,
+     "description": "Provided to YouTube by RepostNetwork Yo (Catherine) · Virtual Korewa · Tokyo Town Catherine Full Body ℗ 2021 Virtual Korewa ..."
+    }
+   ]
+  },
+  {
+   "query": "Catherine: Full Body OST - YO!!! karaoke",
+   "results": [
+    {
+     "video_id": "kEAs4bHpoHc",
+     "title": "\"I Don't Need Your Love\" from Six: The Musical - Karaoke Track with Lyrics",
+     "channel": "CurtainUp Karaoke",
+     "channel_id": "UCj7S40KeV1AHEz9CEGNJ34w",
+     "channel_is_verified": true,
+     "duration_sec": 390,
+     "view_count": 774303,
+     "description": "This is a karaoke track for \"I Don't Need Your Love\" from SIX: THE MUSICAL. It features the complete orchestral accompaniment ..."
+    },
+    {
+     "video_id": "sBM7rlTIM_w",
+     "title": "\"All You Wanna Do\" (Karaoke) – Six: The Musical | Lyrics on Screen",
+     "channel": "CurtainUp Karaoke",
+     "channel_id": "UCj7S40KeV1AHEz9CEGNJ34w",
+     "channel_is_verified": true,
+     "duration_sec": 428,
+     "view_count": 1359563,
+     "description": "This is a karaoke track for \"All You Wanna Do\" from SIX: THE MUSICAL. It features the complete band accompaniment and rolls ..."
+    },
+    {
+     "video_id": "R6rT6JxDoEc",
+     "title": "Catherine - Jouji Washington (Cut & Looped)",
+     "channel": "WhoamIbutwhoareyou",
+     "channel_id": "UCsOLgUpJu3Lt99npg8UceoA",
+     "channel_is_verified": false,
+     "duration_sec": 948,
+     "view_count": 106483,
+     "description": "Composer: Shoji Meguro Request."
+    },
+    {
+     "video_id": "kPhGzRs79BA",
+     "title": "Catherine OST 02 It's a Golden Show",
+     "channel": "ImmortalDarkZekrom",
+     "channel_id": "UCErt9P0PdcQ6zYvVJLsi3kg",
+     "channel_is_verified": false,
+     "duration_sec": 155,
+     "view_count": 385,
+     "description": "Catherine Ost video 03."
+    },
+    {
+     "video_id": "uWeC1OmMliY",
+     "title": "Catherine - Roux (Cut & Looped)",
+     "channel": "WhoamIbutwhoareyou",
+     "channel_id": "UCsOLgUpJu3Lt99npg8UceoA",
+     "channel_is_verified": false,
+     "duration_sec": 993,
+     "view_count": 260073,
+     "description": "Composer: Shoji Meguro Req."
+    },
+    {
+     "video_id": "Zl63rCrQkDE",
+     "title": "KATSEYE - That Way // You as a Member // KARAOKE // (6 Members Ver.) Color Coded Lyrics",
+     "channel": "Chaeluvvv",
+     "channel_id": "UCg7P82Xf6nThg3fDGsExR_A",
+     "channel_is_verified": false,
+     "duration_sec": 201,
+     "view_count": 107191,
+     "description": "REQUESTED BY eyekonicblink_gllit, tooetekonic4u & more. BOYCOTT HYBE All Rights Administered By HYBE. ⭑ Artist: ..."
+    },
+    {
+     "video_id": "UPd80vvFNtY",
+     "title": "Kate Bush - Running Up That Hill (A Deal With God) (Karaoke Version)",
+     "channel": "Sing King",
+     "channel_id": "UCwTRjvjVge51X-ILJ4i22ew",
+     "channel_is_verified": true,
+     "duration_sec": 307,
+     "view_count": 2252275,
+     "description": "Want to request your favourite songs, share your performances, and meet other singers? Join our Discord community: ..."
+    },
+    {
+     "video_id": "c8B6tIL79EA",
+     "title": "Daisy The Great karaoke - Ballerina",
+     "channel": "Imperfekt Karaoke",
+     "channel_id": "UCUI5ccWjTkoSRUoeRuo0YKA",
+     "channel_is_verified": false,
+     "duration_sec": 180,
+     "view_count": 124,
+     "description": "https://www.broadwayworld.com/bwwmusic/article/Daisy-the-Great-Set-New-Album-Share-First-Single-Ballerina-20250305 NYC ..."
+    }
+   ]
+  },
+  {
+   "query": "Catherine: Full Body OST - YO!!! backing track",
+   "results": [
+    {
+     "video_id": "UMcqD_CM6x4",
+     "title": "Catherine Full Body OST - YO (Acid Jazz version) (bass tab)",
+     "channel": "DarthMart",
+     "channel_id": "UCd_TlR0agXWalk0GoJyCDeg",
+     "channel_is_verified": false,
+     "duration_sec": 99,
+     "view_count": 4377,
+     "description": "Not sure who plays bass on this, but if you know, let me know! Hire me: https://www.fiverr.com/darthmart PDFs, polls, and more: ..."
+    },
+    {
+     "video_id": "KYlTRem0B40",
+     "title": "Catherine OST - YO [Extended with pause between loops]",
+     "channel": "MK Lucky Hariadi",
+     "channel_id": "UCvtogAs7uxMuJBTpVhVyhqw",
+     "channel_is_verified": false,
+     "duration_sec": 978,
+     "view_count": 1027,
+     "description": "Of all the high quality extensions of this song on YouTube, none (as far as I know) replicates the way it was played on the Stray ..."
+    },
+    {
+     "video_id": "iMc_GMb5uYA",
+     "title": "Ride of the Valkyries - Catherine Full Body Soundtrack",
+     "channel": "Pacific State",
+     "channel_id": "UC7y4cEV8oRkYpCGLeePAaDg",
+     "channel_is_verified": false,
+     "duration_sec": 692,
+     "view_count": 11705,
+     "description": "Catherine: Full Body contains new music. Some of the game's music was released on the third disc of the soundtrack set included ..."
+    },
+    {
+     "video_id": "t_nYgy5N2Ec",
+     "title": "Catherine: Full Body OST (gamerip) - 回想 (Reminiscence)",
+     "channel": "Rapa",
+     "channel_id": "UCvLukJlm_9iNB_CoKyioYcQ",
+     "channel_is_verified": false,
+     "duration_sec": 137,
+     "view_count": 498,
+     "description": "Track n°7 on the Full Body's Limited Edition Soundtrack Music ripped from the PSVita version."
+    },
+    {
+     "video_id": "ZwzbKJvThPA",
+     "title": "Catherine: Full Body OST (gamerip) - ワーグナー [Ride of the Valkyries]",
+     "channel": "Rapa",
+     "channel_id": "UCvLukJlm_9iNB_CoKyioYcQ",
+     "channel_is_verified": false,
+     "duration_sec": 179,
+     "view_count": 3791,
+     "description": "Track n°12 on the Full Body's Limited Edition Soundtrack Remix of the \"Ride of the Valkyries\" by Richard Wagner (1854) Music ..."
+    },
+    {
+     "video_id": "tsXqrgGj_c8",
+     "title": "Catherine ‒ \"On the Lamb, Between ♂ and ♀\" (Album ver.)",
+     "channel": "Remix Robots",
+     "channel_id": "UCaQngH8P9R0n12NevpS5PYQ",
+     "channel_is_verified": false,
+     "duration_sec": 250,
+     "view_count": 35470,
+     "description": "Game: CATHERINE (     キャサリン, Kyasarin) Track: On the Lamb, Between Male and ..."
+    },
+    {
+     "video_id": "yEEKoMnkIQY",
+     "title": "Catherine Mussorgsky - Pictures at an Exhibition The Hut on Fowl's Leg's [Baba-Yagá] (Extended)",
+     "channel": "wickedslicks1003",
+     "channel_id": "UC24ZnQBRqeIVBvJlw0rYl5g",
+     "channel_is_verified": false,
+     "duration_sec": 905,
+     "view_count": 95654,
+     "description": "This game rocks! http://www.mediafire.com/?437ad83m04iyz98 I don't own anything. All I did was extend the song, everything ..."
+    },
+    {
+     "video_id": "QcnQ_740CqY",
+     "title": "Catherine: Full Body - Tomorrow (transcription + sheet music)",
+     "channel": "senpi",
+     "channel_id": "UCaIA7u2t3zCSME1vU0aIb6Q",
+     "channel_is_verified": false,
+     "duration_sec": 101,
+     "view_count": 856,
+     "description": "Not gonna lie I'm feeling pretty burned out on Famitracker. So I figured I may as well go back to my roots for a bit and return to staff ..."
+    }
+   ]
+  },
+  {
+   "query": "Catherine: Full Body OST - YO!!! minus one",
+   "results": [
+    {
+     "video_id": "oxpw95Drd2I",
+     "title": "Catherine ‒ \"Symphony No. 9 in E minor: 'From the New World' (1st & 3rd Movement)\" (Game ver.)",
+     "channel": "Remix Robots",
+     "channel_id": "UCaQngH8P9R0n12NevpS5PYQ",
+     "channel_is_verified": false,
+     "duration_sec": 317,
+     "view_count": 3125,
+     "description": "Game: CATHERINE (     キャサリン, Kyasarin) Track: Symphony No 9 in E Minor 'From ..."
+    },
+    {
+     "video_id": "kEAs4bHpoHc",
+     "title": "\"I Don't Need Your Love\" from Six: The Musical - Karaoke Track with Lyrics",
+     "channel": "CurtainUp Karaoke",
+     "channel_id": "UCj7S40KeV1AHEz9CEGNJ34w",
+     "channel_is_verified": true,
+     "duration_sec": 390,
+     "view_count": 774303,
+     "description": "This is a karaoke track for \"I Don't Need Your Love\" from SIX: THE MUSICAL. It features the complete orchestral accompaniment ..."
+    },
+    {
+     "video_id": "kgI_BjpBl4s",
+     "title": "Moana - Where You Are [Karaoke]",
+     "channel": "FakeyOke",
+     "channel_id": "UCvtLVf1qXFe_hmxlaB4Gh8Q",
+     "channel_is_verified": false,
+     "duration_sec": 214,
+     "view_count": 446364,
+     "description": "\"Where You Are\" [Karaoke] Performed by: Christopher Jackson, Rachel House, Nicole Scherzinger, Auli'i Cravalho, Louise Bush ..."
+    },
+    {
+     "video_id": "XSoM47cu2fU",
+     "title": "Moana - We Know The Way Karaoke",
+     "channel": "KaraQueen",
+     "channel_id": "UCH8j1DYDlXnQWcqF67iI13Q",
+     "channel_is_verified": false,
+     "duration_sec": 121,
+     "view_count": 585188,
+     "description": "Moana - We Know The Way Karaoke/Instrumental Version with sing-a-long lyrics."
+    },
+    {
+     "video_id": "hvnmj1uvJ0o",
+     "title": "My Way - KATSEYE (캣츠아이) (Karaoke Version)",
+     "channel": "Jammin' Karaoke",
+     "channel_id": "UCMjBYWn-mfaO9WlvWRgzu6w",
+     "channel_is_verified": false,
+     "duration_sec": 207,
+     "view_count": 2089986,
+     "description": "Our own karaoke version of one of the latest trending Pop songs from KATSEYE (캣츠아이). Thanks for all your support to this ..."
+    },
+    {
+     "video_id": "G_pbbMEmrBo",
+     "title": "IMMORTALITY - Celine Dion (HQ KARAOKE VERSION with lyrics)",
+     "channel": "Agaw Music Karaoke",
+     "channel_id": "UCvGYpmXfVvBJYv456Q1RM4A",
+     "channel_is_verified": true,
+     "duration_sec": 261,
+     "view_count": 2740047,
+     "description": "Help us reach 100, 000 subscribers! Turn on bell notifications to stay updated with new uploads. Please leave a like."
+    },
+    {
+     "video_id": "c0ctA28xkVU",
+     "title": "Top of My School (From \"Top of My School\")",
+     "channel": "Katherine Lynn-Rose",
+     "channel_id": "UC_wIqpZ8waYGBN0C_UX4z0Q",
+     "channel_is_verified": true,
+     "duration_sec": 186,
+     "view_count": 769726,
+     "description": "WATCH THE FILM: TOP OF MY SCHOOL (2026) by Katherine Lynn-Rose ..."
+    },
+    {
+     "video_id": "P_xIUjOwLxc",
+     "title": "‘Ang Tanghalang Ito’ from Mula sa Buwan | Official Teaser | Ticket2Me",
+     "channel": "Mula sa Buwan",
+     "channel_id": "UC8GAeWMiylhMLVzcRM7NY1Q",
+     "channel_is_verified": false,
+     "duration_sec": 234,
+     "view_count": 871107,
+     "description": "Don't miss the filmed stage performance of MULA SA BUWAN— Streaming exclusively on Ticket2Me from MARCH 24-26 ONLY!"
+    }
+   ]
+  },
+  {
+   "query": "Catherine: Full Body OST - YO!!! off vocal",
+   "results": [
+    {
+     "video_id": "Au77TB14xHo",
+     "title": "Catherine: Full Body (OST) - Yo! (Acid Jazz Version) [Instrumental]",
+     "channel": "Smu The DJ",
+     "channel_id": "UCvcyBw6B7Nm-BsSsGGyisVQ",
+     "channel_is_verified": false,
+     "duration_sec": 98,
+     "view_count": 7033,
+     "description": "Edited with Phonic Mind Vocal Remover. The \"Acid Jazz\" Version of Catherine's \"Yo\" Intro Track got the Instrumental Treatment."
+    },
+    {
+     "video_id": "1j_j0vjCb34",
+     "title": "YO (Acid Jazz) Studio Instrumental - Catherine: Full Body",
+     "channel": "ALX",
+     "channel_id": "UCy9EP9zsr1vJOY0d9tEIRKA",
+     "channel_is_verified": false,
+     "duration_sec": 98,
+     "view_count": 629,
+     "description": "Studio Instrumental of YO from Catherine Full Body All credits to ATLUS and Studio Zero ALX HQ Isolation Files (Including this ..."
+    },
+    {
+     "video_id": "ouBnx9P1l6A",
+     "title": "YO (Acid Jazz Ver.) (Catherine Full Body)",
+     "channel": "Virtual Korewa",
+     "channel_id": "UCd8sO4RnvGMr3N52CSt47EA",
+     "channel_is_verified": false,
+     "duration_sec": 96,
+     "view_count": 118872,
+     "description": "Provided to YouTube by RepostNetwork YO (Acid Jazz Ver.) (Catherine Full Body) · Virtual Korewa · Tokyo Town · Acid Jazz ..."
+    },
+    {
+     "video_id": "EFQUUgOOb_E",
+     "title": "Virtual Korewa & Tokyo Town - YO (Acid Jazz Ver.) (Catherine Full Body) [Official Instrumental]",
+     "channel": "Virtual Korewa",
+     "channel_id": "UCd8sO4RnvGMr3N52CSt47EA",
+     "channel_is_verified": false,
+     "duration_sec": 98,
+     "view_count": 259,
+     "description": "Check out the official instrumental of \"YO (Acid Jazz Ver.) (Catherine Full Body)\" by Virtual Korewa and Acid Jazz prod by Tokyo ..."
+    },
+    {
+     "video_id": "1CIJiNiypXg",
+     "title": "YO (Acid Jazz Ver.) (Catherine Full Body) [Extended]",
+     "channel": "Virtual Korewa",
+     "channel_id": "UCd8sO4RnvGMr3N52CSt47EA",
+     "channel_is_verified": false,
+     "duration_sec": 926,
+     "view_count": 22755,
+     "description": "Provided to YouTube by RepostNetwork YO (Acid Jazz Ver.) (Catherine Full Body) [Extended] · Virtual Korewa · Tokyo Town · Acid ..."
+    },
+    {
+     "video_id": "y4jVG2--Lwo",
+     "title": "Catherine Full Body OP theme - L Vokal ~YO~ (English Translation)",
+     "channel": "Panda赤鬼",
+     "channel_id": "UCsV5yjqbZl7Xyn_XFz1E-lQ",
+     "channel_is_verified": false,
+     "duration_sec": 98,
+     "view_count": 204395,
+     "description": "MAN, YOU GOTTO FIGHT FOR YOUR CHICK! Demo XXX mo iru kara dekinai PIKKU The opening for catherine fullbody with ..."
+    },
+    {
+     "video_id": "DZ7_Htbd5Qw",
+     "title": "YO (Acid Jazz ver) Instrumental - Catherine: Full Body",
+     "channel": "Leizer",
+     "channel_id": "UCFm1bo5LizJXnGwerPX35dg",
+     "channel_is_verified": false,
+     "duration_sec": 98,
+     "view_count": 801,
+     "description": "Unofficial instrumental made using https://mvsep.com/ Composer(s): Masanori Akita Vocals: L-VOKAL & Meitsuki Lyrics: All rights ..."
+    },
+    {
+     "video_id": "-jHrauODk2Q",
+     "title": "Virtual Korewa & Tokyo Town - YO (Acid Jazz Ver.) (Catherine Full Body) [Official Audio]",
+     "channel": "Virtual Korewa",
+     "channel_id": "UCd8sO4RnvGMr3N52CSt47EA",
+     "channel_is_verified": false,
+     "duration_sec": 96,
+     "view_count": 2312,
+     "description": "Check out the official audio of \"YO (Acid Jazz Ver.) (Catherine Full Body)\" by Virtual Korewa and Acid Jazz prod by Tokyo Town."
+    }
+   ]
+  }
+ ]
+}

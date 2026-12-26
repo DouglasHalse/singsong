@@ -1,0 +1,902 @@
+{
+ "version": 1,
+ "recorded_at": "2026-12-26",
+ "kind": "testset",
+ "results_per_query": 8,
+ "song": {
+  "video_id": "o_XmXLyN8Ws",
+  "artist": "Attom",
+  "title": "Glow",
+  "duration_sec": 240
+ },
+ "expect": {
+  "testset_instrumental_available": false,
+  "review_instrumental_available": false,
+  "verified_candidate": null,
+  "genuine": [],
+  "vocal_upload": [],
+  "wrong": [
+   "5ocsSzSAc6I",
+   "CSF4mnxZA6o",
+   "DnlGn4BGEu8",
+   "Jlil0HY6YYQ",
+   "NAwua29GOi0",
+   "T79HDG62Sx8",
+   "Yz0iaQghaHQ",
+   "fopAXkSHR6E",
+   "nI-GNLZKNqA"
+  ],
+  "never_shortlist": [
+   "Jlil0HY6YYQ",
+   "NAwua29GOi0",
+   "T79HDG62Sx8",
+   "fopAXkSHR6E",
+   "nI-GNLZKNqA"
+  ],
+  "leaked": [
+   "5ocsSzSAc6I",
+   "CSF4mnxZA6o",
+   "DnlGn4BGEu8",
+   "Yz0iaQghaHQ"
+  ],
+  "ranked": [
+   "Yz0iaQghaHQ",
+   "DnlGn4BGEu8",
+   "CSF4mnxZA6o",
+   "5ocsSzSAc6I"
+  ],
+  "notes": ""
+ },
+ "queries": [
+  {
+   "query": "Attom Glow instrumental",
+   "results": [
+    {
+     "video_id": "_LSqtP4992M",
+     "title": "Attom - Glow",
+     "channel": "Big Beat Records",
+     "channel_id": "UCDCCLsZ0OBG8Dt-3JMc3hkA",
+     "channel_is_verified": false,
+     "duration_sec": 242,
+     "view_count": 21187,
+     "description": "Attom - \"Glow\" is on the Big Beat Ignition Miami EP coming to Beatport on March 23rd Get tickets to the Big Beat & Miami Pool ..."
+    },
+    {
+     "video_id": "vybenBmPDCQ",
+     "title": "Attom - Afterglow feat. Ciele (Cover Art)",
+     "channel": "Ultra Records",
+     "channel_id": "UC4rasfm9J-X4jNl9SvXp8xA",
+     "channel_is_verified": true,
+     "duration_sec": 222,
+     "view_count": 104579,
+     "description": "Attom - Afterglow feat. Ciele out now!! http://smarturl.it/AttomAfterglow Subscribe to Ultra Music ..."
+    },
+    {
+     "video_id": "Ujz2LTlaX6g",
+     "title": "Attom - Wander",
+     "channel": "MrRevillz",
+     "channel_id": "UCd3TI79UTgYvVEq5lTnJ4uQ",
+     "channel_is_verified": true,
+     "duration_sec": 193,
+     "view_count": 996857,
+     "description": "Download & Stream https://casualjamrecords.fanlink.to/PcG Instagram: http://instagram.com/MrRevillz_ Snapchat: ..."
+    },
+    {
+     "video_id": "xSJ2wbeyh3k",
+     "title": "Attom - Skylight",
+     "channel": "Attom",
+     "channel_id": "UCsBa_Hs0EEJx8VaqJX2OGoQ",
+     "channel_is_verified": false,
+     "duration_sec": 234,
+     "view_count": 56747,
+     "description": "I know it's been a little while, but I finally have some new music! This is the first of a few songs I'll be rolling out over the next few ..."
+    },
+    {
+     "video_id": "a0AFzvYzZwc",
+     "title": "Lagoon (Banyan Remix)",
+     "channel": "Attom - Topic",
+     "channel_id": "UCtuU2GK23T8Jcr7__TgmjgA",
+     "channel_is_verified": false,
+     "duration_sec": 230,
+     "view_count": 329602,
+     "description": "Provided to YouTube by DistroKid Lagoon (Banyan Remix) · Attom · Banyan Lagoon (Banyan Remix) ℗ Attom Released on: ..."
+    },
+    {
+     "video_id": "gWhgPsO45fg",
+     "title": "Attom - Golden Hour",
+     "channel": "Chill Nation",
+     "channel_id": "UCM9KEEuzacwVlkt9JfJad7g",
+     "channel_is_verified": true,
+     "duration_sec": 185,
+     "view_count": 2499625,
+     "description": "Attom - Golden Hour STREAM NOW: https://trapnation.komi.io Attom ✗ https://soundcloud.com/attommusicofficial ..."
+    },
+    {
+     "video_id": "7PxwKYLSd8Q",
+     "title": "Movement",
+     "channel": "Attom - Topic",
+     "channel_id": "UCtuU2GK23T8Jcr7__TgmjgA",
+     "channel_is_verified": false,
+     "duration_sec": 247,
+     "view_count": 37364,
+     "description": "Provided to YouTube by Label Engine Movement · Attom Movement ℗ Lowly Released on: 2020-02-07 Author: Kyle Stern ..."
+    },
+    {
+     "video_id": "DjrlhvZBvqE",
+     "title": "Attom - 'Better' (ft. Justin Stein) - Radio Edit [INSTRUMENTAL/KARAOKE]",
+     "channel": "MUSICALLY🎧",
+     "channel_id": "UCfwuM6tLcIN3FBQLK8yaGtw",
+     "channel_is_verified": false,
+     "duration_sec": 181,
+     "view_count": 30573,
+     "description": "Feel free to use this instrumental for covers or for personal use, just kindly put credits (this channel's name and this video's link) on ..."
+    }
+   ]
+  },
+  {
+   "query": "\"Attom\" \"Glow\" instrumental",
+   "results": [
+    {
+     "video_id": "o_XmXLyN8Ws",
+     "title": "Glow",
+     "channel": "Attom - Topic",
+     "channel_id": "UCtuU2GK23T8Jcr7__TgmjgA",
+     "channel_is_verified": false,
+     "duration_sec": 240,
+     "view_count": 75872,
+     "description": "Provided to YouTube by IGNITION (Big Beat Records) Glow · Attom Big Beat Ignition Miami 2015 ℗ 2015 Big Beat Records Inc."
+    },
+    {
+     "video_id": "NCBzfRPOdE0",
+     "title": "7apes - Glow (BIT001)",
+     "channel": "Block Opera",
+     "channel_id": "UCKt4IoTS78ADP-wb8vKLeoA",
+     "channel_is_verified": false,
+     "duration_sec": 118,
+     "view_count": 725,
+     "description": "Stream & Download: https://block-opera.lnk.to/BIT001 7apes is a producer & multi-instrumentalist based in Berlin."
+    },
+    {
+     "video_id": "gWhgPsO45fg",
+     "title": "Attom - Golden Hour",
+     "channel": "Chill Nation",
+     "channel_id": "UCM9KEEuzacwVlkt9JfJad7g",
+     "channel_is_verified": true,
+     "duration_sec": 185,
+     "view_count": 2499625,
+     "description": "Attom - Golden Hour STREAM NOW: https://trapnation.komi.io Attom ✗ https://soundcloud.com/attommusicofficial ..."
+    },
+    {
+     "video_id": "uoTk1bcqb5E",
+     "title": "Attom – Always",
+     "channel": "VGK MUSIC VIDEOS",
+     "channel_id": "UCmFgjr8bOl2BWKMToR31ieQ",
+     "channel_is_verified": false,
+     "duration_sec": 220,
+     "view_count": 435,
+     "description": "https://soundcloud.com/attommusicofficial We appreciate your ongoing support of this channel. PayPal Donation: ..."
+    },
+    {
+     "video_id": "keLFmhnZ2lI",
+     "title": "Attom - Does It Even Matter",
+     "channel": "Chilled Bird Beats",
+     "channel_id": "UCm35lJRgqtRPAXmJ82tmomA",
+     "channel_is_verified": false,
+     "duration_sec": 241,
+     "view_count": 90,
+     "description": "Attom - Does It Even Matter ✗ Join the Bird Flock! Smash the Bell! Attom bringing the instrumental heat once again Does it ..."
+    },
+    {
+     "video_id": "BbxlR3-zrgU",
+     "title": "Attom - Chances [Chillout]",
+     "channel": "Beyond Radio",
+     "channel_id": "UCjXL7lE4LZWh8HvNqg-alhg",
+     "channel_is_verified": false,
+     "duration_sec": 221,
+     "view_count": 1572,
+     "description": "Chillout on Thursday...why not? :) Stream \"Chances\" on Spotify: ..."
+    },
+    {
+     "video_id": "bM8ZW8uSKH0",
+     "title": "filio - glow [Beat Nr. 61]",
+     "channel": "filiomedia",
+     "channel_id": "UC6gWfZDxPXU6a8o1R7dIzMA",
+     "channel_is_verified": false,
+     "duration_sec": 217,
+     "view_count": 355,
+     "description": "Beschreibung: episch, wild, langsam, fetzig ___________Read more___________ COPYRIGHT © Made by filiomusic ."
+    },
+    {
+     "video_id": "hTV5LyRQAAA",
+     "title": "[No Copyright Music] Wander - Attom (#chill , #summer vibes)",
+     "channel": "AREA MUSIC[NCS] - Nocopyright Music",
+     "channel_id": "UCFAhVHmBPzB0LzrJ6lNkEIg",
+     "channel_is_verified": false,
+     "duration_sec": 193,
+     "view_count": 442,
+     "description": "Track info : Title: Wander Artist: Attom Genre: Chill Mood: Inspirational Download: ..."
+    }
+   ]
+  },
+  {
+   "query": "Attom Glow karaoke",
+   "results": [
+    {
+     "video_id": "NAwua29GOi0",
+     "title": "BTS, Charli XCX - Dream Glow (Karaoke Version)",
+     "channel": "Sing King",
+     "channel_id": "UCwTRjvjVge51X-ILJ4i22ew",
+     "channel_is_verified": true,
+     "duration_sec": 205,
+     "view_count": 347465,
+     "description": "Want to request your favourite songs, share your performances, and meet other singers? Join our Discord community: ..."
+    },
+    {
+     "video_id": "_TlVs0GJ2rM",
+     "title": "Adele - Hometown Glory (Karaoke Version)",
+     "channel": "Sing King",
+     "channel_id": "UCwTRjvjVge51X-ILJ4i22ew",
+     "channel_is_verified": true,
+     "duration_sec": 224,
+     "view_count": 2347398,
+     "description": "Want to request your favourite songs, share your performances, and meet other singers? Join our Discord community: ..."
+    },
+    {
+     "video_id": "I8EK-l2dNGw",
+     "title": "Elmiene - Comets + Gold (Karaoke Version)",
+     "channel": "Sing King",
+     "channel_id": "UCwTRjvjVge51X-ILJ4i22ew",
+     "channel_is_verified": true,
+     "duration_sec": 194,
+     "view_count": 2229,
+     "description": "Want to request your favourite songs, share your performances, and meet other singers? Join our Discord community: ..."
+    },
+    {
+     "video_id": "rSWHCZoX2mE",
+     "title": "Alicia Keys - Girl On Fire (Karaoke Version)",
+     "channel": "Sing King",
+     "channel_id": "UCwTRjvjVge51X-ILJ4i22ew",
+     "channel_is_verified": true,
+     "duration_sec": 244,
+     "view_count": 43735146,
+     "description": "Want to request your favourite songs, share your performances, and meet other singers? Join our Discord community: ..."
+    },
+    {
+     "video_id": "xrYUNv_qRVg",
+     "title": "Billy Joel - Uptown Girl (Karaoke Version)",
+     "channel": "Sing King",
+     "channel_id": "UCwTRjvjVge51X-ILJ4i22ew",
+     "channel_is_verified": true,
+     "duration_sec": 203,
+     "view_count": 678152,
+     "description": "Want to request your favourite songs, share your performances, and meet other singers? Join our Discord community: ..."
+    },
+    {
+     "video_id": "ZgQwuA2OHsI",
+     "title": "Finn Askew - Music All Over Her Body (Karaoke Version)",
+     "channel": "Sing King",
+     "channel_id": "UCwTRjvjVge51X-ILJ4i22ew",
+     "channel_is_verified": true,
+     "duration_sec": 168,
+     "view_count": 15868,
+     "description": "Want to request your favourite songs, share your performances, and meet other singers? Join our Discord community: ..."
+    },
+    {
+     "video_id": "ju03AIeny2Q",
+     "title": "JVKE - golden hour (Karaoke Version)",
+     "channel": "Sing King",
+     "channel_id": "UCwTRjvjVge51X-ILJ4i22ew",
+     "channel_is_verified": true,
+     "duration_sec": 213,
+     "view_count": 12578686,
+     "description": "Want to request your favourite songs, share your performances, and meet other singers? Join our Discord community: ..."
+    },
+    {
+     "video_id": "tqsljXfSLOw",
+     "title": "Magda - GLOC 9 (KARAOKE)",
+     "channel": "PRO music COVER",
+     "channel_id": "UCU8_75EyN-sf6EECum_CMmw",
+     "channel_is_verified": false,
+     "duration_sec": 327,
+     "view_count": 5297905,
+     "description": "KARAOKE COVER SONG Good for low Speed Internet connection. BEST VIEWED IN HD format PC or MOBILE Cell phones."
+    }
+   ]
+  },
+  {
+   "query": "Attom Glow instrumental version",
+   "results": [
+    {
+     "video_id": "o_XmXLyN8Ws",
+     "title": "Glow",
+     "channel": "Attom - Topic",
+     "channel_id": "UCtuU2GK23T8Jcr7__TgmjgA",
+     "channel_is_verified": false,
+     "duration_sec": 240,
+     "view_count": 75872,
+     "description": "Provided to YouTube by IGNITION (Big Beat Records) Glow · Attom Big Beat Ignition Miami 2015 ℗ 2015 Big Beat Records Inc."
+    },
+    {
+     "video_id": "W-hNw6orpg4",
+     "title": "EPIC ACTION MUSIC | Atom Music Audio - Glow",
+     "channel": "ThePrimeCronus",
+     "channel_id": "UC4L4Vac0HBJ8-f3LBFllMsg",
+     "channel_is_verified": true,
+     "duration_sec": 139,
+     "view_count": 5694,
+     "description": "Support: 2078, features 15 cyberpunk, science fiction tracks where 8-bit meets high-tech. Join the rave in the city with cyberculture ..."
+    },
+    {
+     "video_id": "NCBzfRPOdE0",
+     "title": "7apes - Glow (BIT001)",
+     "channel": "Block Opera",
+     "channel_id": "UCKt4IoTS78ADP-wb8vKLeoA",
+     "channel_is_verified": false,
+     "duration_sec": 118,
+     "view_count": 725,
+     "description": "Stream & Download: https://block-opera.lnk.to/BIT001 7apes is a producer & multi-instrumentalist based in Berlin."
+    },
+    {
+     "video_id": "uoTk1bcqb5E",
+     "title": "Attom – Always",
+     "channel": "VGK MUSIC VIDEOS",
+     "channel_id": "UCmFgjr8bOl2BWKMToR31ieQ",
+     "channel_is_verified": false,
+     "duration_sec": 220,
+     "view_count": 435,
+     "description": "https://soundcloud.com/attommusicofficial We appreciate your ongoing support of this channel. PayPal Donation: ..."
+    },
+    {
+     "video_id": "a5OjIOYmnoY",
+     "title": "EPIC ACTION MUSIC | Atom Music Audio - Face Off",
+     "channel": "ThePrimeCronus",
+     "channel_id": "UC4L4Vac0HBJ8-f3LBFllMsg",
+     "channel_is_verified": true,
+     "duration_sec": 125,
+     "view_count": 4614,
+     "description": "Support: Music by Atom Music Audio Composers: Samarth Bellur, Sebastian Haas, Armin Gutjahr, Will Manning, Avery Berman, ..."
+    },
+    {
+     "video_id": "gWhgPsO45fg",
+     "title": "Attom - Golden Hour",
+     "channel": "Chill Nation",
+     "channel_id": "UCM9KEEuzacwVlkt9JfJad7g",
+     "channel_is_verified": true,
+     "duration_sec": 185,
+     "view_count": 2499625,
+     "description": "Attom - Golden Hour STREAM NOW: https://trapnation.komi.io Attom ✗ https://soundcloud.com/attommusicofficial ..."
+    },
+    {
+     "video_id": "1Nna_UdYIO0",
+     "title": "[FREE] ATOM - UFO | Synth Melody Type Beat | (Trap Instrumental)",
+     "channel": "V*LONELY",
+     "channel_id": "UCRYkoxpH8YHI43ELFNBEsMA",
+     "channel_is_verified": false,
+     "duration_sec": 196,
+     "view_count": 118,
+     "description": "[FREE] ATOM - UFO | Synth Melody Type Beat | (Trap Instrumental) === ATOM (vk) - https://vk.com/public188710122 ATOM ..."
+    },
+    {
+     "video_id": "hTzTxo-r7Nc",
+     "title": "[FREE] JID Type Beat \"Atom\"",
+     "channel": "Chxse Bank",
+     "channel_id": "UCyOyghURIS784Pddbhx72bg",
+     "channel_is_verified": false,
+     "duration_sec": 220,
+     "view_count": 16470,
+     "description": "ALL BEATS BUY 2 GET 1 FREE Instant Download (Non-profit) : https://bsta.rs/eb8e58df6 Purchase (For-Profit): ..."
+    }
+   ]
+  },
+  {
+   "query": "Attom Glow minus one",
+   "results": [
+    {
+     "video_id": "-oknXxz__X4",
+     "title": "Godzilla Minus One (2023): Atomic breath scene (No background music)",
+     "channel": "ゴジラ_-0.0",
+     "channel_id": "UCSBoBNbVRFsyF9JZIZ8a8vA",
+     "channel_is_verified": false,
+     "duration_sec": 31,
+     "view_count": 2426247,
+     "description": "I don't own this content all credit goes to: Toho studio and Takashi Yamasaki work."
+    },
+    {
+     "video_id": "hLj7gXs7oPU",
+     "title": "Burning godzilla atomic breath sound effect",
+     "channel": "Raptor king kaiju inc.",
+     "channel_id": "UC53Lg5XTgd3IAq-bzp7vPiQ",
+     "channel_is_verified": false,
+     "duration_sec": 16,
+     "view_count": 1227171,
+     "description": "godzilla burning godzilla 2019 legendary burning godzilla #Godzilla #BurningGodzilla #Monsterverse ..."
+    },
+    {
+     "video_id": "pv73nSUPkNo",
+     "title": "Howie Day - Collide (Karaoke Version)",
+     "channel": "Sing King",
+     "channel_id": "UCwTRjvjVge51X-ILJ4i22ew",
+     "channel_is_verified": true,
+     "duration_sec": 257,
+     "view_count": 2592856,
+     "description": "Want to request your favourite songs, share your performances, and meet other singers? Join our Discord community: ..."
+    },
+    {
+     "video_id": "UPuWdr6lyfU",
+     "title": "Shin Godzilla Atomic Breath (Aliento Atomico)",
+     "channel": "Antonio JC",
+     "channel_id": "UCYRIjA546EkD6FzpASUv0iA",
+     "channel_is_verified": false,
+     "duration_sec": 126,
+     "view_count": 6203002,
+     "description": "Disfruta del Aliento Atomico de Shin Godzilla."
+    },
+    {
+     "video_id": "rHgf17zzltg",
+     "title": "Shin Godzilla Atomic Breath | Shin Godzilla (2016) [8K HDR Upscale]",
+     "channel": "Maikurosofuto",
+     "channel_id": "UCt4uMgxtbhOOLodQYu4UFKw",
+     "channel_is_verified": false,
+     "duration_sec": 200,
+     "view_count": 583872,
+     "description": "After being heavily bombarded by American B-2 stealth bombers, Godzilla's fourth form halts his march through night-time Tokyo ..."
+    },
+    {
+     "video_id": "vD2eFk10dPw",
+     "title": "UPTOWN GIRL - Westlife (HD Karaoke)",
+     "channel": "Atomic Karaoke... ",
+     "channel_id": "UCutZyApGOjqhOS-pp7yAj4Q",
+     "channel_is_verified": false,
+     "duration_sec": 210,
+     "view_count": 968973,
+     "description": "Mula sa 2000 album na Coast to Coast, ito ang awiting \"Uptown Girl\" na muling binigyang buhay ng grupong \"Westlife\". Una itong ..."
+    },
+    {
+     "video_id": "RBkvds0qOiI",
+     "title": "MIDNIGHT BLUE - Electric Light Orchestra (HD Karaoke)",
+     "channel": "Atomic Karaoke... ",
+     "channel_id": "UCutZyApGOjqhOS-pp7yAj4Q",
+     "channel_is_verified": false,
+     "duration_sec": 285,
+     "view_count": 5773387,
+     "description": "Ito ang awiting \"Midnight Blue\" na mula sa English rock band na \"Electric Light Orchestra\" ay sumikat noong 1979 at kasama sa ..."
+    },
+    {
+     "video_id": "tqsljXfSLOw",
+     "title": "Magda - GLOC 9 (KARAOKE)",
+     "channel": "PRO music COVER",
+     "channel_id": "UCU8_75EyN-sf6EECum_CMmw",
+     "channel_is_verified": false,
+     "duration_sec": 327,
+     "view_count": 5297905,
+     "description": "KARAOKE COVER SONG Good for low Speed Internet connection. BEST VIEWED IN HD format PC or MOBILE Cell phones."
+    }
+   ]
+  },
+  {
+   "query": "Glow instrumental",
+   "results": [
+    {
+     "video_id": "Jlil0HY6YYQ",
+     "title": "Drake & Kanye West - Glow (Instrumental)",
+     "channel": "Eduardo",
+     "channel_id": "UCdUixmlz7MctoyawQMos5Ww",
+     "channel_is_verified": false,
+     "duration_sec": 211,
+     "view_count": 5023,
+     "description": "CREDITS Writers: Drake, Kanye West, Noah Goldstein, 40, CyHi, Philip Bailey, Sakiya Sandifer, Maurice White, Malik Yusef, ..."
+    },
+    {
+     "video_id": "nI-GNLZKNqA",
+     "title": "glow - Leo/need | project sekai full instrumental",
+     "channel": "serene",
+     "channel_id": "UCWiABkCe5eTVMC5nqsl-rOQ",
+     "channel_is_verified": false,
+     "duration_sec": 285,
+     "view_count": 7235,
+     "description": "Arranger: keeno Composer: keeno Lyricist: keeno Unit: Leo/need #sakitenna #tenmasaki #projectsekai #colorfulstage ..."
+    },
+    {
+     "video_id": "yxnOxNbV6cM",
+     "title": "glow -「劇場版プロジェクトセカイ」ver. | Instrumental (Inst.) / Karaoke カラオケ / Off Vocal / 伴奏",
+     "channel": "1knowlogy Instrumental",
+     "channel_id": "UCTJcWfqU4xH1gWyJG6-Hp7g",
+     "channel_is_verified": false,
+     "duration_sec": 292,
+     "view_count": 12671,
+     "description": "glow「劇場版プロジェクトセカイ」ver. (Vocals by 星乃 一歌 [Hoshino Ichika] ) Instrumental (Inst.) / Karaoke カラオケ / Off Vocal ..."
+    },
+    {
+     "video_id": "T79HDG62Sx8",
+     "title": "Madcon - Glow [Instrumental Only] *Requested*",
+     "channel": "mylittleflyaway",
+     "channel_id": "UCcXfXEmxhqFGemiIsKtK3EQ",
+     "channel_is_verified": false,
+     "duration_sec": 225,
+     "view_count": 23541,
+     "description": "So, since I kept getting asked to upload the instrumental version without any backup vocals, here you have it. Good luck on your ..."
+    },
+    {
+     "video_id": "fopAXkSHR6E",
+     "title": "Nelly Furtado - Glow (Instrumental)",
+     "channel": "WaldoWaiver",
+     "channel_id": "UCxNL_ADpXk127otZpPPDkjQ",
+     "channel_is_verified": false,
+     "duration_sec": 243,
+     "view_count": 1157,
+     "description": ""
+    },
+    {
+     "video_id": "Yz0iaQghaHQ",
+     "title": "【Karaoke】 glow ★off vocal★ keeno",
+     "channel": "karasutaa",
+     "channel_id": "UC65U3RyKWUE77Bf7rkl0ECA",
+     "channel_is_verified": false,
+     "duration_sec": 284,
+     "view_count": 110066,
+     "description": "original: http://www.nicovideo.jp/watch/sm11209477 lyrics & music: keeno mylist/21780260 mp3: ..."
+    },
+    {
+     "video_id": "QcgV4GqwKrM",
+     "title": "Glow (12\" Instrumental)",
+     "channel": "Rick James",
+     "channel_id": "UCtEhORxlvDIWLus1iOoIZ8Q",
+     "channel_is_verified": true,
+     "duration_sec": 500,
+     "view_count": 13354,
+     "description": "Provided to YouTube by Universal Music Group Glow (12\" Instrumental) · Rick James Glow ℗ 1985 UMG Recordings, Inc."
+    },
+    {
+     "video_id": "0RnJ9gnKtTQ",
+     "title": "Madcon - Glow (Instrumental)",
+     "channel": "JKAY",
+     "channel_id": "UCtfBhacrD3zCWqgMmWPQthw",
+     "channel_is_verified": false,
+     "duration_sec": 195,
+     "view_count": 25346,
+     "description": "Instrumental Version of Glow by Madcon Note: Original version does not 100% agree with this version."
+    }
+   ]
+  },
+  {
+   "query": "Glow karaoke",
+   "results": [
+    {
+     "video_id": "Yz0iaQghaHQ",
+     "title": "【Karaoke】 glow ★off vocal★ keeno",
+     "channel": "karasutaa",
+     "channel_id": "UC65U3RyKWUE77Bf7rkl0ECA",
+     "channel_is_verified": false,
+     "duration_sec": 284,
+     "view_count": 110066,
+     "description": "original: http://www.nicovideo.jp/watch/sm11209477 lyrics & music: keeno mylist/21780260 mp3: ..."
+    },
+    {
+     "video_id": "eEfVNVjfspc",
+     "title": "Livingston - Glow (Karaoke)",
+     "channel": "Tuan Coustic",
+     "channel_id": "UC9-2c_3c1KIuvhVfksH_ruw",
+     "channel_is_verified": false,
+     "duration_sec": 200,
+     "view_count": 16619,
+     "description": "Karaoke sing along of Glow by Livingston from Tuan Coustic Karaoke Stay tuned for brand new karaoke videos Dont forget to hit ..."
+    },
+    {
+     "video_id": "_vdDJ4qNHAI",
+     "title": "Demi Lovato - Heart Attack (Karaoke Version)",
+     "channel": "Sing King",
+     "channel_id": "UCwTRjvjVge51X-ILJ4i22ew",
+     "channel_is_verified": true,
+     "duration_sec": 232,
+     "view_count": 14052027,
+     "description": "Want to request your favourite songs, share your performances, and meet other singers? Join our Discord community: ..."
+    },
+    {
+     "video_id": "6cjnk0r_63k",
+     "title": "Ella Henderson - Glow (Karaoke Version)",
+     "channel": "Sing King",
+     "channel_id": "UCwTRjvjVge51X-ILJ4i22ew",
+     "channel_is_verified": true,
+     "duration_sec": 253,
+     "view_count": 131010,
+     "description": "Want to request your favourite songs, share your performances, and meet other singers? Join our Discord community: ..."
+    },
+    {
+     "video_id": "Jaf8czFzuLk",
+     "title": "Kelly Clarkson & Chris Stapleton - Glow (Karaoke Video)",
+     "channel": "Kelly Clarkson",
+     "channel_id": "UCoRUmyNL8KEYftmxRA2n3SQ",
+     "channel_is_verified": true,
+     "duration_sec": 199,
+     "view_count": 12246,
+     "description": "Kelly Clarkson & Chris Stapleton - Glow (Karaoke Video) Listen to 'When Christmas Comes Around."
+    },
+    {
+     "video_id": "JPi8TJfID-Y",
+     "title": "Shannon Saunders The Glow Karaoke",
+     "channel": "Otter Karaoke",
+     "channel_id": "UCzEK6lltpqMB8xN4fc42Szg",
+     "channel_is_verified": false,
+     "duration_sec": 176,
+     "view_count": 3863,
+     "description": ""
+    },
+    {
+     "video_id": "zHfyFPe8N9g",
+     "title": "Madcon - Glow [Karaoke/ Instrumental/ Lyrics] HD",
+     "channel": "mylittleflyaway",
+     "channel_id": "UCcXfXEmxhqFGemiIsKtK3EQ",
+     "channel_is_verified": false,
+     "duration_sec": 227,
+     "view_count": 35251,
+     "description": "Madcon - Glow Official Karaoke/ Instrumental with backing vocals. I love this song, so I made this video. Hope you like it!"
+    },
+    {
+     "video_id": "zqpxcplNoYs",
+     "title": "Ella Henderson - Glow - Karaoke Version from Zoom Karaoke",
+     "channel": "Zoom Karaoke Official",
+     "channel_id": "UCrk8mp-ugqtAbjif6JARjlw",
+     "channel_is_verified": true,
+     "duration_sec": 240,
+     "view_count": 1317,
+     "description": "This karaoke version has been produced by Zoom Karaoke and the recording rights are owned and controlled by Zoom ..."
+    }
+   ]
+  },
+  {
+   "query": "Glow backing track",
+   "results": [
+    {
+     "video_id": "tESpDmtkA0E",
+     "title": "Glow",
+     "channel": "VACATIONS",
+     "channel_id": "UCixdB2L-QieU-mGXXLwQirg",
+     "channel_is_verified": true,
+     "duration_sec": 198,
+     "view_count": 1357164,
+     "description": "Provided to YouTube by No Fun Records Glow · Vacations Forever in Bloom ℗ No Fun Records / Believe Released on: ..."
+    },
+    {
+     "video_id": "P9QBK1W9Ag4",
+     "title": "Madcon - Glow - Official HD Video",
+     "channel": "Madcon official",
+     "channel_id": "UCV94szan7U2Ug8qJAdHjC5w",
+     "channel_is_verified": true,
+     "duration_sec": 287,
+     "view_count": 26597352,
+     "description": "This is the official Madcon - Glow video in HD. Enjoy! #madcon #glow #eurovision Follow 'Madcon' here: ..."
+    },
+    {
+     "video_id": "mkU-yS2Jl_0",
+     "title": "Eric Clapton Style Blues Backing Track in G Major (G7)",
+     "channel": "Backing Tracks Center",
+     "channel_id": "UCUArNEjhv9A7suVT_b8PMKA",
+     "channel_is_verified": false,
+     "duration_sec": 382,
+     "view_count": 1330101,
+     "description": "Get Mp3 on Patreon: https://www.patreon.com/backingtrackscenter Playlists: All my backing tracks ..."
+    },
+    {
+     "video_id": "ICPydA4Y5ro",
+     "title": "Soulful Blues Groove in G Minor | Funky Dorian Guitar Backing Track",
+     "channel": "Now YOU Shred Backing Tracks",
+     "channel_id": "UCB5UyVmGFCOMkVjB6Z2Zq0A",
+     "channel_is_verified": true,
+     "duration_sec": 518,
+     "view_count": 687233,
+     "description": "Live chords & scales: https://alphajams.com/play/526/funky-dorian-blues-in-g-minor • Get 10% off Alpha Jams with code NYS!"
+    },
+    {
+     "video_id": "8DRJQLYenAA",
+     "title": "Rick James - Glow (Edited)",
+     "channel": "Rick James",
+     "channel_id": "UCtEhORxlvDIWLus1iOoIZ8Q",
+     "channel_is_verified": true,
+     "duration_sec": 257,
+     "view_count": 372032,
+     "description": "REMASTERED IN HD!! Official Music Video for \"Glow\" (edited version) by Rick James. #RickJames #Glow #Remastered."
+    },
+    {
+     "video_id": "eLU1s46eJTA",
+     "title": "Take That - Glow feat. Ben&Ben (Live at the Palladium)",
+     "channel": "Take That and Ben&Ben",
+     "channel_id": "",
+     "channel_is_verified": true,
+     "duration_sec": 213,
+     "view_count": 57191,
+     "description": "Listen to Glow feat. Ben&Ben here: https://takethat.lnk.to/Glow Our 10th studio album, Dreamers, is out now ❤️ Buy and listen ..."
+    },
+    {
+     "video_id": "gqAbbOmZrsA",
+     "title": "1950s Americana - Back To The 50s",
+     "channel": "1950s Dream World and 1950s Dream Time",
+     "channel_id": "",
+     "channel_is_verified": true,
+     "duration_sec": 203,
+     "view_count": 9623883,
+     "description": "Step into my world and travel back to the heart of the 1950s, where love was pure, nights glowed in neon, and every moment felt ..."
+    },
+    {
+     "video_id": "L9NnDUKDIGk",
+     "title": "\"Glow in the Dark Shapes Dance!\"⚡️🟩 🟣 Glow Sticks Brain Break | Danny Go! Songs for Kids",
+     "channel": "Danny Go!",
+     "channel_id": "UC3wCAOfSB0W9iuKDDtNJeGw",
+     "channel_is_verified": false,
+     "duration_sec": 217,
+     "view_count": 59735628,
+     "description": "Are you ready to GLOW in the dark?! Light up the dance floor with Danny as he draws glowing shapes in the air! Then see if ..."
+    }
+   ]
+  },
+  {
+   "query": "Glow minus one",
+   "results": [
+    {
+     "video_id": "OSXpAhAmUyc",
+     "title": "GLOWING INSIDE [ NIKKI GIL ] KARAOKE | MINUS ONE",
+     "channel": "SYNCTUNADO",
+     "channel_id": "UCyJb_PVHJ1PzA7dcsnH2IZA",
+     "channel_is_verified": false,
+     "duration_sec": 188,
+     "view_count": 197604,
+     "description": "Karaoke Instrumental Minus One Backing Track."
+    },
+    {
+     "video_id": "ADquCSfT8gI",
+     "title": "Glowing Inside Karaoke | Minus One | Accompaniment",
+     "channel": "JAPSPAD  ",
+     "channel_id": "UCxsd-g3cleTVHRqTy9rnBZQ",
+     "channel_is_verified": false,
+     "duration_sec": 184,
+     "view_count": 77629,
+     "description": "PLEASE SUBSCRIBE FOR MORE VIDEOS http://bit.ly/KOCSUBSCRIBE --~-- SUBSCRIBE FOR MORE VIDEOS ..."
+    },
+    {
+     "video_id": "-oknXxz__X4",
+     "title": "Godzilla Minus One (2023): Atomic breath scene (No background music)",
+     "channel": "ゴジラ_-0.0",
+     "channel_id": "UCSBoBNbVRFsyF9JZIZ8a8vA",
+     "channel_is_verified": false,
+     "duration_sec": 31,
+     "view_count": 2426247,
+     "description": "I don't own this content all credit goes to: Toho studio and Takashi Yamasaki work."
+    },
+    {
+     "video_id": "1EwXuY8muoE",
+     "title": "Minus One - Shine - Official Lyric video ( Eurovision 2015 Cyprus candidate)",
+     "channel": "Antonis",
+     "channel_id": "UC5TTH6lIZkbEL1LjCAzYZ0Q",
+     "channel_is_verified": false,
+     "duration_sec": 177,
+     "view_count": 67305,
+     "description": "Minus One are in the final 6, in the contest to represent Cyprus in Eurovision 2015. Vote for #Shine Call: 900-318-04 or just SMS ..."
+    },
+    {
+     "video_id": "Vdg71JZEIcY",
+     "title": "SHINE Full HD Karaoke/Minus One (ORIGINAL LYRICS)",
+     "channel": "The Trina Belamide Network",
+     "channel_id": "UC6u4McS92qhRIYLtBsIl0mA",
+     "channel_is_verified": true,
+     "duration_sec": 235,
+     "view_count": 257412,
+     "description": "Shine (popularized by Regine Velasquez; 2nd Prize Winner, 1996 Metropop Song Festival recorded by Ima Castro, performed ..."
+    },
+    {
+     "video_id": "6V176cLBu5I",
+     "title": "Naoki Sato - Godzilla-1.0 Divine | Godzilla Minus One (Original Motion Picture Soundtrack)",
+     "channel": "Milan Records USA",
+     "channel_id": "UCjg1s-_biCpF9fQM1r0IiyA",
+     "channel_is_verified": false,
+     "duration_sec": 133,
+     "view_count": 1080804,
+     "description": "Godzilla-1.0 Divine” from Godzilla Minus One (Original Motion Picture Soundtrack) | Music by Naoki Sato ▻ Listen to the ..."
+    },
+    {
+     "video_id": "7cjvfFWBBv8",
+     "title": "Glowing Inside (Minus 1).wmv",
+     "channel": "Dennis Jim Dadulo Gregorio",
+     "channel_id": "UC0pUQE-Hgl4r0zHqGkMz54Q",
+     "channel_is_verified": false,
+     "duration_sec": 223,
+     "view_count": 241211,
+     "description": "by Dennis Jim D. Gregorio for ISSD 2012 Promotional Ceremony (June 12, 2012)."
+    },
+    {
+     "video_id": "qXvamEOgUWQ",
+     "title": "Godzilla Minus One: Godzilla's Heat Ray - Original vs Minus Color Comparison",
+     "channel": "Migolitow",
+     "channel_id": "UCU3-AusQ-Otr9hVYu8K9Ktg",
+     "channel_is_verified": false,
+     "duration_sec": 42,
+     "view_count": 288522,
+     "description": "I DO NOT OWN ANYTHING IN THE VIDEO, ALL RIGHTS BELONG TO TOHO."
+    }
+   ]
+  },
+  {
+   "query": "Glow off vocal",
+   "results": [
+    {
+     "video_id": "DnlGn4BGEu8",
+     "title": "【ニコカラ】glow【off vocal】初音ミク",
+     "channel": "Karaoke on/off vocal",
+     "channel_id": "UCyxY8SlcfcGeltSs75nghGQ",
+     "channel_is_verified": false,
+     "duration_sec": 284,
+     "view_count": 55308,
+     "description": "製作 : Silve さん http://nico.ms/sm11291042 本家様 : http://nico.ms/sm11209477."
+    },
+    {
+     "video_id": "Yz0iaQghaHQ",
+     "title": "【Karaoke】 glow ★off vocal★ keeno",
+     "channel": "karasutaa",
+     "channel_id": "UC65U3RyKWUE77Bf7rkl0ECA",
+     "channel_is_verified": false,
+     "duration_sec": 284,
+     "view_count": 110066,
+     "description": "original: http://www.nicovideo.jp/watch/sm11209477 lyrics & music: keeno mylist/21780260 mp3: ..."
+    },
+    {
+     "video_id": "WCuuEegkIiY",
+     "title": "Glow / Keeno / Acoustic Guitar Arrange ver. / {off vocal} {Kor sub}",
+     "channel": "AION_Ju",
+     "channel_id": "UChYBm1XpOeygI8Z1S-YxCLQ",
+     "channel_is_verified": false,
+     "duration_sec": 285,
+     "view_count": 21861,
+     "description": "본가: http://www.nicovideo.jp/watch/sm11209477 MR: https://www.youtube.com/watch?v=1ZkC0CJTqac 자막출처: ..."
+    },
+    {
+     "video_id": "CSF4mnxZA6o",
+     "title": "【ニコカラ】 glow 男性キー 【off vocal】",
+     "channel": "yul",
+     "channel_id": "UC2_FHrkpR42iA5v3EN2foKQ",
+     "channel_is_verified": false,
+     "duration_sec": 284,
+     "view_count": 4103,
+     "description": "ニコニコより www.nicovideo.jp/watch/sm12734921 キー -4."
+    },
+    {
+     "video_id": "DjvplQ5_gHs",
+     "title": "glow-Piano&Strings Acoustic .Ver Off vocal",
+     "channel": "Firdaus Kamil",
+     "channel_id": "UCafgFLg-E8zh5cEH1n1Fn3Q",
+     "channel_is_verified": false,
+     "duration_sec": 293,
+     "view_count": 9586,
+     "description": ""
+    },
+    {
+     "video_id": "yxnOxNbV6cM",
+     "title": "glow -「劇場版プロジェクトセカイ」ver. | Instrumental (Inst.) / Karaoke カラオケ / Off Vocal / 伴奏",
+     "channel": "1knowlogy Instrumental",
+     "channel_id": "UCTJcWfqU4xH1gWyJG6-Hp7g",
+     "channel_is_verified": false,
+     "duration_sec": 292,
+     "view_count": 12671,
+     "description": "glow「劇場版プロジェクトセカイ」ver. (Vocals by 星乃 一歌 [Hoshino Ichika] ) Instrumental (Inst.) / Karaoke カラオケ / Off Vocal ..."
+    },
+    {
+     "video_id": "5ocsSzSAc6I",
+     "title": "glow-keeno acoustic off vocal ",
+     "channel": "fn",
+     "channel_id": "UC2ow3aCBe3z1hANE0okVSMQ",
+     "channel_is_verified": false,
+     "duration_sec": 281,
+     "view_count": 70,
+     "description": ""
+    },
+    {
+     "video_id": "4oXYfdN5ht0",
+     "title": "ニコカラ　ガランド　off　vocal　ピコン",
+     "channel": "いろは ニコカラチャンネル/iroha NicoKara",
+     "channel_id": "UCWldXv0ueoRBAOp0NQMDWwg",
+     "channel_is_verified": false,
+     "duration_sec": 172,
+     "view_count": 152022,
+     "description": "on vocal＞→https://youtu.be/AukDXHX2Npk ＜off vocal＞→https://youtu.be/4oXYfdN5ht0 『ガランド』のニコカラを作らせて ..."
+    }
+   ]
+  }
+ ]
+}

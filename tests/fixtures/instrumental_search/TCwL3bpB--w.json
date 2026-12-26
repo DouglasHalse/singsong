@@ -1,0 +1,362 @@
+{
+ "version": 1,
+ "recorded_at": "2026-12-26",
+ "kind": "testset",
+ "results_per_query": 8,
+ "song": {
+  "video_id": "TCwL3bpB--w",
+  "artist": "AIRWOLF PARADISE",
+  "title": "Lose the Lazy (Airwolf VIP Mix)",
+  "duration_sec": 315
+ },
+ "expect": {
+  "testset_instrumental_available": false,
+  "review_instrumental_available": false,
+  "verified_candidate": null,
+  "genuine": [],
+  "vocal_upload": [],
+  "wrong": [],
+  "never_shortlist": [],
+  "leaked": [],
+  "ranked": [],
+  "notes": ""
+ },
+ "queries": [
+  {
+   "query": "AIRWOLF PARADISE Lose the Lazy (Airwolf VIP Mix) instrumental",
+   "results": [
+    {
+     "video_id": "tjpLTILblpU",
+     "title": "Airwolf - Lose The Lazy - ( feat Stahsi  VIP Mix ) -★",
+     "channel": "hersounds",
+     "channel_id": "UCTy9-xAXAUfHQz-LFBHyZJw",
+     "channel_is_verified": false,
+     "duration_sec": 316,
+     "view_count": 128,
+     "description": "house."
+    },
+    {
+     "video_id": "vNgek4nh4R0",
+     "title": "Chill Collins & Stevie Burton - The Way Feat. Josh Rubin",
+     "channel": "GoodTa$te",
+     "channel_id": "UCIGjnF2tN-Mr52CA2sex3qw",
+     "channel_is_verified": false,
+     "duration_sec": 277,
+     "view_count": 585,
+     "description": "Music that makes you feel some type of way--- ◊◊◊Follow Chill Collins https://soundcloud.com/danscotty ◊◊◊Follow Stevie ..."
+    }
+   ]
+  },
+  {
+   "query": "\"AIRWOLF PARADISE\" \"Lose the Lazy (Airwolf VIP Mix)\" instrumental",
+   "results": [
+    {
+     "video_id": "tjpLTILblpU",
+     "title": "Airwolf - Lose The Lazy - ( feat Stahsi  VIP Mix ) -★",
+     "channel": "hersounds",
+     "channel_id": "UCTy9-xAXAUfHQz-LFBHyZJw",
+     "channel_is_verified": false,
+     "duration_sec": 316,
+     "view_count": 128,
+     "description": "house."
+    },
+    {
+     "video_id": "vNgek4nh4R0",
+     "title": "Chill Collins & Stevie Burton - The Way Feat. Josh Rubin",
+     "channel": "GoodTa$te",
+     "channel_id": "UCIGjnF2tN-Mr52CA2sex3qw",
+     "channel_is_verified": false,
+     "duration_sec": 277,
+     "view_count": 585,
+     "description": "Music that makes you feel some type of way--- ◊◊◊Follow Chill Collins https://soundcloud.com/danscotty ◊◊◊Follow Stevie ..."
+    }
+   ]
+  },
+  {
+   "query": "AIRWOLF PARADISE Lose the Lazy (Airwolf VIP Mix) karaoke",
+   "results": []
+  },
+  {
+   "query": "AIRWOLF PARADISE Lose the Lazy (Airwolf VIP Mix) instrumental version",
+   "results": [
+    {
+     "video_id": "tjpLTILblpU",
+     "title": "Airwolf - Lose The Lazy - ( feat Stahsi  VIP Mix ) -★",
+     "channel": "hersounds",
+     "channel_id": "UCTy9-xAXAUfHQz-LFBHyZJw",
+     "channel_is_verified": false,
+     "duration_sec": 316,
+     "view_count": 128,
+     "description": "house."
+    },
+    {
+     "video_id": "vNgek4nh4R0",
+     "title": "Chill Collins & Stevie Burton - The Way Feat. Josh Rubin",
+     "channel": "GoodTa$te",
+     "channel_id": "UCIGjnF2tN-Mr52CA2sex3qw",
+     "channel_is_verified": false,
+     "duration_sec": 277,
+     "view_count": 585,
+     "description": "Music that makes you feel some type of way--- ◊◊◊Follow Chill Collins https://soundcloud.com/danscotty ◊◊◊Follow Stevie ..."
+    }
+   ]
+  },
+  {
+   "query": "AIRWOLF PARADISE Lose the Lazy (Airwolf VIP Mix) minus one",
+   "results": []
+  },
+  {
+   "query": "Lose the Lazy (Airwolf VIP Mix) instrumental",
+   "results": [
+    {
+     "video_id": "tjpLTILblpU",
+     "title": "Airwolf - Lose The Lazy - ( feat Stahsi  VIP Mix ) -★",
+     "channel": "hersounds",
+     "channel_id": "UCTy9-xAXAUfHQz-LFBHyZJw",
+     "channel_is_verified": false,
+     "duration_sec": 316,
+     "view_count": 128,
+     "description": "house."
+    },
+    {
+     "video_id": "TbmxcBYqe0E",
+     "title": "Airwolf - Get It On Tonite",
+     "channel": "Onelove",
+     "channel_id": "UCBI8eYKScRlWqYzJWcnGh0w",
+     "channel_is_verified": true,
+     "duration_sec": 312,
+     "view_count": 3253,
+     "description": "Buy: https://onelove.lnk.to/Airwolf_GetItOnTonite DJ / producer / photographer / artist / legend, Airwolf (aka Justin Erougian) ..."
+    },
+    {
+     "video_id": "Ofdyh0N2AmI",
+     "title": "【Electro】Louis The Child ft. K.Flay - It's Strange (Tobiahs Remix)",
+     "channel": "Music Revolution",
+     "channel_id": "UCjPnM7llGQAClqhOPy6Qo5A",
+     "channel_is_verified": false,
+     "duration_sec": 195,
+     "view_count": 85,
+     "description": "Follow Music Revolution YouTube: https://www.youtube.com/cha...... Facebook: https://www.facebook.com/re...... SoundCloud: ..."
+    },
+    {
+     "video_id": "vNgek4nh4R0",
+     "title": "Chill Collins & Stevie Burton - The Way Feat. Josh Rubin",
+     "channel": "GoodTa$te",
+     "channel_id": "UCIGjnF2tN-Mr52CA2sex3qw",
+     "channel_is_verified": false,
+     "duration_sec": 277,
+     "view_count": 585,
+     "description": "Music that makes you feel some type of way--- ◊◊◊Follow Chill Collins https://soundcloud.com/danscotty ◊◊◊Follow Stevie ..."
+    },
+    {
+     "video_id": "txUj51mff-k",
+     "title": "Self-Care (Psychedelic Trap Mix)",
+     "channel": "Monster Matrix - Topic",
+     "channel_id": "UCTpU7YwXoz7aELuFe4YA-Pw",
+     "channel_is_verified": false,
+     "duration_sec": 124,
+     "view_count": 178,
+     "description": "Provided to YouTube by DistroKid Self-Care (Psychedelic Trap Mix) · Monster Matrix The Nature of Horror ℗ Monster Matrix ..."
+    },
+    {
+     "video_id": "13KDbIFRjJY",
+     "title": "Tru Fonix feat. Stush - In the Corner (Sly-One Remix)",
+     "channel": "dj Mas/\\ri",
+     "channel_id": "UCCarIU6iEgOoAZcM2El4iEA",
+     "channel_is_verified": false,
+     "duration_sec": 401,
+     "view_count": 1217,
+     "description": ""
+    },
+    {
+     "video_id": "FUaT3xynImI",
+     "title": "PABLO CALAMARI - Everybody's Free [OFFICIAL MUSIC VIDEO]",
+     "channel": "Double-Up Records",
+     "channel_id": "UCkbzLgAatK1rfIZ9L75U3ew",
+     "channel_is_verified": false,
+     "duration_sec": 236,
+     "view_count": 2823,
+     "description": "PABLO CALAMARI - Everybody's Free [OFFICIAL MUSIC VIDEO] Thanks for watching and please subscribe to keep up to date ..."
+    }
+   ]
+  },
+  {
+   "query": "Lose the Lazy (Airwolf VIP Mix) karaoke",
+   "results": []
+  },
+  {
+   "query": "Lose the Lazy (Airwolf VIP Mix) backing track",
+   "results": [
+    {
+     "video_id": "iPDWo7wEDNU",
+     "title": "flowria - yet another airwolf remix",
+     "channel": "Sound Of A Pitch",
+     "channel_id": "UCNITaYXeLHCNlcrKckgQZ2g",
+     "channel_is_verified": false,
+     "duration_sec": 382,
+     "view_count": 55,
+     "description": "Live Home Jam @SoundOfAPitch."
+    },
+    {
+     "video_id": "TbmxcBYqe0E",
+     "title": "Airwolf - Get It On Tonite",
+     "channel": "Onelove",
+     "channel_id": "UCBI8eYKScRlWqYzJWcnGh0w",
+     "channel_is_verified": true,
+     "duration_sec": 312,
+     "view_count": 3253,
+     "description": "Buy: https://onelove.lnk.to/Airwolf_GetItOnTonite DJ / producer / photographer / artist / legend, Airwolf (aka Justin Erougian) ..."
+    },
+    {
+     "video_id": "EnGRRO-1hBc",
+     "title": "Airwolf - Blazin feat. Sophiegrophy",
+     "channel": "etcetc music",
+     "channel_id": "UC_SwxZaA2b1xg4KamqnFOSg",
+     "channel_is_verified": false,
+     "duration_sec": 284,
+     "view_count": 9642,
+     "description": "Airwolf's 'Elevate' EP is available to Stream & Download now -https://airwolf.lnk.to/ElevateEP Melbourne DJ and producer Airwolf ..."
+    },
+    {
+     "video_id": "fy3-vzFr3zI",
+     "title": "Real (Original Mix)",
+     "channel": "STUNEZY - Topic",
+     "channel_id": "UCKvv4vsHCoEGze7ik5EyGnw",
+     "channel_is_verified": false,
+     "duration_sec": 213,
+     "view_count": 243,
+     "description": "Provided to YouTube by Label Worx Ltd Real (Original Mix) · STUNEZY Real ℗ Kiwistage Released on: 2019-05-30 Composer: ..."
+    },
+    {
+     "video_id": "HsS2UuQ4m7E",
+     "title": "Pablo Calamari - Love's 2 Strong (Original Mix)",
+     "channel": "berichrecords",
+     "channel_id": "UC84LvMV0OWKFh_8ZisHZIrQ",
+     "channel_is_verified": false,
+     "duration_sec": 321,
+     "view_count": 348,
+     "description": "Pablo Calamari - Love's 2 Strong (Original Mix) Get it on Beatport: http://viciousbt.ch/BearEssentialsVol2-BP Get it on iTunes: ..."
+    },
+    {
+     "video_id": "7fI3x_sr3o4",
+     "title": "Dance Cult - Holographic",
+     "channel": "Onelove",
+     "channel_id": "UCBI8eYKScRlWqYzJWcnGh0w",
+     "channel_is_verified": true,
+     "duration_sec": 238,
+     "view_count": 3637,
+     "description": "Beatport: http://onelove.im/AnythingTonight_beatport iTunes: http://onelove.im/AnythingTonight_iTunes DJ Support from : The ..."
+    },
+    {
+     "video_id": "5TeBqr3DGbo",
+     "title": "Ludovika - Generations (feat Trevor Andrew) (Archie Remix)",
+     "channel": "Onelove",
+     "channel_id": "UCBI8eYKScRlWqYzJWcnGh0w",
+     "channel_is_verified": true,
+     "duration_sec": 292,
+     "view_count": 446,
+     "description": "iTunes: http://onelove.im/Generations_iTunes Having already travelled the world and performed alongside the likes of Steve ..."
+    },
+    {
+     "video_id": "WO2vClj3mf0",
+     "title": "Alex Gaudino - I'm Movin' (Alex Gaudino & Dyson Kellerman Mix)",
+     "channel": "The Future Of House",
+     "channel_id": "UCoAtcFRXLQ7zjuauBaf7jsA",
+     "channel_is_verified": false,
+     "duration_sec": 287,
+     "view_count": 282,
+     "description": ""
+    }
+   ]
+  },
+  {
+   "query": "Lose the Lazy (Airwolf VIP Mix) minus one",
+   "results": []
+  },
+  {
+   "query": "Lose the Lazy (Airwolf VIP Mix) off vocal",
+   "results": [
+    {
+     "video_id": "BrDiZOJBQvM",
+     "title": "Airwolf - Lose The Lazy ft Stahsi (Airwolf VIP Mix)",
+     "channel": "Onelove",
+     "channel_id": "UCBI8eYKScRlWqYzJWcnGh0w",
+     "channel_is_verified": true,
+     "duration_sec": 316,
+     "view_count": 3849,
+     "description": "Beatport: http://onelove.im/LoseTheLazy_Beatport iTunes: http://onelove.im/LoseTheLazyRemixes Both as a talented DJ and ..."
+    },
+    {
+     "video_id": "pWIgIyc_B2A",
+     "title": "Lose the Lazy (feat. Stahsi) [Airwolf Paradise VIP Mix]",
+     "channel": "AIRWOLF PARADISE",
+     "channel_id": "UCk1by-RiZf2rKV0HGlOjvZA",
+     "channel_is_verified": true,
+     "duration_sec": 315,
+     "view_count": 36,
+     "description": "Provided to YouTube by ONELOVE Lose the Lazy (feat. Stahsi) [Airwolf Paradise VIP Mix] · Airwolf Paradise · Stahsi · Stahsi Lose ..."
+    },
+    {
+     "video_id": "Ug_9iMuuCjs",
+     "title": "Airwolf - Lose The Lazy ft Stahsi",
+     "channel": "Onelove",
+     "channel_id": "UCBI8eYKScRlWqYzJWcnGh0w",
+     "channel_is_verified": true,
+     "duration_sec": 264,
+     "view_count": 64795,
+     "description": "Beatport: http://onelove.im/LoseTheLazy_Beatport iTunes: http://onelove.im/LoseTheLazyRemixes Both as a talented DJ and ..."
+    },
+    {
+     "video_id": "tjpLTILblpU",
+     "title": "Airwolf - Lose The Lazy - ( feat Stahsi  VIP Mix ) -★",
+     "channel": "hersounds",
+     "channel_id": "UCTy9-xAXAUfHQz-LFBHyZJw",
+     "channel_is_verified": false,
+     "duration_sec": 316,
+     "view_count": 128,
+     "description": "house."
+    },
+    {
+     "video_id": "JTLcEHjYO3E",
+     "title": "Airwolf - Lose The Lazy ft Stahsi (Pablo Calamari Remix)",
+     "channel": "Onelove",
+     "channel_id": "UCBI8eYKScRlWqYzJWcnGh0w",
+     "channel_is_verified": true,
+     "duration_sec": 411,
+     "view_count": 773,
+     "description": "Beatport: http://onelove.im/LoseTheLazy_Beatport iTunes: http://onelove.im/LoseTheLazyRemixes Both as a talented DJ and ..."
+    },
+    {
+     "video_id": "Igq58zBmtVs",
+     "title": "Airwolf - Lose The Lazy ft Stahsi (Young Franco Remix)",
+     "channel": "Onelove",
+     "channel_id": "UCBI8eYKScRlWqYzJWcnGh0w",
+     "channel_is_verified": true,
+     "duration_sec": 298,
+     "view_count": 1300,
+     "description": "Beatport: http://onelove.im/LoseTheLazy_Beatport iTunes: http://onelove.im/LoseTheLazyRemixes Both as a talented DJ and ..."
+    },
+    {
+     "video_id": "g8xy5H0qOP0",
+     "title": "Airwolf - Lose The Lazy ft Stahsi (Tobiahs Remix)",
+     "channel": "Onelove",
+     "channel_id": "UCBI8eYKScRlWqYzJWcnGh0w",
+     "channel_is_verified": true,
+     "duration_sec": 241,
+     "view_count": 1564,
+     "description": "Beatport: http://onelove.im/LoseTheLazy_Beatport iTunes: http://onelove.im/LoseTheLazyRemixes Both as a talented DJ and ..."
+    },
+    {
+     "video_id": "TbmxcBYqe0E",
+     "title": "Airwolf - Get It On Tonite",
+     "channel": "Onelove",
+     "channel_id": "UCBI8eYKScRlWqYzJWcnGh0w",
+     "channel_is_verified": true,
+     "duration_sec": 312,
+     "view_count": 3253,
+     "description": "Buy: https://onelove.lnk.to/Airwolf_GetItOnTonite DJ / producer / photographer / artist / legend, Airwolf (aka Justin Erougian) ..."
+    }
+   ]
+  }
+ ]
+}

@@ -14,6 +14,7 @@ from .models import SearchResult
 
 logger = logging.getLogger(__name__)
 MIN_SUNG_CAPTION_WORDS = 15
+MAX_DESCRIPTION_CHARS = 200
 
 
 class YouTubeError(RuntimeError):
@@ -56,6 +57,9 @@ def _entry_to_result(entry: dict[str, Any]) -> SearchResult | None:
         duration_sec=duration,
         thumbnail_url=f"https://i.ytimg.com/vi/{video_id}/mqdefault.jpg",
         view_count=view_count,
+        channel_id=str(entry.get("channel_id") or ""),
+        channel_is_verified=bool(entry.get("channel_is_verified")),
+        description=str(entry.get("description") or "")[:MAX_DESCRIPTION_CHARS],
     )
 
 

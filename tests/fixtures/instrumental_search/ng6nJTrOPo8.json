@@ -1,0 +1,886 @@
+{
+ "version": 1,
+ "recorded_at": "2026-12-26",
+ "kind": "testset",
+ "results_per_query": 8,
+ "song": {
+  "video_id": "ng6nJTrOPo8",
+  "artist": "Cosmo Sheldrake",
+  "title": "The Moss",
+  "duration_sec": 243
+ },
+ "expect": {
+  "testset_instrumental_available": true,
+  "review_instrumental_available": true,
+  "verified_candidate": "pWImPA8ixAU",
+  "genuine": [
+   "2lLKwB5aY-k",
+   "OiwBfXrcIy0",
+   "pWImPA8ixAU",
+   "rqShT0FOvFk"
+  ],
+  "vocal_upload": [],
+  "wrong": [],
+  "never_shortlist": [],
+  "leaked": [],
+  "ranked": [
+   "rqShT0FOvFk",
+   "pWImPA8ixAU",
+   "OiwBfXrcIy0",
+   "2lLKwB5aY-k"
+  ],
+  "notes": ""
+ },
+ "queries": [
+  {
+   "query": "Cosmo Sheldrake The Moss instrumental",
+   "results": [
+    {
+     "video_id": "rqShT0FOvFk",
+     "title": "Cosmo Sheldrake - The Moss | Instrumental",
+     "channel": "GreenBars",
+     "channel_id": "UCaP_YMeTnKDriQyz9EJZzsA",
+     "channel_is_verified": false,
+     "duration_sec": 245,
+     "view_count": 8516,
+     "description": "This is The Moss by Cosmo Sheldrake and I removed the vocals in the song. Feel free to use it."
+    },
+    {
+     "video_id": "OiwBfXrcIy0",
+     "title": "The Moss - Cosmo Sheldrake (Karaoke)",
+     "channel": "Obscuraraoke",
+     "channel_id": "UCO01BvyMrRAju_nsCybQrUw",
+     "channel_is_verified": false,
+     "duration_sec": 253,
+     "view_count": 4633,
+     "description": "Original - https://youtu.be/eC0zylDUSZk?si=ynUnv_5PC9d6Rlbu."
+    },
+    {
+     "video_id": "2lLKwB5aY-k",
+     "title": "Cosmo Sheldrake - The Moss (karaoke)",
+     "channel": "Hal Jam",
+     "channel_id": "UCYPAMXiRTql_I1QYSqPZTHA",
+     "channel_is_verified": false,
+     "duration_sec": 251,
+     "view_count": 326,
+     "description": "Cosmo Sheldrake - The Moss, karaoke instrumental with backing vocals and scrolling lyrics Single release (2014)"
+    },
+    {
+     "video_id": "62RvnXZgHwQ",
+     "title": "Cosmo Sheldrake - The Moss",
+     "channel": "Cosmo Sheldrake",
+     "channel_id": "UCBFczwEgDaLeRWeyw0h7FfA",
+     "channel_is_verified": true,
+     "duration_sec": 243,
+     "view_count": 16060399,
+     "description": "Stream the new album Eye To The Ear here: https://found.ee/eyetotheear My music, shows/tour dates, merch, socials and more ..."
+    },
+    {
+     "video_id": "_HU1ZwN2PQ0",
+     "title": "The Moss (Cosmo Sheldrake Cover)",
+     "channel": "Chonny Jash",
+     "channel_id": "UCkh3NQGyjXbz2mMtIDpQXDg",
+     "channel_is_verified": false,
+     "duration_sec": 277,
+     "view_count": 1770426,
+     "description": "hmmmmmmmmm ..."
+    },
+    {
+     "video_id": "CulIDFqqdDs",
+     "title": "Cosmo Sheldrake - Come Along (Instrumental)",
+     "channel": "Cosmo Sheldrake",
+     "channel_id": "UCBFczwEgDaLeRWeyw0h7FfA",
+     "channel_is_verified": true,
+     "duration_sec": 261,
+     "view_count": 100037,
+     "description": "My music, shows/tour dates, merch, socials and more can be found here https://linktr.ee/cosmosheldrake On Friday 5th April I will ..."
+    },
+    {
+     "video_id": "LFvQ162xY-0",
+     "title": "The Moss/Cosmo Sheldrake [Music Box]",
+     "channel": "R3 Music Box",
+     "channel_id": "UCrnX-RrSu3jK-auhcDGpvAw",
+     "channel_is_verified": true,
+     "duration_sec": 74,
+     "view_count": 19713,
+     "description": "R3 Music Box arranges various songs to the music box version. Enjoy the healing music box sound. I will upload new song every ..."
+    },
+    {
+     "video_id": "QxZ0gN66xLs",
+     "title": "Cosmo Sheldrake - The Moss (Live at the Village)",
+     "channel": "Cosmo Sheldrake",
+     "channel_id": "UCBFczwEgDaLeRWeyw0h7FfA",
+     "channel_is_verified": true,
+     "duration_sec": 227,
+     "view_count": 282418,
+     "description": "Stream the new album Eye To The Ear here: https://found.ee/eyetotheear My music, shows/tour dates, merch, socials and more ..."
+    }
+   ]
+  },
+  {
+   "query": "\"Cosmo Sheldrake\" \"The Moss\" instrumental",
+   "results": [
+    {
+     "video_id": "rqShT0FOvFk",
+     "title": "Cosmo Sheldrake - The Moss | Instrumental",
+     "channel": "GreenBars",
+     "channel_id": "UCaP_YMeTnKDriQyz9EJZzsA",
+     "channel_is_verified": false,
+     "duration_sec": 245,
+     "view_count": 8516,
+     "description": "This is The Moss by Cosmo Sheldrake and I removed the vocals in the song. Feel free to use it."
+    },
+    {
+     "video_id": "OiwBfXrcIy0",
+     "title": "The Moss - Cosmo Sheldrake (Karaoke)",
+     "channel": "Obscuraraoke",
+     "channel_id": "UCO01BvyMrRAju_nsCybQrUw",
+     "channel_is_verified": false,
+     "duration_sec": 253,
+     "view_count": 4633,
+     "description": "Original - https://youtu.be/eC0zylDUSZk?si=ynUnv_5PC9d6Rlbu."
+    },
+    {
+     "video_id": "2lLKwB5aY-k",
+     "title": "Cosmo Sheldrake - The Moss (karaoke)",
+     "channel": "Hal Jam",
+     "channel_id": "UCYPAMXiRTql_I1QYSqPZTHA",
+     "channel_is_verified": false,
+     "duration_sec": 251,
+     "view_count": 326,
+     "description": "Cosmo Sheldrake - The Moss, karaoke instrumental with backing vocals and scrolling lyrics Single release (2014)"
+    },
+    {
+     "video_id": "62RvnXZgHwQ",
+     "title": "Cosmo Sheldrake - The Moss",
+     "channel": "Cosmo Sheldrake",
+     "channel_id": "UCBFczwEgDaLeRWeyw0h7FfA",
+     "channel_is_verified": true,
+     "duration_sec": 243,
+     "view_count": 16060399,
+     "description": "Stream the new album Eye To The Ear here: https://found.ee/eyetotheear My music, shows/tour dates, merch, socials and more ..."
+    },
+    {
+     "video_id": "_HU1ZwN2PQ0",
+     "title": "The Moss (Cosmo Sheldrake Cover)",
+     "channel": "Chonny Jash",
+     "channel_id": "UCkh3NQGyjXbz2mMtIDpQXDg",
+     "channel_is_verified": false,
+     "duration_sec": 277,
+     "view_count": 1770426,
+     "description": "hmmmmmmmmm ..."
+    },
+    {
+     "video_id": "QxZ0gN66xLs",
+     "title": "Cosmo Sheldrake - The Moss (Live at the Village)",
+     "channel": "Cosmo Sheldrake",
+     "channel_id": "UCBFczwEgDaLeRWeyw0h7FfA",
+     "channel_is_verified": true,
+     "duration_sec": 227,
+     "view_count": 282418,
+     "description": "Stream the new album Eye To The Ear here: https://found.ee/eyetotheear My music, shows/tour dates, merch, socials and more ..."
+    },
+    {
+     "video_id": "LFvQ162xY-0",
+     "title": "The Moss/Cosmo Sheldrake [Music Box]",
+     "channel": "R3 Music Box",
+     "channel_id": "UCrnX-RrSu3jK-auhcDGpvAw",
+     "channel_is_verified": true,
+     "duration_sec": 74,
+     "view_count": 19713,
+     "description": "R3 Music Box arranges various songs to the music box version. Enjoy the healing music box sound. I will upload new song every ..."
+    },
+    {
+     "video_id": "CulIDFqqdDs",
+     "title": "Cosmo Sheldrake - Come Along (Instrumental)",
+     "channel": "Cosmo Sheldrake",
+     "channel_id": "UCBFczwEgDaLeRWeyw0h7FfA",
+     "channel_is_verified": true,
+     "duration_sec": 261,
+     "view_count": 100037,
+     "description": "My music, shows/tour dates, merch, socials and more can be found here https://linktr.ee/cosmosheldrake On Friday 5th April I will ..."
+    }
+   ]
+  },
+  {
+   "query": "Cosmo Sheldrake The Moss karaoke",
+   "results": [
+    {
+     "video_id": "OiwBfXrcIy0",
+     "title": "The Moss - Cosmo Sheldrake (Karaoke)",
+     "channel": "Obscuraraoke",
+     "channel_id": "UCO01BvyMrRAju_nsCybQrUw",
+     "channel_is_verified": false,
+     "duration_sec": 253,
+     "view_count": 4633,
+     "description": "Original - https://youtu.be/eC0zylDUSZk?si=ynUnv_5PC9d6Rlbu."
+    },
+    {
+     "video_id": "2lLKwB5aY-k",
+     "title": "Cosmo Sheldrake - The Moss (karaoke)",
+     "channel": "Hal Jam",
+     "channel_id": "UCYPAMXiRTql_I1QYSqPZTHA",
+     "channel_is_verified": false,
+     "duration_sec": 251,
+     "view_count": 326,
+     "description": "Cosmo Sheldrake - The Moss, karaoke instrumental with backing vocals and scrolling lyrics Single release (2014)"
+    },
+    {
+     "video_id": "rqShT0FOvFk",
+     "title": "Cosmo Sheldrake - The Moss | Instrumental",
+     "channel": "GreenBars",
+     "channel_id": "UCaP_YMeTnKDriQyz9EJZzsA",
+     "channel_is_verified": false,
+     "duration_sec": 245,
+     "view_count": 8516,
+     "description": "This is The Moss by Cosmo Sheldrake and I removed the vocals in the song. Feel free to use it."
+    },
+    {
+     "video_id": "pWImPA8ixAU",
+     "title": "The Moss Karaoke (Cosmo Sheldrake)",
+     "channel": "karaoke :D yippee",
+     "channel_id": "UC5QcBPaBcVtvg3N7lHoRbzw",
+     "channel_is_verified": false,
+     "duration_sec": 242,
+     "view_count": 232,
+     "description": "Legend has it that the moss grows on The north side of the trees Well, legend has it when the rain comes down All the worms ..."
+    },
+    {
+     "video_id": "62RvnXZgHwQ",
+     "title": "Cosmo Sheldrake - The Moss",
+     "channel": "Cosmo Sheldrake",
+     "channel_id": "UCBFczwEgDaLeRWeyw0h7FfA",
+     "channel_is_verified": true,
+     "duration_sec": 243,
+     "view_count": 16060399,
+     "description": "Stream the new album Eye To The Ear here: https://found.ee/eyetotheear My music, shows/tour dates, merch, socials and more ..."
+    },
+    {
+     "video_id": "IUZl9DMHfzs",
+     "title": "【 The moss 】Cosmo Sheldroke「 Lyrics 」",
+     "channel": "Itsslolita",
+     "channel_id": "UCG4tDWcWVZ7CBuHoBRAqSrg",
+     "channel_is_verified": false,
+     "duration_sec": 246,
+     "view_count": 762659,
+     "description": "I do not own this and no copyright infrigement intented. Credits to the respectives owners No soy dueño de esto y no pretendo ..."
+    },
+    {
+     "video_id": "YoMcdzeTjIY",
+     "title": "The Moss - Blink (karaoke) (by request)",
+     "channel": "Custom Karaoke 🎤 by Chad Couger ",
+     "channel_id": "UCKd6iwgN7aMjiUP1WJDeeww",
+     "channel_is_verified": false,
+     "duration_sec": 266,
+     "view_count": 95,
+     "description": "Blink I don't own any right to the song."
+    },
+    {
+     "video_id": "VWAnXAgmVQ8",
+     "title": "Cosmo Sheldrake - Old Ocean (karaoke)",
+     "channel": "Hal Jam",
+     "channel_id": "UCYPAMXiRTql_I1QYSqPZTHA",
+     "channel_is_verified": false,
+     "duration_sec": 267,
+     "view_count": 1523,
+     "description": "Cosmo Sheldrake - Old Ocean, karaoke instrumental with backing vocals and scrolling lyrics From the album Eye To The Ear ..."
+    }
+   ]
+  },
+  {
+   "query": "Cosmo Sheldrake The Moss instrumental version",
+   "results": [
+    {
+     "video_id": "rqShT0FOvFk",
+     "title": "Cosmo Sheldrake - The Moss | Instrumental",
+     "channel": "GreenBars",
+     "channel_id": "UCaP_YMeTnKDriQyz9EJZzsA",
+     "channel_is_verified": false,
+     "duration_sec": 245,
+     "view_count": 8516,
+     "description": "This is The Moss by Cosmo Sheldrake and I removed the vocals in the song. Feel free to use it."
+    },
+    {
+     "video_id": "OiwBfXrcIy0",
+     "title": "The Moss - Cosmo Sheldrake (Karaoke)",
+     "channel": "Obscuraraoke",
+     "channel_id": "UCO01BvyMrRAju_nsCybQrUw",
+     "channel_is_verified": false,
+     "duration_sec": 253,
+     "view_count": 4633,
+     "description": "Original - https://youtu.be/eC0zylDUSZk?si=ynUnv_5PC9d6Rlbu."
+    },
+    {
+     "video_id": "2lLKwB5aY-k",
+     "title": "Cosmo Sheldrake - The Moss (karaoke)",
+     "channel": "Hal Jam",
+     "channel_id": "UCYPAMXiRTql_I1QYSqPZTHA",
+     "channel_is_verified": false,
+     "duration_sec": 251,
+     "view_count": 326,
+     "description": "Cosmo Sheldrake - The Moss, karaoke instrumental with backing vocals and scrolling lyrics Single release (2014)"
+    },
+    {
+     "video_id": "_HU1ZwN2PQ0",
+     "title": "The Moss (Cosmo Sheldrake Cover)",
+     "channel": "Chonny Jash",
+     "channel_id": "UCkh3NQGyjXbz2mMtIDpQXDg",
+     "channel_is_verified": false,
+     "duration_sec": 277,
+     "view_count": 1770426,
+     "description": "hmmmmmmmmm ..."
+    },
+    {
+     "video_id": "LFvQ162xY-0",
+     "title": "The Moss/Cosmo Sheldrake [Music Box]",
+     "channel": "R3 Music Box",
+     "channel_id": "UCrnX-RrSu3jK-auhcDGpvAw",
+     "channel_is_verified": true,
+     "duration_sec": 74,
+     "view_count": 19713,
+     "description": "R3 Music Box arranges various songs to the music box version. Enjoy the healing music box sound. I will upload new song every ..."
+    },
+    {
+     "video_id": "CulIDFqqdDs",
+     "title": "Cosmo Sheldrake - Come Along (Instrumental)",
+     "channel": "Cosmo Sheldrake",
+     "channel_id": "UCBFczwEgDaLeRWeyw0h7FfA",
+     "channel_is_verified": true,
+     "duration_sec": 261,
+     "view_count": 100037,
+     "description": "My music, shows/tour dates, merch, socials and more can be found here https://linktr.ee/cosmosheldrake On Friday 5th April I will ..."
+    },
+    {
+     "video_id": "62RvnXZgHwQ",
+     "title": "Cosmo Sheldrake - The Moss",
+     "channel": "Cosmo Sheldrake",
+     "channel_id": "UCBFczwEgDaLeRWeyw0h7FfA",
+     "channel_is_verified": true,
+     "duration_sec": 243,
+     "view_count": 16060399,
+     "description": "Stream the new album Eye To The Ear here: https://found.ee/eyetotheear My music, shows/tour dates, merch, socials and more ..."
+    },
+    {
+     "video_id": "QxZ0gN66xLs",
+     "title": "Cosmo Sheldrake - The Moss (Live at the Village)",
+     "channel": "Cosmo Sheldrake",
+     "channel_id": "UCBFczwEgDaLeRWeyw0h7FfA",
+     "channel_is_verified": true,
+     "duration_sec": 227,
+     "view_count": 282418,
+     "description": "Stream the new album Eye To The Ear here: https://found.ee/eyetotheear My music, shows/tour dates, merch, socials and more ..."
+    }
+   ]
+  },
+  {
+   "query": "Cosmo Sheldrake The Moss minus one",
+   "results": [
+    {
+     "video_id": "62RvnXZgHwQ",
+     "title": "Cosmo Sheldrake - The Moss",
+     "channel": "Cosmo Sheldrake",
+     "channel_id": "UCBFczwEgDaLeRWeyw0h7FfA",
+     "channel_is_verified": true,
+     "duration_sec": 243,
+     "view_count": 16060399,
+     "description": "Stream the new album Eye To The Ear here: https://found.ee/eyetotheear My music, shows/tour dates, merch, socials and more ..."
+    },
+    {
+     "video_id": "eeHoBN-Qvos",
+     "title": "Cosmo Sheldrake - Wriggle",
+     "channel": "Cosmo Sheldrake",
+     "channel_id": "UCBFczwEgDaLeRWeyw0h7FfA",
+     "channel_is_verified": true,
+     "duration_sec": 271,
+     "view_count": 4089447,
+     "description": "Stream the new album Eye To The Ear here: https://found.ee/eyetotheear My music, shows/tour dates, merch, socials and more ..."
+    },
+    {
+     "video_id": "bIyl9bCp6W4",
+     "title": "Cosmo Sheldrake - Come Along",
+     "channel": "Cosmo Sheldrake",
+     "channel_id": "UCBFczwEgDaLeRWeyw0h7FfA",
+     "channel_is_verified": true,
+     "duration_sec": 260,
+     "view_count": 22515006,
+     "description": "Stream the new album Eye To The Ear here: https://found.ee/eyetotheear My music, shows/tour dates, merch, socials and more ..."
+    },
+    {
+     "video_id": "oYgF5VLKUtw",
+     "title": "Cosmo Sheldrake - Does the Swallow Dream of Flying",
+     "channel": "Cosmo Sheldrake",
+     "channel_id": "UCBFczwEgDaLeRWeyw0h7FfA",
+     "channel_is_verified": true,
+     "duration_sec": 179,
+     "view_count": 1035567,
+     "description": "Stream the new album Eye To The Ear here: https://found.ee/eyetotheear This is a song that I wrote in the solar powered shed ..."
+    },
+    {
+     "video_id": "ughwevrazb8",
+     "title": "Cosmo Sheldrake - Interdimensional",
+     "channel": "Cosmo Sheldrake",
+     "channel_id": "UCBFczwEgDaLeRWeyw0h7FfA",
+     "channel_is_verified": true,
+     "duration_sec": 326,
+     "view_count": 1161868,
+     "description": "Stream the new album Eye To The Ear here: https://found.ee/eyetotheear This song felt as though it came almost in one long ..."
+    },
+    {
+     "video_id": "VpQhVl-WkHo",
+     "title": "Cosmo Sheldrake - Wriggle",
+     "channel": "Cosmo Sheldrake",
+     "channel_id": "UCBFczwEgDaLeRWeyw0h7FfA",
+     "channel_is_verified": true,
+     "duration_sec": 269,
+     "view_count": 6167923,
+     "description": "Stream the new album Eye To The Ear here: https://found.ee/eyetotheear My music, shows/tour dates, merch, socials and more ..."
+    },
+    {
+     "video_id": "Ep3b59CwiOw",
+     "title": "Cosmo Sheldrake - Wriggle (Instrumental)",
+     "channel": "Cosmo Sheldrake",
+     "channel_id": "UCBFczwEgDaLeRWeyw0h7FfA",
+     "channel_is_verified": true,
+     "duration_sec": 272,
+     "view_count": 101431,
+     "description": "My music, shows/tour dates, merch, socials and more can be found here https://linktr.ee/cosmosheldrake Cosmo Sheldrake: ..."
+    },
+    {
+     "video_id": "ioACdQ-WA84",
+     "title": "1H Perfect Loop - THE MOSS · Cosmo Sheldrake",
+     "channel": "SirGoldenTaco",
+     "channel_id": "UCZaJTlscLZByCGsgRdjRa3A",
+     "channel_is_verified": false,
+     "duration_sec": 3693,
+     "view_count": 1877,
+     "description": "Contact me or leave a comment if you want your video/music taken down."
+    }
+   ]
+  },
+  {
+   "query": "The Moss instrumental",
+   "results": [
+    {
+     "video_id": "rqShT0FOvFk",
+     "title": "Cosmo Sheldrake - The Moss | Instrumental",
+     "channel": "GreenBars",
+     "channel_id": "UCaP_YMeTnKDriQyz9EJZzsA",
+     "channel_is_verified": false,
+     "duration_sec": 245,
+     "view_count": 8516,
+     "description": "This is The Moss by Cosmo Sheldrake and I removed the vocals in the song. Feel free to use it."
+    },
+    {
+     "video_id": "2lLKwB5aY-k",
+     "title": "Cosmo Sheldrake - The Moss (karaoke)",
+     "channel": "Hal Jam",
+     "channel_id": "UCYPAMXiRTql_I1QYSqPZTHA",
+     "channel_is_verified": false,
+     "duration_sec": 251,
+     "view_count": 326,
+     "description": "Cosmo Sheldrake - The Moss, karaoke instrumental with backing vocals and scrolling lyrics Single release (2014)"
+    },
+    {
+     "video_id": "OiwBfXrcIy0",
+     "title": "The Moss - Cosmo Sheldrake (Karaoke)",
+     "channel": "Obscuraraoke",
+     "channel_id": "UCO01BvyMrRAju_nsCybQrUw",
+     "channel_is_verified": false,
+     "duration_sec": 253,
+     "view_count": 4633,
+     "description": "Original - https://youtu.be/eC0zylDUSZk?si=ynUnv_5PC9d6Rlbu."
+    },
+    {
+     "video_id": "_HU1ZwN2PQ0",
+     "title": "The Moss (Cosmo Sheldrake Cover)",
+     "channel": "Chonny Jash",
+     "channel_id": "UCkh3NQGyjXbz2mMtIDpQXDg",
+     "channel_is_verified": false,
+     "duration_sec": 277,
+     "view_count": 1770426,
+     "description": "hmmmmmmmmm ..."
+    },
+    {
+     "video_id": "LFvQ162xY-0",
+     "title": "The Moss/Cosmo Sheldrake [Music Box]",
+     "channel": "R3 Music Box",
+     "channel_id": "UCrnX-RrSu3jK-auhcDGpvAw",
+     "channel_is_verified": true,
+     "duration_sec": 74,
+     "view_count": 19713,
+     "description": "R3 Music Box arranges various songs to the music box version. Enjoy the healing music box sound. I will upload new song every ..."
+    },
+    {
+     "video_id": "GBGUFlBgJ3s",
+     "title": "The Moss (Cosmo Sheldrake x Chonny Jash Mix)",
+     "channel": "ChonneeHall",
+     "channel_id": "UCOul2zOIgAK3SNxqgjJ6cyA",
+     "channel_is_verified": false,
+     "duration_sec": 277,
+     "view_count": 41331,
+     "description": "Legend has it that we'll sing along until the song is done, until we're gone. The Moss - Cosmo Sheldrake: ..."
+    },
+    {
+     "video_id": "ouFZBaHGQpg",
+     "title": "The Moss | Flipnote 3D Animation",
+     "channel": "SurohHorus",
+     "channel_id": "UCXQ8-GVf9B6pKBxHt2New2Q",
+     "channel_is_verified": false,
+     "duration_sec": 240,
+     "view_count": 22924977,
+     "description": "DO NOT REUPLOAD Check out the comic and other information here!!: https://www.respawnstory.com/ ..."
+    },
+    {
+     "video_id": "62RvnXZgHwQ",
+     "title": "Cosmo Sheldrake - The Moss",
+     "channel": "Cosmo Sheldrake",
+     "channel_id": "UCBFczwEgDaLeRWeyw0h7FfA",
+     "channel_is_verified": true,
+     "duration_sec": 243,
+     "view_count": 16060399,
+     "description": "Stream the new album Eye To The Ear here: https://found.ee/eyetotheear My music, shows/tour dates, merch, socials and more ..."
+    }
+   ]
+  },
+  {
+   "query": "The Moss karaoke",
+   "results": [
+    {
+     "video_id": "OiwBfXrcIy0",
+     "title": "The Moss - Cosmo Sheldrake (Karaoke)",
+     "channel": "Obscuraraoke",
+     "channel_id": "UCO01BvyMrRAju_nsCybQrUw",
+     "channel_is_verified": false,
+     "duration_sec": 253,
+     "view_count": 4633,
+     "description": "Original - https://youtu.be/eC0zylDUSZk?si=ynUnv_5PC9d6Rlbu."
+    },
+    {
+     "video_id": "2lLKwB5aY-k",
+     "title": "Cosmo Sheldrake - The Moss (karaoke)",
+     "channel": "Hal Jam",
+     "channel_id": "UCYPAMXiRTql_I1QYSqPZTHA",
+     "channel_is_verified": false,
+     "duration_sec": 251,
+     "view_count": 326,
+     "description": "Cosmo Sheldrake - The Moss, karaoke instrumental with backing vocals and scrolling lyrics Single release (2014)"
+    },
+    {
+     "video_id": "YoMcdzeTjIY",
+     "title": "The Moss - Blink (karaoke) (by request)",
+     "channel": "Custom Karaoke 🎤 by Chad Couger ",
+     "channel_id": "UCKd6iwgN7aMjiUP1WJDeeww",
+     "channel_is_verified": false,
+     "duration_sec": 266,
+     "view_count": 95,
+     "description": "Blink I don't own any right to the song."
+    },
+    {
+     "video_id": "Zrrk4yqnosE",
+     "title": "Grand Hoodoo (instrumental/karaoke) by The Moss ‎@themossband",
+     "channel": "Smokioke",
+     "channel_id": "UCd9VtIodL0JuU0xF3KfEorw",
+     "channel_is_verified": false,
+     "duration_sec": 156,
+     "view_count": 119,
+     "description": "All credits go to The Moss Band for the instrumentals, I'm just the editor! #themossband #grandhoodoo #whatdoesitmean."
+    },
+    {
+     "video_id": "pWImPA8ixAU",
+     "title": "The Moss Karaoke (Cosmo Sheldrake)",
+     "channel": "karaoke :D yippee",
+     "channel_id": "UC5QcBPaBcVtvg3N7lHoRbzw",
+     "channel_is_verified": false,
+     "duration_sec": 242,
+     "view_count": 232,
+     "description": "Legend has it that the moss grows on The north side of the trees Well, legend has it when the rain comes down All the worms ..."
+    },
+    {
+     "video_id": "PY-4FS_kRnI",
+     "title": "Karaoke - Insomnia - The Moss",
+     "channel": "KaraokeMe",
+     "channel_id": "UCkVn3SEReTNhu1sbI58RWsQ",
+     "channel_is_verified": false,
+     "duration_sec": 190,
+     "view_count": 244,
+     "description": "Insomnia - The Moss | Karaoke Version | Sing Along with Lyrics Description: Sing your heart out with this karaoke version of ..."
+    },
+    {
+     "video_id": "62RvnXZgHwQ",
+     "title": "Cosmo Sheldrake - The Moss",
+     "channel": "Cosmo Sheldrake",
+     "channel_id": "UCBFczwEgDaLeRWeyw0h7FfA",
+     "channel_is_verified": true,
+     "duration_sec": 243,
+     "view_count": 16060399,
+     "description": "Stream the new album Eye To The Ear here: https://found.ee/eyetotheear My music, shows/tour dates, merch, socials and more ..."
+    },
+    {
+     "video_id": "IUZl9DMHfzs",
+     "title": "【 The moss 】Cosmo Sheldroke「 Lyrics 」",
+     "channel": "Itsslolita",
+     "channel_id": "UCG4tDWcWVZ7CBuHoBRAqSrg",
+     "channel_is_verified": false,
+     "duration_sec": 246,
+     "view_count": 762659,
+     "description": "I do not own this and no copyright infrigement intented. Credits to the respectives owners No soy dueño de esto y no pretendo ..."
+    }
+   ]
+  },
+  {
+   "query": "The Moss backing track",
+   "results": [
+    {
+     "video_id": "6MkB2Ia50A8",
+     "title": "Moss Valley - Faraway (guitar backing track)",
+     "channel": "Guitar Fireline Minus Tracks",
+     "channel_id": "UC27pbO4vhJAOhzltTMbY9Sg",
+     "channel_is_verified": false,
+     "duration_sec": 417,
+     "view_count": 8,
+     "description": "This video features \"Faraway\" by Moss Valley. My sincere appreciation to these musicians. Copyright Notice: All rights to the ..."
+    },
+    {
+     "video_id": "9Vl-U-3PXbw",
+     "title": "Slow As Hell Blues in B Minor | SRV Style Guitar Backing Track",
+     "channel": "Now YOU Shred Backing Tracks",
+     "channel_id": "UCB5UyVmGFCOMkVjB6Z2Zq0A",
+     "channel_is_verified": true,
+     "duration_sec": 542,
+     "view_count": 1208328,
+     "description": "Live chords & scales: https://alphajams.com/play/1069/srv-slow-blues-in-b-minor • Get 10% off Alpha Jams with code NYS!"
+    },
+    {
+     "video_id": "bMvt0RHgl-I",
+     "title": "D Minor Jazz Funk Guitar Backing Track | Moss Dial | 109 BPM | Chord Tones",
+     "channel": "Enjoy Your Playing",
+     "channel_id": "UCWjGDe9f9XX_pyQHDsQv9XQ",
+     "channel_is_verified": false,
+     "duration_sec": 573,
+     "view_count": 52,
+     "description": "Moss Dial — A D-minor jazz-funk backing track with a firm backbeat, short bass replies and a lift into F major. D Minor • 109 BPM ..."
+    },
+    {
+     "video_id": "mlQsd4hkEkI",
+     "title": "Pantera Mouth For War Backing track (With Vocals)",
+     "channel": "BackingTrackChannel",
+     "channel_id": "UCDgfyxF8Rrttk_TtGaeSz2A",
+     "channel_is_verified": false,
+     "duration_sec": 243,
+     "view_count": 361368,
+     "description": "Pantera Mouth For War Backing track (With Vocals)"
+    },
+    {
+     "video_id": "uE4k9hTpQVE",
+     "title": "O Holy Night - Backing track in C Major",
+     "channel": "Elite Backing Tracks by Bryan Bow",
+     "channel_id": "UCUH70EBSpggPQ2S23G1yiQw",
+     "channel_is_verified": true,
+     "duration_sec": 219,
+     "view_count": 196379,
+     "description": "Download track: http://elitebackingtracks.bandcamp.com/album/o-holy-night ▻Sheet Music: ..."
+    },
+    {
+     "video_id": "diUpzxDJAc4",
+     "title": "Using Backing Tracks for Live Performances | Full Tutorial for Working Musicians",
+     "channel": "Cover Band Confidential (Musician Business Tips)",
+     "channel_id": "UCRRpk2pfZPVq1AEJlqVPXqg",
+     "channel_is_verified": false,
+     "duration_sec": 322,
+     "view_count": 61109,
+     "description": "Looking for tutorials on using backing tracks for live performances? This video walks through exactly how to run backing tracks ..."
+    },
+    {
+     "video_id": "8R2sqCN2xqc",
+     "title": "All You Wanna Do KARAOKE - Six Musical Sing Along w/ Back Up Voices",
+     "channel": "Unsung Melodies",
+     "channel_id": "UCnI4P-ahxOOuy1K4KKHFuIg",
+     "channel_is_verified": false,
+     "duration_sec": 413,
+     "view_count": 1058619,
+     "description": "Karaoke version of All You Wanna from Six the Musical."
+    },
+    {
+     "video_id": "N9nKgkIPYgY",
+     "title": "BRING ME THE HORIZON - SHADOW MOSES (GUITAR BACKING TRACK)",
+     "channel": "iibeex Official Channel",
+     "channel_id": "UCU9z3zkdt2mlIrhrY5ZWySg",
+     "channel_is_verified": true,
+     "duration_sec": 219,
+     "view_count": 13189,
+     "description": "bringmethehorizon #bmthcover #shadowmoses #guitarbackingtrack #subscribe."
+    }
+   ]
+  },
+  {
+   "query": "The Moss minus one",
+   "results": [
+    {
+     "video_id": "MG_KD0qd3Ik",
+     "title": "IT Crowd. At the 8+ club.",
+     "channel": "ReekyWorkaday",
+     "channel_id": "UCVBJfUnynmQIfbffp7-G63Q",
+     "channel_is_verified": false,
+     "duration_sec": 165,
+     "view_count": 429487,
+     "description": "IT Crowd. Season 4. No copyright intended."
+    },
+    {
+     "video_id": "Wk_uWaOazAw",
+     "title": "Godzilla Minus One | Escena del Aliento Atómico | Full HD UHD",
+     "channel": "RafSerk",
+     "channel_id": "UCPD_0ll_AgLcngG8lhO9_8A",
+     "channel_is_verified": false,
+     "duration_sec": 44,
+     "view_count": 362039,
+     "description": "toho #godzilla #minusone #4k #60fps."
+    },
+    {
+     "video_id": "g9ixvD0_CmM",
+     "title": "Moss On Countdown The IT Crowd Episode 2 series 4 - TNETENNBA",
+     "channel": "The IT Crowd",
+     "channel_id": "UCHfMU1aheLwursYZHtf6uhw",
+     "channel_is_verified": true,
+     "duration_sec": 97,
+     "view_count": 1740208,
+     "description": "Moss lives the dream on Countdown. As Rachel Riley places the letters Moss already knows his won this round! Subscribe To ..."
+    },
+    {
+     "video_id": "LrwdyJT0JVs",
+     "title": "Richard Ayoade On Playing Nerdy Moss In The IT Crowd | The Graham Norton Show",
+     "channel": "The Graham Norton Show",
+     "channel_id": "UC4PziMH5MvvsmqM0VCZTy-g",
+     "channel_is_verified": true,
+     "duration_sec": 116,
+     "view_count": 963906,
+     "description": "Richard Ayoade on how he was cast for Moss on The IT Crowd #TheGNShow #TheGrahamNortonShow #GrahamNorton Follow ..."
+    },
+    {
+     "video_id": "QSYrXGlhdxY",
+     "title": "X Minus One - At the Post (#94)",
+     "channel": "Old Time Radio Researchers",
+     "channel_id": "UCvymH6qvAgCpzuRkXIw1ywg",
+     "channel_is_verified": false,
+     "duration_sec": 1318,
+     "view_count": 11996,
+     "description": "03/27/57, episode 94 This episode provided by the Old Time Radio Researchers Group www.otrr.org Parker Locke (Frank ..."
+    },
+    {
+     "video_id": "Xm2TITZkrcE",
+     "title": "Moss on Iraq (HD) - The IT Crowd",
+     "channel": "No Watermark Clips",
+     "channel_id": "UC8fVwlYGANy2jbt793oc4kg",
+     "channel_is_verified": false,
+     "duration_sec": 62,
+     "view_count": 131848,
+     "description": ""
+    },
+    {
+     "video_id": "r6i8W5Q96pw",
+     "title": "X Minus One - At the Post (#107)",
+     "channel": "Old Time Radio Researchers",
+     "channel_id": "UCvymH6qvAgCpzuRkXIw1ywg",
+     "channel_is_verified": false,
+     "duration_sec": 1318,
+     "view_count": 5074,
+     "description": "08/15/57, episode 107 This episode provided by the Old Time Radio Researchers Group www.otrr.org Script previously used ..."
+    },
+    {
+     "video_id": "pKuhT8RFZx8",
+     "title": "X Minus One - \"At the Post\" (Old Time Radio, 1957)",
+     "channel": "Old Time Retro Radio",
+     "channel_id": "UCLs62j9oPn_xCC326FZRqdw",
+     "channel_is_verified": false,
+     "duration_sec": 1385,
+     "view_count": 314,
+     "description": "X Minus One presents “At the Post,” originally broadcast on NBC on March 27, 1957. This is episode 94, adapted by Ernest Kinoy ..."
+    }
+   ]
+  },
+  {
+   "query": "The Moss off vocal",
+   "results": [
+    {
+     "video_id": "yrquM2qsQSw",
+     "title": "Graves Beneath the Moss | East Texas Riff Lords (Doom & Sludge Metal Instrumental)",
+     "channel": "East Texas Riff Lords",
+     "channel_id": "UCBB19z7AIoVSDndHJULVv2Q",
+     "channel_is_verified": false,
+     "duration_sec": 600,
+     "view_count": 62,
+     "description": "Graves Beneath the Moss is an original instrumental doom metal track from East Texas Riff Lords. Slow, crushing guitar riffs, deep ..."
+    },
+    {
+     "video_id": "62RvnXZgHwQ",
+     "title": "Cosmo Sheldrake - The Moss",
+     "channel": "Cosmo Sheldrake",
+     "channel_id": "UCBFczwEgDaLeRWeyw0h7FfA",
+     "channel_is_verified": true,
+     "duration_sec": 243,
+     "view_count": 16060399,
+     "description": "Stream the new album Eye To The Ear here: https://found.ee/eyetotheear My music, shows/tour dates, merch, socials and more ..."
+    },
+    {
+     "video_id": "ksA_m77wNjc",
+     "title": "MOSS (Inst.) (Prod. MINO)",
+     "channel": "Mudd the student - Topic",
+     "channel_id": "UC-Pyhc-ZB4qxYnBxuscNY6w",
+     "channel_is_verified": false,
+     "duration_sec": 245,
+     "view_count": 29626,
+     "description": "Provided to YouTube by Genie Music Corporation MOSS (Inst.) (Prod. MINO) · Mudd the student · MINO Show Me The Money 10 ..."
+    },
+    {
+     "video_id": "yVYjSBZzz7g",
+     "title": "Deja Moss - Barangkali [Original Instrumental]",
+     "channel": "Y. Opai Karaoke",
+     "channel_id": "UCFpj1QX35gJg4voFbmWpxZw",
+     "channel_is_verified": false,
+     "duration_sec": 267,
+     "view_count": 5772,
+     "description": ""
+    },
+    {
+     "video_id": "ouFZBaHGQpg",
+     "title": "The Moss | Flipnote 3D Animation",
+     "channel": "SurohHorus",
+     "channel_id": "UCXQ8-GVf9B6pKBxHt2New2Q",
+     "channel_is_verified": false,
+     "duration_sec": 240,
+     "view_count": 22924977,
+     "description": "DO NOT REUPLOAD Check out the comic and other information here!!: https://www.respawnstory.com/ ..."
+    },
+    {
+     "video_id": "_HU1ZwN2PQ0",
+     "title": "The Moss (Cosmo Sheldrake Cover)",
+     "channel": "Chonny Jash",
+     "channel_id": "UCkh3NQGyjXbz2mMtIDpQXDg",
+     "channel_is_verified": false,
+     "duration_sec": 277,
+     "view_count": 1770426,
+     "description": "hmmmmmmmmm ..."
+    },
+    {
+     "video_id": "GBGUFlBgJ3s",
+     "title": "The Moss (Cosmo Sheldrake x Chonny Jash Mix)",
+     "channel": "ChonneeHall",
+     "channel_id": "UCOul2zOIgAK3SNxqgjJ6cyA",
+     "channel_is_verified": false,
+     "duration_sec": 277,
+     "view_count": 41331,
+     "description": "Legend has it that we'll sing along until the song is done, until we're gone. The Moss - Cosmo Sheldrake: ..."
+    },
+    {
+     "video_id": "IUZl9DMHfzs",
+     "title": "【 The moss 】Cosmo Sheldroke「 Lyrics 」",
+     "channel": "Itsslolita",
+     "channel_id": "UCG4tDWcWVZ7CBuHoBRAqSrg",
+     "channel_is_verified": false,
+     "duration_sec": 246,
+     "view_count": 762659,
+     "description": "I do not own this and no copyright infrigement intented. Credits to the respectives owners No soy dueño de esto y no pretendo ..."
+    }
+   ]
+  }
+ ]
+}

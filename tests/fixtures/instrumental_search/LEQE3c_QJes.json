@@ -1,0 +1,911 @@
+{
+ "version": 1,
+ "recorded_at": "2026-12-26",
+ "kind": "testset",
+ "results_per_query": 8,
+ "song": {
+  "video_id": "LEQE3c_QJes",
+  "artist": "Stephen",
+  "title": "Crossfire",
+  "duration_sec": 271
+ },
+ "expect": {
+  "testset_instrumental_available": true,
+  "review_instrumental_available": true,
+  "verified_candidate": "khwdMAe4jhQ",
+  "genuine": [
+   "IUfTyAdQ6Qw",
+   "khwdMAe4jhQ",
+   "ouLim8gkqZY",
+   "yX4f01tWzPo"
+  ],
+  "vocal_upload": [],
+  "wrong": [
+   "E62t9Qm_v6w",
+   "HNR92w83MY0",
+   "WQ1QDnwiTsA",
+   "_4uAMwQUhw8",
+   "k_ixD7MF9sw",
+   "syO72sch23s",
+   "tbzAJtJPn2s",
+   "wWcUUSIp_fg"
+  ],
+  "never_shortlist": [
+   "E62t9Qm_v6w",
+   "HNR92w83MY0"
+  ],
+  "leaked": [
+   "WQ1QDnwiTsA",
+   "_4uAMwQUhw8",
+   "k_ixD7MF9sw",
+   "syO72sch23s",
+   "tbzAJtJPn2s",
+   "wWcUUSIp_fg"
+  ],
+  "ranked": [
+   "khwdMAe4jhQ",
+   "ouLim8gkqZY",
+   "yX4f01tWzPo",
+   "IUfTyAdQ6Qw",
+   "tbzAJtJPn2s",
+   "syO72sch23s",
+   "k_ixD7MF9sw",
+   "WQ1QDnwiTsA",
+   "wWcUUSIp_fg",
+   "_4uAMwQUhw8"
+  ],
+  "notes": ""
+ },
+ "queries": [
+  {
+   "query": "Stephen Crossfire instrumental",
+   "results": [
+    {
+     "video_id": "ouLim8gkqZY",
+     "title": "Stephen - Crossfire(Official Instrumental w/ Backing Vocals)",
+     "channel": "No Existence Found.",
+     "channel_id": "UC7oI5Nkh7ufGySHf5VVEvcA",
+     "channel_is_verified": false,
+     "duration_sec": 269,
+     "view_count": 13769,
+     "description": "This is all done by surfing at various sources on the internet, and using DeMixer."
+    },
+    {
+     "video_id": "yX4f01tWzPo",
+     "title": "@ithinkimcrashin(Stephen) - Crossfire (Instrumental w/ Backing) Remastered 2024",
+     "channel": "No Existence Found.",
+     "channel_id": "UC7oI5Nkh7ufGySHf5VVEvcA",
+     "channel_is_verified": false,
+     "duration_sec": 269,
+     "view_count": 898,
+     "description": "Prod. Stephen Mixed and Mastered by Stephen Off his Debut Album “Sincerely”, 2016."
+    },
+    {
+     "video_id": "IUfTyAdQ6Qw",
+     "title": "Crossfire - Stephen KARAOKE",
+     "channel": "商老板",
+     "channel_id": "UCMrpf1tXvkSu6kSzA00fZhw",
+     "channel_is_verified": false,
+     "duration_sec": 271,
+     "view_count": 278,
+     "description": ""
+    },
+    {
+     "video_id": "4sPgjlpLcHE",
+     "title": "Stephen - Crossfire [Instrumental] (Slowed + Reverb) w/Police Siren | 4ever3nergy",
+     "channel": "Endless810 ",
+     "channel_id": "UCqIMaRZGGcY2210cDJsMeLQ",
+     "channel_is_verified": false,
+     "duration_sec": 126,
+     "view_count": 1575,
+     "description": "Stephen - Crossfire https://www.youtube.com/watch?v=M42EoG1QPnU. Want to be a 4ever3nergy Artist? Submit your demo and ..."
+    },
+    {
+     "video_id": "khwdMAe4jhQ",
+     "title": "Crossfire - Stephen (Instrumental)",
+     "channel": "MyDoctorIsWho",
+     "channel_id": "UC1PXkfGCYVMPdlar1yBCMsQ",
+     "channel_is_verified": false,
+     "duration_sec": 271,
+     "view_count": 128153,
+     "description": "please note~ I made this when I was around 10-11 years old. I only used the vocal remover feature on Audacity and nothing else."
+    },
+    {
+     "video_id": "M42EoG1QPnU",
+     "title": "Stephen - Crossfire (Official Music Video)",
+     "channel": "Stephen",
+     "channel_id": "UCWBRy5_pT-KAO8NFaGeETHg",
+     "channel_is_verified": true,
+     "duration_sec": 325,
+     "view_count": 9007785,
+     "description": "\"There is a cultural misconception that tragedies require the assignment of blame. Who's fault was it? Who's the bad guy? We only ..."
+    },
+    {
+     "video_id": "eH4F1Tdb040",
+     "title": "Stephen - Crossfire",
+     "channel": "MrSuicideSheep",
+     "channel_id": "UC5nc_ZtjKW1htCVZVRxlQAQ",
+     "channel_is_verified": true,
+     "duration_sec": 272,
+     "view_count": 180283561,
+     "description": "Stephen - Crossfire ⬙ FAVOURITES ON SPOTIFY ⬙ ⇥ http://mrsuicidesheep.com/favourites Get Crossfire ..."
+    },
+    {
+     "video_id": "6A7y6rB4De0",
+     "title": "Stephen - Crossfire | Orchestral Version",
+     "channel": "Paradox Vestige",
+     "channel_id": "UC_Axv3L0wbWd9KhL1vPZ1jQ",
+     "channel_is_verified": false,
+     "duration_sec": 224,
+     "view_count": 22464,
+     "description": "Orchestral cover of Stephen's Crossfire Crossfire: https://www.youtube.com/watch?v=M42EoG1QPnU Support: Spotify: ..."
+    }
+   ]
+  },
+  {
+   "query": "\"Stephen\" \"Crossfire\" instrumental",
+   "results": [
+    {
+     "video_id": "ouLim8gkqZY",
+     "title": "Stephen - Crossfire(Official Instrumental w/ Backing Vocals)",
+     "channel": "No Existence Found.",
+     "channel_id": "UC7oI5Nkh7ufGySHf5VVEvcA",
+     "channel_is_verified": false,
+     "duration_sec": 269,
+     "view_count": 13769,
+     "description": "This is all done by surfing at various sources on the internet, and using DeMixer."
+    },
+    {
+     "video_id": "yX4f01tWzPo",
+     "title": "@ithinkimcrashin(Stephen) - Crossfire (Instrumental w/ Backing) Remastered 2024",
+     "channel": "No Existence Found.",
+     "channel_id": "UC7oI5Nkh7ufGySHf5VVEvcA",
+     "channel_is_verified": false,
+     "duration_sec": 269,
+     "view_count": 898,
+     "description": "Prod. Stephen Mixed and Mastered by Stephen Off his Debut Album “Sincerely”, 2016."
+    },
+    {
+     "video_id": "4sPgjlpLcHE",
+     "title": "Stephen - Crossfire [Instrumental] (Slowed + Reverb) w/Police Siren | 4ever3nergy",
+     "channel": "Endless810 ",
+     "channel_id": "UCqIMaRZGGcY2210cDJsMeLQ",
+     "channel_is_verified": false,
+     "duration_sec": 126,
+     "view_count": 1575,
+     "description": "Stephen - Crossfire https://www.youtube.com/watch?v=M42EoG1QPnU. Want to be a 4ever3nergy Artist? Submit your demo and ..."
+    },
+    {
+     "video_id": "IUfTyAdQ6Qw",
+     "title": "Crossfire - Stephen KARAOKE",
+     "channel": "商老板",
+     "channel_id": "UCMrpf1tXvkSu6kSzA00fZhw",
+     "channel_is_verified": false,
+     "duration_sec": 271,
+     "view_count": 278,
+     "description": ""
+    },
+    {
+     "video_id": "khwdMAe4jhQ",
+     "title": "Crossfire - Stephen (Instrumental)",
+     "channel": "MyDoctorIsWho",
+     "channel_id": "UC1PXkfGCYVMPdlar1yBCMsQ",
+     "channel_is_verified": false,
+     "duration_sec": 271,
+     "view_count": 128153,
+     "description": "please note~ I made this when I was around 10-11 years old. I only used the vocal remover feature on Audacity and nothing else."
+    },
+    {
+     "video_id": "M42EoG1QPnU",
+     "title": "Stephen - Crossfire (Official Music Video)",
+     "channel": "Stephen",
+     "channel_id": "UCWBRy5_pT-KAO8NFaGeETHg",
+     "channel_is_verified": true,
+     "duration_sec": 325,
+     "view_count": 9007785,
+     "description": "\"There is a cultural misconception that tragedies require the assignment of blame. Who's fault was it? Who's the bad guy? We only ..."
+    },
+    {
+     "video_id": "eH4F1Tdb040",
+     "title": "Stephen - Crossfire",
+     "channel": "MrSuicideSheep",
+     "channel_id": "UC5nc_ZtjKW1htCVZVRxlQAQ",
+     "channel_is_verified": true,
+     "duration_sec": 272,
+     "view_count": 180283561,
+     "description": "Stephen - Crossfire ⬙ FAVOURITES ON SPOTIFY ⬙ ⇥ http://mrsuicidesheep.com/favourites Get Crossfire ..."
+    },
+    {
+     "video_id": "GKqEoSiAi90",
+     "title": "Stephen - Crossfire (TWINSICK Remix)",
+     "channel": "Trap Nation",
+     "channel_id": "UCa10nxShhzNrCE1o2ZOPztg",
+     "channel_is_verified": true,
+     "duration_sec": 231,
+     "view_count": 58859321,
+     "description": "Stephen - Crossfire (TWINSICK Remix) STREAM NOW: https://trapnation.komi.io Stephen ..."
+    }
+   ]
+  },
+  {
+   "query": "Stephen Crossfire karaoke",
+   "results": [
+    {
+     "video_id": "ouLim8gkqZY",
+     "title": "Stephen - Crossfire(Official Instrumental w/ Backing Vocals)",
+     "channel": "No Existence Found.",
+     "channel_id": "UC7oI5Nkh7ufGySHf5VVEvcA",
+     "channel_is_verified": false,
+     "duration_sec": 269,
+     "view_count": 13769,
+     "description": "This is all done by surfing at various sources on the internet, and using DeMixer."
+    },
+    {
+     "video_id": "IUfTyAdQ6Qw",
+     "title": "Crossfire - Stephen KARAOKE",
+     "channel": "商老板",
+     "channel_id": "UCMrpf1tXvkSu6kSzA00fZhw",
+     "channel_is_verified": false,
+     "duration_sec": 271,
+     "view_count": 278,
+     "description": ""
+    },
+    {
+     "video_id": "M42EoG1QPnU",
+     "title": "Stephen - Crossfire (Official Music Video)",
+     "channel": "Stephen",
+     "channel_id": "UCWBRy5_pT-KAO8NFaGeETHg",
+     "channel_is_verified": true,
+     "duration_sec": 325,
+     "view_count": 9007785,
+     "description": "\"There is a cultural misconception that tragedies require the assignment of blame. Who's fault was it? Who's the bad guy? We only ..."
+    },
+    {
+     "video_id": "isL-5S0ihaY",
+     "title": "Stephen - Crossfire (Lyric Video)",
+     "channel": "Koala Kontrol",
+     "channel_id": "UCBYg9_11ErMsFFNR66TRuLA",
+     "channel_is_verified": true,
+     "duration_sec": 270,
+     "view_count": 20232737,
+     "description": "check out my indie electronic spotify playlist - http://spoti.fi/293vj6r #stephen #crossfire #lyrics #indie stephen's crossfire is an ..."
+    },
+    {
+     "video_id": "yX4f01tWzPo",
+     "title": "@ithinkimcrashin(Stephen) - Crossfire (Instrumental w/ Backing) Remastered 2024",
+     "channel": "No Existence Found.",
+     "channel_id": "UC7oI5Nkh7ufGySHf5VVEvcA",
+     "channel_is_verified": false,
+     "duration_sec": 269,
+     "view_count": 898,
+     "description": "Prod. Stephen Mixed and Mastered by Stephen Off his Debut Album “Sincerely”, 2016."
+    },
+    {
+     "video_id": "GKqEoSiAi90",
+     "title": "Stephen - Crossfire (TWINSICK Remix)",
+     "channel": "Trap Nation",
+     "channel_id": "UCa10nxShhzNrCE1o2ZOPztg",
+     "channel_is_verified": true,
+     "duration_sec": 231,
+     "view_count": 58859321,
+     "description": "Stephen - Crossfire (TWINSICK Remix) STREAM NOW: https://trapnation.komi.io Stephen ..."
+    },
+    {
+     "video_id": "DJCTtTc7Y_M",
+     "title": "Stephen - Crossfire (Lyric Video)",
+     "channel": "Not Rijul Gupta",
+     "channel_id": "UCQczVsV0Bm8FnC1pOBIbHWA",
+     "channel_is_verified": false,
+     "duration_sec": 272,
+     "view_count": 905471,
+     "description": "Stephen - Crossfire (Lyric Video) Hope u all enjot! :) Do subscribe! P.S- Sorry for 1:50."
+    },
+    {
+     "video_id": "FmRpOvBAcrw",
+     "title": "Stephen|Crossfire MUTEBEAT",
+     "channel": "MUTE BEAT",
+     "channel_id": "UCbcBEMwoRA8YN14NR-O2smQ",
+     "channel_is_verified": false,
+     "duration_sec": 272,
+     "view_count": 134,
+     "description": ""
+    }
+   ]
+  },
+  {
+   "query": "Stephen Crossfire instrumental version",
+   "results": [
+    {
+     "video_id": "ouLim8gkqZY",
+     "title": "Stephen - Crossfire(Official Instrumental w/ Backing Vocals)",
+     "channel": "No Existence Found.",
+     "channel_id": "UC7oI5Nkh7ufGySHf5VVEvcA",
+     "channel_is_verified": false,
+     "duration_sec": 269,
+     "view_count": 13769,
+     "description": "This is all done by surfing at various sources on the internet, and using DeMixer."
+    },
+    {
+     "video_id": "yX4f01tWzPo",
+     "title": "@ithinkimcrashin(Stephen) - Crossfire (Instrumental w/ Backing) Remastered 2024",
+     "channel": "No Existence Found.",
+     "channel_id": "UC7oI5Nkh7ufGySHf5VVEvcA",
+     "channel_is_verified": false,
+     "duration_sec": 269,
+     "view_count": 898,
+     "description": "Prod. Stephen Mixed and Mastered by Stephen Off his Debut Album “Sincerely”, 2016."
+    },
+    {
+     "video_id": "IUfTyAdQ6Qw",
+     "title": "Crossfire - Stephen KARAOKE",
+     "channel": "商老板",
+     "channel_id": "UCMrpf1tXvkSu6kSzA00fZhw",
+     "channel_is_verified": false,
+     "duration_sec": 271,
+     "view_count": 278,
+     "description": ""
+    },
+    {
+     "video_id": "6A7y6rB4De0",
+     "title": "Stephen - Crossfire | Orchestral Version",
+     "channel": "Paradox Vestige",
+     "channel_id": "UC_Axv3L0wbWd9KhL1vPZ1jQ",
+     "channel_is_verified": false,
+     "duration_sec": 224,
+     "view_count": 22464,
+     "description": "Orchestral cover of Stephen's Crossfire Crossfire: https://www.youtube.com/watch?v=M42EoG1QPnU Support: Spotify: ..."
+    },
+    {
+     "video_id": "4sPgjlpLcHE",
+     "title": "Stephen - Crossfire [Instrumental] (Slowed + Reverb) w/Police Siren | 4ever3nergy",
+     "channel": "Endless810 ",
+     "channel_id": "UCqIMaRZGGcY2210cDJsMeLQ",
+     "channel_is_verified": false,
+     "duration_sec": 126,
+     "view_count": 1575,
+     "description": "Stephen - Crossfire https://www.youtube.com/watch?v=M42EoG1QPnU. Want to be a 4ever3nergy Artist? Submit your demo and ..."
+    },
+    {
+     "video_id": "khwdMAe4jhQ",
+     "title": "Crossfire - Stephen (Instrumental)",
+     "channel": "MyDoctorIsWho",
+     "channel_id": "UC1PXkfGCYVMPdlar1yBCMsQ",
+     "channel_is_verified": false,
+     "duration_sec": 271,
+     "view_count": 128153,
+     "description": "please note~ I made this when I was around 10-11 years old. I only used the vocal remover feature on Audacity and nothing else."
+    },
+    {
+     "video_id": "fcsDG_jVYbc",
+     "title": "Stephen - Crossfire (Official Audio)",
+     "channel": "Stephen",
+     "channel_id": "UCWBRy5_pT-KAO8NFaGeETHg",
+     "channel_is_verified": true,
+     "duration_sec": 271,
+     "view_count": 6366037,
+     "description": "From my debut album “Sincerely.” Written, performed, produced, mixed, and mastered by Stephen. My album is a story of triumph, ..."
+    },
+    {
+     "video_id": "lDslF88zht4",
+     "title": "Crossfire (instrumental & vocal cover by GIVE ME SOUL)",
+     "channel": "GIVE ME SOUL",
+     "channel_id": "UCSg-ZjykeLsd0S3Ggm4a_MA",
+     "channel_is_verified": false,
+     "duration_sec": 249,
+     "view_count": 396,
+     "description": "prayforukraine Original song by Stephen Vocal by GIVE ME SOUL Beat re-prod. GIVE ME SOUL & snzae Mix & Mastered by GIVE ..."
+    }
+   ]
+  },
+  {
+   "query": "Stephen Crossfire minus one",
+   "results": [
+    {
+     "video_id": "IUfTyAdQ6Qw",
+     "title": "Crossfire - Stephen KARAOKE",
+     "channel": "商老板",
+     "channel_id": "UCMrpf1tXvkSu6kSzA00fZhw",
+     "channel_is_verified": false,
+     "duration_sec": 271,
+     "view_count": 278,
+     "description": ""
+    },
+    {
+     "video_id": "eH4F1Tdb040",
+     "title": "Stephen - Crossfire",
+     "channel": "MrSuicideSheep",
+     "channel_id": "UC5nc_ZtjKW1htCVZVRxlQAQ",
+     "channel_is_verified": true,
+     "duration_sec": 272,
+     "view_count": 180283561,
+     "description": "Stephen - Crossfire ⬙ FAVOURITES ON SPOTIFY ⬙ ⇥ http://mrsuicidesheep.com/favourites Get Crossfire ..."
+    },
+    {
+     "video_id": "M42EoG1QPnU",
+     "title": "Stephen - Crossfire (Official Music Video)",
+     "channel": "Stephen",
+     "channel_id": "UCWBRy5_pT-KAO8NFaGeETHg",
+     "channel_is_verified": true,
+     "duration_sec": 325,
+     "view_count": 9007785,
+     "description": "\"There is a cultural misconception that tragedies require the assignment of blame. Who's fault was it? Who's the bad guy? We only ..."
+    },
+    {
+     "video_id": "fcsDG_jVYbc",
+     "title": "Stephen - Crossfire (Official Audio)",
+     "channel": "Stephen",
+     "channel_id": "UCWBRy5_pT-KAO8NFaGeETHg",
+     "channel_is_verified": true,
+     "duration_sec": 271,
+     "view_count": 6366037,
+     "description": "From my debut album “Sincerely.” Written, performed, produced, mixed, and mastered by Stephen. My album is a story of triumph, ..."
+    },
+    {
+     "video_id": "vGyRccCpWJM",
+     "title": "Stephen - Crossfire Pt. II (ft. Talib Kweli & KillaGraham) [Official Music Video]",
+     "channel": "Proximity",
+     "channel_id": "UC3ifTl5zKiCAhHIBQYcaTeg",
+     "channel_is_verified": true,
+     "duration_sec": 219,
+     "view_count": 4052102,
+     "description": "Proximity - Your favorite music you haven't heard yet. » Spotify!: http://spoti.fi/Proximity » Facebook: http://bit.ly/FBProximity An ..."
+    },
+    {
+     "video_id": "GKqEoSiAi90",
+     "title": "Stephen - Crossfire (TWINSICK Remix)",
+     "channel": "Trap Nation",
+     "channel_id": "UCa10nxShhzNrCE1o2ZOPztg",
+     "channel_is_verified": true,
+     "duration_sec": 231,
+     "view_count": 58859321,
+     "description": "Stephen - Crossfire (TWINSICK Remix) STREAM NOW: https://trapnation.komi.io Stephen ..."
+    },
+    {
+     "video_id": "DJCTtTc7Y_M",
+     "title": "Stephen - Crossfire (Lyric Video)",
+     "channel": "Not Rijul Gupta",
+     "channel_id": "UCQczVsV0Bm8FnC1pOBIbHWA",
+     "channel_is_verified": false,
+     "duration_sec": 272,
+     "view_count": 905471,
+     "description": "Stephen - Crossfire (Lyric Video) Hope u all enjot! :) Do subscribe! P.S- Sorry for 1:50."
+    },
+    {
+     "video_id": "_4uAMwQUhw8",
+     "title": "Crossfire - Karaoke",
+     "channel": "Thuc Hao PHAN",
+     "channel_id": "UCmAYAqRawIRzHgQko_f8g-A",
+     "channel_is_verified": false,
+     "duration_sec": 239,
+     "view_count": 320,
+     "description": "Hào version Live."
+    }
+   ]
+  },
+  {
+   "query": "Crossfire instrumental",
+   "results": [
+    {
+     "video_id": "ouLim8gkqZY",
+     "title": "Stephen - Crossfire(Official Instrumental w/ Backing Vocals)",
+     "channel": "No Existence Found.",
+     "channel_id": "UC7oI5Nkh7ufGySHf5VVEvcA",
+     "channel_is_verified": false,
+     "duration_sec": 269,
+     "view_count": 13769,
+     "description": "This is all done by surfing at various sources on the internet, and using DeMixer."
+    },
+    {
+     "video_id": "tbzAJtJPn2s",
+     "title": "Brandon Flowers Crossfire Instrumental Original",
+     "channel": "The Killers Instrumentals",
+     "channel_id": "UCXq__81gdBrkqhn2a5VTDaA",
+     "channel_is_verified": false,
+     "duration_sec": 259,
+     "view_count": 7626,
+     "description": ""
+    },
+    {
+     "video_id": "L7Pux77usVA",
+     "title": "Scorpions   Crossfire instrumental",
+     "channel": "ale55zgon",
+     "channel_id": "UCTS7gIUNalxQoat88A3x6Bg",
+     "channel_is_verified": false,
+     "duration_sec": 408,
+     "view_count": 37972,
+     "description": "Wykonanie instrumentalne \"Crossfire\" zespołu Scorpions. Utwór pochodzi z albumu \"moment of Glory\" i jest wykonywany z ..."
+    },
+    {
+     "video_id": "1P-Sx6GH-zI",
+     "title": "Skillet - Crossfire   [ INSTRUMENTAL ]",
+     "channel": "SYAH IW",
+     "channel_id": "UCQJ7WP8FeKhIvjzGutTP7UA",
+     "channel_is_verified": false,
+     "duration_sec": 201,
+     "view_count": 6801,
+     "description": "This is Unofficial Instrumental Filtered by Me ..."
+    },
+    {
+     "video_id": "9D8HTZ5yOLo",
+     "title": "Johnny & The Hurricanes - Crossfire - 1959 Rock & Roll Instrumental",
+     "channel": "People Tell Me I Have Too Many Records",
+     "channel_id": "UCQDREMGSHEdhMIouRukap3w",
+     "channel_is_verified": false,
+     "duration_sec": 150,
+     "view_count": 546,
+     "description": "Warwick W2007. Johnny & The Hurricanes Featuring Red River Rock."
+    },
+    {
+     "video_id": "yX4f01tWzPo",
+     "title": "@ithinkimcrashin(Stephen) - Crossfire (Instrumental w/ Backing) Remastered 2024",
+     "channel": "No Existence Found.",
+     "channel_id": "UC7oI5Nkh7ufGySHf5VVEvcA",
+     "channel_is_verified": false,
+     "duration_sec": 269,
+     "view_count": 898,
+     "description": "Prod. Stephen Mixed and Mastered by Stephen Off his Debut Album “Sincerely”, 2016."
+    },
+    {
+     "video_id": "euHMfSJFZSQ",
+     "title": "Die Krupps - Crossfire ( instrumental )",
+     "channel": "Sound Good",
+     "channel_id": "UCccGu1MbabbO_GLENfXja4Q",
+     "channel_is_verified": false,
+     "duration_sec": 283,
+     "view_count": 669,
+     "description": "German, Düsseldorf, metal band, industrial music, instrumental, heavy rock, ebm, karaoke, sound good, Die Krupps, 2023, ..."
+    },
+    {
+     "video_id": "IxqSKdtFd7M",
+     "title": "Stevie Ray Vaughan - Crossfire + Travis Walk (instrumental) [1989]",
+     "channel": "What's for afters?",
+     "channel_id": "UCzZFKfzvIv3enwhRAc90rSw",
+     "channel_is_verified": false,
+     "duration_sec": 488,
+     "view_count": 4537474,
+     "description": "If you bother reading the description of the videos, before watching the clip: ANY ADS YOU SEE ON THIS CLIP ARE IMPOSED BY ..."
+    }
+   ]
+  },
+  {
+   "query": "Crossfire karaoke",
+   "results": [
+    {
+     "video_id": "ZXfNpd0nAIo",
+     "title": "Brandon Flowers - Crossfire (Karaoke Version)",
+     "channel": "PARTY TYME KARAOKE CHANNEL",
+     "channel_id": "UCWLqO9ztz16a_Ko4YB9PnFQ",
+     "channel_is_verified": true,
+     "duration_sec": 256,
+     "view_count": 4722,
+     "description": "Karaoke sing-along version of 'Crossfire' made popular by Brandon Flowers, produced by Party Tyme Karaoke. Do you want to ..."
+    },
+    {
+     "video_id": "ekL6Ji14tFQ",
+     "title": "Stevie Ray Vaughan - Crossfire (Karaoke Version)",
+     "channel": "PARTY TYME KARAOKE CHANNEL",
+     "channel_id": "UCWLqO9ztz16a_Ko4YB9PnFQ",
+     "channel_is_verified": true,
+     "duration_sec": 256,
+     "view_count": 5441,
+     "description": "Karaoke sing-along version of 'Crossfire' made popular by Stevie Ray Vaughan, produced by Party Tyme Karaoke. Do you want ..."
+    },
+    {
+     "video_id": "vu8j388_Guo",
+     "title": "CROSSFIRE   BELLAMY BROTHERS",
+     "channel": "GERRY CLAASSEN",
+     "channel_id": "UCFfnRnWj-lMDTtReayHxA7Q",
+     "channel_is_verified": false,
+     "duration_sec": 220,
+     "view_count": 18756,
+     "description": "ENJOY!! RAYMOND VOON."
+    },
+    {
+     "video_id": "l-TTv7C4oEg",
+     "title": "Crossfire - Brandon Flowers (KARAOKE)",
+     "channel": "MrEntertainerKaraoke",
+     "channel_id": "UC8saA2uSz4hIUAo31Y5cM2w",
+     "channel_is_verified": false,
+     "duration_sec": 277,
+     "view_count": 2653,
+     "description": "Crossfire - Brandon Flowers (KARAOKE) Premium Karaoke Versions with lyrics from Mr Entertainer! Made by real musicians ..."
+    },
+    {
+     "video_id": "IUfTyAdQ6Qw",
+     "title": "Crossfire - Stephen KARAOKE",
+     "channel": "商老板",
+     "channel_id": "UCMrpf1tXvkSu6kSzA00fZhw",
+     "channel_is_verified": false,
+     "duration_sec": 271,
+     "view_count": 278,
+     "description": ""
+    },
+    {
+     "video_id": "f7caWT7QhHQ",
+     "title": "Crossfire - Realiti dan Fantasi : Karaoke / Minus One Melayu [High Quality]",
+     "channel": "Eyta Production",
+     "channel_id": "UCyGRDL-g90yfXHzqrASeJbQ",
+     "channel_is_verified": false,
+     "duration_sec": 324,
+     "view_count": 151925,
+     "description": "Crossfire - Realiti dan Fantasi : Karaoke / Minus One Melayu [High Quality] - Selamat Berkaraoke..."
+    },
+    {
+     "video_id": "mWS7EUEX22o",
+     "title": "CROSSFIRE - Abadikan Memori KARAOKE",
+     "channel": "SUMBANG SUARA",
+     "channel_id": "UCEfIG_D193mp1DPKDX7hwBA",
+     "channel_is_verified": false,
+     "duration_sec": 338,
+     "view_count": 14200,
+     "description": "AUDIO EDITOR : SUMBANG SUARA CHANNEL Jangan lupa like dan subscribe !! untuk request boleh comment dibawah ."
+    },
+    {
+     "video_id": "ouLim8gkqZY",
+     "title": "Stephen - Crossfire(Official Instrumental w/ Backing Vocals)",
+     "channel": "No Existence Found.",
+     "channel_id": "UC7oI5Nkh7ufGySHf5VVEvcA",
+     "channel_is_verified": false,
+     "duration_sec": 269,
+     "view_count": 13769,
+     "description": "This is all done by surfing at various sources on the internet, and using DeMixer."
+    }
+   ]
+  },
+  {
+   "query": "Crossfire backing track",
+   "results": [
+    {
+     "video_id": "4vIxRFAVAoA",
+     "title": "Stevie Ray Vaughan & Double Trouble  - Crossfire [Guitar Backing Track]",
+     "channel": "AGamingGuitarist",
+     "channel_id": "UC-6i-VX3MoTMk6Fe7Tg_UZg",
+     "channel_is_verified": false,
+     "duration_sec": 252,
+     "view_count": 27751,
+     "description": "Album: In Step (1989) Backing track made by me, please consider subscribing if you found this useful."
+    },
+    {
+     "video_id": "rs27SRglvVc",
+     "title": "SRV Backing Track | CROSSFIRE w/ Vocals | Key E Minor",
+     "channel": "Soul Forty5 Music",
+     "channel_id": "UCpQYMBpaDXLLqxBjg_EBNtQ",
+     "channel_is_verified": false,
+     "duration_sec": 483,
+     "view_count": 3432,
+     "description": "Upgraded the audio quality a bit and added vocals to this version. Enjoy!! SRV Live Version: • Stevie Ray Vaughan & Double ..."
+    },
+    {
+     "video_id": "HNR92w83MY0",
+     "title": "Stevie Ray Vaughan - Crossfire - Backing Track With Vocals - For Educational Intentions Only",
+     "channel": "Bacon Tracks Backing Tracks For Guitar",
+     "channel_id": "UCWj5vrgTlW9cFYjPI7-UVdA",
+     "channel_is_verified": false,
+     "duration_sec": 256,
+     "view_count": 3431,
+     "description": "Channel Focused on Deliver Great Quality Backing Tracks for Guitar Studying, all the rights of the songs belongs to the owners, ..."
+    },
+    {
+     "video_id": "gehSKi2YQJM",
+     "title": "Crossfire - Stevie Ray Vaughan | Guitar Backing Track (Standard Tuning)",
+     "channel": "OG Backing Tracks",
+     "channel_id": "UCegr4gqF3uUiE1R2MNsP1WA",
+     "channel_is_verified": false,
+     "duration_sec": 254,
+     "view_count": 1297,
+     "description": "Ready to dial in some heavy Texas grit? Here is a high-energy, instrumental backing track for the Stevie Ray Vaughan & Double ..."
+    },
+    {
+     "video_id": "WQ1QDnwiTsA",
+     "title": "crossfire stevie ray vaughn backing track",
+     "channel": "MrRuonutube",
+     "channel_id": "UCgDY4EGBPpM4jO0fWrGLa0Q",
+     "channel_is_verified": false,
+     "duration_sec": 252,
+     "view_count": 42729,
+     "description": "backing track."
+    },
+    {
+     "video_id": "E62t9Qm_v6w",
+     "title": "SRV - Crossfire Backing Track",
+     "channel": "Will Resen",
+     "channel_id": "UC7Bbms6wTl9fVyiYDBp8z7Q",
+     "channel_is_verified": false,
+     "duration_sec": 254,
+     "view_count": 8435,
+     "description": ""
+    },
+    {
+     "video_id": "t54xyIcgbks",
+     "title": "Stevie Ray Vaughan & Double Trouble - Crossfire (Live From Austin, TX)",
+     "channel": "Stevie Ray Vaughan",
+     "channel_id": "UCxPlXqVP-0GvvGG-WrE_6Iw",
+     "channel_is_verified": true,
+     "duration_sec": 245,
+     "view_count": 5885091,
+     "description": "Stevie Ray Vaughan performing \"Crossfire\" live in Austin, TX Listen to Stevie Ray Vaughan: ..."
+    },
+    {
+     "video_id": "krTNU97tyfs",
+     "title": "Guitar backing track - Crossfire",
+     "channel": "How to play a guitar",
+     "channel_id": "UCKTTcPkzA2YTUjYzBPD-75A",
+     "channel_is_verified": false,
+     "duration_sec": 252,
+     "view_count": 5399,
+     "description": "FREE GUITAR LESSON STEVIE RAY VAUGHAN CROSSFIRE ..."
+    }
+   ]
+  },
+  {
+   "query": "Crossfire minus one",
+   "results": [
+    {
+     "video_id": "IUfTyAdQ6Qw",
+     "title": "Crossfire - Stephen KARAOKE",
+     "channel": "商老板",
+     "channel_id": "UCMrpf1tXvkSu6kSzA00fZhw",
+     "channel_is_verified": false,
+     "duration_sec": 271,
+     "view_count": 278,
+     "description": ""
+    },
+    {
+     "video_id": "yQd-qXNFTOI",
+     "title": "Crossfire - Kuasa Mistik Karaoke Tanpa Vokal MinusOne Lirik",
+     "channel": "Jim88 Santai",
+     "channel_id": "UCFtWjMPDchqGCXKubBMA-UQ",
+     "channel_is_verified": false,
+     "duration_sec": 337,
+     "view_count": 248,
+     "description": "Credit kepada tukang buat minusone /instrumental lagu ini. Terima kasih kepada uploader asal di app $mule. Usaha anda terbaik ..."
+    },
+    {
+     "video_id": "wWcUUSIp_fg",
+     "title": "Reality dan fantasi   Crossfire Minus 1 Karaoke",
+     "channel": "Carl Lee Took",
+     "channel_id": "UCSIRAxGnSE4Q64CtY5sXZmA",
+     "channel_is_verified": false,
+     "duration_sec": 299,
+     "view_count": 442,
+     "description": "Karaoke minus one version."
+    },
+    {
+     "video_id": "syO72sch23s",
+     "title": "Crossfire Kebangkitan Karaoke No Vocal",
+     "channel": "KucingRock",
+     "channel_id": "UCl3uI3qeX4_4RjNcIVP2KoA",
+     "channel_is_verified": false,
+     "duration_sec": 285,
+     "view_count": 2447,
+     "description": "Please do contact me at silentjealousy84@gmail.com if you wish to remove any of your copyrighted song here. Please Do Not ..."
+    },
+    {
+     "video_id": "GzEZQNJpNHc",
+     "title": "Karaoke | Crossfire - Ambisi",
+     "channel": "rockmetal",
+     "channel_id": "UCTJaT14SX9QG_r0w2XVbKBA",
+     "channel_is_verified": false,
+     "duration_sec": 210,
+     "view_count": 154,
+     "description": ""
+    },
+    {
+     "video_id": "f7caWT7QhHQ",
+     "title": "Crossfire - Realiti dan Fantasi : Karaoke / Minus One Melayu [High Quality]",
+     "channel": "Eyta Production",
+     "channel_id": "UCyGRDL-g90yfXHzqrASeJbQ",
+     "channel_is_verified": false,
+     "duration_sec": 324,
+     "view_count": 151925,
+     "description": "Crossfire - Realiti dan Fantasi : Karaoke / Minus One Melayu [High Quality] - Selamat Berkaraoke..."
+    },
+    {
+     "video_id": "i6-n8Pintbs",
+     "title": "Crossfire - Kuku Besi Karaoke Tanpa Vokal MinusOne",
+     "channel": "Jim88 Santai",
+     "channel_id": "UCFtWjMPDchqGCXKubBMA-UQ",
+     "channel_is_verified": false,
+     "duration_sec": 260,
+     "view_count": 663,
+     "description": "Credit kepada tukang buat minusone /instrumental lagu ini. Terima kasih kepada uploader asal di app $mule. Usaha anda terbaik ..."
+    },
+    {
+     "video_id": "k_ixD7MF9sw",
+     "title": "Crossfire - Setelah Kau Tiada Karaoke Tanpa Vokal MinusOne",
+     "channel": "Jim88 Santai",
+     "channel_id": "UCFtWjMPDchqGCXKubBMA-UQ",
+     "channel_is_verified": false,
+     "duration_sec": 286,
+     "view_count": 4540,
+     "description": "Credit kepada tukang buat minusone /instrumental lagu ini. Terima kasih kepada uploader asal di app $mule. Usaha anda terbaik ..."
+    }
+   ]
+  },
+  {
+   "query": "Crossfire off vocal",
+   "results": [
+    {
+     "video_id": "vu8j388_Guo",
+     "title": "CROSSFIRE   BELLAMY BROTHERS",
+     "channel": "GERRY CLAASSEN",
+     "channel_id": "UCFfnRnWj-lMDTtReayHxA7Q",
+     "channel_is_verified": false,
+     "duration_sec": 220,
+     "view_count": 18756,
+     "description": "ENJOY!! RAYMOND VOON."
+    },
+    {
+     "video_id": "ouLim8gkqZY",
+     "title": "Stephen - Crossfire(Official Instrumental w/ Backing Vocals)",
+     "channel": "No Existence Found.",
+     "channel_id": "UC7oI5Nkh7ufGySHf5VVEvcA",
+     "channel_is_verified": false,
+     "duration_sec": 269,
+     "view_count": 13769,
+     "description": "This is all done by surfing at various sources on the internet, and using DeMixer."
+    },
+    {
+     "video_id": "tbzAJtJPn2s",
+     "title": "Brandon Flowers Crossfire Instrumental Original",
+     "channel": "The Killers Instrumentals",
+     "channel_id": "UCXq__81gdBrkqhn2a5VTDaA",
+     "channel_is_verified": false,
+     "duration_sec": 259,
+     "view_count": 7626,
+     "description": ""
+    },
+    {
+     "video_id": "1P-Sx6GH-zI",
+     "title": "Skillet - Crossfire   [ INSTRUMENTAL ]",
+     "channel": "SYAH IW",
+     "channel_id": "UCQJ7WP8FeKhIvjzGutTP7UA",
+     "channel_is_verified": false,
+     "duration_sec": 201,
+     "view_count": 6801,
+     "description": "This is Unofficial Instrumental Filtered by Me ..."
+    },
+    {
+     "video_id": "95xyS2ST2Ag",
+     "title": "B-daman crossfire US opening instrumental",
+     "channel": "LightningZetton",
+     "channel_id": "UCkUVlXCc29KrCgVNb9XWkmQ",
+     "channel_is_verified": false,
+     "duration_sec": 46,
+     "view_count": 1569,
+     "description": "This is not the official instrumental version this is a online converted vocal remover. I may do an extended version since there's ..."
+    },
+    {
+     "video_id": "WQ1QDnwiTsA",
+     "title": "crossfire stevie ray vaughn backing track",
+     "channel": "MrRuonutube",
+     "channel_id": "UCgDY4EGBPpM4jO0fWrGLa0Q",
+     "channel_is_verified": false,
+     "duration_sec": 252,
+     "view_count": 42729,
+     "description": "backing track."
+    },
+    {
+     "video_id": "ZXfNpd0nAIo",
+     "title": "Brandon Flowers - Crossfire (Karaoke Version)",
+     "channel": "PARTY TYME KARAOKE CHANNEL",
+     "channel_id": "UCWLqO9ztz16a_Ko4YB9PnFQ",
+     "channel_is_verified": true,
+     "duration_sec": 256,
+     "view_count": 4722,
+     "description": "Karaoke sing-along version of 'Crossfire' made popular by Brandon Flowers, produced by Party Tyme Karaoke. Do you want to ..."
+    },
+    {
+     "video_id": "rPZ-0nkBomY",
+     "title": "Brandon Flowers - Crossfire (Karaoke)",
+     "channel": "KaraokeOnVEVO",
+     "channel_id": "UCQHthJbbEt6osR39NsST13g",
+     "channel_is_verified": true,
+     "duration_sec": 268,
+     "view_count": 401,
+     "description": "Any Decade, Anytime, Anywhere - lift up your spirits by belting out a tune! To stay tuned for new videos subscribe here: ..."
+    }
+   ]
+  }
+ ]
+}

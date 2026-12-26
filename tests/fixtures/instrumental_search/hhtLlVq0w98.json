@@ -1,0 +1,882 @@
+{
+ "version": 1,
+ "recorded_at": "2026-12-26",
+ "kind": "testset",
+ "results_per_query": 8,
+ "song": {
+  "video_id": "hhtLlVq0w98",
+  "artist": "Kidswaste",
+  "title": "Underwater",
+  "duration_sec": 245
+ },
+ "expect": {
+  "testset_instrumental_available": false,
+  "review_instrumental_available": false,
+  "verified_candidate": null,
+  "genuine": [],
+  "vocal_upload": [],
+  "wrong": [
+   "bSzZP2EE1rI"
+  ],
+  "never_shortlist": [],
+  "leaked": [
+   "bSzZP2EE1rI"
+  ],
+  "ranked": [
+   "bSzZP2EE1rI"
+  ],
+  "notes": ""
+ },
+ "queries": [
+  {
+   "query": "Kidswaste Underwater instrumental",
+   "results": [
+    {
+     "video_id": "KX6Ns8PPqN0",
+     "title": "Underwater",
+     "channel": "Kidswaste - Topic",
+     "channel_id": "UCfHbUOcSk43KR2cIRfMCsCQ",
+     "channel_is_verified": false,
+     "duration_sec": 245,
+     "view_count": 130793,
+     "description": "Provided to YouTube by The District Underwater · Kidswaste Underwater ℗ 2015. Seeking Blue Released on: 2015-06-05 ..."
+    },
+    {
+     "video_id": "qR-1qQD0NJU",
+     "title": "Kidswaste - Underwater",
+     "channel": "Get The Sound",
+     "channel_id": "UCrrlsgSJfMn7TOsf2xLuOOQ",
+     "channel_is_verified": true,
+     "duration_sec": 245,
+     "view_count": 74731,
+     "description": "Subscribe for more music : http://bit.ly/GetTheSoundYT GetTheSound (G.T.S.) : ☛ Facebook ..."
+    },
+    {
+     "video_id": "H4Fa4Cg0T4s",
+     "title": "Kidswaste - Come Back (Instrumental)",
+     "channel": "Ananas Sound",
+     "channel_id": "UCqzwcprB04DJsUSWI5PHU8w",
+     "channel_is_verified": false,
+     "duration_sec": 212,
+     "view_count": 2110,
+     "description": "Ananas Sound : Tropical Lifestyle. ◊ Facebook : https://www.facebook.com/ananassound ◊ Twitter ..."
+    },
+    {
+     "video_id": "wBKKkm-sq7g",
+     "title": "Kidswaste - Underwater",
+     "channel": "Fallen Radio",
+     "channel_id": "UCz25D8KeDp9uYPY_vXIt9wA",
+     "channel_is_verified": false,
+     "duration_sec": 245,
+     "view_count": 365,
+     "description": "Flying through the sky... Kidswaste https://soundcloud.com/kidswaste https://www.facebook.com/kidswaste ..."
+    },
+    {
+     "video_id": "HQOvQUAedUk",
+     "title": "KidWaste UnderWater- MOS",
+     "channel": "Iancarlo Benitez",
+     "channel_id": "UCY8RiQXHTM_dNyemYy3VFMA",
+     "channel_is_verified": false,
+     "duration_sec": 244,
+     "view_count": 1664,
+     "description": "This song makes me feel in a diferent world Make sure to follow him on: Soundcloud:https://soundcloud.com/kidswaste ..."
+    },
+    {
+     "video_id": "QutWqbJRBPE",
+     "title": "Kidswaste - Underwater",
+     "channel": "Just Wonderful",
+     "channel_id": "UC7pFCsPW2qJLlFlgCKHi8Dw",
+     "channel_is_verified": false,
+     "duration_sec": 241,
+     "view_count": 553,
+     "description": "Kidswaste - Underwater ♛ ✪ Follow Just Wonderful - Music At Its Best ✪ ▻ Facebook : http://on.fb.me/1UEWhVz ▻ Twitter ..."
+    },
+    {
+     "video_id": "TT2N5fV1oT0",
+     "title": "Kidwaste - Underwater",
+     "channel": "TheChilloutcat",
+     "channel_id": "UC7hAla5R3kfyx62g51YVo8w",
+     "channel_is_verified": false,
+     "duration_sec": 246,
+     "view_count": 17082,
+     "description": "« New way to chill » ✖ Facebook : https://www.facebook.com/ChilloutCat ✖ Youtube ..."
+    },
+    {
+     "video_id": "1E5hL87mctI",
+     "title": "Kidswaste - Free • Skatespeare Music",
+     "channel": "Skatespeare Music",
+     "channel_id": "UCfeYyt53yXOD6zPj8m4hTiQ",
+     "channel_is_verified": false,
+     "duration_sec": 254,
+     "view_count": 353,
+     "description": "Skatespeare Music - French Touch Music, Kick And Push. » Facebook: http://www.facebook.com/skatespearemusic » Twitter: ..."
+    }
+   ]
+  },
+  {
+   "query": "\"Kidswaste\" \"Underwater\" instrumental",
+   "results": [
+    {
+     "video_id": "KX6Ns8PPqN0",
+     "title": "Underwater",
+     "channel": "Kidswaste - Topic",
+     "channel_id": "UCfHbUOcSk43KR2cIRfMCsCQ",
+     "channel_is_verified": false,
+     "duration_sec": 245,
+     "view_count": 130793,
+     "description": "Provided to YouTube by The District Underwater · Kidswaste Underwater ℗ 2015. Seeking Blue Released on: 2015-06-05 ..."
+    },
+    {
+     "video_id": "qR-1qQD0NJU",
+     "title": "Kidswaste - Underwater",
+     "channel": "Get The Sound",
+     "channel_id": "UCrrlsgSJfMn7TOsf2xLuOOQ",
+     "channel_is_verified": true,
+     "duration_sec": 245,
+     "view_count": 74731,
+     "description": "Subscribe for more music : http://bit.ly/GetTheSoundYT GetTheSound (G.T.S.) : ☛ Facebook ..."
+    },
+    {
+     "video_id": "wBKKkm-sq7g",
+     "title": "Kidswaste - Underwater",
+     "channel": "Fallen Radio",
+     "channel_id": "UCz25D8KeDp9uYPY_vXIt9wA",
+     "channel_is_verified": false,
+     "duration_sec": 245,
+     "view_count": 365,
+     "description": "Flying through the sky... Kidswaste https://soundcloud.com/kidswaste https://www.facebook.com/kidswaste ..."
+    },
+    {
+     "video_id": "HQOvQUAedUk",
+     "title": "KidWaste UnderWater- MOS",
+     "channel": "Iancarlo Benitez",
+     "channel_id": "UCY8RiQXHTM_dNyemYy3VFMA",
+     "channel_is_verified": false,
+     "duration_sec": 244,
+     "view_count": 1664,
+     "description": "This song makes me feel in a diferent world Make sure to follow him on: Soundcloud:https://soundcloud.com/kidswaste ..."
+    },
+    {
+     "video_id": "QutWqbJRBPE",
+     "title": "Kidswaste - Underwater",
+     "channel": "Just Wonderful",
+     "channel_id": "UC7pFCsPW2qJLlFlgCKHi8Dw",
+     "channel_is_verified": false,
+     "duration_sec": 241,
+     "view_count": 553,
+     "description": "Kidswaste - Underwater ♛ ✪ Follow Just Wonderful - Music At Its Best ✪ ▻ Facebook : http://on.fb.me/1UEWhVz ▻ Twitter ..."
+    },
+    {
+     "video_id": "TT2N5fV1oT0",
+     "title": "Kidwaste - Underwater",
+     "channel": "TheChilloutcat",
+     "channel_id": "UC7hAla5R3kfyx62g51YVo8w",
+     "channel_is_verified": false,
+     "duration_sec": 246,
+     "view_count": 17082,
+     "description": "« New way to chill » ✖ Facebook : https://www.facebook.com/ChilloutCat ✖ Youtube ..."
+    },
+    {
+     "video_id": "H4Fa4Cg0T4s",
+     "title": "Kidswaste - Come Back (Instrumental)",
+     "channel": "Ananas Sound",
+     "channel_id": "UCqzwcprB04DJsUSWI5PHU8w",
+     "channel_is_verified": false,
+     "duration_sec": 212,
+     "view_count": 2110,
+     "description": "Ananas Sound : Tropical Lifestyle. ◊ Facebook : https://www.facebook.com/ananassound ◊ Twitter ..."
+    },
+    {
+     "video_id": "OJcYCLXouDk",
+     "title": "Underwater \"In Waves, In Flames\" live at MF5 10-25-2013",
+     "channel": "Timmy O'Flaherty",
+     "channel_id": "UCIsmJE2T0B2yLxznuk02ZwA",
+     "channel_is_verified": false,
+     "duration_sec": 361,
+     "view_count": 120,
+     "description": "Underwater \"In Waves, In Flames\" live at MF5 10-25-2013 Underwater is an emotional progressive rock band from Louisville, KY."
+    }
+   ]
+  },
+  {
+   "query": "Kidswaste Underwater karaoke",
+   "results": [
+    {
+     "video_id": "KX6Ns8PPqN0",
+     "title": "Underwater",
+     "channel": "Kidswaste - Topic",
+     "channel_id": "UCfHbUOcSk43KR2cIRfMCsCQ",
+     "channel_is_verified": false,
+     "duration_sec": 245,
+     "view_count": 130793,
+     "description": "Provided to YouTube by The District Underwater · Kidswaste Underwater ℗ 2015. Seeking Blue Released on: 2015-06-05 ..."
+    },
+    {
+     "video_id": "BBUv6W90B5o",
+     "title": "Free",
+     "channel": "Kidswaste - Topic",
+     "channel_id": "UCfHbUOcSk43KR2cIRfMCsCQ",
+     "channel_is_verified": false,
+     "duration_sec": 253,
+     "view_count": 248626,
+     "description": "Provided to YouTube by Wagram Free · Kidswaste Electro Chill: Take a Deep Breath and Relax with the Ultimate Electronic ..."
+    },
+    {
+     "video_id": "KnS6q1vS0Z8",
+     "title": "Kidswaste - Beautiful Life (Lyrics) feat. Sophie Simmons",
+     "channel": "WaveMusic",
+     "channel_id": "UCbuK8xxu2P_sqoMnDsoBrrg",
+     "channel_is_verified": true,
+     "duration_sec": 229,
+     "view_count": 260673,
+     "description": "Your Home For The Best Electronic Music With Lyrics! Kidswaste - Beautiful Life (feat. Sophie Simmons) Lyrics / Lyric Video ..."
+    },
+    {
+     "video_id": "9dwlYGwRTME",
+     "title": "Time Is Mine",
+     "channel": "Kidswaste - Topic",
+     "channel_id": "UCfHbUOcSk43KR2cIRfMCsCQ",
+     "channel_is_verified": false,
+     "duration_sec": 170,
+     "view_count": 21357,
+     "description": "Provided to YouTube by Ninja Tune Time Is Mine · Kidswaste · Olivia Reid Time Is Mine ℗ 2021 Counter Records Released on: ..."
+    },
+    {
+     "video_id": "ksNBf8kXpqQ",
+     "title": "Kidswaste - Free",
+     "channel": "MrSuicideSheep",
+     "channel_id": "UC5nc_ZtjKW1htCVZVRxlQAQ",
+     "channel_is_verified": true,
+     "duration_sec": 254,
+     "view_count": 2595076,
+     "description": "Kidswaste - Free ⬙ FAVOURITES ON SPOTIFY ⬙ ⇥ http://mrsuicidesheep.com/favourites Free! Download... http://bit.ly/29jent2 ..."
+    },
+    {
+     "video_id": "TorT8luKtZA",
+     "title": "Tonight",
+     "channel": "Kidswaste - Topic",
+     "channel_id": "UCfHbUOcSk43KR2cIRfMCsCQ",
+     "channel_is_verified": false,
+     "duration_sec": 207,
+     "view_count": 141245,
+     "description": "Provided to YouTube by Ninja Tune Tonight · Kidswaste & Manila Killa Tonight ℗ Counter Records Released on: 2017-11-07 ..."
+    },
+    {
+     "video_id": "o0vP8on0XeA",
+     "title": "Underwater Lyrics",
+     "channel": "xXxDarkStarzaxXx",
+     "channel_id": "UCbWCBv5lf9r5I3wOE5agSxQ",
+     "channel_is_verified": false,
+     "duration_sec": 273,
+     "view_count": 5064,
+     "description": "Underwater lyrics. song by Vertical Horizon."
+    },
+    {
+     "video_id": "4reh_U7HHo8",
+     "title": "Let Go",
+     "channel": "Kidswaste - Topic",
+     "channel_id": "UCfHbUOcSk43KR2cIRfMCsCQ",
+     "channel_is_verified": false,
+     "duration_sec": 232,
+     "view_count": 2308,
+     "description": "Provided to YouTube by Ninja Tune Let Go · Kidswaste Let Go ℗ 2022 Counter Records Released on: 2022-01-25 Producer: ..."
+    }
+   ]
+  },
+  {
+   "query": "Kidswaste Underwater instrumental version",
+   "results": [
+    {
+     "video_id": "KX6Ns8PPqN0",
+     "title": "Underwater",
+     "channel": "Kidswaste - Topic",
+     "channel_id": "UCfHbUOcSk43KR2cIRfMCsCQ",
+     "channel_is_verified": false,
+     "duration_sec": 245,
+     "view_count": 130793,
+     "description": "Provided to YouTube by The District Underwater · Kidswaste Underwater ℗ 2015. Seeking Blue Released on: 2015-06-05 ..."
+    },
+    {
+     "video_id": "qR-1qQD0NJU",
+     "title": "Kidswaste - Underwater",
+     "channel": "Get The Sound",
+     "channel_id": "UCrrlsgSJfMn7TOsf2xLuOOQ",
+     "channel_is_verified": true,
+     "duration_sec": 245,
+     "view_count": 74731,
+     "description": "Subscribe for more music : http://bit.ly/GetTheSoundYT GetTheSound (G.T.S.) : ☛ Facebook ..."
+    },
+    {
+     "video_id": "wBKKkm-sq7g",
+     "title": "Kidswaste - Underwater",
+     "channel": "Fallen Radio",
+     "channel_id": "UCz25D8KeDp9uYPY_vXIt9wA",
+     "channel_is_verified": false,
+     "duration_sec": 245,
+     "view_count": 365,
+     "description": "Flying through the sky... Kidswaste https://soundcloud.com/kidswaste https://www.facebook.com/kidswaste ..."
+    },
+    {
+     "video_id": "HQOvQUAedUk",
+     "title": "KidWaste UnderWater- MOS",
+     "channel": "Iancarlo Benitez",
+     "channel_id": "UCY8RiQXHTM_dNyemYy3VFMA",
+     "channel_is_verified": false,
+     "duration_sec": 244,
+     "view_count": 1664,
+     "description": "This song makes me feel in a diferent world Make sure to follow him on: Soundcloud:https://soundcloud.com/kidswaste ..."
+    },
+    {
+     "video_id": "QutWqbJRBPE",
+     "title": "Kidswaste - Underwater",
+     "channel": "Just Wonderful",
+     "channel_id": "UC7pFCsPW2qJLlFlgCKHi8Dw",
+     "channel_is_verified": false,
+     "duration_sec": 241,
+     "view_count": 553,
+     "description": "Kidswaste - Underwater ♛ ✪ Follow Just Wonderful - Music At Its Best ✪ ▻ Facebook : http://on.fb.me/1UEWhVz ▻ Twitter ..."
+    },
+    {
+     "video_id": "TT2N5fV1oT0",
+     "title": "Kidwaste - Underwater",
+     "channel": "TheChilloutcat",
+     "channel_id": "UC7hAla5R3kfyx62g51YVo8w",
+     "channel_is_verified": false,
+     "duration_sec": 246,
+     "view_count": 17082,
+     "description": "« New way to chill » ✖ Facebook : https://www.facebook.com/ChilloutCat ✖ Youtube ..."
+    },
+    {
+     "video_id": "H4Fa4Cg0T4s",
+     "title": "Kidswaste - Come Back (Instrumental)",
+     "channel": "Ananas Sound",
+     "channel_id": "UCqzwcprB04DJsUSWI5PHU8w",
+     "channel_is_verified": false,
+     "duration_sec": 212,
+     "view_count": 2110,
+     "description": "Ananas Sound : Tropical Lifestyle. ◊ Facebook : https://www.facebook.com/ananassound ◊ Twitter ..."
+    },
+    {
+     "video_id": "OJcYCLXouDk",
+     "title": "Underwater \"In Waves, In Flames\" live at MF5 10-25-2013",
+     "channel": "Timmy O'Flaherty",
+     "channel_id": "UCIsmJE2T0B2yLxznuk02ZwA",
+     "channel_is_verified": false,
+     "duration_sec": 361,
+     "view_count": 120,
+     "description": "Underwater \"In Waves, In Flames\" live at MF5 10-25-2013 Underwater is an emotional progressive rock band from Louisville, KY."
+    }
+   ]
+  },
+  {
+   "query": "Kidswaste Underwater minus one",
+   "results": [
+    {
+     "video_id": "KX6Ns8PPqN0",
+     "title": "Underwater",
+     "channel": "Kidswaste - Topic",
+     "channel_id": "UCfHbUOcSk43KR2cIRfMCsCQ",
+     "channel_is_verified": false,
+     "duration_sec": 245,
+     "view_count": 130793,
+     "description": "Provided to YouTube by The District Underwater · Kidswaste Underwater ℗ 2015. Seeking Blue Released on: 2015-06-05 ..."
+    },
+    {
+     "video_id": "RXZ5kUsQ1l4",
+     "title": "Underwater",
+     "channel": "Release - Topic",
+     "channel_id": "UC0F4EVpr-1pSrJjn-MIe_FA",
+     "channel_is_verified": false,
+     "duration_sec": 266,
+     "view_count": 77,
+     "description": "Provided to YouTube by Label Worx Limited Underwater · SCARLETT(UK) Underwater ℗ Alveda Deep Released on: 2021-06-18 ..."
+    },
+    {
+     "video_id": "dgIumBAWnJI",
+     "title": "[Relaxing Underwater Vibes in 528 hz ] Galimatias - Ocean Floor Kisses",
+     "channel": "DJ Woof",
+     "channel_id": "UCXdBCdGl4tcWUuvs_ls-bYg",
+     "channel_is_verified": false,
+     "duration_sec": 221,
+     "view_count": 687,
+     "description": "Converted to 528 hz for Good Vibes. One of my favorite producers Chat with me Here, ask a question: https://goo.gl/diZ2mz ..."
+    },
+    {
+     "video_id": "WssA0VylOW8",
+     "title": "Underwater House",
+     "channel": "Obituaries - Topic",
+     "channel_id": "UCoC-ryxTf9EKwMN6FMlMzbQ",
+     "channel_is_verified": false,
+     "duration_sec": 168,
+     "view_count": 93,
+     "description": "Provided to YouTube by CDBaby Underwater House · The Obituaries The Obituaries ℗ 2007 MoniRob Music Released on: ..."
+    },
+    {
+     "video_id": "yZQMKZVrsWs",
+     "title": "11 Million Homes Still Underwater",
+     "channel": "Frank Verni",
+     "channel_id": "UCIJGUmz5Iy5tqbYndfCsbag",
+     "channel_is_verified": false,
+     "duration_sec": 154,
+     "view_count": 72,
+     "description": "http://www.RealEstateHelpbyFrank.com With all of the real estate gains in 2013, one in five homeowners currently still owe more ..."
+    },
+    {
+     "video_id": "YXOOgKHu5Zs",
+     "title": "Underwater",
+     "channel": "Zoë Blade - Topic",
+     "channel_id": "UCYi-pOpgcAx5ejrwezbRO-g",
+     "channel_is_verified": false,
+     "duration_sec": 241,
+     "view_count": 376,
+     "description": "Provided to YouTube by DistroKid Underwater · Zoë Blade Underwater ℗ Transistor Sounds Released on: 2011-09-23 ..."
+    },
+    {
+     "video_id": "ruhQS0ks0eU",
+     "title": "Underwater",
+     "channel": "prod. hennyboy",
+     "channel_id": "UC2hms9JZIAJw2srZex4V9aQ",
+     "channel_is_verified": true,
+     "duration_sec": 185,
+     "view_count": 1455,
+     "description": "Provided to YouTube by DistroKid Underwater · Prod.Hennyboy Midnight Vibes ℗ 1248579 Records DK Released on: ..."
+    },
+    {
+     "video_id": "yG5jlZHw7is",
+     "title": "Underwater Song",
+     "channel": "Chris Skinner - Topic",
+     "channel_id": "UC9X6SNczWT1WUcBT9hEDPrA",
+     "channel_is_verified": false,
+     "duration_sec": 252,
+     "view_count": 104,
+     "description": "Provided to YouTube by The Orchard Enterprises Underwater Song · Chris Skinner Mercer ℗ 2015 Lakeshore Records Released ..."
+    }
+   ]
+  },
+  {
+   "query": "Underwater instrumental",
+   "results": [
+    {
+     "video_id": "iUytWCcJqUk",
+     "title": "Beautiful Relaxing Music, Underwater Tropical fish, Coral reefs, Sea Turtles in 4k by Tim Janis",
+     "channel": "Tim Janis",
+     "channel_id": "UCdi8yQBdBfn1ECu3ayH_TnA",
+     "channel_is_verified": true,
+     "duration_sec": 37325,
+     "view_count": 8607064,
+     "description": "Beautiful Relaxing Music, Underwater Tropical fish, Coral reefs, Sea Turtles in 4k by Tim Janis. My instrumental music can help ..."
+    },
+    {
+     "video_id": "QCL7VXuO35g",
+     "title": "Music of Underwater Wonders + Relaxing Music - The Best 4K Sea Animals for Relaxation",
+     "channel": "Peaceful Relaxation and 3 more",
+     "channel_id": "",
+     "channel_is_verified": false,
+     "duration_sec": 86013,
+     "view_count": 12683417,
+     "description": "24 HOURS of 4K Underwater Wonders + Relaxing Music - The Best 4K Sea Animals for Relaxation Sit back, relax and enjoy the ..."
+    },
+    {
+     "video_id": "pY6Vea33Oo8",
+     "title": "KWON EUN BI (권은비) - Underwater | Clean Instrumental",
+     "channel": "SUNN",
+     "channel_id": "UCIJcG_Z9WU1ornJqYwcIkMQ",
+     "channel_is_verified": false,
+     "duration_sec": 171,
+     "view_count": 16877,
+     "description": "KWON EUN BI | Underwater #권은비 #KWONEUNBI #Lethality #Underwater #권은비_Underwater #KWONEUNBI_Underwater ..."
+    },
+    {
+     "video_id": "J-mcWy3H6IM",
+     "title": "UnderWater Riddim Instrumental",
+     "channel": "Riddim Nation Official",
+     "channel_id": "UCD--lIKopqLYYWaii1sd_KA",
+     "channel_is_verified": false,
+     "duration_sec": 175,
+     "view_count": 139956,
+     "description": "UnderWater Riddim Instrumental Free     Produce by (RIDDIM NATION OFFICIAL) FACEBOOK ..."
+    },
+    {
+     "video_id": "aEg1f3oxTTk",
+     "title": "Mika underwater instrumental",
+     "channel": "hassan ibrahmi",
+     "channel_id": "UC2RLfEkGx2yKUTUilIRvGwA",
+     "channel_is_verified": false,
+     "duration_sec": 190,
+     "view_count": 84325,
+     "description": "Mika underwater remix check out my gaming channel https://www.youtube.com/channel/UCorpYApeM5PiIOrJ3XoPVMQ."
+    },
+    {
+     "video_id": "bSzZP2EE1rI",
+     "title": "레드벨벳 Red Velvet Underwater Official Instrumental (SMini Album)",
+     "channel": "Kpop Instrumentals",
+     "channel_id": "UCKKjV0mQ5ycqB6Cz-7f6nbA",
+     "channel_is_verified": false,
+     "duration_sec": 206,
+     "view_count": 44225,
+     "description": "'Underwater'는 무게감 있고 그루비한 베이스와 몽환적인 신스 사운드를 기반으로 진행되는 슬로우 템포 R&B 곡으로, 하나의 목소리 ..."
+    },
+    {
+     "video_id": "pe3SyTJuK74",
+     "title": "Beautiful Relaxing Music for Stress Relief & Sleep 🐠 Underwater Tropical Fish, Coral Reefs",
+     "channel": "Relax Time and 2 more",
+     "channel_id": "",
+     "channel_is_verified": false,
+     "duration_sec": 42898,
+     "view_count": 417074,
+     "description": "Beautiful Relaxing Music for Stress Relief & Sleep Underwater Tropical Fish, Coral Reefs Welcome to our live stream of ..."
+    },
+    {
+     "video_id": "9NyH76iV2P0",
+     "title": "SUNDERWATER - BIKINI HORRORS OST [ INSTRUMENTAL ] ft  @willart-mei",
+     "channel": "Chezzar",
+     "channel_id": "UC_rh4Jgm1FXeZyJCSQ-tzsg",
+     "channel_is_verified": false,
+     "duration_sec": 225,
+     "view_count": 18207,
+     "description": "Play the full mod yourself: https://gamebanana.com/mods/601739."
+    }
+   ]
+  },
+  {
+   "query": "Underwater karaoke",
+   "results": [
+    {
+     "video_id": "tyuYN-9oEtU",
+     "title": "Underwater - Nikki Flores (KARAOKE VERSION)",
+     "channel": "BisDak Peeps Ch",
+     "channel_id": "UCzLHeoGTW57w9cFMA5g8g4Q",
+     "channel_is_verified": false,
+     "duration_sec": 226,
+     "view_count": 16198,
+     "description": "karaoke #underwater #foryou."
+    },
+    {
+     "video_id": "s_VzArkJEwQ",
+     "title": "Underwater – Nikki (karaoke)",
+     "channel": "Avrynne",
+     "channel_id": "UCwK6GUCEEbX5nq5IvoNz6sQ",
+     "channel_is_verified": false,
+     "duration_sec": 210,
+     "view_count": 17530,
+     "description": ""
+    },
+    {
+     "video_id": "Ize_5yepN_8",
+     "title": "Karaoke Internazionale - Underwater - Mika ( Lyrics )",
+     "channel": "Karaokando",
+     "channel_id": "UC3ftX3il_pXc9TMan9gm3NQ",
+     "channel_is_verified": false,
+     "duration_sec": 195,
+     "view_count": 47271,
+     "description": "Acquista le migliori basi musicali e karaoke https://amzn.to/3oAVh8t ------------------------------------------- CANALE BENESSERE E ..."
+    },
+    {
+     "video_id": "Ab8t6lQYgYM",
+     "title": "Matt Van - Underwater (Karaoke/Instrumental)",
+     "channel": "SILENCEKARAOKE ♫",
+     "channel_id": "UCrb7bR4XSQ3vL7oZonuA9CQ",
+     "channel_is_verified": false,
+     "duration_sec": 237,
+     "view_count": 2041,
+     "description": "Sing along with this karaoke version of Underwater by Matt Van, complete with lyrics on screen and high-quality instrumental ..."
+    },
+    {
+     "video_id": "BjullRP4n9U",
+     "title": "Rüfüs Du Sol - Underwater KARAOKE",
+     "channel": "KEEP THE BEST ALIVE",
+     "channel_id": "UCsUj_TyCBALyWSPBDV4MnUw",
+     "channel_is_verified": false,
+     "duration_sec": 351,
+     "view_count": 771,
+     "description": "SOLACE (2018)"
+    },
+    {
+     "video_id": "e21s9tZaVro",
+     "title": "Mika - Underwater (Lyrics on screen)",
+     "channel": "SunnyMusicLady",
+     "channel_id": "UCMEYCLM9fW6JDpygIVnNyVg",
+     "channel_is_verified": false,
+     "duration_sec": 201,
+     "view_count": 2434901,
+     "description": "Your first Mika - Underwater Lyrics video. Album: The Origin Of Love. Hope you like it! SUBSCRIBE FOR MORE ! [I do not own ..."
+    },
+    {
+     "video_id": "Q9GlIpwn1ss",
+     "title": "RÜFÜS DU SOL-UNDERWATER (Karaoke)",
+     "channel": "Karaoke Blaster",
+     "channel_id": "UC70PavIeM_UhPyGUMk3oD4Q",
+     "channel_is_verified": false,
+     "duration_sec": 351,
+     "view_count": 661,
+     "description": ""
+    },
+    {
+     "video_id": "KDlDw2MOG6E",
+     "title": "Underwater Karaoke! | Underworld Magic | Kids Songs ",
+     "channel": "Kids Fairy Tales",
+     "channel_id": "UCN6kz0vC-c51JeT42u3J03Q",
+     "channel_is_verified": false,
+     "duration_sec": 96,
+     "view_count": 14,
+     "description": "Welcome to Ocean Playground – where fish sing, bubbles dance, and underwater magic comes alive! Dive into our musical ..."
+    }
+   ]
+  },
+  {
+   "query": "Underwater backing track",
+   "results": [
+    {
+     "video_id": "21qxe8qq8Eo",
+     "title": "Cinematic Ocean Flow Rock Ballad Backing Track in G Minor | Gm - F - Bb - Eb || Gm - F - Eb | 68 BPM",
+     "channel": "Chord Crafter",
+     "channel_id": "UC5eIBTa9I4_ATR9j8KuKJXw",
+     "channel_is_verified": false,
+     "duration_sec": 580,
+     "view_count": 243806,
+     "description": "Download high-quality backing tracks | https://chordcrafter.bandcamp.com/ Support my work on Patreon ..."
+    },
+    {
+     "video_id": "rH3zcZgJQQM",
+     "title": "Super Mario Bros. Underwater theme - Backing track with tabs",
+     "channel": "Rilind Halitaj",
+     "channel_id": "UCEj0n0DpfhNDv4naCTQSuZw",
+     "channel_is_verified": false,
+     "duration_sec": 87,
+     "view_count": 1971,
+     "description": "A simple backing track with tabs for the Super Mario Bros. Underwater theme. Download tabs: ..."
+    },
+    {
+     "video_id": "8j8oDOVBWkM",
+     "title": "Underwater Ambience, Deep Relaxing Music, Sleeping Music, Meditation Music",
+     "channel": "Music for Body and Spirit - Meditation Music",
+     "channel_id": "UCfVJ_-zdASq6HR-ocI8yTww",
+     "channel_is_verified": true,
+     "duration_sec": 11104,
+     "view_count": 4676191,
+     "description": "To get rid of the stress accumulated in a day's work, to get deep relaxation quickly. Immerse yourself in the underwater dimension ..."
+    },
+    {
+     "video_id": "iUytWCcJqUk",
+     "title": "Beautiful Relaxing Music, Underwater Tropical fish, Coral reefs, Sea Turtles in 4k by Tim Janis",
+     "channel": "Tim Janis",
+     "channel_id": "UCdi8yQBdBfn1ECu3ayH_TnA",
+     "channel_is_verified": true,
+     "duration_sec": 37325,
+     "view_count": 8607064,
+     "description": "Beautiful Relaxing Music, Underwater Tropical fish, Coral reefs, Sea Turtles in 4k by Tim Janis. My instrumental music can help ..."
+    },
+    {
+     "video_id": "XDLQWASvK0s",
+     "title": "Sleep Aquarium • no music • Underwater Soundscape ASMR",
+     "channel": "Background Company",
+     "channel_id": "UCBFfxL_7Ttp_uqP3yZwVi6Q",
+     "channel_is_verified": false,
+     "duration_sec": 36036,
+     "view_count": 2499433,
+     "description": "A dark & moody underwater seascape with immersive deep water asmr sounds. Sleep all night with 10hrs of your own personal ..."
+    },
+    {
+     "video_id": "vyFUteFMrro",
+     "title": "Under the Sea - The Little Mermaid (1989 film) (Samuel E. Wright) | Karaoke Version | KaraFun",
+     "channel": "KaraFun Karaoke",
+     "channel_id": "UCbqcG1rdt9LMwOJN4PyGTKg",
+     "channel_is_verified": true,
+     "duration_sec": 202,
+     "view_count": 2710712,
+     "description": "You wish to organize the best karaoke party? https://app.karafun.com/cKyd/youtube Try KaraFun App, available on all ..."
+    },
+    {
+     "video_id": "5IjJW3RY1aQ",
+     "title": "Underwater City | D&D/TTRPG Music | 1 Hour",
+     "channel": "Bardify",
+     "channel_id": "UCFSwyTXM2RPPMpb1MNH3J6A",
+     "channel_is_verified": true,
+     "duration_sec": 3790,
+     "view_count": 76234,
+     "description": "Support and shape the project on* https://www.patreon.com/bardify Every spell at the table, no math required."
+    },
+    {
+     "video_id": "eFQLKMYn9G8",
+     "title": "✰ 8 HOURS ✰ UNDERWATER SOUNDS with MUSIC ♫ ☆ NO ADS ☆ SEA TURTLES Swimming ✰ Relaxing Sleep Music",
+     "channel": "Lullaby Baby",
+     "channel_id": "UCoPL8HFwada-gM5rr6faZDg",
+     "channel_is_verified": true,
+     "duration_sec": 29082,
+     "view_count": 2586809,
+     "description": "Peaceful UNDERWATER SOUNDS and relaxing music, accompanied by a high definition video of SEA TURTLES, stingray and ..."
+    }
+   ]
+  },
+  {
+   "query": "Underwater minus one",
+   "results": [
+    {
+     "video_id": "tMZLg_d8W34",
+     "title": "Godzilla Perseguindo um Barco (4K UHD) | Godzilla Minus One",
+     "channel": "Universo Godzilla",
+     "channel_id": "UChhGevRvfAYCESyK27_3IVw",
+     "channel_is_verified": false,
+     "duration_sec": 73,
+     "view_count": 2113824,
+     "description": "filme #cena #godzilla #godzillaminusone #gojira #viral #cenas #kaiju #4k."
+    },
+    {
+     "video_id": "jmbQmQ17X3E",
+     "title": "Godzilla Minus One Exclusive Movie Clip - Boat Attack (2023)",
+     "channel": "Rotten Tomatoes Coming Soon",
+     "channel_id": "UCkR0GY0ue02aMyM-oxwgg9g",
+     "channel_is_verified": true,
+     "duration_sec": 40,
+     "view_count": 8264160,
+     "description": "Check out the new clip for Godzilla Minus One starring Ryunosuke Kamiki! ▻ Buy Tickets to Godzilla Minus One: ..."
+    },
+    {
+     "video_id": "GDthcDlqPDI",
+     "title": "Minusone CHUU 츄 - Underwater [Karaoke]",
+     "channel": "Bmusikentertainment",
+     "channel_id": "UC307YthR4YfRt7F4TqKWvaQ",
+     "channel_is_verified": false,
+     "duration_sec": 218,
+     "view_count": 1173,
+     "description": "Minusone CHUU 츄 - Underwater [Karaoke] #karaoke #chuu #underwater #bmusikentertainment THANK UNTUK TEMAN TEMAN ..."
+    },
+    {
+     "video_id": "qXvamEOgUWQ",
+     "title": "Godzilla Minus One: Godzilla's Heat Ray - Original vs Minus Color Comparison",
+     "channel": "Migolitow",
+     "channel_id": "UCU3-AusQ-Otr9hVYu8K9Ktg",
+     "channel_is_verified": false,
+     "duration_sec": 42,
+     "view_count": 288522,
+     "description": "I DO NOT OWN ANYTHING IN THE VIDEO, ALL RIGHTS BELONG TO TOHO."
+    },
+    {
+     "video_id": "1hlqBwdfVxA",
+     "title": "Test #26: Godzilla (Minus One) Demo",
+     "channel": "Tea Common Shark",
+     "channel_id": "UCRFOkqlK3Ldg1G3IJhiHjuw",
+     "channel_is_verified": true,
+     "duration_sec": 36,
+     "view_count": 3655656,
+     "description": "A pretty straightforward test for the old Gman's movements & his icon beam attack. This video of which might have us consider ..."
+    },
+    {
+     "video_id": "z5B6GrN_LAY",
+     "title": "Godzilla Minus One - Atomic Breath underwater attack",
+     "channel": "AlphaGodzillaBuddiesTitan",
+     "channel_id": "UCDyA5mK1_TVc9p_D5BYAW5Q",
+     "channel_is_verified": false,
+     "duration_sec": 19,
+     "view_count": 152,
+     "description": "From the 2023 Godzilla film, Godzilla Minus One."
+    },
+    {
+     "video_id": "-oknXxz__X4",
+     "title": "Godzilla Minus One (2023): Atomic breath scene (No background music)",
+     "channel": "ゴジラ_-0.0",
+     "channel_id": "UCSBoBNbVRFsyF9JZIZ8a8vA",
+     "channel_is_verified": false,
+     "duration_sec": 31,
+     "view_count": 2426247,
+     "description": "I don't own this content all credit goes to: Toho studio and Takashi Yamasaki work."
+    },
+    {
+     "video_id": "D8zjXZV9vQ8",
+     "title": "Shikishima Atrai Godzilla (4K UHD) | Godzilla Minus One",
+     "channel": "Universo Godzilla",
+     "channel_id": "UChhGevRvfAYCESyK27_3IVw",
+     "channel_is_verified": false,
+     "duration_sec": 80,
+     "view_count": 1530044,
+     "description": "godzilla #godzillaminusone #gojira #filme #filmes #cena #cenas #viral #4k #kaiju #tokusatsu."
+    }
+   ]
+  },
+  {
+   "query": "Underwater off vocal",
+   "results": [
+    {
+     "video_id": "bSzZP2EE1rI",
+     "title": "레드벨벳 Red Velvet Underwater Official Instrumental (SMini Album)",
+     "channel": "Kpop Instrumentals",
+     "channel_id": "UCKKjV0mQ5ycqB6Cz-7f6nbA",
+     "channel_is_verified": false,
+     "duration_sec": 206,
+     "view_count": 44225,
+     "description": "'Underwater'는 무게감 있고 그루비한 베이스와 몽환적인 신스 사운드를 기반으로 진행되는 슬로우 템포 R&B 곡으로, 하나의 목소리 ..."
+    },
+    {
+     "video_id": "8j8oDOVBWkM",
+     "title": "Underwater Ambience, Deep Relaxing Music, Sleeping Music, Meditation Music",
+     "channel": "Music for Body and Spirit - Meditation Music",
+     "channel_id": "UCfVJ_-zdASq6HR-ocI8yTww",
+     "channel_is_verified": true,
+     "duration_sec": 11104,
+     "view_count": 4676191,
+     "description": "To get rid of the stress accumulated in a day's work, to get deep relaxation quickly. Immerse yourself in the underwater dimension ..."
+    },
+    {
+     "video_id": "tsEQoYRHUS0",
+     "title": "Hiatus Kaiyote   Breathing Underwater DJ Sauly Karaoke",
+     "channel": "DJ Sauly Karaoke",
+     "channel_id": "UC9z6ZZ7CHaC4oPfSGtE6c3A",
+     "channel_is_verified": false,
+     "duration_sec": 349,
+     "view_count": 9526,
+     "description": "DJ Sauly Karaoke To Support this page and help me make more content like this just for you. Follow me on Patreon."
+    },
+    {
+     "video_id": "oYpP6ggqRJw",
+     "title": "guided by voices - underwater explosions (karaoke)",
+     "channel": "golden chorale karaoke",
+     "channel_id": "UC0zmQhHFwcvtuj6Nw_OXyfg",
+     "channel_is_verified": false,
+     "duration_sec": 130,
+     "view_count": 220,
+     "description": "Karaoke version of the song Underwater Explosions by Guided By Voices from their 1996 album Under The Bushes Under The ..."
+    },
+    {
+     "video_id": "CsCScu1tbM0",
+     "title": "RÜFÜS DU SOL - Underwater | Official Instrumental",
+     "channel": "revel",
+     "channel_id": "UCf7FMlnd5jQBNfKDi3cRlVA",
+     "channel_is_verified": false,
+     "duration_sec": 350,
+     "view_count": 19944,
+     "description": "Download \"Solace\" album instrumentals: ..."
+    },
+    {
+     "video_id": "rcrhCK6Mcqs",
+     "title": "Smoke City - Underwater Love - NOX Karaoke",
+     "channel": "Nox Karaoke",
+     "channel_id": "UCM0Y0bE801KYskxoDdFn68A",
+     "channel_is_verified": false,
+     "duration_sec": 249,
+     "view_count": 11817,
+     "description": "Karaoke instrumental with scrolling lyrics. If you like this karaoke song, why not give it a like? If you like all my karaoke songs, you ..."
+    },
+    {
+     "video_id": "iUytWCcJqUk",
+     "title": "Beautiful Relaxing Music, Underwater Tropical fish, Coral reefs, Sea Turtles in 4k by Tim Janis",
+     "channel": "Tim Janis",
+     "channel_id": "UCdi8yQBdBfn1ECu3ayH_TnA",
+     "channel_is_verified": true,
+     "duration_sec": 37325,
+     "view_count": 8607064,
+     "description": "Beautiful Relaxing Music, Underwater Tropical fish, Coral reefs, Sea Turtles in 4k by Tim Janis. My instrumental music can help ..."
+    },
+    {
+     "video_id": "la_AEFO8m7U",
+     "title": "PEACEFUL UNDERWATER Sounds for DEEP SLEEP 🌊 Deep OCEAN ASMR/Ambience",
+     "channel": "Asleep In Perfection",
+     "channel_id": "UCDWUVR98lUFs9JWr3f5AGSw",
+     "channel_is_verified": false,
+     "duration_sec": 6300,
+     "view_count": 5545815,
+     "description": "Close your eyes and imagine swimming deep down into the ocean's depths. Listen and relax to the soothing underwater ..."
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,880 @@
+{
+ "version": 1,
+ "recorded_at": "2026-12-26",
+ "kind": "testset",
+ "results_per_query": 8,
+ "song": {
+  "video_id": "abqU2YLFnJ8",
+  "artist": "Hippie Sabotage",
+  "title": "Your Soul",
+  "duration_sec": 325
+ },
+ "expect": {
+  "testset_instrumental_available": false,
+  "review_instrumental_available": false,
+  "verified_candidate": null,
+  "genuine": [],
+  "vocal_upload": [],
+  "wrong": [
+   "gbI60qN921w"
+  ],
+  "never_shortlist": [
+   "gbI60qN921w"
+  ],
+  "leaked": [],
+  "ranked": [],
+  "notes": ""
+ },
+ "queries": [
+  {
+   "query": "Hippie Sabotage Your Soul instrumental",
+   "results": [
+    {
+     "video_id": "EPAPMJ-tCig",
+     "title": "Hippie Sabotage - \"Your Soul\" [Official Audio]",
+     "channel": "iHipHopDistribution",
+     "channel_id": "UCZkisDBkq-dmfuedeOiglpA",
+     "channel_is_verified": false,
+     "duration_sec": 338,
+     "view_count": 20171234,
+     "description": "STREAM / DOWNLOAD: https://fanlink.to/hs-yoursoul You are now listening to \"Your Soul\" by Hippie Sabotage, from the project ..."
+    },
+    {
+     "video_id": "gbI60qN921w",
+     "title": "Hi-Rez - Your Soul {INSTRUMENTAL}",
+     "channel": "MrWitzBeatz",
+     "channel_id": "UCQScJvcK3dv7puEOdWh3dqQ",
+     "channel_is_verified": false,
+     "duration_sec": 261,
+     "view_count": 10807,
+     "description": "What is up guys! today I decided to rework hippie sabotages song \"Your Soul\" to make it sound like the version Hi-Rez used in his ..."
+    },
+    {
+     "video_id": "9r7Wp-DsCDk",
+     "title": "Hippie Sabotage - Your Soul (Extended Mix)",
+     "channel": "Mohammad Sabt",
+     "channel_id": "UCyRhWcXnNq8P993jZMEOloQ",
+     "channel_is_verified": false,
+     "duration_sec": 521,
+     "view_count": 1480526,
+     "description": "No copyright intended."
+    },
+    {
+     "video_id": "rX7YTzKMvjc",
+     "title": "Hippie Sabotage - Your Soul (slowed)",
+     "channel": "iris armijo",
+     "channel_id": "UC8-7ogvMvP8myXX8Z8c6tyA",
+     "channel_is_verified": false,
+     "duration_sec": 406,
+     "view_count": 32304,
+     "description": "I do not own any of this music. All credits to the owner/artist. link the the original song : https://youtu.be/coABxYznCmE."
+    },
+    {
+     "video_id": "usMMmpDwmsQ",
+     "title": "Hippie Sabotage - Your Soul (Double Reverb) (Echo) (Bass Boost) (HQ)",
+     "channel": "DJBrutusBeats",
+     "channel_id": "UCgbaRj-ZNShVarCIp1C9eHQ",
+     "channel_is_verified": false,
+     "duration_sec": 326,
+     "view_count": 698,
+     "description": "Added Double Reverberation, Echo, and HQ vocal Bass Boost."
+    },
+    {
+     "video_id": "HPBFXoz9lVI",
+     "title": "Hippie Sabotage - Your Soul (Lyrics)",
+     "channel": "Wanderlust",
+     "channel_id": "UCRUq-x6ZUO2KqTjemGV02yw",
+     "channel_is_verified": true,
+     "duration_sec": 325,
+     "view_count": 124017,
+     "description": "Hippie Sabotage - Your Soul (Lyrics) Never miss an upload! Hit Subscribe and turn on notifications. ✉️ Join the Wanderlust ..."
+    },
+    {
+     "video_id": "Jy-2elHE8cg",
+     "title": "Hippie Sabotage - \"Your Soul\" [Official Audio]",
+     "channel": "iHipHopDistribution",
+     "channel_id": "UCZkisDBkq-dmfuedeOiglpA",
+     "channel_is_verified": false,
+     "duration_sec": 339,
+     "view_count": 295735,
+     "description": "Stream Sunny (Deluxe Edition) on Apple Music: https://itunes.apple.com/album/id1226602601?mt=1&app=music Stream Sunny ..."
+    },
+    {
+     "video_id": "SsEimBru0rg",
+     "title": "Hippie Sabotage - Enough [INSTRUMENTAL FILTER FX]",
+     "channel": "Amor Fati",
+     "channel_id": "UCsuU77A9vbd-mNHdIgbu4lA",
+     "channel_is_verified": false,
+     "duration_sec": 274,
+     "view_count": 555,
+     "description": "This Audio is optimized for Surround Sound For Android listeners: Make sure you have Dolby Atmos On - use either the \"Movie\" or ..."
+    }
+   ]
+  },
+  {
+   "query": "\"Hippie Sabotage\" \"Your Soul\" instrumental",
+   "results": [
+    {
+     "video_id": "EPAPMJ-tCig",
+     "title": "Hippie Sabotage - \"Your Soul\" [Official Audio]",
+     "channel": "iHipHopDistribution",
+     "channel_id": "UCZkisDBkq-dmfuedeOiglpA",
+     "channel_is_verified": false,
+     "duration_sec": 338,
+     "view_count": 20171234,
+     "description": "STREAM / DOWNLOAD: https://fanlink.to/hs-yoursoul You are now listening to \"Your Soul\" by Hippie Sabotage, from the project ..."
+    },
+    {
+     "video_id": "gbI60qN921w",
+     "title": "Hi-Rez - Your Soul {INSTRUMENTAL}",
+     "channel": "MrWitzBeatz",
+     "channel_id": "UCQScJvcK3dv7puEOdWh3dqQ",
+     "channel_is_verified": false,
+     "duration_sec": 261,
+     "view_count": 10807,
+     "description": "What is up guys! today I decided to rework hippie sabotages song \"Your Soul\" to make it sound like the version Hi-Rez used in his ..."
+    },
+    {
+     "video_id": "9r7Wp-DsCDk",
+     "title": "Hippie Sabotage - Your Soul (Extended Mix)",
+     "channel": "Mohammad Sabt",
+     "channel_id": "UCyRhWcXnNq8P993jZMEOloQ",
+     "channel_is_verified": false,
+     "duration_sec": 521,
+     "view_count": 1480526,
+     "description": "No copyright intended."
+    },
+    {
+     "video_id": "usMMmpDwmsQ",
+     "title": "Hippie Sabotage - Your Soul (Double Reverb) (Echo) (Bass Boost) (HQ)",
+     "channel": "DJBrutusBeats",
+     "channel_id": "UCgbaRj-ZNShVarCIp1C9eHQ",
+     "channel_is_verified": false,
+     "duration_sec": 326,
+     "view_count": 698,
+     "description": "Added Double Reverberation, Echo, and HQ vocal Bass Boost."
+    },
+    {
+     "video_id": "HPBFXoz9lVI",
+     "title": "Hippie Sabotage - Your Soul (Lyrics)",
+     "channel": "Wanderlust",
+     "channel_id": "UCRUq-x6ZUO2KqTjemGV02yw",
+     "channel_is_verified": true,
+     "duration_sec": 325,
+     "view_count": 124017,
+     "description": "Hippie Sabotage - Your Soul (Lyrics) Never miss an upload! Hit Subscribe and turn on notifications. ✉️ Join the Wanderlust ..."
+    },
+    {
+     "video_id": "rX7YTzKMvjc",
+     "title": "Hippie Sabotage - Your Soul (slowed)",
+     "channel": "iris armijo",
+     "channel_id": "UC8-7ogvMvP8myXX8Z8c6tyA",
+     "channel_is_verified": false,
+     "duration_sec": 406,
+     "view_count": 32304,
+     "description": "I do not own any of this music. All credits to the owner/artist. link the the original song : https://youtu.be/coABxYznCmE."
+    },
+    {
+     "video_id": "Jy-2elHE8cg",
+     "title": "Hippie Sabotage - \"Your Soul\" [Official Audio]",
+     "channel": "iHipHopDistribution",
+     "channel_id": "UCZkisDBkq-dmfuedeOiglpA",
+     "channel_is_verified": false,
+     "duration_sec": 339,
+     "view_count": 295735,
+     "description": "Stream Sunny (Deluxe Edition) on Apple Music: https://itunes.apple.com/album/id1226602601?mt=1&app=music Stream Sunny ..."
+    },
+    {
+     "video_id": "ToYewwTOzb4",
+     "title": "Hippie Sabatoge - Your Soul (Youtube intro music release)",
+     "channel": "Youtube intro music",
+     "channel_id": "UCwkWmoXCBUnYpVHCgHdFpOQ",
+     "channel_is_verified": false,
+     "duration_sec": 325,
+     "view_count": 39,
+     "description": "HippieSabatoge."
+    }
+   ]
+  },
+  {
+   "query": "Hippie Sabotage Your Soul karaoke",
+   "results": [
+    {
+     "video_id": "HPBFXoz9lVI",
+     "title": "Hippie Sabotage - Your Soul (Lyrics)",
+     "channel": "Wanderlust",
+     "channel_id": "UCRUq-x6ZUO2KqTjemGV02yw",
+     "channel_is_verified": true,
+     "duration_sec": 325,
+     "view_count": 124017,
+     "description": "Hippie Sabotage - Your Soul (Lyrics) Never miss an upload! Hit Subscribe and turn on notifications. ✉️ Join the Wanderlust ..."
+    },
+    {
+     "video_id": "JlIb56BOphQ",
+     "title": "Older That You Get - Hippie Sabotage (Karaoke Version)",
+     "channel": "Fish Booi",
+     "channel_id": "UCTlntdGYZ_MkbTD2boMRqFA",
+     "channel_is_verified": false,
+     "duration_sec": 207,
+     "view_count": 542,
+     "description": ""
+    },
+    {
+     "video_id": "s2YDvHj4rEE",
+     "title": "Tove Lo and Hippie Sabotage - Stay High (Karaoke Version)",
+     "channel": "Sing King",
+     "channel_id": "UCwTRjvjVge51X-ILJ4i22ew",
+     "channel_is_verified": true,
+     "duration_sec": 276,
+     "view_count": 237687,
+     "description": "Want to request your favourite songs, share your performances, and meet other singers? Join our Discord community: ..."
+    },
+    {
+     "video_id": "ozcQRf5BzqU",
+     "title": "Hippie Sabotage - Devil Eyes (Retroman's karaoke version)",
+     "channel": "Retroman's Karaoke Salt Mine",
+     "channel_id": "UC9CB_lD2oKTNsrTjKaEndrg",
+     "channel_is_verified": false,
+     "duration_sec": 220,
+     "view_count": 39736,
+     "description": "Original credits for the video goes to: https://youtu.be/qPWU-6E8eTc."
+    },
+    {
+     "video_id": "BjTbELSqgYc",
+     "title": "Forrest. – Your Soul (ft. Biskwiq) (Lyrics) [CC]",
+     "channel": "Aviencloud",
+     "channel_id": "UCKioNqOX_kOCLcSIWPL_lxQ",
+     "channel_is_verified": true,
+     "duration_sec": 179,
+     "view_count": 19512182,
+     "description": "Aviencloud – Taking you to a better place • Forrest. - Your Soul (ft. Biskwiq) [R&B] • Open me and support the music artist, artwork ..."
+    },
+    {
+     "video_id": "dGtxWItxjiY",
+     "title": "Forrest - Your Soul (lyrics)",
+     "channel": "lyric vibes",
+     "channel_id": "UC8SxqRgAn4q_YiuH6Lzbw5Q",
+     "channel_is_verified": false,
+     "duration_sec": 178,
+     "view_count": 132733,
+     "description": "This song is sooo good! I DO NOT OWN THIS SONG all credit to: https://www.youtube.com/watch?v=35OWaqIQwVw ..."
+    },
+    {
+     "video_id": "SYM-RJwSGQ8",
+     "title": "Tove Lo - Habits (Stay High) - Hippie Sabotage Remix",
+     "channel": "Tove Lo",
+     "channel_id": "UCN7gplqpfnrT-mxjoTR4ENg",
+     "channel_is_verified": true,
+     "duration_sec": 264,
+     "view_count": 1315124337,
+     "description": "Stream Tove's new song I'm your girl right?: https://tovelo.lnk.to/imyourgirlright New album out September 18 Pre-Save/Pre-Order ..."
+    },
+    {
+     "video_id": "asSnpF6vJAI",
+     "title": "Hippie Sabotage - RUNNING MILES",
+     "channel": "Wanderlust",
+     "channel_id": "UCRUq-x6ZUO2KqTjemGV02yw",
+     "channel_is_verified": true,
+     "duration_sec": 256,
+     "view_count": 36732976,
+     "description": "Hippie Sabotage deliver their new song \"Running Miles.\" » Subscribe to Wanderlust for more unique music - it's free!"
+    }
+   ]
+  },
+  {
+   "query": "Hippie Sabotage Your Soul instrumental version",
+   "results": [
+    {
+     "video_id": "EPAPMJ-tCig",
+     "title": "Hippie Sabotage - \"Your Soul\" [Official Audio]",
+     "channel": "iHipHopDistribution",
+     "channel_id": "UCZkisDBkq-dmfuedeOiglpA",
+     "channel_is_verified": false,
+     "duration_sec": 338,
+     "view_count": 20171234,
+     "description": "STREAM / DOWNLOAD: https://fanlink.to/hs-yoursoul You are now listening to \"Your Soul\" by Hippie Sabotage, from the project ..."
+    },
+    {
+     "video_id": "gbI60qN921w",
+     "title": "Hi-Rez - Your Soul {INSTRUMENTAL}",
+     "channel": "MrWitzBeatz",
+     "channel_id": "UCQScJvcK3dv7puEOdWh3dqQ",
+     "channel_is_verified": false,
+     "duration_sec": 261,
+     "view_count": 10807,
+     "description": "What is up guys! today I decided to rework hippie sabotages song \"Your Soul\" to make it sound like the version Hi-Rez used in his ..."
+    },
+    {
+     "video_id": "9r7Wp-DsCDk",
+     "title": "Hippie Sabotage - Your Soul (Extended Mix)",
+     "channel": "Mohammad Sabt",
+     "channel_id": "UCyRhWcXnNq8P993jZMEOloQ",
+     "channel_is_verified": false,
+     "duration_sec": 521,
+     "view_count": 1480526,
+     "description": "No copyright intended."
+    },
+    {
+     "video_id": "usMMmpDwmsQ",
+     "title": "Hippie Sabotage - Your Soul (Double Reverb) (Echo) (Bass Boost) (HQ)",
+     "channel": "DJBrutusBeats",
+     "channel_id": "UCgbaRj-ZNShVarCIp1C9eHQ",
+     "channel_is_verified": false,
+     "duration_sec": 326,
+     "view_count": 698,
+     "description": "Added Double Reverberation, Echo, and HQ vocal Bass Boost."
+    },
+    {
+     "video_id": "rX7YTzKMvjc",
+     "title": "Hippie Sabotage - Your Soul (slowed)",
+     "channel": "iris armijo",
+     "channel_id": "UC8-7ogvMvP8myXX8Z8c6tyA",
+     "channel_is_verified": false,
+     "duration_sec": 406,
+     "view_count": 32304,
+     "description": "I do not own any of this music. All credits to the owner/artist. link the the original song : https://youtu.be/coABxYznCmE."
+    },
+    {
+     "video_id": "HPBFXoz9lVI",
+     "title": "Hippie Sabotage - Your Soul (Lyrics)",
+     "channel": "Wanderlust",
+     "channel_id": "UCRUq-x6ZUO2KqTjemGV02yw",
+     "channel_is_verified": true,
+     "duration_sec": 325,
+     "view_count": 124017,
+     "description": "Hippie Sabotage - Your Soul (Lyrics) Never miss an upload! Hit Subscribe and turn on notifications. ✉️ Join the Wanderlust ..."
+    },
+    {
+     "video_id": "Jy-2elHE8cg",
+     "title": "Hippie Sabotage - \"Your Soul\" [Official Audio]",
+     "channel": "iHipHopDistribution",
+     "channel_id": "UCZkisDBkq-dmfuedeOiglpA",
+     "channel_is_verified": false,
+     "duration_sec": 339,
+     "view_count": 295735,
+     "description": "Stream Sunny (Deluxe Edition) on Apple Music: https://itunes.apple.com/album/id1226602601?mt=1&app=music Stream Sunny ..."
+    },
+    {
+     "video_id": "ToYewwTOzb4",
+     "title": "Hippie Sabatoge - Your Soul (Youtube intro music release)",
+     "channel": "Youtube intro music",
+     "channel_id": "UCwkWmoXCBUnYpVHCgHdFpOQ",
+     "channel_is_verified": false,
+     "duration_sec": 325,
+     "view_count": 39,
+     "description": "HippieSabatoge."
+    }
+   ]
+  },
+  {
+   "query": "Hippie Sabotage Your Soul minus one",
+   "results": [
+    {
+     "video_id": "EPAPMJ-tCig",
+     "title": "Hippie Sabotage - \"Your Soul\" [Official Audio]",
+     "channel": "iHipHopDistribution",
+     "channel_id": "UCZkisDBkq-dmfuedeOiglpA",
+     "channel_is_verified": false,
+     "duration_sec": 338,
+     "view_count": 20171234,
+     "description": "STREAM / DOWNLOAD: https://fanlink.to/hs-yoursoul You are now listening to \"Your Soul\" by Hippie Sabotage, from the project ..."
+    },
+    {
+     "video_id": "HPBFXoz9lVI",
+     "title": "Hippie Sabotage - Your Soul (Lyrics)",
+     "channel": "Wanderlust",
+     "channel_id": "UCRUq-x6ZUO2KqTjemGV02yw",
+     "channel_is_verified": true,
+     "duration_sec": 325,
+     "view_count": 124017,
+     "description": "Hippie Sabotage - Your Soul (Lyrics) Never miss an upload! Hit Subscribe and turn on notifications. ✉️ Join the Wanderlust ..."
+    },
+    {
+     "video_id": "coABxYznCmE",
+     "title": "Hippie Sabotage - Your Soul [HQ]",
+     "channel": "mindfiction",
+     "channel_id": "UCnkAKsAr-OmkyB1x2iGQi7Q",
+     "channel_is_verified": false,
+     "duration_sec": 324,
+     "view_count": 8678961,
+     "description": "320kbs down-sampled to YouTube standard 192kbps https://twitter.com/HippieSabotage https://soundcloud.com/hippiesabotage ..."
+    },
+    {
+     "video_id": "AqaqJNYrmAA",
+     "title": "Hippie Sabotage - Composure (Official Video)",
+     "channel": "Hippie Sabotage",
+     "channel_id": "UCh815NMleEy3fMZTJwwJMtQ",
+     "channel_is_verified": true,
+     "duration_sec": 195,
+     "view_count": 3855364,
+     "description": "had to always stay level keeping my composure it aint f***ing over til I say its f***ing over ECHOES OF TIME TOUR WITH TWO ..."
+    },
+    {
+     "video_id": "hVM1eWzLPlc",
+     "title": "Hippie Sabotage - Get Out My Own Way (Official Video)",
+     "channel": "Hippie Sabotage",
+     "channel_id": "UCh815NMleEy3fMZTJwwJMtQ",
+     "channel_is_verified": true,
+     "duration_sec": 210,
+     "view_count": 397331,
+     "description": "NO JUDGEMENT - THE ALBUM WRITTEN & RECORDED ON THE BIG ISLAND OUT NOW - http://tr.ee/hsnj ------- nothings gonna ..."
+    },
+    {
+     "video_id": "HrC-uN_L7_U",
+     "title": "Hippie Sabotage - \"OM\" [Official Audio]",
+     "channel": "iHipHopDistribution",
+     "channel_id": "UCZkisDBkq-dmfuedeOiglpA",
+     "channel_is_verified": false,
+     "duration_sec": 328,
+     "view_count": 412108,
+     "description": "STREAM / DOWNLOAD: https://fanlink.to/hs-om You are now listening to \"OM\" by Hippie Sabotage, from the album 'Drifter,' in ..."
+    },
+    {
+     "video_id": "asSnpF6vJAI",
+     "title": "Hippie Sabotage - RUNNING MILES",
+     "channel": "Wanderlust",
+     "channel_id": "UCRUq-x6ZUO2KqTjemGV02yw",
+     "channel_is_verified": true,
+     "duration_sec": 256,
+     "view_count": 36732976,
+     "description": "Hippie Sabotage deliver their new song \"Running Miles.\" » Subscribe to Wanderlust for more unique music - it's free!"
+    },
+    {
+     "video_id": "ILgXBQh9HVQ",
+     "title": "Hippie Sabotage - \"Under My Skin\" [Official Audio]",
+     "channel": "Hippie Sabotage Official Audio and Video",
+     "channel_id": "UCNJh7oiKsrs3-1VvO7YWzwQ",
+     "channel_is_verified": false,
+     "duration_sec": 161,
+     "view_count": 735520,
+     "description": "STREAM/ DOWNLOAD: https://hippiesabotage.fanlink.to/redmoonrising You are now listening to \"Under My Skin\" by Hippie ..."
+    }
+   ]
+  },
+  {
+   "query": "Your Soul instrumental",
+   "results": [
+    {
+     "video_id": "H5PS2PKcZkk",
+     "title": "[FREE] Guitar Type Beat 2024 \"Your Soul\" (R&B Hip Hop Instrumental)",
+     "channel": "Ryini Beats",
+     "channel_id": "UCvQ1IyrKejDwF90j0Yl8WbQ",
+     "channel_is_verified": true,
+     "duration_sec": 223,
+     "view_count": 244342,
+     "description": "Instant Purchase | Download : https://bsta.rs/435fde4a2 Guitar type beat \"Your Soul\" with a r&b hip hop instrumental feel at 85 ..."
+    },
+    {
+     "video_id": "a5roaZ2-oZ4",
+     "title": "Forrest Frank - Your Soul (Instrumental)",
+     "channel": "Forrest Frank - Instrumentals",
+     "channel_id": "UCL7jT5_UceBW38Vk-wYnZyg",
+     "channel_is_verified": false,
+     "duration_sec": 181,
+     "view_count": 1620,
+     "description": ""
+    },
+    {
+     "video_id": "NePZ3bjLPLk",
+     "title": "In the Stillness of Your Heart | Celtic Instrumental",
+     "channel": "MUSIC-AND-SONGS",
+     "channel_id": "UC3Q1VE_Kb519P26XMxiJ_cw",
+     "channel_is_verified": false,
+     "duration_sec": 295,
+     "view_count": 913149,
+     "description": "In the Stillness of Your Heart | Celtic Instrumental This original Celtic instrumental was composed and produced by ..."
+    },
+    {
+     "video_id": "xNWZ5qPV8SE",
+     "title": "Dreamy Coffee Shop Ambience ☕ Relaxing Instrumental Music for Your Soul",
+     "channel": "Wuxia Jowo",
+     "channel_id": "UCIsYT54OWJT9jMmDMkzaUjQ",
+     "channel_is_verified": false,
+     "duration_sec": 19794,
+     "view_count": 9,
+     "description": "Welcome to Your Cozy Coffee Shop!** Step into a warm and peaceful coffee shop where the fireplace is glowing, soft lights ..."
+    },
+    {
+     "video_id": "higMEIjZrXs",
+     "title": "Dreamy Coffee Shop Ambience ☕ Relaxing Instrumental Music for Your Soul",
+     "channel": "Wuxia Jowo",
+     "channel_id": "UCIsYT54OWJT9jMmDMkzaUjQ",
+     "channel_is_verified": false,
+     "duration_sec": 19798,
+     "view_count": 15,
+     "description": "Welcome to Your Cozy Coffee Shop!** Step into a warm and peaceful coffee shop where the fireplace is glowing, soft lights ..."
+    },
+    {
+     "video_id": "eHE_odJq8uU",
+     "title": "⌚ 2 HOUR 30 of NEO SOUL Instrumental Music (Relaxing / Calming / Chill) LONG MIX",
+     "channel": "Fasol Prod",
+     "channel_id": "UCrJBD5VZtc35wqqfbNV6DZQ",
+     "channel_is_verified": false,
+     "duration_sec": 8990,
+     "view_count": 747352,
+     "description": "Listen to my music on other platforms : Apple Music : https://itunes.apple.com/us/artist/m-fasol/1449875855 Spotify ..."
+    },
+    {
+     "video_id": "Auc20sDbfhE",
+     "title": "⌚ 1 HOUR 30 of NEO SOUL Instrumental Music (Relaxing / Calming / Chill) PLAYLIST / LONG MIX",
+     "channel": "Fasol Prod",
+     "channel_id": "UCrJBD5VZtc35wqqfbNV6DZQ",
+     "channel_is_verified": false,
+     "duration_sec": 5837,
+     "view_count": 101974,
+     "description": "Listen to this album on Spotify : https://open.spotify.com/intl-fr/album/0RpMtVV03GfyvhiYhaxAW3 ◉ Apple Music ..."
+    },
+    {
+     "video_id": "LWPjtv-n1aU",
+     "title": "Cozy Christmas With Jesus 🎄 Instrumental Worship & Crackling Fireplace Sounds,Prayer & Bible Reading",
+     "channel": "Calm My Soul",
+     "channel_id": "UCWMpnai4wKjpdOE2wetNdqQ",
+     "channel_is_verified": false,
+     "duration_sec": 0,
+     "view_count": 0,
+     "description": "Cozy Christmas With Jesus Instrumental Worship & Crackling Fireplace Sounds,Prayer & Bible Reading ..."
+    }
+   ]
+  },
+  {
+   "query": "Your Soul karaoke",
+   "results": [
+    {
+     "video_id": "qtJYovoLsDY",
+     "title": "You - (KARAOKE Soul Version)",
+     "channel": "REPLIKAraoke",
+     "channel_id": "UCaTCH6ctQp-S6JMTkP4Y7Gg",
+     "channel_is_verified": false,
+     "duration_sec": 265,
+     "view_count": 44846,
+     "description": "Song Title: You Original Artist: Basil Valdez ✍️ Composer: Gerry Paraiso."
+    },
+    {
+     "video_id": "DJ-mSC6AKyo",
+     "title": "Forrest Your Soul Karaoke",
+     "channel": "Adam Yonamine",
+     "channel_id": "UC2OK6hqMOWmd_avP5zVEB4Q",
+     "channel_is_verified": false,
+     "duration_sec": 182,
+     "view_count": 1205,
+     "description": ""
+    },
+    {
+     "video_id": "Zp7Ylc_G7Gs",
+     "title": "You - Basil Valdez (Karaoke Version Jazz Cover)",
+     "channel": "Sing Zone",
+     "channel_id": "UC7L-cYUWfusHA44vAqSyT0Q",
+     "channel_is_verified": false,
+     "duration_sec": 275,
+     "view_count": 396755,
+     "description": "SING ZONE PRESENTS: You - Basil Valdez (Karaoke Version Jazz Cover) Welcome to our karaoke channel! Sing with this ..."
+    },
+    {
+     "video_id": "fGI2vCk6ykY",
+     "title": "Your Song - Elton John | Karaoke Version | KaraFun",
+     "channel": "KaraFun Karaoke",
+     "channel_id": "UCbqcG1rdt9LMwOJN4PyGTKg",
+     "channel_is_verified": true,
+     "duration_sec": 253,
+     "view_count": 8215149,
+     "description": "You wish to organize the best karaoke party? https://app.karafun.com/cKyd/youtube Try KaraFun App, available on all ..."
+    },
+    {
+     "video_id": "b54K8laRCX8",
+     "title": "The World I Know - Collective Soul | Karaoke Version | KaraFun",
+     "channel": "KaraFun Karaoke",
+     "channel_id": "UCbqcG1rdt9LMwOJN4PyGTKg",
+     "channel_is_verified": true,
+     "duration_sec": 264,
+     "view_count": 474716,
+     "description": "You wish to organize the best karaoke party? https://app.karafun.com/cKyd/youtube Try KaraFun App, available on all ..."
+    },
+    {
+     "video_id": "vWdqDmjQuaE",
+     "title": "Matt Redman - 10,000 Reasons (Bless The Lord) (Karaoke Version)",
+     "channel": "Sing King",
+     "channel_id": "UCwTRjvjVge51X-ILJ4i22ew",
+     "channel_is_verified": true,
+     "duration_sec": 274,
+     "view_count": 8547082,
+     "description": "Want to request your favourite songs, share your performances, and meet other singers? Join our Discord community: ..."
+    },
+    {
+     "video_id": "dfIa4FGXELQ",
+     "title": "YOU'RE MY HEART YOU'RE MY SOUL - Modern Talking (HD Karaoke)",
+     "channel": "Atomic Karaoke... ",
+     "channel_id": "UCutZyApGOjqhOS-pp7yAj4Q",
+     "channel_is_verified": false,
+     "duration_sec": 224,
+     "view_count": 629788,
+     "description": "Ang awiting \"You're My Heart, You're My Soul\" ay mula sa German pop duo na kilala sa tawag na \"Modern Talking\" at mula sa ..."
+    },
+    {
+     "video_id": "VmXansa3xTg",
+     "title": "Train - Hey, Soul Sister (Karaoke Version)",
+     "channel": "Sing King",
+     "channel_id": "UCwTRjvjVge51X-ILJ4i22ew",
+     "channel_is_verified": true,
+     "duration_sec": 245,
+     "view_count": 7418452,
+     "description": "Want to request your favourite songs, share your performances, and meet other singers? Join our Discord community: ..."
+    }
+   ]
+  },
+  {
+   "query": "Your Soul backing track",
+   "results": [
+    {
+     "video_id": "9uBq7jUT5Xs",
+     "title": "Body and Soul : Backing Track",
+     "channel": "Guitare Improvisation",
+     "channel_id": "UC1-BjQoTDrJA4UI1tgGEsIQ",
+     "channel_is_verified": true,
+     "duration_sec": 375,
+     "view_count": 363470,
+     "description": "Download all my 1350+ Backing Tracks: https://www.patreon.com/cw/guitareimprovisation 🏝️ My new Brazilian project: ..."
+    },
+    {
+     "video_id": "Ed3T2qyOCvo",
+     "title": "Late Night Soul Guitar Backing Track in E Minor | Smooth Groove Jam",
+     "channel": "Guitar Practice Academy",
+     "channel_id": "UCk1isMTdTa7vhOvpnQVn2oQ",
+     "channel_is_verified": false,
+     "duration_sec": 684,
+     "view_count": 177299,
+     "description": "Join my Guitar Academy https://www.patreon.com/karlgolden/posts/late-night-soul-168853376 The Ultimate Scales Book ..."
+    },
+    {
+     "video_id": "55MTcCE6ZIk",
+     "title": "Deep Soul Groove Backing Track in A Minor",
+     "channel": "Jamanji Backing Tracks",
+     "channel_id": "UCMTtF9izTN8S5PFFit_j_-w",
+     "channel_is_verified": false,
+     "duration_sec": 494,
+     "view_count": 1173910,
+     "description": "Download this backing track → https://jamanji.bandcamp.com/track/deep-soul-groove-backing-track-in-a-minor."
+    },
+    {
+     "video_id": "-AyNKRUdTOE",
+     "title": "Soulful A Minor Backing Track | Bill Withers Style | Guitar Soul Jam",
+     "channel": "Guitar Jams Together | Guitar Backing Tracks",
+     "channel_id": "UCEd4Qeb2z_kzIwDFMY_F6Eg",
+     "channel_is_verified": false,
+     "duration_sec": 400,
+     "view_count": 866299,
+     "description": "Download this exact track (WAV + MP3): https://guitarjamstogether.gumroad.com/l/bill-withers Grab your guitar, choose your key, ..."
+    },
+    {
+     "video_id": "32mUbqY6w9c",
+     "title": "Quiet Groovy Soul Backing Track in B minor | SZBT 1073",
+     "channel": "Sebastien Zunino",
+     "channel_id": "UC4wErHDpSOgoFGTWrWaDwEg",
+     "channel_is_verified": true,
+     "duration_sec": 770,
+     "view_count": 202423,
+     "description": "GET THE TABS,DIAGRAMS & CHORDS: ☆ In English: https://academy.sebastienzunino.com/ ☆En Français: ..."
+    },
+    {
+     "video_id": "WTa4eKaBwuM",
+     "title": "Emotional Fusion Backing Track - Key of Em",
+     "channel": "PlaySpace Backing Tracks",
+     "channel_id": "UCsm319ZhjDDGV3NqFapmZ2w",
+     "channel_is_verified": false,
+     "duration_sec": 276,
+     "view_count": 506820,
+     "description": "No ads. No interruptions. Get the 30-minute extended jam version (members only): ..."
+    },
+    {
+     "video_id": "hd5V7dgVH4c",
+     "title": "Soul R&B BACKING TRACK in D - 78 bpm",
+     "channel": "Backing Tracks Studio",
+     "channel_id": "UCSntyU6Eo9to7ANRvNI61FA",
+     "channel_is_verified": false,
+     "duration_sec": 311,
+     "view_count": 208648,
+     "description": "Warm Lazy Soul Backing Track in DM7. You can use D Major Penta scale whole song. DM7 / % / Em7 / % DM7 / % / Em7 / Asus ..."
+    },
+    {
+     "video_id": "Z58ChcSz4IQ",
+     "title": "Emotional John Mayer Style Backing Track (E Major) 🎸 Slow Dancing Neo Soul Blues Jam",
+     "channel": "Guitar Jams Together | Guitar Backing Tracks",
+     "channel_id": "UCEd4Qeb2z_kzIwDFMY_F6Eg",
+     "channel_is_verified": false,
+     "duration_sec": 328,
+     "view_count": 442607,
+     "description": "Download this exact track (WAV + MP3): https://guitarjamstogether.gumroad.com/l/slow-dancing Emotional John Mayer Style ..."
+    }
+   ]
+  },
+  {
+   "query": "Your Soul minus one",
+   "results": [
+    {
+     "video_id": "Sx4tdgSdOho",
+     "title": "HE HIDETH MY SOUL \"Karaoke w Lyrics\" (Guy Penrod, Besy Choir)",
+     "channel": "3 Sisters Karaoke",
+     "channel_id": "UCZfOdGzJ6DbaXAuvHPKOggA",
+     "channel_is_verified": false,
+     "duration_sec": 262,
+     "view_count": 813031,
+     "description": "Karaoke w Lyrics Collection MASTER, THE TEMPEST IS ..."
+    },
+    {
+     "video_id": "OmXBTJjAmVw",
+     "title": "HE HIDETH MY SOUL| Karaoke\" (Key : G) Female Key",
+     "channel": "3 Sisters Karaoke",
+     "channel_id": "UCZfOdGzJ6DbaXAuvHPKOggA",
+     "channel_is_verified": false,
+     "duration_sec": 257,
+     "view_count": 206164,
+     "description": "This hymn karaoke is perfect for lowkey girls who want to sing their hearts out to the amazing He hideth my soul! Whether you're a ..."
+    },
+    {
+     "video_id": "X94o6UTn9jY",
+     "title": "\"Just One More Soul\" - Hundreds of Voices by NVBC and GSBC Choir",
+     "channel": "North Valley Baptist Church",
+     "channel_id": "UCd7x_LColiLk4pt6bqz20Pg",
+     "channel_is_verified": false,
+     "duration_sec": 122,
+     "view_count": 50010,
+     "description": "Listen to this powerful song, “Just One More Soul,” sung by hundreds in the NVBC and GSBC choirs. If you enjoy music like this, ..."
+    },
+    {
+     "video_id": "X2nI1N1p9sY",
+     "title": "It Is Well with My Soul | Piano Instrumental with Lyrics",
+     "channel": "bHp Music",
+     "channel_id": "UCe1y7N4WxqNzkt_DU4tCtmA",
+     "channel_is_verified": false,
+     "duration_sec": 275,
+     "view_count": 573096,
+     "description": "It Is Well with My Soul, written in 1873 by Horatio Spafford. After much trial in his life from the death of his four year old son, the ..."
+    },
+    {
+     "video_id": "ZrTwWZe2nJk",
+     "title": "My Soul Desire (Deniece Williams) | Piano Accompaniment with Chords by Kezia",
+     "channel": "Kezia Eve T. Imperio",
+     "channel_id": "UCJFW39Dk0RuE4RphfZ9LIDg",
+     "channel_is_verified": false,
+     "duration_sec": 227,
+     "view_count": 20488,
+     "description": "Hi! This is Kezia. I am also making videos on a different platform. Please check out my TikTok account for more music content and ..."
+    },
+    {
+     "video_id": "xMnQIBtGEgw",
+     "title": "It is Well with My Soul - piano instrumental hymn with lyrics",
+     "channel": "Kaleb Brasee",
+     "channel_id": "UCOuPaqHkKORFp-_9N-y-KLA",
+     "channel_is_verified": false,
+     "duration_sec": 260,
+     "view_count": 1751406,
+     "description": "This is a classic hymn that I recorded many years ago, but have had several requests to redo it lately. Played in the keys of B flat ..."
+    },
+    {
+     "video_id": "S4EDmaqYecY",
+     "title": "SHEPHERD OF MY SOUL - Marty Nystrom, Integrity's Hosanna! Music (karaoke version)",
+     "channel": "Just Sing It",
+     "channel_id": "UCcMc2V0eJPi1Pu2BUvC8umA",
+     "channel_is_verified": false,
+     "duration_sec": 218,
+     "view_count": 53874,
+     "description": "Hi everyone! This is the karaoke music of the song \"SHEPHERD OF MY SOUL\" by Integrity's Hosanna Music, Marty Nyston."
+    },
+    {
+     "video_id": "ywXl49tfjg0",
+     "title": "Modern Talking - You're My Heart, You're My Soul (Karaoke Version)",
+     "channel": "Sing King",
+     "channel_id": "UCwTRjvjVge51X-ILJ4i22ew",
+     "channel_is_verified": true,
+     "duration_sec": 344,
+     "view_count": 275282,
+     "description": "Want to request your favourite songs, share your performances, and meet other singers? Join our Discord community: ..."
+    }
+   ]
+  },
+  {
+   "query": "Your Soul off vocal",
+   "results": [
+    {
+     "video_id": "CR1nWKphP9Q",
+     "title": "ABBA - Hole In Your Soul (from ABBA In Concert)",
+     "channel": "ABBA",
+     "channel_id": "UCYPs4y5esNqx6ax1CxZws6Q",
+     "channel_is_verified": true,
+     "duration_sec": 250,
+     "view_count": 1005831,
+     "description": "Live performance from ABBA's 1979-80 tour of North America and Europe! Listen to more music by ABBA: ..."
+    },
+    {
+     "video_id": "kW8Ah9hWKxM",
+     "title": "I Want Your Soul (AVH Rework)",
+     "channel": "Armand Van Helden - Topic",
+     "channel_id": "UC6BVhAbgFWg2gsjABdBFbFw",
+     "channel_is_verified": false,
+     "duration_sec": 154,
+     "view_count": 3590387,
+     "description": "Provided to YouTube by Southern Fried Records I Want Your Soul (AVH Rework) · Armand Van Helden I Want Your Soul (AVH ..."
+    },
+    {
+     "video_id": "8M2ZSVTeA6M",
+     "title": "(FREE) SOUL SAMPLE TYPE BEAT \"need you\" (DRUMLESS)",
+     "channel": "EASY MONEY II",
+     "channel_id": "UCUPjYZIDFOJGEuzC8fjB0_w",
+     "channel_is_verified": false,
+     "duration_sec": 181,
+     "view_count": 991379,
+     "description": "(FREE) SOUL SAMPLE TYPE BEAT \"need you\" (DRUMLESS) Download / Purchase: https://bsta.rs/6kNoSs BPM: 77 Collab with ..."
+    },
+    {
+     "video_id": "BgZsRaqDzKs",
+     "title": "AURORA - A Soul With No King (Live on KEXP)",
+     "channel": "KEXP",
+     "channel_id": "UC3I2GFN_F8WudD_2jUZbojA",
+     "channel_is_verified": true,
+     "duration_sec": 277,
+     "view_count": 359418,
+     "description": "http://KEXP.ORG presents AURORA performing “A Soul With No King” live in the KEXP studio. Recorded November 25, 2024."
+    },
+    {
+     "video_id": "FexGqNDBK3g",
+     "title": "It Is Well with My Soul | BYU Vocal Point (A Cappella)",
+     "channel": "BYU Vocal Point",
+     "channel_id": "UCzpdgMjpMUunL9ObB6WZxPQ",
+     "channel_is_verified": true,
+     "duration_sec": 249,
+     "view_count": 12904740,
+     "description": "Get CD/DOWNLOAD/STREAM: ..."
+    },
+    {
+     "video_id": "YH9Bxlaab8E",
+     "title": "WHOA, They Are Rockin' Out! 1st Time Hearing Hole In Your Soul by ABBA",
+     "channel": "Play It Again, Sue!",
+     "channel_id": "UCm85IETDDHtV-ech-yFNBFg",
+     "channel_is_verified": false,
+     "duration_sec": 456,
+     "view_count": 2173,
+     "description": "REACTION TO: HOLE IN YOUR SOUL BY ABBA Donations are always appreciated paypal.me/playitagainsue (copy and paste ..."
+    },
+    {
+     "video_id": "0nJ6wQpLmuo",
+     "title": "Bill & Gloria Gaither - It Is Well With My Soul [Live] ft. Guy Penrod, David Phelps",
+     "channel": "Gaither Music TV",
+     "channel_id": "UCL7aOpP89MGVXrPu7Pzhhpw",
+     "channel_is_verified": true,
+     "duration_sec": 254,
+     "view_count": 25153832,
+     "description": "Official video for “It Is Well With My Soul [Live]” feat. Guy Penrod and David Phelps Download on iTunes here: ..."
+    },
+    {
+     "video_id": "7rmObRP20cg",
+     "title": "Beyoncé - BREAK MY SOUL (INSTRUMENTAL VERSION - OFFICIAL AUDIO)",
+     "channel": "Beyoncé",
+     "channel_id": "UCuHzBCaKmtaLcRAOoazhCPA",
+     "channel_is_verified": true,
+     "duration_sec": 277,
+     "view_count": 389484,
+     "description": "Official audio for \"BREAK MY SOUL\" (INSTRUMENTAL) by Beyoncé. Listen & Download: ..."
+    }
+   ]
+  }
+ ]
+}

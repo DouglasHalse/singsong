@@ -1,0 +1,816 @@
+{
+ "version": 1,
+ "recorded_at": "2026-12-26",
+ "kind": "testset",
+ "results_per_query": 8,
+ "song": {
+  "video_id": "Us5tr6NiBCM",
+  "artist": "Mob Device",
+  "title": "In the Summer (Original Mix)",
+  "duration_sec": 217
+ },
+ "expect": {
+  "testset_instrumental_available": false,
+  "review_instrumental_available": false,
+  "verified_candidate": null,
+  "genuine": [],
+  "vocal_upload": [],
+  "wrong": [],
+  "never_shortlist": [],
+  "leaked": [],
+  "ranked": [],
+  "notes": ""
+ },
+ "queries": [
+  {
+   "query": "Mob Device In the Summer (Original Mix) instrumental",
+   "results": [
+    {
+     "video_id": "8hGQ88bhbPw",
+     "title": "[Chill Out] Mob Device - In The Summer [Nuit Blanche]",
+     "channel": "Nuit Blanche",
+     "channel_id": "UCn-ezO5gDsGX3qsXH4EUzHQ",
+     "channel_is_verified": false,
+     "duration_sec": 217,
+     "view_count": 9584,
+     "description": "Bandcamp: http://bit.ly/1qKKi8N Beatport: http://btprt.dj/1qrLIY8 iTunes: http://bit.ly/1x6h7zK Google Play: http://bit.ly/1iTnm6U ..."
+    },
+    {
+     "video_id": "LFZ1_m-Unuc",
+     "title": "da summa (remix) instrumental",
+     "channel": "twistupmoe",
+     "channel_id": "UCAlOUM_zR8IW8TGB4xXUF2A",
+     "channel_is_verified": false,
+     "duration_sec": 313,
+     "view_count": 110352,
+     "description": "memphis."
+    },
+    {
+     "video_id": "5x5TUM64rZk",
+     "title": "Futile Devices (Doveman Remix) | Call Me By Your Name (Original Motion Picture Soundtrack)",
+     "channel": "SonySoundtracksVEVO",
+     "channel_id": "UCGkX_HCD_T5XOwxi_KR6YoQ",
+     "channel_is_verified": false,
+     "duration_sec": 137,
+     "view_count": 15283618,
+     "description": "Futile Devices (Doveman Remix)” from Call Me by Your Name (Original Motion Picture Soundtrack) | Music by Sufjan Stevens ..."
+    },
+    {
+     "video_id": "AXHZaDiBKsU",
+     "title": "Put It Down (Original Song) | South Park",
+     "channel": "South Park Studios",
+     "channel_id": "UC7R27sAWc_DqOldtI1JcYhQ",
+     "channel_is_verified": true,
+     "duration_sec": 174,
+     "view_count": 11007675,
+     "description": "Craig, Tweek, Cartman and the town of South Park have a message for the President. \"Put It Down\" S21 Subscribe to South Park: ..."
+    },
+    {
+     "video_id": "QLxYxNmgo5g",
+     "title": "Mob Device - Never Anybody [Chill Out | Nuit Blanche]",
+     "channel": "Plasmapromo",
+     "channel_id": "UCzIF1Iy-8tDG72WLV3IzvCQ",
+     "channel_is_verified": false,
+     "duration_sec": 368,
+     "view_count": 510,
+     "description": "2014 in Nuit Blanche Album: Never Anybody - Single (NUIT011) Bandcamp: ..."
+    },
+    {
+     "video_id": "jUAzdlntyY4",
+     "title": "Avicii, Jonas Blue, Kygo, Calvin Harris, Alok, Robin Schulz - Rammor Summer Vibes Mix May",
+     "channel": "Rammor",
+     "channel_id": "UCeOuY27OfgZ5n3F581yV8uQ",
+     "channel_is_verified": true,
+     "duration_sec": 3404,
+     "view_count": 2115539,
+     "description": "Enjoy the first glimpses of summer and get into the right mood with my new Summer Vibes Sunset Live Set with the best summer ..."
+    },
+    {
+     "video_id": "2m4hsfaEHFk",
+     "title": "X COOL (SLOWED) Phonk on Mobile",
+     "channel": "Anubhav Music Days",
+     "channel_id": "UCmmnzKiRCa6p1zEH9CyfwXQ",
+     "channel_is_verified": false,
+     "duration_sec": 112,
+     "view_count": 2713911,
+     "description": "X COOL (SLOWED) Phonk on Mobile Hey guys i hope you all are enjoying my videos make sure to like,comment,share this video ..."
+    },
+    {
+     "video_id": "9W_vznDh-QI",
+     "title": "SOULFUL MOVEMENT SESSION 28 | KABZA DE SMALL (TUTU ALBUM SET) BEST OF AMAPIANO",
+     "channel": "Meropa Rhythm Music",
+     "channel_id": "UCasSMy97Fwlr5BboQBrToNQ",
+     "channel_is_verified": false,
+     "duration_sec": 3713,
+     "view_count": 259258,
+     "description": "Vibing with the rhythm? Leave a tip to keep Meropa Rhythm growing. Every contribution supports better equipment. CARD OR ..."
+    }
+   ]
+  },
+  {
+   "query": "\"Mob Device\" \"In the Summer (Original Mix)\" instrumental",
+   "results": [
+    {
+     "video_id": "Us5tr6NiBCM",
+     "title": "In the Summer (Original Mix)",
+     "channel": "Mob Device - Topic",
+     "channel_id": "UCS5msyKCewRbUz65meblGPQ",
+     "channel_is_verified": false,
+     "duration_sec": 217,
+     "view_count": 2074,
+     "description": "Provided to YouTube by PLASMAPOOL In the Summer (Original Mix) · Mob Device In the Summer ℗ 2014 Nuit Blanche Released ..."
+    },
+    {
+     "video_id": "Y5kroN1YLLI",
+     "title": "[Chill Out] Mob Device - Never Anybody [Nuit Blanche]",
+     "channel": "Nuit Blanche",
+     "channel_id": "UCn-ezO5gDsGX3qsXH4EUzHQ",
+     "channel_is_verified": false,
+     "duration_sec": 335,
+     "view_count": 1222,
+     "description": "Mob Device - Never Anybody Bandcamp: http://bit.ly/23Xr697 iTunes: http://apple.co/1OAb266 Spotify: http://spoti.fi/22gmyeP ..."
+    }
+   ]
+  },
+  {
+   "query": "Mob Device In the Summer (Original Mix) karaoke",
+   "results": [
+    {
+     "video_id": "fwDRDW5TpiY",
+     "title": "Emmy Rossum - The Phantom of the Opera (Karaoke Version)",
+     "channel": "Sing King",
+     "channel_id": "UCwTRjvjVge51X-ILJ4i22ew",
+     "channel_is_verified": true,
+     "duration_sec": 217,
+     "view_count": 978315,
+     "description": "Want to request your favourite songs, share your performances, and meet other singers? Join our Discord community: ..."
+    },
+    {
+     "video_id": "0IbFp3_mjiw",
+     "title": "Linkin Park - The Emptiness Machine (Karaoke Version)",
+     "channel": "Sing King",
+     "channel_id": "UCwTRjvjVge51X-ILJ4i22ew",
+     "channel_is_verified": true,
+     "duration_sec": 198,
+     "view_count": 255607,
+     "description": "Want to request your favourite songs, share your performances, and meet other singers? Join our Discord community: ..."
+    },
+    {
+     "video_id": "UDwYxbSq2SU",
+     "title": "Summer Moved On - a-ha | Karaoke Version | KaraFun",
+     "channel": "KaraFun Karaoke",
+     "channel_id": "UCbqcG1rdt9LMwOJN4PyGTKg",
+     "channel_is_verified": true,
+     "duration_sec": 252,
+     "view_count": 99255,
+     "description": "You wish to organize the best karaoke party? https://app.karafun.com/cKyd/youtube Try KaraFun App, available on all ..."
+    },
+    {
+     "video_id": "kfa-26JfdDA",
+     "title": "Miley Cyrus - Party In The USA (Karaoke Version)",
+     "channel": "Sing King",
+     "channel_id": "UCwTRjvjVge51X-ILJ4i22ew",
+     "channel_is_verified": true,
+     "duration_sec": 238,
+     "view_count": 19481413,
+     "description": "Want to request your favourite songs, share your performances, and meet other singers? Join our Discord community: ..."
+    },
+    {
+     "video_id": "rW2541x8VzY",
+     "title": "Billy Joel - Piano Man (Karaoke Version)",
+     "channel": "Sing King",
+     "channel_id": "UCwTRjvjVge51X-ILJ4i22ew",
+     "channel_is_verified": true,
+     "duration_sec": 337,
+     "view_count": 4190111,
+     "description": "Want to request your favourite songs, share your performances, and meet other singers? Join our Discord community: ..."
+    },
+    {
+     "video_id": "GjivXHAoLS4",
+     "title": "Shaggy Ft. Rayvon - Angel (Karaoke Version)",
+     "channel": "Sing King",
+     "channel_id": "UCwTRjvjVge51X-ILJ4i22ew",
+     "channel_is_verified": true,
+     "duration_sec": 243,
+     "view_count": 4106710,
+     "description": "Want to request your favourite songs, share your performances, and meet other singers? Join our Discord community: ..."
+    },
+    {
+     "video_id": "YZgfcptVuXs",
+     "title": "Rebel Yell - Billy Idol | Karaoke Version | KaraFun",
+     "channel": "KaraFun Karaoke",
+     "channel_id": "UCbqcG1rdt9LMwOJN4PyGTKg",
+     "channel_is_verified": true,
+     "duration_sec": 298,
+     "view_count": 413983,
+     "description": "You wish to organize the best karaoke party? https://app.karafun.com/cKyd/youtube Try KaraFun App, available on all ..."
+    },
+    {
+     "video_id": "qEYv6b7LG8E",
+     "title": "Crazy Rap (Colt 45) - Afroman | Karaoke Version | KaraFun",
+     "channel": "KaraFun Karaoke",
+     "channel_id": "UCbqcG1rdt9LMwOJN4PyGTKg",
+     "channel_is_verified": true,
+     "duration_sec": 345,
+     "view_count": 1096660,
+     "description": "You wish to organize the best karaoke party? https://app.karafun.com/cKyd/youtube Try KaraFun App, available on all ..."
+    }
+   ]
+  },
+  {
+   "query": "Mob Device In the Summer (Original Mix) instrumental version",
+   "results": [
+    {
+     "video_id": "8hGQ88bhbPw",
+     "title": "[Chill Out] Mob Device - In The Summer [Nuit Blanche]",
+     "channel": "Nuit Blanche",
+     "channel_id": "UCn-ezO5gDsGX3qsXH4EUzHQ",
+     "channel_is_verified": false,
+     "duration_sec": 217,
+     "view_count": 9584,
+     "description": "Bandcamp: http://bit.ly/1qKKi8N Beatport: http://btprt.dj/1qrLIY8 iTunes: http://bit.ly/1x6h7zK Google Play: http://bit.ly/1iTnm6U ..."
+    },
+    {
+     "video_id": "-X8pMHtcqvc",
+     "title": "Sufjan Stevens Remaster - Futile Devices (+ lyrics)",
+     "channel": "Baptiste Robert (Baptiste R.)",
+     "channel_id": "UCxpxrs22fwKQcBLSlr8n0Eg",
+     "channel_is_verified": false,
+     "duration_sec": 301,
+     "view_count": 5290180,
+     "description": "Sufjan Stevens is an American singer-songwriter and multi-instrumentalist. His debut album \"A Sun Came\" was released in 1999 ..."
+    },
+    {
+     "video_id": "5x5TUM64rZk",
+     "title": "Futile Devices (Doveman Remix) | Call Me By Your Name (Original Motion Picture Soundtrack)",
+     "channel": "SonySoundtracksVEVO",
+     "channel_id": "UCGkX_HCD_T5XOwxi_KR6YoQ",
+     "channel_is_verified": false,
+     "duration_sec": 137,
+     "view_count": 15283618,
+     "description": "Futile Devices (Doveman Remix)” from Call Me by Your Name (Original Motion Picture Soundtrack) | Music by Sufjan Stevens ..."
+    },
+    {
+     "video_id": "LFZ1_m-Unuc",
+     "title": "da summa (remix) instrumental",
+     "channel": "twistupmoe",
+     "channel_id": "UCAlOUM_zR8IW8TGB4xXUF2A",
+     "channel_is_verified": false,
+     "duration_sec": 313,
+     "view_count": 110352,
+     "description": "memphis."
+    },
+    {
+     "video_id": "XOzs1FehYOA",
+     "title": "Deftones - My Own Summer (Official Music Video) [HD Remaster]",
+     "channel": "Deftones",
+     "channel_id": "UCQDsiRE--IQe5ycCLeetIxQ",
+     "channel_is_verified": true,
+     "duration_sec": 226,
+     "view_count": 75306599,
+     "description": "Deftones - My Own Summer (Official Music Video) [HD Remaster] Subscribe to the Deftones channel: https://bit.ly/3YxXMic ..."
+    },
+    {
+     "video_id": "MyHQlG5nBCE",
+     "title": "SUMMER DUB - nonstop mix of fine dub",
+     "channel": "MUTUCA DUBZ",
+     "channel_id": "UCerYu_6oSsXQ8KloFJ9_SYQ",
+     "channel_is_verified": false,
+     "duration_sec": 5908,
+     "view_count": 479901,
+     "description": "Dubz dubz dubz is the message! Enjoy this fine selection of dub tunes performed live for your listening pleasure. Featuring some ..."
+    },
+    {
+     "video_id": "AXHZaDiBKsU",
+     "title": "Put It Down (Original Song) | South Park",
+     "channel": "South Park Studios",
+     "channel_id": "UC7R27sAWc_DqOldtI1JcYhQ",
+     "channel_is_verified": true,
+     "duration_sec": 174,
+     "view_count": 11007675,
+     "description": "Craig, Tweek, Cartman and the town of South Park have a message for the President. \"Put It Down\" S21 Subscribe to South Park: ..."
+    },
+    {
+     "video_id": "Hw3JJ0k-9Uk",
+     "title": "Futile Devices (Doveman Remix) (instrumental) • 1 hour loop (reverb + wind + crickets)",
+     "channel": "baxternikk",
+     "channel_id": "UC4iCSesRkp7um8FVEP91PCg",
+     "channel_is_verified": false,
+     "duration_sec": 3657,
+     "view_count": 118983,
+     "description": "SufjanStevens #1hour #callmebyyourname #CMBYN #aesthetic #reverb #futiledevices #viral #trending #fyp #foryou #foryoupage ..."
+    }
+   ]
+  },
+  {
+   "query": "Mob Device In the Summer (Original Mix) minus one",
+   "results": [
+    {
+     "video_id": "eJKDa22mSdQ",
+     "title": "Love Me with All Your Heart - Engelbert Humperdinck | Karaoke Version | KaraFun",
+     "channel": "KaraFun Karaoke",
+     "channel_id": "UCbqcG1rdt9LMwOJN4PyGTKg",
+     "channel_is_verified": true,
+     "duration_sec": 207,
+     "view_count": 70327553,
+     "description": "You wish to organize the best karaoke party? https://app.karafun.com/cKyd/youtube Try KaraFun App, available on all ..."
+    },
+    {
+     "video_id": "fwDRDW5TpiY",
+     "title": "Emmy Rossum - The Phantom of the Opera (Karaoke Version)",
+     "channel": "Sing King",
+     "channel_id": "UCwTRjvjVge51X-ILJ4i22ew",
+     "channel_is_verified": true,
+     "duration_sec": 217,
+     "view_count": 978315,
+     "description": "Want to request your favourite songs, share your performances, and meet other singers? Join our Discord community: ..."
+    },
+    {
+     "video_id": "UDwYxbSq2SU",
+     "title": "Summer Moved On - a-ha | Karaoke Version | KaraFun",
+     "channel": "KaraFun Karaoke",
+     "channel_id": "UCbqcG1rdt9LMwOJN4PyGTKg",
+     "channel_is_verified": true,
+     "duration_sec": 252,
+     "view_count": 99255,
+     "description": "You wish to organize the best karaoke party? https://app.karafun.com/cKyd/youtube Try KaraFun App, available on all ..."
+    },
+    {
+     "video_id": "vnuxdXVy8_w",
+     "title": "I Write The Songs - Barry Manilow | Karaoke Version | KaraFun",
+     "channel": "KaraFun Karaoke",
+     "channel_id": "UCbqcG1rdt9LMwOJN4PyGTKg",
+     "channel_is_verified": true,
+     "duration_sec": 231,
+     "view_count": 5604534,
+     "description": "You wish to organize the best karaoke party? https://app.karafun.com/cKyd/youtube Try KaraFun App, available on all ..."
+    },
+    {
+     "video_id": "vnsZ6VrprHw",
+     "title": "Complicated - Avril Lavigne | Karaoke Version | KaraFun",
+     "channel": "KaraFun Karaoke",
+     "channel_id": "UCbqcG1rdt9LMwOJN4PyGTKg",
+     "channel_is_verified": true,
+     "duration_sec": 253,
+     "view_count": 29467995,
+     "description": "You wish to organize the best karaoke party? https://app.karafun.com/cKyd/youtube Try KaraFun App, available on all ..."
+    },
+    {
+     "video_id": "pFTxzZSdFKI",
+     "title": "GIVE LOVE ON CHRISTMAS DAY - Michael Jackson (Karaoke Version)",
+     "channel": "Global KaraokeyTV",
+     "channel_id": "UCLibmOHbJSf1EAke-seSp8A",
+     "channel_is_verified": false,
+     "duration_sec": 204,
+     "view_count": 1646561,
+     "description": "This is from Global KaraokeyTV version of \"Give Love On Christmas Day\" Instrumental/Lyrics Cover. Note: You can use this ..."
+    },
+    {
+     "video_id": "XlKC209azAE",
+     "title": "I'm With You - Avril Lavigne | Karaoke Version | KaraFun",
+     "channel": "KaraFun Karaoke",
+     "channel_id": "UCbqcG1rdt9LMwOJN4PyGTKg",
+     "channel_is_verified": true,
+     "duration_sec": 235,
+     "view_count": 7125420,
+     "description": "You wish to organize the best karaoke party? https://app.karafun.com/cKyd/youtube Try KaraFun App, available on all ..."
+    },
+    {
+     "video_id": "Xmy-Z3dHMd8",
+     "title": "GODZILLA MINUS ZERO | Official Teaser",
+     "channel": "GODZILLA OFFICIAL by TOHO and 2 more",
+     "channel_id": "",
+     "channel_is_verified": false,
+     "duration_sec": 31,
+     "view_count": 3203551,
+     "description": "Returning to zero is not an option. GODZILLA MINUS ZERO VFX, Written, and Directed by Takashi Yamazaki In theatres ..."
+    }
+   ]
+  },
+  {
+   "query": "In the Summer (Original Mix) instrumental",
+   "results": [
+    {
+     "video_id": "ebXbLfLACGM",
+     "title": "Calvin Harris - Summer (Official Video)",
+     "channel": "Calvin Harris",
+     "channel_id": "UCIjYyZxkFucP_W-tmXg_9Ow",
+     "channel_is_verified": true,
+     "duration_sec": 234,
+     "view_count": 1816478908,
+     "description": "Calvin Harris - Summer (Official Video) Sign up for first access to Calvin Harris news: https://calvinharris.lnk.to/news Listen to ..."
+    },
+    {
+     "video_id": "Ei0VNMNxHMo",
+     "title": "Remember Our Summer (Violin Remix) // (Instrumental Music) Tik Tok Song ♬",
+     "channel": "Galvin Minus",
+     "channel_id": "UCkcuAsF_LKU7wWzsnjaBOrw",
+     "channel_is_verified": false,
+     "duration_sec": 222,
+     "view_count": 385180,
+     "description": "Get 30 Days Free of Unlimited Music & Sound: https://share.epidemicsound.com/jx836p ----------------------------------------- MUSIC ..."
+    },
+    {
+     "video_id": "j94o_XpIz84",
+     "title": "Talking Blue - Summer In Your Eyes // ITALO DISCO INSTRUMENTAL / BEST 2026",
+     "channel": "Team 33 Music",
+     "channel_id": "UChJbpbzZHUbv7BM9ZyFbI8w",
+     "channel_is_verified": true,
+     "duration_sec": 249,
+     "view_count": 988344,
+     "description": "Talking Blue - Italo Disco Instrumental \"Summer in your Eyes\" More Talking Blue: ..."
+    },
+    {
+     "video_id": "kWV-d_5-mkg",
+     "title": "My Own Summer (Shove It) [Instrumental] HD",
+     "channel": "TheSoldier7 R-NuM",
+     "channel_id": "UCxoM9lvHTrMl8AGLW4Lur5A",
+     "channel_is_verified": false,
+     "duration_sec": 221,
+     "view_count": 369750,
+     "description": "My Own Summer (Shove It) [Instrumental HD] Album My Own Summer (Shove It) No Official: ..."
+    },
+    {
+     "video_id": "XjtqmUFYU_I",
+     "title": "Julia Wolf - In My Room Karaoke Instrumental Lower Higher Male & Original Key",
+     "channel": "Karaoke All Keys",
+     "channel_id": "UCi-2SWwS0zvyO8tzp3JAC8w",
+     "channel_is_verified": true,
+     "duration_sec": 189,
+     "view_count": 589009,
+     "description": "UNLOCK YOUR TRUE VOICE!! PLEASE, READ THIS DESCRIPTION CAREFULLY TO AVOID MISUNDERSTANDING! Thanks to ..."
+    },
+    {
+     "video_id": "AQ5g-Q9gaP8",
+     "title": "Gheorghe Zamfir. instrumental  Pan Flute Music.",
+     "channel": "Manny peralta",
+     "channel_id": "UCEMt4WLDC4b6w-jYv2hJJKg",
+     "channel_is_verified": false,
+     "duration_sec": 6502,
+     "view_count": 538883,
+     "description": ""
+    },
+    {
+     "video_id": "Mds8rxlpnro",
+     "title": "Donna Summer - I Feel Love (Instrumental Cover)",
+     "channel": "KOSmusic",
+     "channel_id": "UCdxGBL6Wl5sKeLlJwwN0tYw",
+     "channel_is_verified": false,
+     "duration_sec": 390,
+     "view_count": 260072,
+     "description": "This is my cover of a great classic of music played with synthesizer: I Feel Love by Donna Summer-Giorgio Moroder-Pete Bellotte."
+    },
+    {
+     "video_id": "-ZQLE3rEvJc",
+     "title": "VIDEOCLUB - ROI | INSTRUMENTAL ( + paroles | letra) FREE DOWNLOAD IN DESCRIPTION",
+     "channel": "harisgaming",
+     "channel_id": "UC37Zkk9JdD3gcZiNBj6ZnNg",
+     "channel_is_verified": false,
+     "duration_sec": 214,
+     "view_count": 9604823,
+     "description": "FREE DOWNLOAD https://soundcloud.com/kalevar/videoclub-roi-instrumental-by-kalevar go to the site, click 'MORE' and press ..."
+    }
+   ]
+  },
+  {
+   "query": "In the Summer (Original Mix) karaoke",
+   "results": [
+    {
+     "video_id": "CDPujxEQq60",
+     "title": "Summer Of 69 - Bryan Adams (Karaoke version)",
+     "channel": "Bryan Adams",
+     "channel_id": "UCxuYPUdTZHRZKVRZ1km1plw",
+     "channel_is_verified": true,
+     "duration_sec": 252,
+     "view_count": 981085,
+     "description": "Summer Of 69 Karaoke version is in the original key of D Subscribe for more videos: https://lnk.to/BAYTSubscribe Listen to Bryan ..."
+    },
+    {
+     "video_id": "Zj3dMCkEni4",
+     "title": "Zara Larsson - Lush Life (Karaoke Version)",
+     "channel": "Sing King",
+     "channel_id": "UCwTRjvjVge51X-ILJ4i22ew",
+     "channel_is_verified": true,
+     "duration_sec": 232,
+     "view_count": 6295021,
+     "description": "Want to request your favourite songs, share your performances, and meet other singers? Join our Discord community: ..."
+    },
+    {
+     "video_id": "jijWjlS_Iu0",
+     "title": "Gigi Perez - Sailor Song (Karaoke Version)",
+     "channel": "Sing King",
+     "channel_id": "UCwTRjvjVge51X-ILJ4i22ew",
+     "channel_is_verified": true,
+     "duration_sec": 226,
+     "view_count": 15164151,
+     "description": "Want to request your favourite songs, share your performances, and meet other singers? Join our Discord community: ..."
+    },
+    {
+     "video_id": "EVNFbhrJC-o",
+     "title": "Grease - Summer Nights (Karaoke Version)",
+     "channel": "Sing King",
+     "channel_id": "UCwTRjvjVge51X-ILJ4i22ew",
+     "channel_is_verified": true,
+     "duration_sec": 232,
+     "view_count": 3157869,
+     "description": "Want to request your favourite songs, share your performances, and meet other singers? Join our Discord community: ..."
+    },
+    {
+     "video_id": "zxjFe42SA8I",
+     "title": "Katy Perry - The One That Got Away (Karaoke Version)",
+     "channel": "Sing King",
+     "channel_id": "UCwTRjvjVge51X-ILJ4i22ew",
+     "channel_is_verified": true,
+     "duration_sec": 251,
+     "view_count": 19883818,
+     "description": "Want to request your favourite songs, share your performances, and meet other singers? Join our Discord community: ..."
+    },
+    {
+     "video_id": "W812a1FEO4k",
+     "title": "Lana Del Rey - Summertime Sadness (Karaoke Version)",
+     "channel": "Sing King",
+     "channel_id": "UCwTRjvjVge51X-ILJ4i22ew",
+     "channel_is_verified": true,
+     "duration_sec": 266,
+     "view_count": 7845995,
+     "description": "Want to request your favourite songs, share your performances, and meet other singers? Join our Discord community: ..."
+    },
+    {
+     "video_id": "ZX2UJRtJiNI",
+     "title": "5 Seconds Of Summer - Teeth (Karaoke Version)",
+     "channel": "Sing King",
+     "channel_id": "UCwTRjvjVge51X-ILJ4i22ew",
+     "channel_is_verified": true,
+     "duration_sec": 215,
+     "view_count": 2861417,
+     "description": "Want to request your favourite songs, share your performances, and meet other singers? Join our Discord community: ..."
+    },
+    {
+     "video_id": "oVkONgfvXfA",
+     "title": "The One That Got Away - Katy Perry (Karaoke Songs With Lyrics - Original Key)",
+     "channel": "Musisi Karaoke",
+     "channel_id": "UCJw1qyMF4m3ZIBWdhogkcsw",
+     "channel_is_verified": true,
+     "duration_sec": 245,
+     "view_count": 1036499,
+     "description": "The One That Got Away Katy Perry Karaoke Songs With Lyrics in Original Key Karaoke Version Instrumental The One That Got ..."
+    }
+   ]
+  },
+  {
+   "query": "In the Summer (Original Mix) backing track",
+   "results": [
+    {
+     "video_id": "o1YjuTtBEXE",
+     "title": "Cool for the Summer (hardstyle remix + SUPER SLOWED)",
+     "channel": "LXMINAL",
+     "channel_id": "UC9SCOLhrX34bgJh9aGNV86Q",
+     "channel_is_verified": false,
+     "duration_sec": 205,
+     "view_count": 54371697,
+     "description": "hardstyle #edit #musicremix #slowedandreverb #vrilsong A remix I've made of \"Demi Lovato - Cool for the Summer\" SOUND ..."
+    },
+    {
+     "video_id": "zfvEpnTr0xM",
+     "title": "Rain Man feat. Oly - Bring Back The Summer (Not Your Dope Remix)",
+     "channel": "Trap Nation",
+     "channel_id": "UCa10nxShhzNrCE1o2ZOPztg",
+     "channel_is_verified": true,
+     "duration_sec": 222,
+     "view_count": 61728859,
+     "description": "Rain Man feat. Oly - Bring Back The Summer (Not Your Dope Remix) STREAM NOW: https://trapnation.komi.io Not Your Dope ..."
+    },
+    {
+     "video_id": "8wlUA8SfK_0",
+     "title": "Emotional 80s Rock Backing Track in E Minor, 80 BPM",
+     "channel": "The Track Shack",
+     "channel_id": "UCfTAsYmwhLvUuUMyXWl9KFw",
+     "channel_is_verified": false,
+     "duration_sec": 600,
+     "view_count": 1778,
+     "description": "Emotional 80s Rock Backing Track in E Minor – 80 BPM** Take your guitar playing on an emotional journey with this melodic ..."
+    },
+    {
+     "video_id": "4hjws-yDpYE",
+     "title": "DJ Calma - Last Summer (Original Mix)",
+     "channel": "DJ Calma",
+     "channel_id": "UCoRpnH-3CACUCLfM8kn4CoA",
+     "channel_is_verified": true,
+     "duration_sec": 349,
+     "view_count": 53271,
+     "description": "DJ Calma - Last Summer (Original Mix) A nostalgic trip back to the 80s — warm synths and a love you never forget. Listen to ..."
+    },
+    {
+     "video_id": "ebXbLfLACGM",
+     "title": "Calvin Harris - Summer (Official Video)",
+     "channel": "Calvin Harris",
+     "channel_id": "UCIjYyZxkFucP_W-tmXg_9Ow",
+     "channel_is_verified": true,
+     "duration_sec": 234,
+     "view_count": 1816478908,
+     "description": "Calvin Harris - Summer (Official Video) Sign up for first access to Calvin Harris news: https://calvinharris.lnk.to/news Listen to ..."
+    },
+    {
+     "video_id": "ETTdYzW3MNk",
+     "title": "DJ ZAYN - Summer Jam (Original Mix)",
+     "channel": "DJ ZAYN",
+     "channel_id": "UCxNzQ0k5OixTa9WleRgDtZw",
+     "channel_is_verified": true,
+     "duration_sec": 448,
+     "view_count": 40800,
+     "description": "Welcome to DJ ZAYN youtube channel I hope you will support me ..."
+    },
+    {
+     "video_id": "WESXaHoLzxY",
+     "title": "Chris Rea \"Looking for the Summer\" (New Generation Mix) (ver. 2) - Digital Master VideoEdit -",
+     "channel": "Digital Master",
+     "channel_id": "UCOjVyJEX2oAEmx9ljaL7esw",
+     "channel_is_verified": false,
+     "duration_sec": 265,
+     "view_count": 27643024,
+     "description": "Author's video interpretation of the song by a talented performer, an amazing musician and a wonderful person, Chris Rea."
+    },
+    {
+     "video_id": "TY04708quXM",
+     "title": "Bring Back The Summer Thailand Remix 2026 (Rain Man & Oly) - Makro Remix | Viral TikTok 2026",
+     "channel": "Tizh Music 🎶",
+     "channel_id": "UCPzqEj5hZtL3Su5eNlIkRpQ",
+     "channel_is_verified": false,
+     "duration_sec": 196,
+     "view_count": 475485,
+     "description": ""
+    }
+   ]
+  },
+  {
+   "query": "In the Summer (Original Mix) minus one",
+   "results": [
+    {
+     "video_id": "j2Tm4YIfZXU",
+     "title": "The Hint - Plus One Minus One (Le Youth Remix)",
+     "channel": "chronosceptor",
+     "channel_id": "UCCU44Kot7UEqu7t240GOqUg",
+     "channel_is_verified": false,
+     "duration_sec": 237,
+     "view_count": 24688,
+     "description": "VIDEO: Intergalactic Disco Collective // MUSIC: The Hint - Plus One Minus One (Le Youth Remix) // DOWNLOAD: ..."
+    },
+    {
+     "video_id": "6dLy6sP3bAc",
+     "title": "ON THE RADIO [ DONNA SUMMER ] INSTRUMENTAL | MINUS ONE",
+     "channel": "SYNCTUNADO",
+     "channel_id": "UCyJb_PVHJ1PzA7dcsnH2IZA",
+     "channel_is_verified": false,
+     "duration_sec": 345,
+     "view_count": 11158,
+     "description": "Someone found a letter you wrote me on the radio And they told the world just how you felt It must have fallen out of a hole in your ..."
+    },
+    {
+     "video_id": "trxpo5sxO6I",
+     "title": "KAY ANO,  \"WHY\",  \"BAKIT\",  WARAYNON KARAOKE MINUS ONE LOVE SONG VERSION .",
+     "channel": "HIMIG WARAYNON",
+     "channel_id": "UCqvP0eS_rOyWLwHGm0kgGFQ",
+     "channel_is_verified": false,
+     "duration_sec": 8,
+     "view_count": 146395,
+     "description": "This is a OPM TAGALAOG LOVE SONG and translated into Waray, titled as \" KAY ANO \", \"WHY\" in English and \"BAKIT\" in ..."
+    },
+    {
+     "video_id": "Cpb0OfCutZk",
+     "title": "Godzilla Minus One - Movie Review",
+     "channel": "Jeremy Jahns",
+     "channel_id": "UC7v3-2K1N84V67IF-WTRG-Q",
+     "channel_is_verified": true,
+     "duration_sec": 335,
+     "view_count": 1243885,
+     "description": "Godzilla is BACK, as brought to us by Toho Studios in Japan! Is this the Godzilla movies of all Godzilla movies? Here's my review ..."
+    },
+    {
+     "video_id": "mks307db1oo",
+     "title": "Cool For The Summer by Demi Lovato Karaoke TJ Supremo (Minus One/Instrumental)",
+     "channel": "KHD World",
+     "channel_id": "UCO0GLJJ1-WCG2jqeaRhCT_A",
+     "channel_is_verified": false,
+     "duration_sec": 216,
+     "view_count": 438,
+     "description": "Bawal mag request ng kanta sa video comment dito. Click mo itong link below, kasi itong ang tamang location mag request ng ..."
+    },
+    {
+     "video_id": "XbWoyfA44qA",
+     "title": "GODZILLA MINUS ZERO/MINUS COLOR | Official Trailer",
+     "channel": "GODZILLA OFFICIAL by TOHO and GKIDS Films",
+     "channel_id": "",
+     "channel_is_verified": false,
+     "duration_sec": 51,
+     "view_count": 4136062,
+     "description": "Horror descends in black & white. #GodzillaMinusZero GODZILLA MINUS ZERO/MINUS COLOR VFX, Written, and Directed by ..."
+    },
+    {
+     "video_id": "I7hrUhxAnM4",
+     "title": "Godzilla Minus One Tribute [MV] - Monster I Have Become",
+     "channel": "Kamilosław",
+     "channel_id": "UCoQnpju12aJPCEhDxEkywWw",
+     "channel_is_verified": false,
+     "duration_sec": 232,
+     "view_count": 1155979,
+     "description": "godzilla #godzillaminusone #edit #tribute #mv Three days grace x Skillet remix by Fury Hearted Productions: ..."
+    },
+    {
+     "video_id": "34LOuzwpqbA",
+     "title": "Fate separates two teenagers in love | \"Minus One\" - by Natassa Xydi",
+     "channel": "KIS KIS - keep it short",
+     "channel_id": "UCW6NyJ6oFLPTnx7iGRZXDDg",
+     "channel_is_verified": true,
+     "duration_sec": 958,
+     "view_count": 3408,
+     "description": "Summer in Athens, and Elsa's family isn't the only one renting their apartment to tourists. At their \"spare apartment\" there's little ..."
+    }
+   ]
+  },
+  {
+   "query": "In the Summer (Original Mix) off vocal",
+   "results": [
+    {
+     "video_id": "ebXbLfLACGM",
+     "title": "Calvin Harris - Summer (Official Video)",
+     "channel": "Calvin Harris",
+     "channel_id": "UCIjYyZxkFucP_W-tmXg_9Ow",
+     "channel_is_verified": true,
+     "duration_sec": 234,
+     "view_count": 1816478908,
+     "description": "Calvin Harris - Summer (Official Video) Sign up for first access to Calvin Harris news: https://calvinharris.lnk.to/news Listen to ..."
+    },
+    {
+     "video_id": "ijscXxciixw",
+     "title": "Instrumental Progressive House Summer (Non-Vocal) Mix | Vol 3 | Summer mix #11",
+     "channel": "PowerMixxes",
+     "channel_id": "UCu-w8SlDKl-qHDBKeOZxIow",
+     "channel_is_verified": false,
+     "duration_sec": 8310,
+     "view_count": 88038,
+     "description": "Tracklist: 00:00 Janji - Horizon (Original Mix) 03:14 Aerio - Losing You (Original Mix) 07:45 Elektronomia - Vision (Instrumental ..."
+    },
+    {
+     "video_id": "N6DW31S_oyI",
+     "title": "Mega Hits 2025 🌱 The Best Of Vocal Deep House Music Mix 2025 🌱 Summer Music Mix 2025 #4",
+     "channel": "Helios Deep",
+     "channel_id": "UCw527CsYYlcRVR3W2ywMV0A",
+     "channel_is_verified": true,
+     "duration_sec": 12495,
+     "view_count": 24695797,
+     "description": "BestOfVocalDeepHouse #RelaxingMusic #HouseMusic2024 Mega Hits 2025 The Best Of Vocal Deep House Music Mix 2025 ..."
+    },
+    {
+     "video_id": "or047P2NOjc",
+     "title": "Mega Hits 2021 🌱 The Best Of Vocal Deep House Music Mix 2021 🌱 Summer Music Mix 2021 #9",
+     "channel": "Helios Deep",
+     "channel_id": "UCw527CsYYlcRVR3W2ywMV0A",
+     "channel_is_verified": true,
+     "duration_sec": 13550,
+     "view_count": 50417182,
+     "description": "BestOfVocalDeepHouse #RelaxingMusic #HouseMusic2021 ✔️Submit music: https://spoti.fi/2TJ4Dyj ✔️Youtube: ..."
+    },
+    {
+     "video_id": "FwXskdcCRIk",
+     "title": "Nalin & Kane - Beachball (Extended Vocal Mix)",
+     "channel": "KingKenny69",
+     "channel_id": "UCCzjtCrJ3OUnfeq_7yd8o5g",
+     "channel_is_verified": false,
+     "duration_sec": 456,
+     "view_count": 14220052,
+     "description": ""
+    },
+    {
+     "video_id": "-OKJxbei7Xk",
+     "title": "Mega Hits 2022 🌱 The Best Of Vocal Deep House Music Mix 2022 🌱 Summer Music Mix 2022 Vol.142",
+     "channel": "Artemis Music",
+     "channel_id": "UClvNJkDHdc1gvFGN_Fr_qPw",
+     "channel_is_verified": false,
+     "duration_sec": 13893,
+     "view_count": 10786458,
+     "description": "Mega Hits 2022 The Best Of Vocal Deep House Music Mix 2022 Summer Music Mix 2022 Vol.142 @heliosdeep236 ..."
+    },
+    {
+     "video_id": "NqDGkdDh8WE",
+     "title": "Mega Hits 2024 🌱 The Best Of Vocal Deep House Music Mix 2024 🌱 Summer Music Mix 2024 #205",
+     "channel": "Helios Deep",
+     "channel_id": "UCw527CsYYlcRVR3W2ywMV0A",
+     "channel_is_verified": true,
+     "duration_sec": 12587,
+     "view_count": 4711121,
+     "description": "BestOfVocalDeepHouse #RelaxingMusic #HouseMusic2024 Mega Hits 2024 The Best Of Vocal Deep House Music Mix 2024 ..."
+    },
+    {
+     "video_id": "J0IwQR6e2zc",
+     "title": "Ibiza Summer Mix 2026 | The Best Of Vocal Deep House Music Mix 2026 | Summer Music 2026 | Mega Hits",
+     "channel": "Vibey Deep House Radio (VDHR) and FLEIV",
+     "channel_id": "",
+     "channel_is_verified": false,
+     "duration_sec": 3137,
+     "view_count": 1150306,
+     "description": "Ibiza Summer Mix 2026 | Mix by @fleivofficial | The Best Of Vocal Deep House Music Mix 2026 | Hits #VibeyDeepHouseMix2026 ..."
+    }
+   ]
+  }
+ ]
+}

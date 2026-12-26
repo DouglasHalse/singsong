@@ -1,0 +1,814 @@
+{
+ "version": 1,
+ "recorded_at": "2026-12-26",
+ "kind": "testset",
+ "results_per_query": 8,
+ "song": {
+  "video_id": "jAjfeSHDb2s",
+  "artist": "Vaski",
+  "title": "Weightless",
+  "duration_sec": 260
+ },
+ "expect": {
+  "testset_instrumental_available": false,
+  "review_instrumental_available": false,
+  "verified_candidate": null,
+  "genuine": [],
+  "vocal_upload": [],
+  "wrong": [
+   "AE90ifaVC7o",
+   "PSqRRWw-T2c",
+   "unsl7HouTWA"
+  ],
+  "never_shortlist": [
+   "AE90ifaVC7o",
+   "PSqRRWw-T2c",
+   "unsl7HouTWA"
+  ],
+  "leaked": [],
+  "ranked": [],
+  "notes": ""
+ },
+ "queries": [
+  {
+   "query": "Vaski Weightless instrumental",
+   "results": [
+    {
+     "video_id": "LVWcoFf6MfA",
+     "title": "Vaski & Beak Nasty - Weightless",
+     "channel": "Collection of Sounds",
+     "channel_id": "UCcGc3iwJLGM1p4L3sG93t2Q",
+     "channel_is_verified": false,
+     "duration_sec": 261,
+     "view_count": 292,
+     "description": "This song has the most prominent key change in the most beautiful way. It truly is one of the most compelling songs of this genre ..."
+    },
+    {
+     "video_id": "aZEDTiSwz84",
+     "title": "Vaski - Gold dust instrumental - Nashville",
+     "channel": "sabanslaysit",
+     "channel_id": "UCgMp8p1OSEHB1DN9A66F3ew",
+     "channel_is_verified": false,
+     "duration_sec": 103,
+     "view_count": 76,
+     "description": "Vaski - Nashville TN live at Marathon Music Works March 2013."
+    },
+    {
+     "video_id": "M1BVdt5tqyc",
+     "title": "Vaski - Weightless ft. Beak Nasty",
+     "channel": "Twinkie McDynamite",
+     "channel_id": "UCPZBT4dLwTau9m7e8M6Qq-w",
+     "channel_is_verified": false,
+     "duration_sec": 113,
+     "view_count": 77,
+     "description": ""
+    },
+    {
+     "video_id": "sZwDMf8eb-o",
+     "title": "Weightless - Weightless -- (2015)",
+     "channel": "Black Metal Updates",
+     "channel_id": "UChM54xOEDPmpuO0bg8bU7cw",
+     "channel_is_verified": false,
+     "duration_sec": 501,
+     "view_count": 752,
+     "description": "Atmospheric / Depressive Black Metal / Instrumental from USA From the \"Weightless\" EP released in 2015 BandCamp: ..."
+    },
+    {
+     "video_id": "G2ummCa-jok",
+     "title": "Vaski Sandstorm remix EF2K15 Vip Goodlife",
+     "channel": "Eric T",
+     "channel_id": "UCpCWwBdOu-AaXKRmPhkNtRw",
+     "channel_is_verified": false,
+     "duration_sec": 101,
+     "view_count": 19,
+     "description": "Vaski Snails 12 planet 5am EF goodlife."
+    },
+    {
+     "video_id": "7ZSKcYW9wMc",
+     "title": "Weightless",
+     "channel": "Luke Jon Shearer",
+     "channel_id": "UC1WF_9oqMiRTLWx6dx5z9ng",
+     "channel_is_verified": false,
+     "duration_sec": 224,
+     "view_count": 60528,
+     "description": "A preview of Luke Jon Shearer's first solo album \"Close Your Eyes, Open Your Mind\". A haunting visual exploration and ..."
+    },
+    {
+     "video_id": "MDmFQKIRj2E",
+     "title": "The Island by Vaski ft. Sara Laske Dj Scyther'Z RMX",
+     "channel": "zoltàn kasza",
+     "channel_id": "UCHI4GGHd4Gv0K9_LMhi529Q",
+     "channel_is_verified": false,
+     "duration_sec": 287,
+     "view_count": 80,
+     "description": "RMX."
+    },
+    {
+     "video_id": "9ZJmggors4c",
+     "title": "Vaski - Insane (ft. Ava)",
+     "channel": "Mobeatz",
+     "channel_id": "UCvJvlYKK-nF2dqcsnNH7LoQ",
+     "channel_is_verified": false,
+     "duration_sec": 313,
+     "view_count": 67,
+     "description": "Please make sure to subscribe for future music from talented underrated artists! Check Out Vaski Below: ..."
+    }
+   ]
+  },
+  {
+   "query": "\"Vaski\" \"Weightless\" instrumental",
+   "results": [
+    {
+     "video_id": "aZEDTiSwz84",
+     "title": "Vaski - Gold dust instrumental - Nashville",
+     "channel": "sabanslaysit",
+     "channel_id": "UCgMp8p1OSEHB1DN9A66F3ew",
+     "channel_is_verified": false,
+     "duration_sec": 103,
+     "view_count": 76,
+     "description": "Vaski - Nashville TN live at Marathon Music Works March 2013."
+    },
+    {
+     "video_id": "LVWcoFf6MfA",
+     "title": "Vaski & Beak Nasty - Weightless",
+     "channel": "Collection of Sounds",
+     "channel_id": "UCcGc3iwJLGM1p4L3sG93t2Q",
+     "channel_is_verified": false,
+     "duration_sec": 261,
+     "view_count": 292,
+     "description": "This song has the most prominent key change in the most beautiful way. It truly is one of the most compelling songs of this genre ..."
+    },
+    {
+     "video_id": "M1BVdt5tqyc",
+     "title": "Vaski - Weightless ft. Beak Nasty",
+     "channel": "Twinkie McDynamite",
+     "channel_id": "UCPZBT4dLwTau9m7e8M6Qq-w",
+     "channel_is_verified": false,
+     "duration_sec": 113,
+     "view_count": 77,
+     "description": ""
+    },
+    {
+     "video_id": "sZwDMf8eb-o",
+     "title": "Weightless - Weightless -- (2015)",
+     "channel": "Black Metal Updates",
+     "channel_id": "UChM54xOEDPmpuO0bg8bU7cw",
+     "channel_is_verified": false,
+     "duration_sec": 501,
+     "view_count": 752,
+     "description": "Atmospheric / Depressive Black Metal / Instrumental from USA From the \"Weightless\" EP released in 2015 BandCamp: ..."
+    },
+    {
+     "video_id": "7ZSKcYW9wMc",
+     "title": "Weightless",
+     "channel": "Luke Jon Shearer",
+     "channel_id": "UC1WF_9oqMiRTLWx6dx5z9ng",
+     "channel_is_verified": false,
+     "duration_sec": 224,
+     "view_count": 60528,
+     "description": "A preview of Luke Jon Shearer's first solo album \"Close Your Eyes, Open Your Mind\". A haunting visual exploration and ..."
+    },
+    {
+     "video_id": "G2ummCa-jok",
+     "title": "Vaski Sandstorm remix EF2K15 Vip Goodlife",
+     "channel": "Eric T",
+     "channel_id": "UCpCWwBdOu-AaXKRmPhkNtRw",
+     "channel_is_verified": false,
+     "duration_sec": 101,
+     "view_count": 19,
+     "description": "Vaski Snails 12 planet 5am EF goodlife."
+    },
+    {
+     "video_id": "MDmFQKIRj2E",
+     "title": "The Island by Vaski ft. Sara Laske Dj Scyther'Z RMX",
+     "channel": "zoltàn kasza",
+     "channel_id": "UCHI4GGHd4Gv0K9_LMhi529Q",
+     "channel_is_verified": false,
+     "duration_sec": 287,
+     "view_count": 80,
+     "description": "RMX."
+    },
+    {
+     "video_id": "5AJyW-IDv60",
+     "title": "Singulartiy - Weightless",
+     "channel": "elvijsarnicans1",
+     "channel_id": "UCBJptIoJfjZ0vNvs4Cs22zw",
+     "channel_is_verified": false,
+     "duration_sec": 260,
+     "view_count": 639,
+     "description": "http://follow-the-sound.com - The electronic music community Artist Profile - http://follow-the-sound.com/Singularity/ Artist ..."
+    }
+   ]
+  },
+  {
+   "query": "Vaski Weightless karaoke",
+   "results": [
+    {
+     "video_id": "JA6psl5tW9Q",
+     "title": "DJ L - 2013-01-18 Vaski",
+     "channel": "DJ L",
+     "channel_id": "UCgDszfIfwT9IOuZMU2FV1fA",
+     "channel_is_verified": false,
+     "duration_sec": 397,
+     "view_count": 74,
+     "description": "My first mix. A few tracks by Vaski."
+    },
+    {
+     "video_id": "aZEDTiSwz84",
+     "title": "Vaski - Gold dust instrumental - Nashville",
+     "channel": "sabanslaysit",
+     "channel_id": "UCgMp8p1OSEHB1DN9A66F3ew",
+     "channel_is_verified": false,
+     "duration_sec": 103,
+     "view_count": 76,
+     "description": "Vaski - Nashville TN live at Marathon Music Works March 2013."
+    },
+    {
+     "video_id": "pmnCVLtaEhg",
+     "title": "[DUBSTEP]Vaski - Overtime [FREE DL]",
+     "channel": "TBSpromotions",
+     "channel_id": "UCpkeVquf2fhbvOgpXvWRQOg",
+     "channel_is_verified": false,
+     "duration_sec": 209,
+     "view_count": 97,
+     "description": "Like Twitch? Twitch Gaming: http://goo.gl/eCd3S5 Twitch for DJing: http://goo.gl/U2njN0 My Social Links: Soundcloud: ..."
+    },
+    {
+     "video_id": "JOyxD-2lNxU",
+     "title": "Vaski - Storm Chaser",
+     "channel": "burnthefirerecords",
+     "channel_id": "UCOMIp3XFg3tJc9GLQFryXbQ",
+     "channel_is_verified": false,
+     "duration_sec": 292,
+     "view_count": 315,
+     "description": "OUT NOW - http://bit.ly/storm-chaser Vaski's roots began with electro house, and in 'Storm Chaser', his origins come through."
+    },
+    {
+     "video_id": "9y22Fp_4gZQ",
+     "title": "DJ Vaski crowdsurfs during Nostalgia's dubstep remix of \"Knights of Cydonia\"",
+     "channel": "Anna",
+     "channel_id": "UCwqyRXg5zRo2KzADSFUK67Q",
+     "channel_is_verified": false,
+     "duration_sec": 106,
+     "view_count": 2166,
+     "description": "Vaski's final song as one of the openers for Excision on his Executioner Tour at Best Buy Theatre, NY."
+    },
+    {
+     "video_id": "CacPltdpmrI",
+     "title": "Stars and Rabbit - Man Upon The Hill (Official Video)",
+     "channel": "Stars and Rabbit and Green Island Music",
+     "channel_id": "",
+     "channel_is_verified": true,
+     "duration_sec": 287,
+     "view_count": 24702459,
+     "description": "Man Upon The Hill featured on the album Constellation: https://lnkfi.re/_constellation Subscribe for more videos from Stars and ..."
+    },
+    {
+     "video_id": "ve8hECrXL5U",
+     "title": "V.A SKI -MASK OFF (REMIX)",
+     "channel": "V.A SKI",
+     "channel_id": "UCnLojxPDHrDPcONUHWzYUSg",
+     "channel_is_verified": false,
+     "duration_sec": 170,
+     "view_count": 93,
+     "description": "Follow me o.n i.g @dareal_skimask."
+    },
+    {
+     "video_id": "ChIIoecAzZ0",
+     "title": "Indahnya kebersamaan",
+     "channel": "Genta Prasada (gentapras)",
+     "channel_id": "UCjvbHyufjNWcJsDrkRzveBg",
+     "channel_is_verified": false,
+     "duration_sec": 325,
+     "view_count": 25,
+     "description": "Yang penting semua senang."
+    }
+   ]
+  },
+  {
+   "query": "Vaski Weightless instrumental version",
+   "results": [
+    {
+     "video_id": "sZwDMf8eb-o",
+     "title": "Weightless - Weightless -- (2015)",
+     "channel": "Black Metal Updates",
+     "channel_id": "UChM54xOEDPmpuO0bg8bU7cw",
+     "channel_is_verified": false,
+     "duration_sec": 501,
+     "view_count": 752,
+     "description": "Atmospheric / Depressive Black Metal / Instrumental from USA From the \"Weightless\" EP released in 2015 BandCamp: ..."
+    },
+    {
+     "video_id": "LVWcoFf6MfA",
+     "title": "Vaski & Beak Nasty - Weightless",
+     "channel": "Collection of Sounds",
+     "channel_id": "UCcGc3iwJLGM1p4L3sG93t2Q",
+     "channel_is_verified": false,
+     "duration_sec": 261,
+     "view_count": 292,
+     "description": "This song has the most prominent key change in the most beautiful way. It truly is one of the most compelling songs of this genre ..."
+    },
+    {
+     "video_id": "7ZSKcYW9wMc",
+     "title": "Weightless",
+     "channel": "Luke Jon Shearer",
+     "channel_id": "UC1WF_9oqMiRTLWx6dx5z9ng",
+     "channel_is_verified": false,
+     "duration_sec": 224,
+     "view_count": 60528,
+     "description": "A preview of Luke Jon Shearer's first solo album \"Close Your Eyes, Open Your Mind\". A haunting visual exploration and ..."
+    },
+    {
+     "video_id": "M1BVdt5tqyc",
+     "title": "Vaski - Weightless ft. Beak Nasty",
+     "channel": "Twinkie McDynamite",
+     "channel_id": "UCPZBT4dLwTau9m7e8M6Qq-w",
+     "channel_is_verified": false,
+     "duration_sec": 113,
+     "view_count": 77,
+     "description": ""
+    },
+    {
+     "video_id": "yiyBq_i2sUU",
+     "title": "Artist Originals | Lami - Weightless - Music Video | Offstage",
+     "channel": "Offstage Official",
+     "channel_id": "UCrGLzc2q9jWxVSNyLnyL2fQ",
+     "channel_is_verified": false,
+     "duration_sec": 336,
+     "view_count": 842,
+     "description": "Travel into a dream realm with this electronica fusion piece by Lami, titled ' Weightless'. This Artist Original comes from Kochi ..."
+    },
+    {
+     "video_id": "MDmFQKIRj2E",
+     "title": "The Island by Vaski ft. Sara Laske Dj Scyther'Z RMX",
+     "channel": "zoltàn kasza",
+     "channel_id": "UCHI4GGHd4Gv0K9_LMhi529Q",
+     "channel_is_verified": false,
+     "duration_sec": 287,
+     "view_count": 80,
+     "description": "RMX."
+    },
+    {
+     "video_id": "5AJyW-IDv60",
+     "title": "Singulartiy - Weightless",
+     "channel": "elvijsarnicans1",
+     "channel_id": "UCBJptIoJfjZ0vNvs4Cs22zw",
+     "channel_is_verified": false,
+     "duration_sec": 260,
+     "view_count": 639,
+     "description": "http://follow-the-sound.com - The electronic music community Artist Profile - http://follow-the-sound.com/Singularity/ Artist ..."
+    },
+    {
+     "video_id": "9y22Fp_4gZQ",
+     "title": "DJ Vaski crowdsurfs during Nostalgia's dubstep remix of \"Knights of Cydonia\"",
+     "channel": "Anna",
+     "channel_id": "UCwqyRXg5zRo2KzADSFUK67Q",
+     "channel_is_verified": false,
+     "duration_sec": 106,
+     "view_count": 2166,
+     "description": "Vaski's final song as one of the openers for Excision on his Executioner Tour at Best Buy Theatre, NY."
+    }
+   ]
+  },
+  {
+   "query": "Vaski Weightless minus one",
+   "results": [
+    {
+     "video_id": "Ys2iB9LGJvs",
+     "title": "[Dubstep] SubPhex - Inner Terror (Anxiety)",
+     "channel": "Pixanity",
+     "channel_id": "UCvoKjlpIJH6kChN2GXAcz5w",
+     "channel_is_verified": false,
+     "duration_sec": 194,
+     "view_count": 388,
+     "description": "A song about anxiety and how hard it can be to battle it, let's give SubPhex some amazing feedback on this one ♥ Please click ..."
+    }
+   ]
+  },
+  {
+   "query": "Weightless instrumental",
+   "results": [
+    {
+     "video_id": "PSqRRWw-T2c",
+     "title": "Martin Garrix, Arijit Singh - Weightless (INSTRUMENTAL)",
+     "channel": "bradfordkevinr",
+     "channel_id": "UC-cygV97umD1ab_h3AvQ9Eg",
+     "channel_is_verified": true,
+     "duration_sec": 258,
+     "view_count": 23279,
+     "description": "Weightless Instrumental - Martin Garrix ft Arijit Singh #martingarrix #weightless #instrumental #arijitsingh Copyright ..."
+    },
+    {
+     "video_id": "qYnA9wWFHLI",
+     "title": "Marconi Union - Weightless (Official 10 Hour Version)",
+     "channel": "JustMusicTV",
+     "channel_id": "UC6Q2ZkwzOjbeMEhLJNpZKaA",
+     "channel_is_verified": false,
+     "duration_sec": 36385,
+     "view_count": 70808113,
+     "description": "Marconi Union return with Multiforms: Ambient Transmissions, Vol. 3, the latest chapter in their long-running Ambient ..."
+    },
+    {
+     "video_id": "cZC34wyCVXs",
+     "title": "All Time Low - Weightless (Official Instrumental)",
+     "channel": "Studio Instrumentals",
+     "channel_id": "UCYUx2Mu_NfBcdi2ApmyZjIw",
+     "channel_is_verified": false,
+     "duration_sec": 196,
+     "view_count": 60297,
+     "description": "Official studio quality instrumental of Weightless by All Time Low from the album Nothing Personal. LYRICS: Manage me, I'm a ..."
+    },
+    {
+     "video_id": "UfcAVejslrU",
+     "title": "Marconi Union - Weightless (Official Video)",
+     "channel": "JustMusicTV and MarconiUnionOfficial",
+     "channel_id": "",
+     "channel_is_verified": false,
+     "duration_sec": 489,
+     "view_count": 157753578,
+     "description": "Marconi Union return with Multiforms: Ambient Transmissions, Vol. 3, the latest chapter in their long-running Ambient ..."
+    },
+    {
+     "video_id": "v_oNGuErGlw",
+     "title": "Weightless (Instrumental) - Friday Night Funkin' Vs. Void OST",
+     "channel": "Starbreak",
+     "channel_id": "UCgu90N1N7pfPfXaNsbizvhg",
+     "channel_is_verified": true,
+     "duration_sec": 113,
+     "view_count": 38131,
+     "description": "From the original Friday Night Funkin' mod, Vs. Void. Get the mod here! https://gamebanana.com/mods/307819 Join the Starbreak ..."
+    },
+    {
+     "video_id": "6VY7bseKVtQ",
+     "title": "WEIGHTLESS! - instrumental",
+     "channel": "james",
+     "channel_id": "UC60Rp4C940dYvSTeOJ_EAQw",
+     "channel_is_verified": false,
+     "duration_sec": 145,
+     "view_count": 2192,
+     "description": "i try my best to get the instrumental only but you can still hear the voice in the beginning sorry :[ this was requested by ..."
+    },
+    {
+     "video_id": "pxzuA3ywlUg",
+     "title": "Weightless (Instrumental Version)",
+     "channel": "Evgeny Bardyuzha (Евгений Бардюжа)",
+     "channel_id": "UCXRNXR5y7SvOWqwx9qgFb6Q",
+     "channel_is_verified": true,
+     "duration_sec": 181,
+     "view_count": 1429,
+     "description": "Provided to YouTube by Artlist Original Weightless (Instrumental Version) · Evgeny Bardyuzha Weightless ℗ 2025 Artlist Original ..."
+    },
+    {
+     "video_id": "4tCvgDNVsDg",
+     "title": "All Time Low - Weightless Instrumental",
+     "channel": "Deryk Myers",
+     "channel_id": "UCQGH_6tyk0zaT4duBpbFMiA",
+     "channel_is_verified": false,
+     "duration_sec": 196,
+     "view_count": 16590,
+     "description": ""
+    }
+   ]
+  },
+  {
+   "query": "Weightless karaoke",
+   "results": [
+    {
+     "video_id": "fPCDqw1Kats",
+     "title": "CKK - All Time Low - Weightless (Karaoke)",
+     "channel": "CerealKiller",
+     "channel_id": "UCJWpWgybng0gtBQgSUoaWWw",
+     "channel_is_verified": false,
+     "duration_sec": 221,
+     "view_count": 15350,
+     "description": ""
+    },
+    {
+     "video_id": "BwF7Wd_CYMw",
+     "title": "Thinkerbell - Weightless by Natasha Bedingfield (Karaoke version) ",
+     "channel": "taktiar",
+     "channel_id": "UCVdate8KFDVnJjA2U0kS1Lw",
+     "channel_is_verified": false,
+     "duration_sec": 273,
+     "view_count": 1496,
+     "description": "Thinkerbell - Weightless by Natasha Bedingfield (Karaoke version) #karaoke #weightless #tinkerbell #natashabedingfield ..."
+    },
+    {
+     "video_id": "l40_74mlS1w",
+     "title": "WEIGHTLESS || Martin Garrix || Arijit Singh  || karaoke",
+     "channel": "TRENDINGMUSIC.KARAOKE",
+     "channel_id": "UCB33LtqfwvdFLaldPxpQBUA",
+     "channel_is_verified": false,
+     "duration_sec": 218,
+     "view_count": 655,
+     "description": "PLEASE LIKE,SHARE,COMMENT AND SUBSCRIBE. THANK YOU IN ADVANCE❤️❤️❤️❤️❤️❤️ ..."
+    },
+    {
+     "video_id": "Cfzk3aaYiH8",
+     "title": "All Time Low - Weightless / Karaoke",
+     "channel": "BWKaraoke",
+     "channel_id": "UCce5E6nHcYc0mjxR_HMkC1Q",
+     "channel_is_verified": false,
+     "duration_sec": 196,
+     "view_count": 1252,
+     "description": "No copyright infringement intended. Don't forget to SUBSCRIBE for more karaoke videos comment down below for your ..."
+    },
+    {
+     "video_id": "pEW3KcJ0m-0",
+     "title": "BREATHLESS - The Corrs (HD Karaoke)",
+     "channel": "Atomic Karaoke... ",
+     "channel_id": "UCutZyApGOjqhOS-pp7yAj4Q",
+     "channel_is_verified": false,
+     "duration_sec": 231,
+     "view_count": 75179226,
+     "description": "\"Breathless\" was written and performed by Irish Pop Rock group known as \"The Corrs\". The song was released on July 3, 2000 as ..."
+    },
+    {
+     "video_id": "rLpFdVI2l9U",
+     "title": "All Time Low   Weightless DJ Sauly Karaoke",
+     "channel": "DJ Sauly Karaoke",
+     "channel_id": "UC9z6ZZ7CHaC4oPfSGtE6c3A",
+     "channel_is_verified": false,
+     "duration_sec": 200,
+     "view_count": 757,
+     "description": "Karaoke."
+    },
+    {
+     "video_id": "FSo0f8TM5Mc",
+     "title": "♪ Weightless - Natasha Bedingfield ♪ | Tinkerbell and the Pirate Fairy (2014) | Instrument + Karaoke",
+     "channel": "Moon's Music Channel",
+     "channel_id": "UC-D9jvkRz7Bm8ydUkwR1BWA",
+     "channel_is_verified": false,
+     "duration_sec": 289,
+     "view_count": 188,
+     "description": "MoonsKara #Weightless #NatashaBedingfield #StripMe #2010s #TinkerBell #PirateFairy #TinkerbellandthePirateFairy Video ..."
+    },
+    {
+     "video_id": "d-y2OmNU_tg",
+     "title": "All Time Low - Weightless ( Karaoke )",
+     "channel": "xShannennn",
+     "channel_id": "UCIPe1D5caX6GCRu3Y6aD33g",
+     "channel_is_verified": false,
+     "duration_sec": 196,
+     "view_count": 6799,
+     "description": ""
+    }
+   ]
+  },
+  {
+   "query": "Weightless backing track",
+   "results": [
+    {
+     "video_id": "qVDHaETETCY",
+     "title": "All Time Low - Weightless (guitar backing track)",
+     "channel": "Guitar Alchemy Minus Tracks",
+     "channel_id": "UCprENv-xGJf3cnDlL1ehZ7w",
+     "channel_is_verified": false,
+     "duration_sec": 199,
+     "view_count": 453,
+     "description": "This video features \"Weightless\" by All Time Low. My sincere appreciation to these musicians. Copyright Notice: All rights to the ..."
+    },
+    {
+     "video_id": "4e2G9B8V_qg",
+     "title": "WEIGHTLESS [ WOLFGANG ] GUITAR BACKING TRACK",
+     "channel": "SYNCTUNADO",
+     "channel_id": "UCyJb_PVHJ1PzA7dcsnH2IZA",
+     "channel_is_verified": false,
+     "duration_sec": 224,
+     "view_count": 820,
+     "description": "Guitar Backing Track Guitarless Backing Track."
+    },
+    {
+     "video_id": "hz7L5gyqkh0",
+     "title": "Weightless - E minor 60BPM \"Floyd-style\" backing track (basic version)",
+     "channel": "CCJmusic - Original Music & Backing Tracks",
+     "channel_id": "UCyKoEuctCr1NI84xB7xop-A",
+     "channel_is_verified": false,
+     "duration_sec": 453,
+     "view_count": 182,
+     "description": "E minor 60BPM backing track in the style of Pink Floyd. This is an alternate version with less layers than the previous version to ..."
+    },
+    {
+     "video_id": "AE90ifaVC7o",
+     "title": "WEIGHTLESS [ WOLFGANG ] BACKING TRACK",
+     "channel": "SYNCTUNADO",
+     "channel_id": "UCyJb_PVHJ1PzA7dcsnH2IZA",
+     "channel_is_verified": false,
+     "duration_sec": 228,
+     "view_count": 3459,
+     "description": "Backing Track."
+    },
+    {
+     "video_id": "unsl7HouTWA",
+     "title": "Drumless Backing Track Electronica (79 BPM) \"Weightless\"",
+     "channel": "Sean Armitage Music",
+     "channel_id": "UCF70clbfW5gJ2Xi3DwWHmdQ",
+     "channel_is_verified": false,
+     "duration_sec": 281,
+     "view_count": 74941,
+     "description": "This drumless backing track comes from an electronic song I wrote called “weightless”, which keeps things interesting with a ..."
+    },
+    {
+     "video_id": "qYnA9wWFHLI",
+     "title": "Marconi Union - Weightless (Official 10 Hour Version)",
+     "channel": "JustMusicTV",
+     "channel_id": "UC6Q2ZkwzOjbeMEhLJNpZKaA",
+     "channel_is_verified": false,
+     "duration_sec": 36385,
+     "view_count": 70808140,
+     "description": "Marconi Union return with Multiforms: Ambient Transmissions, Vol. 3, the latest chapter in their long-running Ambient ..."
+    },
+    {
+     "video_id": "fKCmAYmWM2s",
+     "title": "All Time Low - Weightless (bass backing track)",
+     "channel": "Bass Groove Minus Tracks",
+     "channel_id": "UC65HxF-XnmpS13Ea9ffiU9A",
+     "channel_is_verified": false,
+     "duration_sec": 202,
+     "view_count": 12,
+     "description": "This video features \"Weightless\" by All Time Low. My sincere appreciation to these musicians. Copyright Notice: All rights to the ..."
+    },
+    {
+     "video_id": "656Sn9iuTBo",
+     "title": "Deep Atmospheric Drumless Backing Track 90 BPM",
+     "channel": "Jam'in Backing Tracks",
+     "channel_id": "UC5BLXPBE2RoY_qrd8TnQhVA",
+     "channel_is_verified": true,
+     "duration_sec": 347,
+     "view_count": 574216,
+     "description": "Download this Backing Track | https://jamin2.bandcamp.com/ Merch | https://jamin-records.com/merch Support Jam'in Backing ..."
+    }
+   ]
+  },
+  {
+   "query": "Weightless minus one",
+   "results": [
+    {
+     "video_id": "BwF7Wd_CYMw",
+     "title": "Thinkerbell - Weightless by Natasha Bedingfield (Karaoke version) ",
+     "channel": "taktiar",
+     "channel_id": "UCVdate8KFDVnJjA2U0kS1Lw",
+     "channel_is_verified": false,
+     "duration_sec": 273,
+     "view_count": 1496,
+     "description": "Thinkerbell - Weightless by Natasha Bedingfield (Karaoke version) #karaoke #weightless #tinkerbell #natashabedingfield ..."
+    },
+    {
+     "video_id": "UfcAVejslrU",
+     "title": "Marconi Union - Weightless (Official Video)",
+     "channel": "JustMusicTV and MarconiUnionOfficial",
+     "channel_id": "",
+     "channel_is_verified": false,
+     "duration_sec": 489,
+     "view_count": 157753578,
+     "description": "Marconi Union return with Multiforms: Ambient Transmissions, Vol. 3, the latest chapter in their long-running Ambient ..."
+    },
+    {
+     "video_id": "qVDHaETETCY",
+     "title": "All Time Low - Weightless (guitar backing track)",
+     "channel": "Guitar Alchemy Minus Tracks",
+     "channel_id": "UCprENv-xGJf3cnDlL1ehZ7w",
+     "channel_is_verified": false,
+     "duration_sec": 199,
+     "view_count": 453,
+     "description": "This video features \"Weightless\" by All Time Low. My sincere appreciation to these musicians. Copyright Notice: All rights to the ..."
+    },
+    {
+     "video_id": "XR62nzX0mmg",
+     "title": "Weightless Blackscreen",
+     "channel": "Not a history Teacher",
+     "channel_id": "UCcZTr5FpvJYlsaHOkJuTnBQ",
+     "channel_is_verified": false,
+     "duration_sec": 10801,
+     "view_count": 17186,
+     "description": ""
+    },
+    {
+     "video_id": "AE90ifaVC7o",
+     "title": "WEIGHTLESS [ WOLFGANG ] BACKING TRACK",
+     "channel": "SYNCTUNADO",
+     "channel_id": "UCyJb_PVHJ1PzA7dcsnH2IZA",
+     "channel_is_verified": false,
+     "duration_sec": 228,
+     "view_count": 3459,
+     "description": "Backing Track."
+    },
+    {
+     "video_id": "xLTVayFZnQY",
+     "title": "(No Ads) Fall Asleep Fast In Under 5 Minutes • Melatonin Release • Cures For Anxiety Disorders",
+     "channel": "Weightless Healing Music",
+     "channel_id": "UCueNq8VWFCBuGTDaHmsnfAA",
+     "channel_is_verified": false,
+     "duration_sec": 42897,
+     "view_count": 87901,
+     "description": "(No Ads) Fall Asleep Fast In Under 5 Minutes • Melatonin Release • Cures For Anxiety Disorders\r\nChannel: Weightless Healing ..."
+    },
+    {
+     "video_id": "vF2WOBpmWwA",
+     "title": "Sleep Music No Ads • Listening For 3 Minutes, Fall Into Deep Sleep • Remove Insomnia Forever",
+     "channel": "Weightless Healing Music",
+     "channel_id": "UCueNq8VWFCBuGTDaHmsnfAA",
+     "channel_is_verified": false,
+     "duration_sec": 42896,
+     "view_count": 1372765,
+     "description": "Sleep Music No Ads • Listening For 3 Minutes, Fall Into Deep Sleep • Remove Insomnia Forever\r\nChannel: Weightless Healing ..."
+    },
+    {
+     "video_id": "ftNjWhrAZK4",
+     "title": "No Ads • Deep Sleeping Journey For Adhd • Healing Of Stress, Anxiety & Emotional Burnout States",
+     "channel": "Deep Sleeping Music",
+     "channel_id": "UC_7k_ljdrehYtLbUz4voAzQ",
+     "channel_is_verified": false,
+     "duration_sec": 12813,
+     "view_count": 3051223,
+     "description": "No Ads • Deep Sleeping Journey For ADHD • Healing Of Stress, Anxiety & Emotional Burnout States Channel: Deep Sleeping ..."
+    }
+   ]
+  },
+  {
+   "query": "Weightless off vocal",
+   "results": [
+    {
+     "video_id": "PSqRRWw-T2c",
+     "title": "Martin Garrix, Arijit Singh - Weightless (INSTRUMENTAL)",
+     "channel": "bradfordkevinr",
+     "channel_id": "UC-cygV97umD1ab_h3AvQ9Eg",
+     "channel_is_verified": true,
+     "duration_sec": 258,
+     "view_count": 23279,
+     "description": "Weightless Instrumental - Martin Garrix ft Arijit Singh #martingarrix #weightless #instrumental #arijitsingh Copyright ..."
+    },
+    {
+     "video_id": "cZC34wyCVXs",
+     "title": "All Time Low - Weightless (Official Instrumental)",
+     "channel": "Studio Instrumentals",
+     "channel_id": "UCYUx2Mu_NfBcdi2ApmyZjIw",
+     "channel_is_verified": false,
+     "duration_sec": 196,
+     "view_count": 60297,
+     "description": "Official studio quality instrumental of Weightless by All Time Low from the album Nothing Personal. LYRICS: Manage me, I'm a ..."
+    },
+    {
+     "video_id": "fPCDqw1Kats",
+     "title": "CKK - All Time Low - Weightless (Karaoke)",
+     "channel": "CerealKiller",
+     "channel_id": "UCJWpWgybng0gtBQgSUoaWWw",
+     "channel_is_verified": false,
+     "duration_sec": 221,
+     "view_count": 15350,
+     "description": ""
+    },
+    {
+     "video_id": "4tCvgDNVsDg",
+     "title": "All Time Low - Weightless Instrumental",
+     "channel": "Deryk Myers",
+     "channel_id": "UCQGH_6tyk0zaT4duBpbFMiA",
+     "channel_is_verified": false,
+     "duration_sec": 196,
+     "view_count": 16590,
+     "description": ""
+    },
+    {
+     "video_id": "IKqxrtmc9hI",
+     "title": "Weightless (Instrumental)",
+     "channel": "withintheruins",
+     "channel_id": "UCmMbsOpZTg8A7K0xY2LTLXw",
+     "channel_is_verified": true,
+     "duration_sec": 206,
+     "view_count": 1352,
+     "description": "Provided to YouTube by eOne Music Weightless (Instrumental) · Within The Ruins Trilogy (Instrumental versions of Elite ..."
+    },
+    {
+     "video_id": "qYnA9wWFHLI",
+     "title": "Marconi Union - Weightless (Official 10 Hour Version)",
+     "channel": "JustMusicTV",
+     "channel_id": "UC6Q2ZkwzOjbeMEhLJNpZKaA",
+     "channel_is_verified": false,
+     "duration_sec": 36385,
+     "view_count": 70808140,
+     "description": "Marconi Union return with Multiforms: Ambient Transmissions, Vol. 3, the latest chapter in their long-running Ambient ..."
+    },
+    {
+     "video_id": "P8NDQMRBvEc",
+     "title": "WILSN - Weightless (Official Audio)",
+     "channel": "WILSN",
+     "channel_id": "UCVq1zv8_-Yj94ZL5TGGrV0g",
+     "channel_is_verified": true,
+     "duration_sec": 246,
+     "view_count": 53776,
+     "description": "The official audio for WILSN - Weightless. Taken from the album, 'Bloom.' Listen to 'Weightless': https://WILSN.lnk.to/Bloom Song ..."
+    },
+    {
+     "video_id": "66lx7a5s-R8",
+     "title": "Weightless (Instrumental)",
+     "channel": "Northlane",
+     "channel_id": "UCDzB7hPwj9qoL_bKEb2atFw",
+     "channel_is_verified": true,
+     "duration_sec": 319,
+     "view_count": 2098,
+     "description": "Provided to YouTube by Epitaph Weightless (Instrumental) · Northlane Node ℗ 2024 Epitaph Released on: 2016-09-09 Music ..."
+    }
+   ]
+  }
+ ]
+}
