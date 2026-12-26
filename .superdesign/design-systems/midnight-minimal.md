@@ -1,6 +1,6 @@
 # Design System — Midnight Minimal (`midnight-minimal`)
 
-**Status:** chosen by Douglas on 2026-12-26 as the SingSong visual direction; final design approval pending
+**Status:** chosen and approved by Douglas on 2026-12-26 as the SingSong visual direction
 (`docs/design/README.md`). `.superdesign/design-system.md` mirrors this file and is the single design source
 for the design-update task (plan Task 23). Nothing under `singsong/`, `desktop/` or `cast/` implements this
 system yet — the shipped functional UI is unchanged.

@@ -2,7 +2,7 @@
 
 > **Implementation status — shipped UI is unchanged.** This file is the single design source for the
 > design-update task (plan Task 23). It records the **Midnight Minimal** direction Douglas chose on
-> 2026-12-26 (final design approval: pending — `docs/design/README.md`). Nothing under `singsong/`,
+> 2026-12-26 and approved by Douglas on 2026-12-26 (`docs/design/README.md`). Nothing under `singsong/`,
 > `desktop/` or `cast/` implements these tokens yet: the shipped functional UI (plan Tasks 1–21) still uses
 > the baseline system documented in `.superdesign/init/theme.md`, `.superdesign/init/components.md` and
 > `.superdesign/init/layouts.md` (and reproduced in Superdesign project

@@ -7,7 +7,7 @@
     "planTask": 22,
     "branch": "singsong-build",
     "designSystemPath": ".superdesign/design-system.md",
-    "designSystemStatus": "approved design direction — Midnight Minimal; Task 22 step 7 copied it over design-system.md; chosen by Douglas 2026-12-26, final approval pending",
+    "designSystemStatus": "approved design direction — Midnight Minimal; Task 22 step 7 copied it over design-system.md; chosen and approved by Douglas 2026-12-26",
     "chosenDirection": "midnight-minimal",
     "chosenDirectionFile": ".superdesign/design-systems/midnight-minimal.md",
     "initFiles": [
@@ -25,13 +25,13 @@
     "designSystemMirrors": ".superdesign/design-systems/midnight-minimal.md",
     "chosenDirectionName": "Midnight Minimal",
     "chosenOn": "2026-12-26",
-    "finalApproval": "pending",
+    "finalApproval": "approved",
     "designDirection": {
       "slug": "midnight-minimal",
       "name": "Midnight Minimal",
       "chosenBy": "Douglas",
       "chosenOn": "2026-12-26",
-      "finalApproval": "pending",
+      "finalApproval": "approved",
       "projectId": "620c3430-a961-4936-9e8f-f47c9a64a45e",
       "canvasUrl": "https://superdesign.dev/teams/6371f672-ab35-4d2a-9fc3-5faa786499cc/projects/620c3430-a961-4936-9e8f-f47c9a64a45e",
       "designSystemPath": ".superdesign/design-system.md",
@@ -95,9 +95,13 @@
           "canvasUrl": "https://superdesign.dev/teams/6371f672-ab35-4d2a-9fc3-5faa786499cc/projects/620c3430-a961-4936-9e8f-f47c9a64a45e?node=draft-variant-4062f321-5a4b-48e9-b7a1-4cb2052339f6",
           "previewUrl": "https://p.superdesign.dev/draft/4062f321-5a4b-48e9-b7a1-4cb2052339f6"
         }
-      }
+      },
+      "approvedOn": "2026-12-26",
+      "approvedBy": "Douglas"
     },
-    "updatedAt": "2026-12-26T12:46:19Z"
+    "updatedAt": "2026-12-26T12:46:19Z",
+    "approvedOn": "2026-12-26",
+    "approvedBy": "Douglas"
   },
   "targets": {
     "/host": {
@@ -116,7 +120,7 @@
         "singsong/web/static/js/cast-sender.js"
       ],
       "fingerprints": {
-        ".superdesign/design-system.md": "e20a4b256dcd06f4b283c5d10ca497df00ba7c59c865e7ba156af27af684511d",
+        ".superdesign/design-system.md": "9ff06cbc79661d60809250d1e1c1aeef68e5c693894ccc06d8bcbb0d05ec8ad5",
         ".superdesign/contexts/tv-host.md": "c88405ae132e0dcad6374a7fe5052a07f5034ec3339b166cfafdac8d79d2f801",
         "singsong/web/host.html": "09a4f406d926a1977b7bcf9c691d380a9db04ad6b679172dc021996e661b70ba",
         "singsong/web/static/app.css": "5af1ab8f3117432823ff4a696bcba58d5ee27b8b06729489652776332bbfd7ed",
@@ -219,7 +223,7 @@
         "singsong/web/static/app.css"
       ],
       "fingerprints": {
-        ".superdesign/design-systems/midnight-minimal.md": "fb061989978f546864e5e74ffa286f841b2cb4dbc62c912891fd898afb12dc84",
+        ".superdesign/design-systems/midnight-minimal.md": "187fbdc0d93eb7320c72fe46f511a7c8998eaa4cfdb5402c72e30063c58d0eac",
         "singsong/web/host.html": "09a4f406d926a1977b7bcf9c691d380a9db04ad6b679172dc021996e661b70ba",
         "singsong/web/static/app.css": "5af1ab8f3117432823ff4a696bcba58d5ee27b8b06729489652776332bbfd7ed"
       },
@@ -258,7 +262,7 @@
         "singsong/web/static/js/shared.js"
       ],
       "fingerprints": {
-        ".superdesign/design-systems/midnight-minimal.md": "fb061989978f546864e5e74ffa286f841b2cb4dbc62c912891fd898afb12dc84",
+        ".superdesign/design-systems/midnight-minimal.md": "187fbdc0d93eb7320c72fe46f511a7c8998eaa4cfdb5402c72e30063c58d0eac",
         "singsong/web/host.html": "09a4f406d926a1977b7bcf9c691d380a9db04ad6b679172dc021996e661b70ba",
         "singsong/web/static/app.css": "5af1ab8f3117432823ff4a696bcba58d5ee27b8b06729489652776332bbfd7ed",
         "singsong/web/static/js/host.js": "fdf57861853f196ec3037186e95abb6eb82970879ded0ebc689fbce5570ec8d9",
@@ -289,7 +293,7 @@
         "singsong/web/static/js/shared.js"
       ],
       "fingerprints": {
-        ".superdesign/design-systems/midnight-minimal.md": "fb061989978f546864e5e74ffa286f841b2cb4dbc62c912891fd898afb12dc84",
+        ".superdesign/design-systems/midnight-minimal.md": "187fbdc0d93eb7320c72fe46f511a7c8998eaa4cfdb5402c72e30063c58d0eac",
         "singsong/web/host.html": "09a4f406d926a1977b7bcf9c691d380a9db04ad6b679172dc021996e661b70ba",
         "singsong/web/static/app.css": "5af1ab8f3117432823ff4a696bcba58d5ee27b8b06729489652776332bbfd7ed",
         "singsong/web/static/js/host.js": "fdf57861853f196ec3037186e95abb6eb82970879ded0ebc689fbce5570ec8d9",
@@ -322,7 +326,7 @@
         "cast/receiver/display.css"
       ],
       "fingerprints": {
-        ".superdesign/design-systems/midnight-minimal.md": "fb061989978f546864e5e74ffa286f841b2cb4dbc62c912891fd898afb12dc84",
+        ".superdesign/design-systems/midnight-minimal.md": "187fbdc0d93eb7320c72fe46f511a7c8998eaa4cfdb5402c72e30063c58d0eac",
         "singsong/web/display.html": "58b4f9d732635710f333124f4df207ba3790a8e228e22ce343b3f6e073d54dd7",
         "singsong/web/static/js/display.js": "ddb16c3707f779254935ea41aaa304453840ef3722bed36cebc0e545a4cefae2",
         "cast/receiver/index.html": "49f42da945d2ef9199379248f9e434f8d64f29a547514bcf9b97b6daff0b9bcb",
@@ -357,7 +361,7 @@
         "cast/receiver/display.css"
       ],
       "fingerprints": {
-        ".superdesign/design-systems/midnight-minimal.md": "fb061989978f546864e5e74ffa286f841b2cb4dbc62c912891fd898afb12dc84",
+        ".superdesign/design-systems/midnight-minimal.md": "187fbdc0d93eb7320c72fe46f511a7c8998eaa4cfdb5402c72e30063c58d0eac",
         "singsong/web/display.html": "58b4f9d732635710f333124f4df207ba3790a8e228e22ce343b3f6e073d54dd7",
         "singsong/web/static/js/display.js": "ddb16c3707f779254935ea41aaa304453840ef3722bed36cebc0e545a4cefae2",
         "cast/receiver/index.html": "49f42da945d2ef9199379248f9e434f8d64f29a547514bcf9b97b6daff0b9bcb",
@@ -390,7 +394,7 @@
         "singsong/web/static/js/shared.js"
       ],
       "fingerprints": {
-        ".superdesign/design-systems/midnight-minimal.md": "fb061989978f546864e5e74ffa286f841b2cb4dbc62c912891fd898afb12dc84",
+        ".superdesign/design-systems/midnight-minimal.md": "187fbdc0d93eb7320c72fe46f511a7c8998eaa4cfdb5402c72e30063c58d0eac",
         "singsong/web/index.html": "b93f5edc9c1de5087132f7bdc51cf96dc32876d4425e1fc8fbba7f75dc321fa4",
         "singsong/web/static/app.css": "5af1ab8f3117432823ff4a696bcba58d5ee27b8b06729489652776332bbfd7ed",
         "singsong/web/static/js/guest.js": "8083b3ef19e86c1e4df21ce479bdee5cb0a09dde9063c22c600fb85abf9a5a90",
@@ -420,7 +424,7 @@
         "singsong/web/static/js/setup.js"
       ],
       "fingerprints": {
-        ".superdesign/design-systems/midnight-minimal.md": "fb061989978f546864e5e74ffa286f841b2cb4dbc62c912891fd898afb12dc84",
+        ".superdesign/design-systems/midnight-minimal.md": "187fbdc0d93eb7320c72fe46f511a7c8998eaa4cfdb5402c72e30063c58d0eac",
         "singsong/web/start.html": "da1b450c667f821c18ffbdfef8dd6f1ad08bb42d3d022e761c7275ea375094f5",
         "singsong/web/static/app.css": "5af1ab8f3117432823ff4a696bcba58d5ee27b8b06729489652776332bbfd7ed",
         "singsong/web/static/js/setup.js": "9e32016d9e150b8d2d6b538cffa74092e2d1be6f88028805a81b1ccf2940dd82"
@@ -449,7 +453,7 @@
         "desktop/src/main.js"
       ],
       "fingerprints": {
-        ".superdesign/design-systems/midnight-minimal.md": "fb061989978f546864e5e74ffa286f841b2cb4dbc62c912891fd898afb12dc84",
+        ".superdesign/design-systems/midnight-minimal.md": "187fbdc0d93eb7320c72fe46f511a7c8998eaa4cfdb5402c72e30063c58d0eac",
         "desktop/index.html": "4512e9d63023b0f04a53fb8ecc7432391529fa5a2051b4107987b86c5b3c110f",
         "desktop/src/styles.css": "fe8ed2f0266255e3df7d20305f5894776573fb85f9b96773830e30366dfe195a",
         "desktop/src/main.js": "4d4198240c205a011bebb294c0fe125330335ab7fe9723e57cf320db552d3483"

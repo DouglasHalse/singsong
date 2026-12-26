@@ -1,6 +1,6 @@
 # SingSong design exploration — Task 22 (card T10)
 
-Status: **direction chosen — Midnight Minimal** (Douglas, 2026-12-26). Final design approval: **pending**.
+Status: **approved — Midnight Minimal** (chosen and approved by Douglas, 2026-12-26).
 
 ## Directions at a glance — round 1 (all on the Superdesign canvas)
 
@@ -10,7 +10,7 @@ Status: **direction chosen — Midnight Minimal** (Douglas, 2026-12-26). Final d
 | Stage Lights | Warm amber/coral spotlights on deep ink, oversized serif lyric stage — theatrical but legible from across a room | https://superdesign.dev/teams/6371f672-ab35-4d2a-9fc3-5faa786499cc/projects/5ef75ce7-1b45-4810-96f5-1422e3f87837 | not chosen |
 | Neon Arcade | Electric cyan/magenta and chamfered geometric panels — arcade karaoke energy, playful not childish | https://superdesign.dev/teams/6371f672-ab35-4d2a-9fc3-5faa786499cc/projects/6acc9f39-ff39-4cc5-bf14-af140d0ce60c | not chosen |
 | Vinyl Lounge | Cream/oxblood editorial retro, display serif and liner-note queue — record-sleeve warmth | https://superdesign.dev/teams/6371f672-ab35-4d2a-9fc3-5faa786499cc/projects/198d27ca-4345-4e1e-8ed4-56c913b30711 | not chosen |
-| Midnight Minimal | Monochrome ink/glass, hairline restraint — quiet premium control room | https://superdesign.dev/teams/6371f672-ab35-4d2a-9fc3-5faa786499cc/projects/620c3430-a961-4936-9e8f-f47c9a64a45e | **chosen** (Douglas, 2026-12-26) |
+| Midnight Minimal | Monochrome ink/glass, hairline restraint — quiet premium control room | https://superdesign.dev/teams/6371f672-ab35-4d2a-9fc3-5faa786499cc/projects/620c3430-a961-4936-9e8f-f47c9a64a45e | **chosen and approved** (Douglas, 2026-12-26) |
 
 ## Chosen direction — Midnight Minimal surfaces (Superdesign project `620c3430-a961-4936-9e8f-f47c9a64a45e`)
 
@@ -218,6 +218,10 @@ the idle/attract state; preparing is both the queue view and the song-to-song tr
    and refreshed fingerprints. All eight draft ids were re-verified live with `get-design` — every fetch-back
    is byte-identical to the authored HTML — and the Tauri control center draft id typo in `resume.json`
    (`4062f321-5a48-…` → `4062f321-5a4b-…`) was corrected.
+9. **Final approval (card t_40009998):** Douglas approved Midnight Minimal across all surfaces on
+   2026-12-26 ("Approve, go ahead with the implementation"). `docs/design/README.md` Selection, the
+   status notes in `.superdesign/design-system.md` / `.superdesign/design-systems/midnight-minimal.md`
+   and `finalApproval` in `.superdesign/resume.json` were updated; no application code changed.
 
 ## Contrast verification (WCAG 2.x relative-luminance ratios)
 
@@ -237,11 +241,12 @@ capped at 7.5% white so muted text stays ≥ 5.4:1.
 
 ## Selection
 
-**Chosen: Midnight Minimal** — Douglas, 2026-12-26. **Final design approval: pending Douglas** (asked on card
-t_40009998 with the canvas links above).
+**Chosen: Midnight Minimal** — Douglas, 2026-12-26. **Approved by Douglas on 2026-12-26** for all surfaces
+(host player / lobby / preparing+queue, `/display` + Cast player/lobby, guest phone, setup page, control
+center) after reviewing the canvas links above.
 
-After explicit final approval this file is updated to `Approved by Douglas on <date>` and the design-update
-task (implementation in `singsong/**`, `desktop/**`, `cast/**`) starts.
+The design-update task (implementation in `singsong/**`, `desktop/**`, `cast/**`) can start; this card
+remains design artifacts and docs only. The shipped functional UI is unchanged until that task lands.
 
 ## Files
 
