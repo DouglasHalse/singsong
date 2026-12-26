@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## [0.2.0]
 
 - `SINGSONG_NEURAL_KARAOKE_DIR` lets the vocal remover use a `poc/neural_karaoke` folder outside the app tree (its `.venv`, or `SINGSONG_NEURAL_KARAOKE_PYTHON`, supplies the interpreter): the installed app enables the vocal remover when this points at a synced repo checkout, and the Setup availability reason now names both variables.
 
