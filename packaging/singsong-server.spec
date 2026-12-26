@@ -21,7 +21,7 @@ hiddenimports = [
     "uvicorn.protocols.websockets.auto",
     "uvicorn.lifespan.on",
 ]
-for package in ("yt_dlp", "librosa", "audio_offset_finder", "segno"):
+for package in ("yt_dlp", "librosa", "audio_offset_finder", "segno", "yaml"):
     pkg_datas, pkg_binaries, pkg_hidden = collect_all(package)
     datas += pkg_datas
     binaries += pkg_binaries

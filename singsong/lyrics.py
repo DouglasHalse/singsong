@@ -1,14 +1,16 @@
 from __future__ import annotations
 
 import logging
+import math
 import re
 from dataclasses import dataclass, field
 from xml.etree import ElementTree as ET
 
 import httpx
+import yaml
 
 from .metadata import normalize_album, normalize_artist, normalize_title, token_scores, tokenize
-from .models import LyricLine, LyricsDoc
+from .models import LyricLine, LyricsDoc, LyricWord
 
 logger = logging.getLogger(__name__)
 
@@ -24,6 +26,10 @@ BETTER_LYRICS_CACHE_MISS_STATUSES = frozenset({401, 403, 404, 422, 429})
 MAX_BETTER_LYRICS_ALBUMS = 4
 MAX_LRCLIB_DURATION_DELTA_SEC = 20.0
 MIN_TOKEN_RECALL = 0.5
+# Word timing is only trusted from a record that is the same edit as the video.
+WORD_SYNC_MAX_DURATION_DELTA_SEC = 3.0
+WORD_TIME_TOLERANCE_SEC = 0.25
+WORD_TIMINGS = frozenset({"word", "syllable"})
 # Extra words in a record title that mark a different recording of the song.
 VERSION_TOKENS = frozenset(
     {
@@ -91,11 +97,254 @@ def _time_to_sec(raw: str) -> float:
     raise ValueError(f"Invalid TTML time: {raw!r}")
 
 
+def _time_to_sec_or_none(raw) -> float | None:
+    if not raw:
+        return None
+    try:
+        return _time_to_sec(raw)
+    except (TypeError, ValueError):
+        return None
+
+
+def _local_name(tag) -> str:
+    return str(tag).rsplit("}", 1)[-1]
+
+
+def _validated_words(words: list[LyricWord] | None, line: LyricLine) -> list[LyricWord] | None:
+    """Timed tokens are only kept when they can drive highlighting safely inside the line."""
+    if not words:
+        return None
+    end_limit = None if line.end_sec is None else line.end_sec + WORD_TIME_TOLERANCE_SEC
+    previous: float | None = None
+    for word in words:
+        if not isinstance(word.text, str) or not word.text.strip():
+            return None
+        if not math.isfinite(word.start_sec):
+            return None
+        if word.start_sec < line.start_sec - WORD_TIME_TOLERANCE_SEC:
+            return None
+        if end_limit is not None and word.start_sec > end_limit:
+            return None
+        if previous is not None and word.start_sec < previous:
+            return None
+        if word.end_sec is not None and (
+            not math.isfinite(word.end_sec) or word.end_sec < word.start_sec
+        ):
+            return None
+        previous = word.start_sec
+    return words
+
+
+def _doc_timing(lines: list[LyricLine]) -> str | None:
+    """``syllable`` when most token joins carry no whitespace, ``word`` when timed, else None."""
+    boundaries = 0
+    tight = 0
+    timed = False
+    for line in lines:
+        words = line.words or []
+        if words:
+            timed = True
+        for first, second in zip(words, words[1:]):
+            boundaries += 1
+            if not first.text[-1:].isspace() and not second.text[:1].isspace():
+                tight += 1
+    if not timed:
+        return None
+    if boundaries and tight * 2 >= boundaries:
+        return "syllable"
+    return "word"
+
+
+_BOOL_TAG = "tag:yaml.org,2002:bool"
+_INT_TAG = "tag:yaml.org,2002:int"
+_FLOAT_TAG = "tag:yaml.org,2002:float"
+_DROPPED_YAML_TAGS = frozenset({_BOOL_TAG, _INT_TAG, _FLOAT_TAG, "tag:yaml.org,2002:timestamp"})
+
+
+class _LyricsYamlLoader(yaml.SafeLoader):
+    """YAML 1.2 core-schema scalars for LRCLIB `lyricsfile`.
+
+    LRCLIB emits YAML 1.1: bare lyric tokens such as `no`, `on`, `yes` or `off` load as
+    booleans and `12:30` as a sexagesimal integer under the default loader. Boolean scalars
+    construct back to their original text here, and timestamps stay strings.
+    """
+
+
+_LyricsYamlLoader.yaml_implicit_resolvers = {
+    first: [
+        (tag, regexp)
+        for tag, regexp in resolvers
+        if tag not in _DROPPED_YAML_TAGS
+    ]
+    for first, resolvers in yaml.SafeLoader.yaml_implicit_resolvers.items()
+}
+_LyricsYamlLoader.add_implicit_resolver(
+    _BOOL_TAG, re.compile(r"^(?:true|True|TRUE|false|False|FALSE)$"), list("tTfF")
+)
+_LyricsYamlLoader.add_implicit_resolver(
+    _INT_TAG, re.compile(r"^[-+]?[0-9]+$"), list("-+0123456789")
+)
+_LyricsYamlLoader.add_implicit_resolver(
+    _FLOAT_TAG,
+    re.compile(r"^[-+]?(?:\.[0-9]+|[0-9]+(?:\.[0-9]*)?)(?:[eE][-+]?[0-9]+)?$"),
+    list("-+0123456789."),
+)
+_LyricsYamlLoader.add_constructor(
+    _BOOL_TAG, lambda loader, node: loader.construct_scalar(node)
+)
+
+
+def _yaml_text(value) -> str:
+    if value is None:
+        return ""
+    if isinstance(value, bool):
+        return "true" if value else "false"
+    return value if isinstance(value, str) else str(value)
+
+
+def _ms_to_sec(value) -> float | None:
+    if isinstance(value, bool):
+        return None
+    if isinstance(value, (int, float)):
+        milliseconds = float(value)
+    elif isinstance(value, str):
+        try:
+            milliseconds = float(value.strip())
+        except ValueError:
+            return None
+    else:
+        return None
+    if not math.isfinite(milliseconds):
+        return None
+    return milliseconds / 1000.0
+
+
+def _parse_yaml_words(raw) -> list[LyricWord] | None:
+    if not isinstance(raw, list) or not raw:
+        return None
+    words: list[LyricWord] = []
+    for entry in raw:
+        if not isinstance(entry, dict):
+            return None
+        start = _ms_to_sec(entry.get("start_ms"))
+        if start is None:
+            return None
+        words.append(
+            LyricWord(
+                text=_yaml_text(entry.get("text")),
+                start_sec=start,
+                end_sec=_ms_to_sec(entry.get("end_ms")),
+            )
+        )
+    return words
+
+
+def parse_lyricsfile(text: str) -> list[LyricLine]:
+    """Parse LRCLIB `lyricsfile` YAML into timed lines, with word tokens when present."""
+    if not text:
+        return []
+    try:
+        payload = yaml.load(text, Loader=_LyricsYamlLoader)
+    except yaml.YAMLError:
+        logger.warning("ignoring unreadable LRCLIB lyricsfile YAML", exc_info=True)
+        return []
+    if not isinstance(payload, dict) or not isinstance(payload.get("lines"), list):
+        return []
+    lines: list[LyricLine] = []
+    for entry in payload["lines"]:
+        if not isinstance(entry, dict):
+            continue
+        start = _ms_to_sec(entry.get("start_ms"))
+        if start is None:
+            continue
+        words = _parse_yaml_words(entry.get("words"))
+        line_text = _yaml_text(entry.get("text")).strip()
+        if not line_text and words:
+            line_text = "".join(word.text for word in words).strip()
+        if not line_text:
+            continue
+        line = LyricLine(
+            start_sec=start,
+            end_sec=_ms_to_sec(entry.get("end_ms")),
+            text=line_text,
+        )
+        line.words = _validated_words(words, line)
+        lines.append(line)
+    return sorted(lines, key=lambda line: line.start_sec)
+
+
+def _ttml_word_events(elem) -> list:
+    """Document-order ``("text", str)`` / ``("word", start, end, str)`` TTML events.
+
+    A timed ``<span>`` without timed descendants is one token; containers (like
+    ``<span ttm:role="x-bg">``) are descended into. Untimed spans stay plain text.
+    """
+    events: list = []
+
+    def walk(parent) -> None:
+        if parent.text:
+            events.append(("text", parent.text))
+        for child in parent:
+            timed_start = None
+            if _local_name(child.tag) == "span":
+                timed_start = _time_to_sec_or_none(child.attrib.get("begin"))
+            has_timed_child = any(
+                _local_name(descendant.tag) == "span"
+                and _time_to_sec_or_none(descendant.attrib.get("begin")) is not None
+                for descendant in child.iter()
+                if descendant is not child
+            )
+            if timed_start is not None and not has_timed_child:
+                events.append(
+                    (
+                        "word",
+                        timed_start,
+                        _time_to_sec_or_none(child.attrib.get("end")),
+                        "".join(child.itertext()),
+                    )
+                )
+            elif len(child):
+                walk(child)
+            elif timed_start is None:
+                events.append(("text", "".join(child.itertext())))
+            if child.tail:
+                events.append(("text", child.tail))
+
+    walk(elem)
+    return events
+
+
+def _ttml_words(p_elem) -> list[LyricWord] | None:
+    words: list[LyricWord] = []
+    gap = ""
+    for event in _ttml_word_events(p_elem):
+        if event[0] == "text":
+            gap += re.sub(r"\s+", " ", event[1])
+            continue
+        _, start, end, raw_text = event
+        token_text = re.sub(r"\s+", " ", raw_text)
+        if words:
+            if gap:
+                words[-1].text += gap
+            if token_text[:1].isspace() and words[-1].text[-1:].isspace():
+                token_text = token_text.lstrip()
+        else:
+            token_text = (gap + token_text).lstrip()
+        gap = ""
+        words.append(LyricWord(text=token_text, start_sec=start, end_sec=end))
+    if not words:
+        return None
+    if gap:
+        words[-1].text += gap
+    words[-1].text = words[-1].text.rstrip()
+    return words
+
+
 def parse_ttml(ttml: str) -> list[LyricLine]:
     root = ET.fromstring(ttml)
     lines: list[LyricLine] = []
     for elem in root.iter():
-        if elem.tag.rsplit("}", 1)[-1] != "p":
+        if _local_name(elem.tag) != "p":
             continue
         begin = elem.attrib.get("begin")
         if not begin:
@@ -104,13 +353,13 @@ def parse_ttml(ttml: str) -> list[LyricLine]:
         if not text:
             continue
         end = elem.attrib.get("end")
-        lines.append(
-            LyricLine(
-                start_sec=_time_to_sec(begin),
-                end_sec=_time_to_sec(end) if end else None,
-                text=text,
-            )
+        line = LyricLine(
+            start_sec=_time_to_sec(begin),
+            end_sec=_time_to_sec(end) if end else None,
+            text=text,
         )
+        line.words = _validated_words(_ttml_words(elem), line)
+        lines.append(line)
     return sorted(lines, key=lambda line: line.start_sec)
 
 
@@ -233,29 +482,50 @@ class LyricsService:
                 title,
             )
 
-        doc = None
+        better = None
         try:
-            doc = self._fetch_better_lyrics(artist, title, duration_sec)
+            better = self._fetch_better_lyrics(artist, title, duration_sec)
         except Exception:
             logger.warning("lyrics provider betterlyrics failed", exc_info=True)
-        if doc is not None:
-            logger.info("lyrics lookup artist=%r title=%r -> source=%s synced=%s", artist, title, doc.source, doc.synced)
-            return doc
+        if better is not None and (not better.synced or better.timing in WORD_TIMINGS):
+            logger.info(
+                "lyrics lookup artist=%r title=%r -> source=%s synced=%s timing=%s",
+                artist,
+                title,
+                better.source,
+                better.synced,
+                better.timing,
+            )
+            return better
 
         try:
             lrclib = self._fetch_lrclib(artist, title, duration_sec)
         except Exception:
             logger.warning("lyrics provider lrclib failed", exc_info=True)
             lrclib = _LrclibOutcome()
-        if lrclib.doc is not None and lrclib.doc.synced:
+        if lrclib.doc is not None and lrclib.doc.synced and (
+            better is None or lrclib.doc.timing in WORD_TIMINGS
+        ):
             logger.info(
-                "lyrics lookup artist=%r title=%r -> source=%s synced=True strategy=%s",
+                "lyrics lookup artist=%r title=%r -> source=%s synced=True strategy=%s timing=%s",
                 artist,
                 title,
                 lrclib.doc.source,
                 lrclib.strategy,
+                lrclib.doc.timing,
             )
             return lrclib.doc
+        # A line-timed Better Lyrics hit still wins over a line-timed LRCLIB record.
+        if better is not None:
+            logger.info(
+                "lyrics lookup artist=%r title=%r -> source=%s synced=%s timing=%s",
+                artist,
+                title,
+                better.source,
+                better.synced,
+                better.timing,
+            )
+            return better
 
         canonical_artist, canonical_title = _canonical_names(lrclib.record, artist, title)
         albums = list(lrclib.albums)
@@ -352,7 +622,9 @@ class LyricsService:
             artist,
             title,
         )
-        return LyricsDoc(source="betterlyrics", synced=True, lines=lines)
+        return LyricsDoc(
+            source="betterlyrics", synced=True, lines=lines, timing=_doc_timing(lines) or "line"
+        )
 
     def _fetch_lrclib(self, artist: str, title: str, duration_sec: int) -> _LrclibOutcome:
         variants = [(artist, title)]
@@ -363,8 +635,25 @@ class LyricsService:
         plain: tuple[LyricsDoc, dict, str] | None = None
         attempts: list[str] = []
 
+        def word_record_doc(record) -> LyricsDoc | None:
+            """Word-timed doc for a record only when it matches artist/title/duration closely."""
+            if not isinstance(record, dict) or not record.get("hasWordSync"):
+                return None
+            if not record_matches_duration(record.get("duration"), duration_sec):
+                return None
+            doc = self._doc_from_lrclib(record, duration_sec=duration_sec)
+            if doc is not None and doc.synced and doc.timing in WORD_TIMINGS:
+                return doc
+            return None
+
         def handle_search(
-            records: list, q_artist: str, q_title: str, strategy: str, label: str
+            records: list,
+            q_artist: str,
+            q_title: str,
+            strategy: str,
+            label: str,
+            *,
+            word_only: bool = False,
         ) -> LyricsDoc | None:
             nonlocal plain
             ranked = ranked_lrclib_records(records, duration_sec, artist=q_artist, title=q_title)
@@ -374,8 +663,23 @@ class LyricsService:
                     outcome.albums.append(album)
             if not ranked:
                 return None
+            for candidate in ranked:
+                doc = word_record_doc(candidate)
+                if doc is not None:
+                    outcome.doc, outcome.record, outcome.strategy = doc, candidate, strategy
+                    logger.info(
+                        "lyrics lrclib word-sync hit strategy=%s record=%r - %r duration=%s timing=%s",
+                        strategy,
+                        candidate.get("artistName"),
+                        candidate.get("trackName"),
+                        candidate.get("duration"),
+                        doc.timing,
+                    )
+                    return doc
+            if word_only:
+                return None
             record = ranked[0]
-            doc = self._doc_from_lrclib(record)
+            doc = self._doc_from_lrclib(record, duration_sec=duration_sec)
             if doc is None:
                 return None
             if doc.synced:
@@ -383,11 +687,12 @@ class LyricsService:
                 outcome.record = record
                 outcome.strategy = strategy
                 logger.info(
-                    "lyrics lrclib hit strategy=%s record=%r - %r duration=%s",
+                    "lyrics lrclib hit strategy=%s record=%r - %r duration=%s timing=%s",
                     strategy,
                     record.get("artistName"),
                     record.get("trackName"),
                     record.get("duration"),
+                    doc.timing,
                 )
                 return doc
             if plain is None:
@@ -406,33 +711,40 @@ class LyricsService:
                 },
             )
             attempts.append(f"{tag}get={response.status_code}")
+            get_hit: tuple[LyricsDoc, dict, str] | None = None
             if response.status_code == 200:
                 record = _json_or_none(response)
                 if isinstance(record, dict):
                     album = normalize_album(record.get("albumName"))
                     if album and album not in outcome.albums:
                         outcome.albums.insert(0, album)
-                    doc = self._doc_from_lrclib(record)
+                    doc = self._doc_from_lrclib(record, duration_sec=duration_sec)
                     if doc is not None:
-                        if doc.synced:
+                        if doc.synced and doc.timing in WORD_TIMINGS:
                             outcome.doc, outcome.record, outcome.strategy = doc, record, f"{tag}get"
                             logger.info(
-                                "lyrics lrclib hit strategy=%s record=%r - %r duration=%s",
+                                "lyrics lrclib word-sync hit strategy=%s record=%r - %r duration=%s timing=%s",
                                 outcome.strategy,
                                 record.get("artistName"),
                                 record.get("trackName"),
                                 record.get("duration"),
+                                doc.timing,
                             )
                             return outcome
-                        if plain is None:
+                        if doc.synced:
+                            get_hit = (doc, record, f"{tag}get")
+                        elif plain is None:
                             plain = (doc, record, f"{tag}get")
 
+            # A line-timed /api/get hit gets one strict search probe for a word-timed alternate.
             searches = (
                 ("search", {"artist_name": v_artist, "track_name": v_title}),
                 ("q", {"q": f"{v_artist} {v_title}"}),
                 ("track", {"track_name": v_title}),
             )
             for strategy, params in searches:
+                if get_hit is not None and strategy != "search":
+                    break
                 response = self._client.get(LRCLIB_SEARCH_URL, params=params)
                 label = f"{tag}{strategy}"
                 if response.status_code != 200:
@@ -442,9 +754,28 @@ class LyricsService:
                 if not isinstance(records, list):
                     attempts.append(f"{label}=bad-body")
                     continue
-                doc = handle_search(records, v_artist, v_title, strategy, label)
+                doc = handle_search(
+                    records,
+                    v_artist,
+                    v_title,
+                    strategy,
+                    label,
+                    word_only=get_hit is not None,
+                )
                 if doc is not None:
                     return outcome
+            if get_hit is not None:
+                doc, record, strategy = get_hit
+                outcome.doc, outcome.record, outcome.strategy = doc, record, strategy
+                logger.info(
+                    "lyrics lrclib hit strategy=%s record=%r - %r duration=%s timing=%s",
+                    strategy,
+                    record.get("artistName"),
+                    record.get("trackName"),
+                    record.get("duration"),
+                    doc.timing,
+                )
+                return outcome
             if plain is not None:
                 break
 
@@ -508,11 +839,26 @@ class LyricsService:
         return albums
 
     @staticmethod
-    def _doc_from_lrclib(record: dict | None) -> LyricsDoc | None:
+    def _doc_from_lrclib(record: dict | None, *, duration_sec: float | None = None) -> LyricsDoc | None:
         if not isinstance(record, dict) or record.get("instrumental"):
             return None
         duration = record.get("duration")
-        duration_sec = float(duration) if isinstance(duration, (int, float)) else None
+        record_duration = float(duration) if isinstance(duration, (int, float)) else None
+        allow_words = record_matches_duration(record_duration, duration_sec)
+
+        lyricsfile = record.get("lyricsfile")
+        if lyricsfile:
+            lines = parse_lyricsfile(str(lyricsfile))
+            if lines:
+                if not allow_words:
+                    lines = [line.model_copy(update={"words": None}) for line in lines]
+                return LyricsDoc(
+                    source="lrclib",
+                    synced=True,
+                    lines=lines,
+                    duration_sec=record_duration,
+                    timing=_doc_timing(lines) or "line",
+                )
 
         synced_text = record.get("syncedLyrics")
         if synced_text:
@@ -522,7 +868,8 @@ class LyricsService:
                     source="lrclib",
                     synced=True,
                     lines=lines,
-                    duration_sec=duration_sec,
+                    duration_sec=record_duration,
+                    timing="line",
                 )
 
         plain_text = record.get("plainLyrics")
@@ -531,9 +878,20 @@ class LyricsService:
                 source="lrclib",
                 synced=False,
                 plain_text=str(plain_text).strip(),
-                duration_sec=duration_sec,
+                duration_sec=record_duration,
             )
         return None
+
+
+def record_matches_duration(record_duration, query_duration_sec) -> bool:
+    """True when a record is the same edit as the video (word timing depends on it)."""
+    if record_duration is None or query_duration_sec is None:
+        return False
+    try:
+        delta = abs(float(record_duration) - float(query_duration_sec))
+    except (TypeError, ValueError):
+        return False
+    return delta <= WORD_SYNC_MAX_DURATION_DELTA_SEC
 
 
 def _canonical_names(record: dict | None, artist: str, title: str) -> tuple[str, str]:

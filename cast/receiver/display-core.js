@@ -94,10 +94,47 @@ export function activeLineIndex(lines, timeSec) {
   return ans;
 }
 
+export function activeWordIndex(words, timeSec) {
+  if (!Array.isArray(words) || words.length === 0) return -1;
+  if (!Number.isFinite(timeSec)) return -1;
+  let lo = 0;
+  let hi = words.length - 1;
+  let ans = -1;
+  while (lo <= hi) {
+    const mid = (lo + hi) >> 1;
+    if (words[mid].start_sec <= timeSec) {
+      ans = mid;
+      lo = mid + 1;
+    } else {
+      hi = mid - 1;
+    }
+  }
+  return ans;
+}
+
 export function currentLineIndex(snapshot, hostNowMs) {
   const time = lyricTimeSec(snapshot, hostNowMs);
   if (time === null) return -1;
   return activeLineIndex(snapshot?.now?.lyrics?.lines, time);
+}
+
+export function lyricFrame(snapshot, hostNowMs) {
+  const timeSec = lyricTimeSec(snapshot, hostNowMs);
+  const lines = snapshot?.now?.lyrics?.lines;
+  const lineIdx = timeSec === null ? -1 : activeLineIndex(lines, timeSec);
+  const words = lineIdx >= 0 ? lines?.[lineIdx]?.words : null;
+  const wordIdx = Array.isArray(words) && words.length > 0 ? activeWordIndex(words, timeSec) : -1;
+  return { timeSec, lineIdx, wordIdx };
+}
+
+export function wordMarkup(words, timeSec) {
+  const active = activeWordIndex(words, timeSec);
+  return words
+    .map((word, index) => {
+      const state = index === active ? " active" : index < active ? " past" : "";
+      return `<span class="lyric-word${state}">${esc(word.text ?? "")}</span>`;
+    })
+    .join("");
 }
 
 export function clockOffsetFromPong(hostSentMs, hostReceivedMs, receiverMs) {
@@ -119,7 +156,9 @@ export function structureKey(snapshot) {
   const queue = (snapshot?.queue || [])
     .map((item) => `${item.id}:${item.phase}:${item.tier || ""}`)
     .join(",");
-  const lyricCount = now?.lyrics?.lines?.length || 0;
+  const lines = now?.lyrics?.lines || [];
+  const lyricCount = lines.length;
+  const wordCount = lines.reduce((total, line) => total + (line?.words?.length || 0), 0);
   return [
     snapshot?.mode || "lobby",
     snapshot?.room_code || "",
@@ -128,6 +167,8 @@ export function structureKey(snapshot) {
     now?.phase || "",
     now?.tier || "",
     now?.lyrics?.synced ? "s" : "u",
+    now?.lyrics?.timing || "",
+    wordCount,
     lyricCount,
     queue,
   ].join("|");
@@ -149,7 +190,7 @@ function queueMarkup(queue) {
     .join("");
 }
 
-export function lyricsMarkup(snapshot, lineIdx) {
+export function lyricsMarkup(snapshot, lineIdx, timeSec) {
   const doc = snapshot?.now?.lyrics;
   if (!doc) return `<div class="disp-no-lyrics">No lyrics for this song</div>`;
   if (!doc.synced) {
@@ -158,10 +199,32 @@ export function lyricsMarkup(snapshot, lineIdx) {
   const lines = doc.lines || [];
   const current = lineIdx >= 0 && lineIdx < lines.length ? lines[lineIdx] : null;
   const next = lineIdx + 1 < lines.length ? lines[lineIdx + 1] : null;
-  return `<div class="disp-prev">${esc(lineIdx > 0 ? lines[lineIdx - 1].text : "")}</div><div class="disp-current">${esc(current ? current.text : "♪")}</div><div class="disp-next">${esc(next ? next.text : "")}</div>`;
+  const words = Array.isArray(current?.words) && current.words.length > 0 ? current.words : null;
+  const currentMarkup = words
+    ? `<div class="disp-current has-words">${wordMarkup(words, timeSec)}</div>`
+    : `<div class="disp-current">${esc(current ? current.text : "♪")}</div>`;
+  return `<div class="disp-prev">${esc(lineIdx > 0 ? lines[lineIdx - 1].text : "")}</div>${currentMarkup}<div class="disp-next">${esc(next ? next.text : "")}</div>`;
 }
 
-export function displayMarkup(snapshot, lineIdx = -1, { stale = false } = {}) {
+export function stripWordTiming(snapshot) {
+  const lyrics = snapshot?.now?.lyrics;
+  if (!lyrics || !Array.isArray(lyrics.lines) || !lyrics.lines.some((line) => line?.words?.length)) {
+    return snapshot;
+  }
+  return {
+    ...snapshot,
+    now: {
+      ...snapshot.now,
+      lyrics: {
+        ...lyrics,
+        timing: "line",
+        lines: lyrics.lines.map(({ words: _words, ...line }) => line),
+      },
+    },
+  };
+}
+
+export function displayMarkup(snapshot, lineIdx = -1, { stale = false, timeSec } = {}) {
   const mode = snapshot?.mode || "lobby";
   const now = snapshot?.now;
   const meta = itemStatus(now);
@@ -192,7 +255,7 @@ export function displayMarkup(snapshot, lineIdx = -1, { stale = false } = {}) {
   } else {
     stage = `<section class="disp-stage disp-player">
       <div class="disp-meta"><span class="badge ${meta.cls}">${esc(meta.label)}</span><span class="disp-track">${esc(now?.title || "")} · ${esc(now?.artist || "")}</span></div>
-      <div id="disp-lyrics" class="disp-lyrics">${lyricsMarkup(snapshot, lineIdx)}</div>
+      <div id="disp-lyrics" class="disp-lyrics">${lyricsMarkup(snapshot, lineIdx, timeSec)}</div>
     </section>`;
   }
   return `<div class="display-shell${stale ? " stale" : ""}">${stale ? `<div class="disp-stale">Waiting for the host…</div>` : ""}${stage}<footer class="disp-queue">${queueMarkup(snapshot?.queue || [])}</footer></div>`;

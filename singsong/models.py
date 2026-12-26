@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from enum import Enum
+from typing import Literal
 
 from pydantic import BaseModel, Field
 
@@ -26,10 +27,17 @@ class Playback(str, Enum):
     INSTRUMENTAL = "instrumental"
 
 
+class LyricWord(BaseModel):
+    text: str
+    start_sec: float
+    end_sec: float | None = None
+
+
 class LyricLine(BaseModel):
     start_sec: float
     end_sec: float | None = None
     text: str
+    words: list[LyricWord] | None = None
 
 
 class LyricsDoc(BaseModel):
@@ -38,6 +46,7 @@ class LyricsDoc(BaseModel):
     lines: list[LyricLine] = Field(default_factory=list)
     plain_text: str | None = None
     duration_sec: float | None = None
+    timing: Literal["line", "word", "syllable"] | None = None
 
 
 class Alignment(BaseModel):

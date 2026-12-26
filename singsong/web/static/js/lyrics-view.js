@@ -17,6 +17,34 @@ export function activeLineIndex(lines, timeSec) {
   return ans;
 }
 
+export function activeWordIndex(words, timeSec) {
+  if (!Array.isArray(words) || words.length === 0) return -1;
+  if (!Number.isFinite(timeSec)) return -1;
+  let lo = 0;
+  let hi = words.length - 1;
+  let ans = -1;
+  while (lo <= hi) {
+    const mid = (lo + hi) >> 1;
+    if (words[mid].start_sec <= timeSec) {
+      ans = mid;
+      lo = mid + 1;
+    } else {
+      hi = mid - 1;
+    }
+  }
+  return ans;
+}
+
+export function wordMarkup(words, timeSec) {
+  const active = activeWordIndex(words, timeSec);
+  return words
+    .map((word, index) => {
+      const state = index === active ? " active" : index < active ? " past" : "";
+      return `<span class="lyric-word${state}">${esc(word.text ?? "")}</span>`;
+    })
+    .join("");
+}
+
 export function playerVideoId(item) {
   if (item?.playback === "instrumental" && item.instrumental_video_id) {
     return item.instrumental_video_id;
@@ -24,7 +52,7 @@ export function playerVideoId(item) {
   return item.video_id;
 }
 
-export function lyricsMarkup(item, idx) {
+export function lyricsMarkup(item, idx, timeSec) {
   const doc = item?.lyrics;
   if (!doc) {
     return `<div class="lyrics-none">No lyrics for this song. Sing from memory.</div>`;
@@ -35,5 +63,9 @@ export function lyricsMarkup(item, idx) {
   const lines = doc.lines || [];
   const current = idx >= 0 && idx < lines.length ? lines[idx] : null;
   const next = idx + 1 < lines.length ? lines[idx + 1] : null;
-  return `<div class="lyric-prev">${esc(idx > 0 ? lines[idx - 1].text : "")}</div><div class="lyric-current">${esc(current ? current.text : "♪")}</div><div class="lyric-next">${esc(next ? next.text : "")}</div>`;
+  const words = Array.isArray(current?.words) && current.words.length > 0 ? current.words : null;
+  const currentMarkup = words
+    ? `<div class="lyric-current has-words">${wordMarkup(words, timeSec)}</div>`
+    : `<div class="lyric-current">${esc(current ? current.text : "♪")}</div>`;
+  return `<div class="lyric-prev">${esc(idx > 0 ? lines[idx - 1].text : "")}</div>${currentMarkup}<div class="lyric-next">${esc(next ? next.text : "")}</div>`;
 }

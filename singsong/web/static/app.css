@@ -498,6 +498,10 @@ label { display: flex; flex-direction: column; gap: 6px; font-size: 0.8rem; colo
   from { opacity: 0.35; transform: translateY(4px); }
   to { opacity: 1; transform: none; }
 }
+.lyric-current.has-words { animation: none; }
+.lyric-word { opacity: 0.34; transition: opacity 0.12s linear; }
+.lyric-word.past { opacity: 0.7; }
+.lyric-word.active { opacity: 1; color: var(--ss-accent); text-shadow: 0 0 0.45em rgba(232, 235, 239, 0.4); }
 .lyrics-plain {
   width: 100%;
   overflow-y: auto;

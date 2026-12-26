@@ -1,8 +1,8 @@
 import {
-  currentLineIndex,
   displayMarkup,
   estimateServerOffset,
   isPlaybackStale,
+  lyricFrame,
   lyricsMarkup,
   structureKey,
 } from "/cast-assets/display-core.js";
@@ -13,6 +13,7 @@ let snapshot = null;
 let serverOffsetMs = 0;
 let lastKey = "";
 let lastLine = -2;
+let lastWord = -2;
 
 async function syncClock() {
   const samples = [];
@@ -29,18 +30,26 @@ function renderAll() {
   if (!snapshot) return;
   const hostNow = Date.now() + serverOffsetMs;
   const stale = isPlaybackStale(snapshot, hostNow);
-  const lineIdx = currentLineIndex(snapshot, hostNow);
+  const frame = lyricFrame(snapshot, hostNow);
   const key = `${structureKey(snapshot)}|${stale}`;
   if (key !== lastKey) {
     lastKey = key;
-    lastLine = lineIdx;
-    app.innerHTML = displayMarkup(snapshot, lineIdx, { stale });
+    lastLine = frame.lineIdx;
+    lastWord = frame.wordIdx;
+    app.innerHTML = displayMarkup(snapshot, frame.lineIdx, {
+      stale,
+      timeSec: frame.timeSec,
+    });
     return;
   }
-  if (snapshot.mode === "player" && lineIdx !== lastLine) {
-    lastLine = lineIdx;
+  if (
+    snapshot.mode === "player" &&
+    (frame.lineIdx !== lastLine || frame.wordIdx !== lastWord)
+  ) {
+    lastLine = frame.lineIdx;
+    lastWord = frame.wordIdx;
     const box = document.getElementById("disp-lyrics");
-    if (box) box.innerHTML = lyricsMarkup(snapshot, lineIdx);
+    if (box) box.innerHTML = lyricsMarkup(snapshot, frame.lineIdx, frame.timeSec);
   }
 }
 

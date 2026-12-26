@@ -9,6 +9,7 @@ from singsong.lyrics import (
     LyricsService,
     best_lrclib_record,
     parse_lrc,
+    parse_lyricsfile,
     parse_ttml,
     ranked_lrclib_records,
 )
@@ -261,7 +262,22 @@ def test_lookup_normalized_calliope_hits_get():
     doc = LyricsService(client=client).lookup("Mori Calliope", "Off With Their Heads", 219)
     assert doc is not None and doc.source == "lrclib" and doc.synced is True
     assert doc.duration_sec == 218.0
-    assert [r.url.path for r in requests] == ["/api/get"]
+    assert requests and requests[0].url.path == "/api/get"
+    # The /api/get hit is line-only, so one strict two-field search probes for a word-timed
+    # alternate; no q=/track fallbacks are needed.
+    probe = [
+        r
+        for r in requests
+        if r.url.path == "/api/search"
+        and r.url.params.get("artist_name") == "Mori Calliope"
+        and r.url.params.get("track_name") == "Off With Their Heads"
+    ]
+    fallbacks = [
+        r
+        for r in requests
+        if r.url.path == "/api/search" and "q" in r.url.params
+    ]
+    assert fallbacks == [] and len(probe) <= 1
 
 
 def test_lookup_strict_search_empty_falls_back_to_q():
@@ -444,3 +460,443 @@ def test_lookup_logs_provider_outcomes(caplog):
     assert any("betterlyrics cache-miss status=401" in m for m in messages)
     assert any("lrclib hit strategy=get" in m for m in messages)
     assert any("source=lrclib synced=True" in m for m in messages)
+
+
+# --- word / syllable timing -------------------------------------------------
+
+WORD_SYNC_YAML_HEAD = """version: '1.0'
+metadata:
+  title: Test Signal
+  artist: Example Artist
+lines:
+"""
+
+
+def _word_yaml(lines: str) -> str:
+    return WORD_SYNC_YAML_HEAD + lines
+
+
+def _word_record(lyricsfile: str, **overrides) -> dict:
+    record = {
+        "id": 1,
+        "artistName": "Example Artist",
+        "trackName": "Test Signal",
+        "albumName": "Fixture Album",
+        "duration": 100.0,
+        "instrumental": False,
+        "hasWordSync": True,
+        "plainLyrics": "one\ntwo",
+        "syncedLyrics": "[00:01.00] LRC one\n[00:03.00] LRC two",
+        "lyricsfile": lyricsfile,
+    }
+    record.update(overrides)
+    return record
+
+
+def _line_record(record_id: int = 2, duration: float = 100.0, **overrides) -> dict:
+    record = {
+        "id": record_id,
+        "artistName": "Example Artist",
+        "trackName": "Test Signal",
+        "albumName": "Fixture Album",
+        "duration": duration,
+        "instrumental": False,
+        "hasWordSync": False,
+        "plainLyrics": "one\ntwo",
+        "syncedLyrics": "[00:01.00] LRC one\n[00:03.00] LRC two",
+        "lyricsfile": None,
+    }
+    record.update(overrides)
+    return record
+
+
+def _mock_lyrics(handler):
+    return LyricsService(client=httpx.Client(transport=httpx.MockTransport(handler)))
+
+
+def test_parse_lyricsfile_preserves_word_tokens_and_yaml11_text():
+    text = fixture("word_sync_get.json")["lyricsfile"]
+    lines = parse_lyricsfile(text)
+    assert len(lines) == 10
+    assert lines[0].start_sec == 13.48 and lines[0].end_sec == 16.799
+    assert lines[0].text == "Turn the radio on"
+    assert [word.text for word in lines[0].words] == ["Turn ", "the ", "radio ", "on"]
+    assert lines[0].words[0].start_sec == 13.48
+    # YAML 1.1 would load `on` as True and `12:30` as 750; the lyrics loader keeps text.
+    assert lines[1].words[-1].text == "12:30"
+    assert "".join(word.text for word in lines[1].words) == lines[1].text
+    assert "".join(word.text for word in lines[5].words) == lines[5].text
+    syllable_fixture = _word_yaml(
+        "- text: Hello world\n"
+        "  start_ms: 1000\n"
+        "  end_ms: 2000\n"
+        "  words:\n"
+        "  - text: Hel\n"
+        "    start_ms: 1000\n"
+        "  - text: 'lo '\n"
+        "    start_ms: 1300\n"
+        "  - text: world\n"
+        "    start_ms: 1600\n"
+    )
+    syllable_lines = parse_lyricsfile(syllable_fixture)
+    assert [word.text for word in syllable_lines[0].words] == ["Hel", "lo ", "world"]
+
+
+def test_lrclib_word_sync_record_returns_word_timing():
+    record = fixture("word_sync_get.json")
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        if request.url.host == "api.betterlyrics.org":
+            return httpx.Response(401, json={"error": "API key required"})
+        if request.url.path == "/api/get":
+            return httpx.Response(200, json=record)
+        return httpx.Response(200, json=[])
+
+    doc = _mock_lyrics(handler).lookup("Example Artist", "Test Signal", 197)
+    assert doc is not None
+    assert doc.source == "lrclib" and doc.synced is True
+    assert doc.timing == "word"
+    assert doc.duration_sec == 197.0
+    assert len(doc.lines) == 10
+    assert all(line.words for line in doc.lines)
+    assert doc.lines[1].words[-1].text == "12:30"
+    assert doc.lines[0].words[0].model_dump() == {
+        "text": "Turn ",
+        "start_sec": 13.48,
+        "end_sec": None,
+    }
+
+
+def test_lrclib_record_without_words_stays_line_level():
+    lyricsfile = _word_yaml(
+        "- text: First line\n"
+        "  start_ms: 1000\n"
+        "  end_ms: 2000\n"
+        "- text: ''\n"
+        "  start_ms: 2500\n"
+        "  end_ms: 3000\n"
+        "- text: Second line\n"
+        "  start_ms: 4000\n"
+        "  end_ms: 5000\n"
+        "  words: []\n"
+    )
+    record = _word_record(lyricsfile, hasWordSync=False)
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        if request.url.host == "api.betterlyrics.org":
+            return httpx.Response(401, json={"error": "API key required"})
+        if request.url.path == "/api/get":
+            return httpx.Response(200, json=record)
+        return httpx.Response(200, json=[])
+
+    doc = _mock_lyrics(handler).lookup("Example Artist", "Test Signal", 100)
+    assert doc is not None and doc.synced is True
+    assert doc.timing == "line"
+    assert [line.text for line in doc.lines] == ["First line", "Second line"]
+    assert all(line.words is None for line in doc.lines)
+
+
+def test_lyricsfile_words_are_preferred_over_synced_lrc():
+    lyricsfile = _word_yaml(
+        "- text: Yaml line\n"
+        "  start_ms: 1000\n"
+        "  end_ms: 2000\n"
+        "  words:\n"
+        "  - text: 'Yaml '\n"
+        "    start_ms: 1000\n"
+        "  - text: line\n"
+        "    start_ms: 1500\n"
+    )
+    record = _word_record(lyricsfile, syncedLyrics="[00:09.00] LRC line")
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        if request.url.host == "api.betterlyrics.org":
+            return httpx.Response(401, json={"error": "API key required"})
+        if request.url.path == "/api/get":
+            return httpx.Response(200, json=record)
+        return httpx.Response(200, json=[])
+
+    doc = _mock_lyrics(handler).lookup("Example Artist", "Test Signal", 100)
+    assert doc is not None and doc.timing == "word"
+    assert [line.text for line in doc.lines] == ["Yaml line"]
+    assert doc.lines[0].start_sec == 1.0
+
+
+@pytest.mark.parametrize(
+    "words_yaml",
+    [
+        # out-of-order starts
+        "- text: 'a '\n  start_ms: 1200\n- text: b\n  start_ms: 1100\n",
+        # starts before the line
+        "- text: 'a '\n  start_ms: 500\n- text: b\n  start_ms: 1200\n",
+        # starts after the line end
+        "- text: 'a '\n  start_ms: 1000\n- text: b\n  start_ms: 9000\n",
+        # empty token text
+        "- text: ' '\n  start_ms: 1000\n- text: b\n  start_ms: 1200\n",
+        # missing start timestamp
+        "- text: 'a '\n  start_ms: nope\n- text: b\n  start_ms: 1200\n",
+    ],
+)
+def test_invalid_lyricsfile_words_fall_back_to_line_level(words_yaml):
+    lyricsfile = (
+        WORD_SYNC_YAML_HEAD
+        + "- text: Keep this line\n"
+        + "  start_ms: 1000\n"
+        + "  end_ms: 2000\n"
+        + "  words:\n"
+        + "".join("  " + row + "\n" for row in words_yaml.strip().splitlines())
+    )
+    lines = parse_lyricsfile(lyricsfile)
+    assert len(lines) == 1
+    assert lines[0].text == "Keep this line"
+    assert lines[0].words is None
+
+
+def test_unreadable_lyricsfile_falls_back_to_synced_lrc():
+    record = _word_record("lines: [unterminated", syncedLyrics="[00:01.00] LRC one\n[00:03.00] LRC two")
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        if request.url.host == "api.betterlyrics.org":
+            return httpx.Response(401, json={"error": "API key required"})
+        if request.url.path == "/api/get":
+            return httpx.Response(200, json=record)
+        return httpx.Response(200, json=[])
+
+    doc = _mock_lyrics(handler).lookup("Example Artist", "Test Signal", 100)
+    assert doc is not None and doc.synced is True and doc.timing == "line"
+    assert [line.text for line in doc.lines] == ["LRC one", "LRC two"]
+
+
+TTML_WORD_LINES = """<tt xmlns="http://www.w3.org/ns/ttml" xmlns:itunes="http://music.apple.com/lyric-ttml-internal" xmlns:ttm="http://www.w3.org/ns/ttml#metadata" itunes:timing="Word"><body><div>
+<p begin="27.395" end="28.960"><span begin="27.395" end="27.549">I</span> <span begin="27.549" end="27.900">been</span> <span begin="27.900" end="28.960">calling</span></p>
+<p begin="29.100" end="31.000"><span begin="29.100" end="29.400">You</span> <span begin="29.400" end="29.800">and</span> <span begin="29.800" end="30.200">me</span><span ttm:role="x-bg"><span begin="30.200" end="30.600">(oh</span><span begin="30.600" end="31.000">yeah)</span></span></p>
+</div></body></tt>"""
+
+TTML_LINE_ONLY = """<tt xmlns="http://www.w3.org/ns/ttml" xmlns:itunes="http://music.apple.com/lyric-ttml-internal" itunes:timing="Line"><body><div>
+<p begin="6.677" end="8.240">Hello</p>
+<p begin="10.500" end="12.000">World</p>
+</div></body></tt>"""
+
+
+def test_parse_ttml_word_spans_build_exact_tokens():
+    lines = parse_ttml(TTML_WORD_LINES)
+    assert [line.text for line in lines] == ["I been calling", "You and me(ohyeah)"]
+    first = lines[0]
+    assert [(w.text, w.start_sec, w.end_sec) for w in first.words] == [
+        ("I ", 27.395, 27.549),
+        ("been ", 27.549, 27.9),
+        ("calling", 27.9, 28.96),
+    ]
+    assert "".join(w.text for w in first.words) == first.text
+    second = lines[1]
+    assert [w.text for w in second.words] == ["You ", "and ", "me", "(oh", "yeah)"]
+    assert "".join(w.text for w in second.words) == second.text
+
+
+def test_parse_ttml_line_only_has_no_words():
+    ttml = """<tt xmlns="http://www.w3.org/ns/ttml" itunes:timing="Line" xmlns:itunes="http://music.apple.com/lyric-ttml-internal"><body><div>
+<p begin="1.000" end="2.000">Plain   line  one</p>
+<p begin="2.500" end="3.500">  Second line </p>
+</div></body></tt>"""
+    lines = parse_ttml(ttml)
+    assert [(line.start_sec, line.end_sec, line.text) for line in lines] == [
+        (1.0, 2.0, "Plain line one"),
+        (2.5, 3.5, "Second line"),
+    ]
+    assert all(line.words is None for line in lines)
+
+
+def test_parse_ttml_handles_untimed_and_malformed_spans():
+    ttml = """<tt xmlns="http://www.w3.org/ns/ttml"><body><div>
+<p begin="5.000" end="8.000"><span begin="5.000" end="5.500">Hel</span><span>lo</span> <span begin="oops">world</span> <span begin="6.000" end="7.000"><b>bold</b></span></p>
+</div></body></tt>"""
+    lines = parse_ttml(ttml)
+    assert len(lines) == 1
+    line = lines[0]
+    assert line.text == "Hello world bold"
+    # Untimed text between two timed spans joins the preceding token; a malformed begin
+    # degrades to plain text instead of failing the line.
+    assert [word.text for word in line.words] == ["Hello world ", "bold"]
+
+
+def test_word_timing_detects_syllable_boundaries():
+    syllable = _word_yaml(
+        "- text: Hello there\n"
+        "  start_ms: 1000\n"
+        "  end_ms: 2000\n"
+        "  words:\n"
+        "  - text: Hel\n"
+        "    start_ms: 1000\n"
+        "  - text: 'lo '\n"
+        "    start_ms: 1300\n"
+        "  - text: there\n"
+        "    start_ms: 1600\n"
+    )
+    words = _word_yaml(
+        "- text: Hello there\n"
+        "  start_ms: 1000\n"
+        "  end_ms: 2000\n"
+        "  words:\n"
+        "  - text: 'Hello '\n"
+        "    start_ms: 1000\n"
+        "  - text: there\n"
+        "    start_ms: 1600\n"
+    )
+    assert LyricsService._doc_from_lrclib(_word_record(syllable), duration_sec=100).timing == "syllable"
+    assert LyricsService._doc_from_lrclib(_word_record(words), duration_sec=100).timing == "word"
+    assert LyricsService._doc_from_lrclib(_line_record(), duration_sec=100).timing == "line"
+
+
+def test_better_lyrics_word_ttml_returns_word_timing_and_wins_over_lrclib():
+    lrclib_calls = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        if request.url.host == "api.betterlyrics.org":
+            return httpx.Response(200, json={"ttml": TTML_WORD_LINES})
+        lrclib_calls.append(request)
+        return httpx.Response(200, json=fixture("word_sync_get.json"))
+
+    doc = _mock_lyrics(handler).lookup("Example Artist", "Test Signal", 100)
+    assert doc is not None and doc.source == "betterlyrics" and doc.timing == "word"
+    assert len(doc.lines[0].words) == 3
+    assert lrclib_calls == []
+
+
+def test_lrclib_word_sync_wins_over_better_lyrics_line_hit():
+    def handler(request: httpx.Request) -> httpx.Response:
+        if request.url.host == "api.betterlyrics.org":
+            return httpx.Response(200, json={"ttml": TTML_LINE_ONLY})
+        if request.url.path == "/api/get":
+            return httpx.Response(200, json=fixture("word_sync_get.json"))
+        return httpx.Response(200, json=[])
+
+    doc = _mock_lyrics(handler).lookup("Example Artist", "Test Signal", 197)
+    assert doc is not None and doc.source == "lrclib" and doc.timing == "word"
+    assert len(doc.lines) == 10
+
+
+def test_better_lyrics_line_hit_survives_when_lrclib_has_no_word_sync():
+    def handler(request: httpx.Request) -> httpx.Response:
+        if request.url.host == "api.betterlyrics.org":
+            return httpx.Response(200, json={"ttml": TTML_LINE_ONLY})
+        if request.url.path == "/api/get":
+            return httpx.Response(200, json=_line_record(duration=197.0))
+        return httpx.Response(200, json=[])
+
+    doc = _mock_lyrics(handler).lookup("Example Artist", "Test Signal", 197)
+    assert doc is not None and doc.source == "betterlyrics" and doc.timing == "line"
+    assert [line.text for line in doc.lines] == ["Hello", "World"]
+
+
+def test_lookup_rejects_mismatched_duration_word_edit():
+    word_record = _word_record(
+        fixture("word_sync_get.json")["lyricsfile"], id=3, duration=185.0
+    )
+    line_record = _line_record(id=2, duration=200.0)
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        if request.url.host == "api.betterlyrics.org":
+            return httpx.Response(401, json={"error": "API key required"})
+        if request.url.path == "/api/get":
+            return httpx.Response(404, json=fixture("track_not_found.json"))
+        if "q" in request.url.params or "track_name" in request.url.params and "artist_name" not in request.url.params:
+            return httpx.Response(200, json=[])
+        if request.url.params.get("artist_name") == "Example Artist":
+            return httpx.Response(200, json=[word_record, line_record])
+        return httpx.Response(200, json=[])
+
+    doc = _mock_lyrics(handler).lookup("Example Artist", "Test Signal", 200)
+    assert doc is not None and doc.synced is True
+    assert doc.timing == "line"
+    assert doc.duration_sec == 200.0
+    assert all(line.words is None for line in doc.lines)
+
+
+def test_lookup_prefers_word_synced_alternate_with_matching_duration():
+    word_record = _word_record(
+        fixture("word_sync_get.json")["lyricsfile"], id=3, duration=199.5
+    )
+    line_record = _line_record(id=2, duration=200.0)
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        if request.url.host == "api.betterlyrics.org":
+            return httpx.Response(401, json={"error": "API key required"})
+        if request.url.path == "/api/get":
+            return httpx.Response(404, json=fixture("track_not_found.json"))
+        if "artist_name" in request.url.params and "track_name" in request.url.params:
+            return httpx.Response(200, json=[line_record, word_record])
+        return httpx.Response(200, json=[])
+
+    doc = _mock_lyrics(handler).lookup("Example Artist", "Test Signal", 200)
+    assert doc is not None and doc.timing == "word"
+    assert doc.duration_sec == 199.5
+    assert len(doc.lines) == 10
+
+
+def test_line_only_get_hit_probes_strict_search_for_word_alternate():
+    search_params = []
+    word_record = _word_record(fixture("word_sync_get.json")["lyricsfile"], id=3, duration=200.0)
+    line_record = _line_record(id=2, duration=200.0)
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        if request.url.host == "api.betterlyrics.org":
+            return httpx.Response(401, json={"error": "API key required"})
+        if request.url.path == "/api/get":
+            return httpx.Response(200, json=line_record)
+        search_params.append(dict(request.url.params))
+        return httpx.Response(200, json=[line_record, word_record])
+
+    doc = _mock_lyrics(handler).lookup("Example Artist", "Test Signal", 200)
+    assert doc is not None and doc.timing == "word"
+    assert doc.duration_sec == 200.0
+    assert len(doc.lines) == 10
+    assert search_params == [{"artist_name": "Example Artist", "track_name": "Test Signal"}]
+
+
+def test_line_only_get_hit_keeps_line_doc_when_probe_finds_nothing():
+    def handler(request: httpx.Request) -> httpx.Response:
+        if request.url.host == "api.betterlyrics.org":
+            return httpx.Response(401, json={"error": "API key required"})
+        if request.url.path == "/api/get":
+            return httpx.Response(200, json=_line_record(id=2, duration=200.0))
+        return httpx.Response(200, json=[])
+
+    doc = _mock_lyrics(handler).lookup("Example Artist", "Test Signal", 200)
+    assert doc is not None and doc.timing == "line"
+    assert doc.duration_sec == 200.0
+
+
+def test_models_default_and_roundtrip_word_timing():
+    from singsong.models import LyricLine, LyricWord, LyricsDoc
+
+    legacy_line = LyricLine.model_validate({"start_sec": 1.0, "text": "legacy"})
+    assert legacy_line.words is None and legacy_line.end_sec is None
+    legacy_doc = LyricsDoc.model_validate(
+        {"source": "lrclib", "synced": True, "lines": [{"start_sec": 1.0, "text": "legacy"}]}
+    )
+    assert legacy_doc.timing is None and legacy_doc.lines[0].words is None
+
+    doc = LyricsDoc(
+        source="betterlyrics",
+        synced=True,
+        timing="word",
+        lines=[
+            LyricLine(
+                start_sec=1.0,
+                end_sec=2.0,
+                text="hello world",
+                words=[
+                    LyricWord(text="hello ", start_sec=1.0, end_sec=1.4),
+                    LyricWord(text="world", start_sec=1.5),
+                ],
+            )
+        ],
+    )
+    restored = LyricsDoc.model_validate_json(doc.model_dump_json())
+    assert restored == doc
+    assert restored.timing == "word"
+    assert restored.lines[0].words[1].end_sec is None
+    # Line-only documents still carry no words field content for old clients.
+    plain = LyricsDoc(source="lrclib", synced=True, lines=[LyricLine(start_sec=1, text="x")])
+    assert plain.model_dump()["timing"] is None
+    assert plain.model_dump()["lines"][0]["words"] is None
