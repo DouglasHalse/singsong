@@ -4,6 +4,7 @@ import {
   canInstallUpdate,
   formatBytes,
   progressPercent,
+  updateBlockedReason,
 } from "../../desktop/src/update-logic.js";
 
 test("canInstallUpdate requires an update, no download, and an idle party", () => {
@@ -12,6 +13,34 @@ test("canInstallUpdate requires an update, no download, and an idle party", () =
   assert.equal(canInstallUpdate({ available: true, downloading: true, busy: false }), false);
   assert.equal(canInstallUpdate({ available: true, downloading: false, busy: true }), false);
   assert.equal(canInstallUpdate(), false);
+});
+
+test("canInstallUpdate refuses package-managed Linux builds", () => {
+  assert.equal(
+    canInstallUpdate({ available: true, downloading: false, busy: false, selfUpdate: false }),
+    false,
+  );
+  assert.equal(
+    canInstallUpdate({ available: true, downloading: false, busy: false, selfUpdate: true }),
+    true,
+  );
+});
+
+test("updateBlockedReason explains busy and package-managed builds", () => {
+  assert.equal(updateBlockedReason({ busy: false, selfUpdate: true }), "");
+  assert.match(
+    updateBlockedReason({ busy: true, selfUpdate: false, hint: "ignored while busy" }),
+    /Finish or skip/,
+  );
+  assert.equal(
+    updateBlockedReason({
+      busy: false,
+      selfUpdate: false,
+      hint: "Download the latest .deb from GitHub Releases.",
+    }),
+    "Download the latest .deb from GitHub Releases.",
+  );
+  assert.match(updateBlockedReason({ busy: false, selfUpdate: false }), /cannot install updates in-app/);
 });
 
 test("progressPercent clamps and handles missing totals", () => {

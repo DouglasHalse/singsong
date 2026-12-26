@@ -3,7 +3,7 @@ import { getCurrentWindow } from "@tauri-apps/api/window";
 import { disable, enable, isEnabled } from "@tauri-apps/plugin-autostart";
 import { check } from "@tauri-apps/plugin-updater";
 import { relaunch } from "@tauri-apps/plugin-process";
-import { canInstallUpdate, formatBytes, progressPercent } from "./update-logic.js";
+import { canInstallUpdate, formatBytes, progressPercent, updateBlockedReason } from "./update-logic.js";
 import "./styles.css";
 
 const $ = (selector) => document.querySelector(selector);
@@ -42,7 +42,11 @@ async function refresh() {
     partySub.textContent = status.queue_length ? `${status.queue_length} waiting` : "";
 
     $("#data-path").textContent = status.data_dir;
-    $("#chrome-warning").hidden = Boolean(status.chrome_path);
+    const chromeWarning = $("#chrome-warning");
+    chromeWarning.hidden = Boolean(status.chrome_path);
+    if (!status.chrome_path && status.chrome_help) {
+      chromeWarning.textContent = status.chrome_help;
+    }
     showError(status.server_error || "");
 
     const primary = $("#primary-action");
@@ -82,19 +86,23 @@ function renderUpdate() {
   error.textContent = update.error;
   $("#check-updates").disabled = update.checking || update.downloading;
   button.hidden = !availableUpdate;
+  const selfUpdate = current?.can_self_update !== false;
+  const busy = Boolean(current?.busy);
+  const blocked = updateBlockedReason({ busy, selfUpdate, hint: current?.update_hint || "" });
   if (!availableUpdate) {
     status.textContent = update.checking
       ? "Checking GitHub Releases…"
-      : update.checked
-        ? "SingSong is up to date."
-        : "Updates come from GitHub Releases.";
+      : !selfUpdate && !update.checked
+        ? blocked || "In-app updates are not available for this build."
+        : update.checked
+          ? "SingSong is up to date."
+          : "Updates come from GitHub Releases.";
     notes.hidden = true;
     progress.hidden = true;
     return;
   }
   notes.hidden = !update.notes;
   notes.textContent = update.notes || "";
-  const busy = Boolean(current?.busy);
   if (update.downloading) {
     const percent = progressPercent({
       contentLength: update.contentLength,
@@ -107,13 +115,13 @@ function renderUpdate() {
     return;
   }
   progress.hidden = true;
-  status.textContent = busy
-    ? `Update v${update.version} is ready. Finish or skip the current party before installing.`
+  status.textContent = blocked
+    ? `Update v${update.version} is available. ${blocked}`
     : `Update available: v${update.version}`;
   button.hidden = false;
   button.textContent = `Download & install v${update.version}`;
-  button.disabled = !canInstallUpdate({ available: true, downloading: false, busy });
-  button.title = busy ? "Finish the current party before installing an update." : "";
+  button.disabled = !canInstallUpdate({ available: true, downloading: false, busy, selfUpdate });
+  button.title = blocked;
 }
 
 async function checkForUpdates() {
@@ -137,12 +145,15 @@ async function checkForUpdates() {
 
 async function installUpdate() {
   await refresh();
+  const selfUpdate = current?.can_self_update !== false;
+  const busy = Boolean(current?.busy);
   if (
     !availableUpdate ||
-    !canInstallUpdate({ available: true, downloading: update.downloading, busy: Boolean(current?.busy) })
+    !canInstallUpdate({ available: true, downloading: update.downloading, busy, selfUpdate })
   ) {
-    if (current?.busy) {
-      update.error = "Finish or skip the current party before installing an update.";
+    const reason = updateBlockedReason({ busy, selfUpdate, hint: current?.update_hint || "" });
+    if (reason) {
+      update.error = reason;
       renderUpdate();
     }
     return;
