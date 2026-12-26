@@ -36,6 +36,18 @@
       <button data-action="quit">Quit SingSong</button>
     </div>
 
+    <section class="update-panel" id="update-panel">
+      <div class="update-head">
+        <div><div class="eyebrow">Updates</div><h2>SingSong updates</h2></div>
+        <button id="check-updates">Check for updates</button>
+      </div>
+      <p class="small muted" id="update-status">Updates come from GitHub Releases.</p>
+      <p class="small muted update-notes" id="update-notes" hidden></p>
+      <div class="progress" id="update-progress" hidden><span id="update-progress-bar"></span></div>
+      <div class="actions"><button class="primary" id="install-update" hidden>Download &amp; install</button></div>
+      <p class="error" id="update-error" hidden></p>
+    </section>
+
     <footer class="footer">
       Data, caches, logs, and the dedicated Chrome profile live in <code id="data-path">…</code>.
     </footer>

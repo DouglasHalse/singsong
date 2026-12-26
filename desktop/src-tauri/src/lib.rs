@@ -245,6 +245,21 @@ fn stop_server(state: State<'_, ServerState>) {
 }
 
 #[tauri::command]
+fn start_server(app: AppHandle, state: State<'_, ServerState>) -> Result<(), String> {
+    if state.child.lock().map(|g| g.is_some()).unwrap_or(false) {
+        return Ok(());
+    }
+    let child = spawn_server(&app)?;
+    if let Ok(mut guard) = state.child.lock() {
+        *guard = Some(child);
+    }
+    if let Ok(mut err) = state.last_error.lock() {
+        *err = None;
+    }
+    Ok(())
+}
+
+#[tauri::command]
 fn quit_app(app: AppHandle, state: State<'_, ServerState>) {
     stop_child(&state);
     app.exit(0);
@@ -252,6 +267,8 @@ fn quit_app(app: AppHandle, state: State<'_, ServerState>) {
 
 pub fn run() {
     tauri::Builder::default()
+        .plugin(tauri_plugin_updater::Builder::new().build())
+        .plugin(tauri_plugin_process::init())
         .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
             if let Some(window) = app.get_webview_window("main") {
                 let _ = window.show();
@@ -265,6 +282,7 @@ pub fn run() {
             open_data_dir,
             open_logs,
             stop_server,
+            start_server,
             quit_app
         ])
         .setup(|app| {

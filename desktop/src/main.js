@@ -1,4 +1,7 @@
 import { invoke } from "@tauri-apps/api/core";
+import { check } from "@tauri-apps/plugin-updater";
+import { relaunch } from "@tauri-apps/plugin-process";
+import { canInstallUpdate, formatBytes, progressPercent } from "./update-logic.js";
 import "./styles.css";
 
 const $ = (selector) => document.querySelector(selector);
@@ -43,10 +46,128 @@ async function refresh() {
     primary.disabled = !status.chrome_path || !status.server_running;
     $("#open-host").disabled = !status.chrome_path || !status.server_running;
     $("#open-setup").disabled = !status.chrome_path || !status.server_running;
+    renderUpdate();
   } catch (error) {
     showError(String(error));
     $("#server-state").textContent = "Desktop error";
     $("#server-state").className = "tile-value bad";
+  }
+}
+
+let availableUpdate = null;
+const update = {
+  checking: false,
+  downloading: false,
+  checked: false,
+  contentLength: 0,
+  downloaded: 0,
+  version: "",
+  notes: "",
+  error: "",
+};
+
+function renderUpdate() {
+  const status = $("#update-status");
+  const button = $("#install-update");
+  const notes = $("#update-notes");
+  const progress = $("#update-progress");
+  const bar = $("#update-progress-bar");
+  const error = $("#update-error");
+  error.hidden = !update.error;
+  error.textContent = update.error;
+  $("#check-updates").disabled = update.checking || update.downloading;
+  button.hidden = !availableUpdate;
+  if (!availableUpdate) {
+    status.textContent = update.checking
+      ? "Checking GitHub Releases…"
+      : update.checked
+        ? "SingSong is up to date."
+        : "Updates come from GitHub Releases.";
+    notes.hidden = true;
+    progress.hidden = true;
+    return;
+  }
+  notes.hidden = !update.notes;
+  notes.textContent = update.notes || "";
+  const busy = Boolean(current?.busy);
+  if (update.downloading) {
+    const percent = progressPercent({
+      contentLength: update.contentLength,
+      chunkLength: update.downloaded,
+    });
+    status.textContent = `Downloading v${update.version}… ${percent}% (${formatBytes(update.downloaded)} of ${formatBytes(update.contentLength)})`;
+    progress.hidden = false;
+    bar.style.width = `${percent}%`;
+    button.hidden = true;
+    return;
+  }
+  progress.hidden = true;
+  status.textContent = busy
+    ? `Update v${update.version} is ready. Finish or skip the current party before installing.`
+    : `Update available: v${update.version}`;
+  button.hidden = false;
+  button.textContent = `Download & install v${update.version}`;
+  button.disabled = !canInstallUpdate({ available: true, downloading: false, busy });
+  button.title = busy ? "Finish the current party before installing an update." : "";
+}
+
+async function checkForUpdates() {
+  if (update.checking || update.downloading) return;
+  update.checking = true;
+  update.error = "";
+  renderUpdate();
+  try {
+    const candidate = await check();
+    availableUpdate = candidate;
+    update.version = candidate?.version || "";
+    update.notes = candidate?.body || "";
+  } catch (error) {
+    update.error = `Update check failed: ${String(error)}`;
+  } finally {
+    update.checking = false;
+    update.checked = true;
+    renderUpdate();
+  }
+}
+
+async function installUpdate() {
+  await refresh();
+  if (
+    !availableUpdate ||
+    !canInstallUpdate({ available: true, downloading: update.downloading, busy: Boolean(current?.busy) })
+  ) {
+    if (current?.busy) {
+      update.error = "Finish or skip the current party before installing an update.";
+      renderUpdate();
+    }
+    return;
+  }
+  update.downloading = true;
+  update.downloaded = 0;
+  update.contentLength = 0;
+  update.error = "";
+  renderUpdate();
+  try {
+    await invoke("stop_server");
+    await availableUpdate.downloadAndInstall((event) => {
+      if (event.event === "Started") {
+        update.contentLength = Number(event.data.contentLength) || 0;
+        update.downloaded = 0;
+      } else if (event.event === "Progress") {
+        update.downloaded += Number(event.data.chunkLength) || 0;
+      } else if (event.event === "Finished") {
+        update.downloaded = update.contentLength || update.downloaded;
+      }
+      renderUpdate();
+    });
+    await relaunch();
+  } catch (error) {
+    update.downloading = false;
+    update.error = `Update failed: ${String(error)}`;
+    renderUpdate();
+    try {
+      await invoke("start_server");
+    } catch {}
   }
 }
 
@@ -68,4 +189,10 @@ document.addEventListener("click", (event) => {
 });
 $("#refresh").addEventListener("click", refresh);
 window.setInterval(refresh, 3000);
+$("#check-updates").addEventListener("click", checkForUpdates);
+$("#install-update").addEventListener("click", installUpdate);
+window.setTimeout(checkForUpdates, 5000);
+window.setInterval(() => {
+  if (!update.downloading) checkForUpdates();
+}, 6 * 60 * 60 * 1000);
 refresh();
