@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { setupBannerText } from "../../singsong/web/static/js/host-popup.js";
+import { removerInstallView, setupBannerText } from "../../singsong/web/static/js/host-popup.js";
 
 test("setupBannerText reports remaining steps in order", () => {
   assert.equal(
@@ -29,4 +29,82 @@ test("setupBannerText confirms completion only when every step is saved", () => 
     setupBannerText({ setup_complete: true }, ["network"]),
     "Setup steps remaining: Phones and network.",
   );
+});
+
+test("removerInstallView hides the install panel once the remover is available or not installable", () => {
+  assert.equal(removerInstallView({ available: true, installable: true }).visible, false);
+  assert.equal(removerInstallView({ available: false, installable: false }).visible, false);
+  assert.equal(removerInstallView(undefined).visible, false);
+});
+
+test("removerInstallView shows an idle install button when the remover can be installed", () => {
+  const view = removerInstallView({ available: false, installable: true });
+  assert.deepEqual(view, {
+    visible: true,
+    running: false,
+    percent: 0,
+    buttonHidden: false,
+    buttonDisabled: false,
+    buttonLabel: "Install vocal remover",
+    hintHidden: false,
+    progressHidden: true,
+    stageText: "",
+  });
+});
+
+test("removerInstallView reports stage and percentage while installing", () => {
+  const view = removerInstallView({
+    available: false,
+    installable: true,
+    install: { state: "installing", percent: 42, stage: "Installing packages", error: null },
+  });
+  assert.equal(view.running, true);
+  assert.equal(view.percent, 42);
+  assert.equal(view.buttonHidden, true);
+  assert.equal(view.buttonDisabled, true);
+  assert.equal(view.hintHidden, true);
+  assert.equal(view.progressHidden, false);
+  assert.equal(view.stageText, "Installing packages · 42%");
+  assert.equal(
+    removerInstallView({
+      available: false,
+      installable: true,
+      install: { state: "installing", percent: 7 },
+    }).stageText,
+    "Installing… · 7%",
+  );
+});
+
+test("removerInstallView offers a retry with the error text after a failed install", () => {
+  const view = removerInstallView({
+    available: false,
+    installable: true,
+    install: { state: "error", percent: 0, stage: "", error: "disk full" },
+  });
+  assert.equal(view.running, false);
+  assert.equal(view.buttonLabel, "Retry install");
+  assert.equal(view.hintHidden, true);
+  assert.equal(view.progressHidden, false);
+  assert.equal(view.stageText, "Install failed: disk full");
+  assert.equal(
+    removerInstallView({
+      available: false,
+      installable: true,
+      install: { state: "error", error: null },
+    }).stageText,
+    "Install failed: unknown error",
+  );
+});
+
+test("removerInstallView clamps bogus percentages to 0..100", () => {
+  const install = (percent) =>
+    removerInstallView({
+      available: false,
+      installable: true,
+      install: { state: "installing", percent, stage: "" },
+    }).percent;
+  assert.equal(install(150), 100);
+  assert.equal(install(-5), 0);
+  assert.equal(install("nope"), 0);
+  assert.equal(install(undefined), 0);
 });
