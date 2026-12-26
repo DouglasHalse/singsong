@@ -33,7 +33,6 @@
       "icons/icon.ico"
     ],
     "createUpdaterArtifacts": true,
-    "resources": ["resources/singsong-server/**/*"],
     "windows": { "nsis": { "installMode": "currentUser" } }
   },
   "plugins": {

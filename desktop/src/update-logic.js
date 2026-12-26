@@ -2,8 +2,20 @@ export function canInstallUpdate({
   available = false,
   downloading = false,
   busy = false,
+  selfUpdate = true,
 } = {}) {
-  return Boolean(available) && !downloading && !busy;
+  return Boolean(available) && !downloading && !busy && selfUpdate !== false;
+}
+
+export function updateBlockedReason({ busy = false, selfUpdate = true, hint = "" } = {}) {
+  if (busy) return "Finish or skip the current party before installing an update.";
+  if (selfUpdate === false) {
+    return (
+      hint ||
+      "This build cannot install updates in-app. Download the latest release from GitHub Releases."
+    );
+  }
+  return "";
 }
 
 export function progressPercent(progress) {

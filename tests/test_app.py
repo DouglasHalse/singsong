@@ -3,6 +3,7 @@ from fastapi.testclient import TestClient
 from singsong.app import create_app
 from singsong.config import Settings
 from singsong.events import EventHub
+from singsong.firewall import firewall_command
 from singsong.models import (
     LyricLine,
     LyricsDoc,
@@ -53,6 +54,23 @@ class FakeFirewall:
         return True
 
 
+class FakeFirewallInfo:
+    def __init__(self):
+        self.calls = []
+
+    def __call__(self, port):
+        self.calls.append(port)
+        return {
+            "platform": "win32",
+            "backend": "netsh",
+            "active": True,
+            "allowed": None,
+            "command": " ".join(firewall_command(port)),
+            "auto": True,
+            "guidance": "Windows asks for permission with a UAC prompt.",
+        }
+
+
 def song_json(video_id, title="Creep", artist="Radiohead"):
     return {
         "video_id": video_id,
@@ -76,6 +94,7 @@ def make_app(tmp_path, *, fail_search=False, seed_host="192.168.1.50"):
     prep = FakePrep()
     youtube = FakeYouTube(fail=fail_search)
     firewall = FakeFirewall()
+    firewall_info = FakeFirewallInfo()
     settings = Settings(data_dir=tmp_path, port=8765)
     app = create_app(
         settings,
@@ -85,6 +104,7 @@ def make_app(tmp_path, *, fail_search=False, seed_host="192.168.1.50"):
         youtube=youtube,
         setup_store=setup,
         firewall_requester=firewall,
+        firewall_info=firewall_info,
     )
     return app, prep, youtube, store, setup, firewall
 
@@ -196,7 +216,51 @@ def test_firewall_endpoint_calls_requester(tmp_path):
     body = response.json()
     assert body["started"] is True
     assert "netsh" in body["command"] and "localport=8765" in body["command"]
+    assert body["backend"] == "netsh"
     assert firewall.calls == [8765]
+
+
+def test_setup_payload_includes_platform_firewall_info(tmp_path):
+    store = RoomStore(tmp_path / "state.json", room_code="ABCD")
+    setup = SetupStore(tmp_path / "config.json")
+    linux_info = {
+        "platform": "linux",
+        "backend": "ufw",
+        "active": True,
+        "allowed": False,
+        "command": "sudo ufw allow 8765/tcp",
+        "auto": True,
+        "guidance": "ufw is active and does not allow TCP 8765 yet.",
+    }
+    calls = []
+
+    def info(port):
+        calls.append(port)
+        return linux_info
+
+    def requester(port):
+        calls.append(("request", port))
+        return True
+
+    app = create_app(
+        Settings(data_dir=tmp_path, port=8765),
+        store=store,
+        hub=EventHub(),
+        prep=FakePrep(),
+        youtube=FakeYouTube(),
+        setup_store=setup,
+        firewall_requester=requester,
+        firewall_info=info,
+    )
+    with TestClient(app) as client:
+        setup_body = client.get("/api/setup").json()
+        firewall_body = client.post("/api/setup/firewall").json()
+    assert setup_body["firewall"] == linux_info
+    assert firewall_body["started"] is True
+    assert firewall_body["backend"] == "ufw"
+    assert firewall_body["command"] == "sudo ufw allow 8765/tcp"
+    assert firewall_body["guidance"] == linux_info["guidance"]
+    assert ("request", 8765) in calls
 
 
 def test_setup_and_host_endpoints_are_local_only(tmp_path):

@@ -6,10 +6,10 @@ on:
       - "v*.*.*"
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
-  release:
+  build-windows:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
@@ -39,17 +39,14 @@ jobs:
         run: node --test tests/web/*.test.mjs
 
       - name: Download LGPL FFmpeg
-        shell: pwsh
-        run: |
-          $zip = "$env:RUNNER_TEMP\ffmpeg.zip"
-          Invoke-WebRequest -Uri "https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/ffmpeg-master-latest-win64-lgpl.zip" -OutFile $zip
-          Expand-Archive $zip -DestinationPath "$env:RUNNER_TEMP\ffmpeg"
-          $bin = Get-ChildItem "$env:RUNNER_TEMP\ffmpeg" -Recurse -Filter ffmpeg.exe | Select-Object -First 1
-          "FFMPEG_BIN_DIR=$($bin.DirectoryName)" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+        shell: bash
+        run: uv run python scripts/fetch_ffmpeg.py --dest build/ffmpeg
 
       - name: Build bundled sidecar
         shell: powershell
-        run: ./scripts/build-sidecar.ps1
+        run: |
+          $env:FFMPEG_BIN_DIR = Join-Path (Get-Location) "build\ffmpeg"
+          ./scripts/build-sidecar.ps1
 
       - name: Install desktop dependencies and build frontend
         working-directory: desktop
@@ -58,29 +55,182 @@ jobs:
           npm run build
 
       - name: Extract release notes
-        id: notes
         shell: bash
-        run: |
-          uv run python scripts/release-notes.py "${GITHUB_REF_NAME#v}" > release-notes.md
-          {
-            echo "body<<EOF"
-            cat release-notes.md
-            echo "EOF"
-          } >> "$GITHUB_OUTPUT"
+        run: uv run python scripts/release-notes.py "${GITHUB_REF_NAME#v}" > release-notes.md
 
-      - name: Build and publish release
-        uses: tauri-apps/tauri-action@v1
+      - name: Build signed Windows installer
+        working-directory: desktop
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        run: npm run tauri -- build --target x86_64-pc-windows-msvc
+
+      - name: Write Windows updater manifest fragment
+        shell: bash
+        run: |
+          BUNDLE="desktop/src-tauri/target/x86_64-pc-windows-msvc/release/bundle/nsis"
+          ASSET=$(ls "$BUNDLE"/SingSong_*_x64-setup.exe)
+          test -f "$ASSET.sig"
+          uv run python scripts/update-manifest.py fragment \
+            --platform windows-x86_64 \
+            --version "${GITHUB_REF_NAME#v}" \
+            --asset "$ASSET" \
+            --signature "$ASSET.sig" \
+            --url-base "https://github.com/${GITHUB_REPOSITORY}/releases/download/${GITHUB_REF_NAME}" \
+            --notes-file release-notes.md \
+            --out manifest-windows.json
+
+      - uses: actions/upload-artifact@v4
         with:
-          projectPath: desktop
-          tagName: ${{ github.ref_name }}
-          releaseName: SingSong ${{ github.ref_name }}
-          releaseBody: ${{ steps.notes.outputs.body }}
-          releaseDraft: false
-          prerelease: false
-          uploadUpdaterJson: true
-          updaterJsonPreferNsis: true
-          args: --target x86_64-pc-windows-msvc
+          name: windows-release
+          if-no-files-found: error
+          path: |
+            desktop/src-tauri/target/x86_64-pc-windows-msvc/release/bundle/nsis/SingSong_*_x64-setup.exe
+            desktop/src-tauri/target/x86_64-pc-windows-msvc/release/bundle/nsis/SingSong_*_x64-setup.exe.sig
+            manifest-windows.json
+
+  build-linux:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Linux desktop build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            libwebkit2gtk-4.1-dev \
+            libgtk-3-dev \
+            libayatana-appindicator3-dev \
+            librsvg2-dev \
+            libxdo-dev \
+            patchelf \
+            libfuse2
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: astral-sh/setup-uv@v5
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: desktop/package-lock.json
+      - uses: dtolnay/rust-toolchain@stable
+
+      - name: Check version files
+        run: uv run python scripts/check-version.py "${GITHUB_REF_NAME#v}"
+
+      - name: Python tests
+        run: |
+          uv sync
+          uv run pytest -q
+
+      - name: JS tests
+        run: node --test tests/web/*.test.mjs
+
+      - name: Download LGPL FFmpeg
+        run: uv run python scripts/fetch_ffmpeg.py --dest build/ffmpeg
+
+      - name: Build bundled sidecar
+        run: FFMPEG_BIN_DIR="$PWD/build/ffmpeg" bash scripts/build-sidecar.sh
+
+      - name: Install desktop dependencies and build frontend
+        working-directory: desktop
+        run: |
+          npm ci
+          npm run build
+
+      - name: Rust unit tests
+        working-directory: desktop/src-tauri
+        run: cargo test --release
+
+      - name: Extract release notes
+        run: uv run python scripts/release-notes.py "${GITHUB_REF_NAME#v}" > release-notes.md
+
+      - name: Build signed AppImage and deb
+        working-directory: desktop
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+          APPIMAGE_EXTRACT_AND_RUN: "1"
+        run: |
+          npm run tauri -- build
+
+      - name: Write Linux updater manifest fragment
+        run: |
+          BUNDLE="desktop/src-tauri/target/release/bundle/appimage"
+          ASSET=$(ls "$BUNDLE"/SingSong_*_amd64.AppImage)
+          test -f "$ASSET.sig"
+          test -f "$(ls desktop/src-tauri/target/release/bundle/deb/SingSong_*_amd64.deb)"
+          uv run python scripts/update-manifest.py fragment \
+            --platform linux-x86_64 \
+            --version "${GITHUB_REF_NAME#v}" \
+            --asset "$ASSET" \
+            --signature "$ASSET.sig" \
+            --url-base "https://github.com/${GITHUB_REPOSITORY}/releases/download/${GITHUB_REF_NAME}" \
+            --notes-file release-notes.md \
+            --out manifest-linux.json
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux-release
+          if-no-files-found: error
+          path: |
+            desktop/src-tauri/target/release/bundle/appimage/SingSong_*_amd64.AppImage
+            desktop/src-tauri/target/release/bundle/appimage/SingSong_*_amd64.AppImage.sig
+            desktop/src-tauri/target/release/bundle/deb/SingSong_*_amd64.deb
+            manifest-linux.json
+
+  publish:
+    runs-on: ubuntu-22.04
+    needs: [build-windows, build-linux]
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+
+      - name: Merge combined updater manifest
+        run: |
+          python3 scripts/update-manifest.py merge \
+            --require windows-x86_64 \
+            --require linux-x86_64 \
+            --out artifacts/latest.json \
+            artifacts/windows-release/manifest-windows.json \
+            artifacts/linux-release/manifest-linux.json
+
+      - name: Collect release assets
+        run: |
+          mkdir -p release-assets
+          cp artifacts/windows-release/SingSong_*_x64-setup.exe release-assets/
+          cp artifacts/windows-release/SingSong_*_x64-setup.exe.sig release-assets/
+          cp artifacts/linux-release/SingSong_*_amd64.AppImage release-assets/
+          cp artifacts/linux-release/SingSong_*_amd64.AppImage.sig release-assets/
+          cp artifacts/linux-release/SingSong_*_amd64.deb release-assets/
+          cp artifacts/latest.json release-assets/latest.json
+
+      - name: Verify combined manifest against assets
+        run: |
+          python3 scripts/update-manifest.py verify release-assets/latest.json \
+            --require windows-x86_64 \
+            --require linux-x86_64 \
+            --assets-dir release-assets
+
+      - name: Extract release notes
+        run: python3 scripts/release-notes.py "${GITHUB_REF_NAME#v}" > release-notes.md
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" release-assets/* --clobber --repo "$GITHUB_REPOSITORY"
+          else
+            gh release create "$GITHUB_REF_NAME" release-assets/* \
+              --repo "$GITHUB_REPOSITORY" \
+              --title "SingSong $GITHUB_REF_NAME" \
+              --notes-file release-notes.md
+          fi

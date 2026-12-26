@@ -1,4 +1,5 @@
 import { MicMixer } from "./mics.js";
+import { describeFirewall, firewallResultMessage } from "./setup-helpers.js";
 import { esc } from "./shared.js";
 
 const $ = (selector) => document.querySelector(selector);
@@ -50,6 +51,16 @@ function populateMicSelects() {
   $("#mic-select-1").innerHTML = micOptions(saved2);
 }
 
+function renderFirewall(firewall) {
+  const status = $("#firewall-status");
+  const command = $("#firewall-command");
+  const commandText = $("#firewall-command-text");
+  status.textContent = describeFirewall(firewall);
+  const text = firewall?.command || "";
+  commandText.textContent = text;
+  command.hidden = !text;
+}
+
 function render() {
   const config = info.config;
   const missing = info.missing || [];
@@ -90,6 +101,7 @@ function render() {
   }
   $("#host-select").innerHTML = options.join("");
   if (host) $("#host-select").value = host;
+  renderFirewall(info.firewall);
 
   if (devices.length) {
     populateMicSelects();
@@ -187,9 +199,8 @@ $("#host-save").addEventListener("click", async () => {
 $("#firewall-open").addEventListener("click", async () => {
   try {
     const result = await api("/api/setup/firewall", { method: "POST" });
-    $("#network-status").textContent = result.started
-      ? "Windows asked for permission — click Yes in the UAC prompt, then test the guest URL from a phone."
-      : "Automatic firewall setup is Windows-only. Allow the port in your firewall manually, then test from a phone.";
+    renderFirewall(result);
+    $("#network-status").textContent = firewallResultMessage(result);
   } catch (error) {
     $("#network-status").textContent = error.message || "Could not open the firewall prompt.";
   }

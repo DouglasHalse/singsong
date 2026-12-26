@@ -8,14 +8,16 @@ Rust dependencies are available from their upstream projects and from the lockfi
 
 ## Bundled binaries
 
-- **FFmpeg and FFprobe** — bundled into the desktop sidecar from BtbN's LGPL Windows
-  build (`ffmpeg-master-latest-win64-lgpl.zip` from
-  <https://github.com/BtbN/FFmpeg-Builds/releases>). FFmpeg is Copyright (c) the FFmpeg
-  developers and is licensed under the GNU Lesser General Public License, version 2.1 or
-  later (LGPL-2.1-or-later), with the build scripts/configuration published at
+- **FFmpeg and FFprobe** — bundled into the desktop sidecar from BtbN's LGPL builds
+  (`ffmpeg-master-latest-win64-lgpl.zip` on Windows, `ffmpeg-master-latest-linux64-lgpl.tar.xz`
+  on Linux, from <https://github.com/BtbN/FFmpeg-Builds/releases>; the build helper verifies
+  the asset's sha256 against the release's `checksums.sha256`). FFmpeg is Copyright (c) the
+  FFmpeg developers and is licensed under the GNU Lesser General Public License, version 2.1
+  or later (LGPL-2.1-or-later), with the build scripts/configuration published at
   <https://github.com/BtbN/FFmpeg-Builds>; FFmpeg source is at
   <https://ffmpeg.org/download.html> and <https://github.com/FFmpeg/FFmpeg>. The release
-  workflow downloads the LGPL build; a GPL-enabled FFmpeg build must not be bundled
+  workflow downloads the LGPL build and the LGPL license text (`LICENSE.txt`) ships inside
+  the bundled sidecar's `ffmpeg/` folder; a GPL-enabled FFmpeg build must not be bundled
   without complying with GPL redistribution obligations. FFmpeg is invoked as a separate
   executable; its license text and corresponding source are available from the links
   above and will be provided on request.
@@ -36,6 +38,16 @@ Rust dependencies are available from their upstream projects and from the lockfi
 - **Tauri** and the official Tauri plugins (updater, process, single-instance,
   autostart, tray) — Apache-2.0 / MIT (<https://github.com/tauri-apps/tauri>). The
   WebView2 runtime on Windows is distributed by Microsoft under its own terms.
+- **Linux desktop libraries** — the Linux `.deb` declares dependencies on distribution
+  packages instead of redistributing them: **WebKitGTK 4.1** and **GTK 3** (LGPL-2.1+,
+  <https://webkitgtk.org/>, <https://www.gtk.org/>), **libayatana-appindicator3**
+  (LGPL-3.0, <https://github.com/AyatanaIndicators/libayatana-appindicator>) for the tray
+  icon, **librsvg2** (LGPL-2.1+, <https://gitlab.gnome.org/GNOME/librsvg>) and **libxdo**
+  (MIT, <https://github.com/jordansissel/xdotool>). The AppImage bundles the shared
+  libraries needed to run on distributions without those packages; each library remains
+  under its own license, and the AppImage format/tooling (AppImageKit, MIT) is used only
+  to build the bundle. The optional autostart and single-instance features use the
+  desktop environment's XDG autostart and D-Bus session services.
 - **Chromium / Google Chrome** — SingSong opens the karaoke host windows in a local
   Chrome installation with a dedicated profile; Chrome is licensed under its own terms
   and is not redistributed with SingSong.

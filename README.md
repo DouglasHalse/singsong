@@ -14,13 +14,14 @@ The post-functional visual direction was explored with the Superdesign skill: a 
 
 ## Requirements
 
-- Windows 11 PC connected to the TV.
-- Google Chrome installed (the desktop app opens karaoke pages in dedicated Chrome app windows; Chrome provides YouTube Premium sign-in, native Cast, and microphone handling).
+- Windows 11 PC connected to the TV, or a Linux x86_64 PC (Ubuntu 22.04+ / Debian 12+, see [Install on Linux](#install-on-linux-appimage)).
+- Google Chrome installed (the desktop app opens karaoke pages in dedicated Chrome app windows; Chrome provides YouTube Premium sign-in, native Cast, and microphone handling). On Linux, Chromium also works but a snap-confined Chromium may not be able to use the SingSong profile — Google Chrome is recommended.
 - Two USB microphones connected to that PC (two separate audio input devices; one mic also works).
 - A YouTube Premium account; sign in once in the Chrome window SingSong opens (the dedicated SingSong Chrome profile).
 - Guest phones on the same Wi-Fi network as the host PC.
 - Optional TV without HDMI: a Chromecast/Google TV/Cast-enabled TV on the same Wi-Fi plus a Google Cast Custom Web Receiver App ID (see `docs/cast-setup.md`). Audio and microphones remain on the laptop; Cast shows the display only. A TV browser can also open `/display?room=CODE` without Cast.
 - The installed app bundles Python, FFmpeg, and all dependencies. Python/`uv`/FFmpeg are needed only for development from source.
+- Desktop environment on Linux: WebKitGTK 4.1 + GTK 3 (present on Ubuntu/Debian desktops) and, for the tray icon, an AppIndicator/StatusNotifier host such as `libayatana-appindicator3` (GNOME needs the AppIndicator extension; Ubuntu includes it). Without a tray host the app still runs; see the Linux notes below.
 
 ## Install the desktop app
 
@@ -38,9 +39,40 @@ The post-functional visual direction was explored with the Superdesign skill: a 
 
 Later runs: launch **SingSong** from the Start Menu or tray, then click **Start party** in the control center. The control center shows server/setup/party status, opens setup/host/logs/data, checks for updates, and can quit SingSong cleanly. Closing its window hides it to the tray; use **Quit SingSong** in the control center or tray to stop the server and exit. If port 8765 is occupied, the control center shows the server error and links to the log.
 
+### Install on Linux (AppImage)
+
+Supported: Ubuntu 22.04+ or Debian 12+ on x86_64 (glibc 2.35 or newer) with a desktop environment. The AppImage bundles Python, FFmpeg and the sidecar, so the host needs no Python, `uv`, Node, Rust or FFmpeg.
+
+1. Download `SingSong_<version>_amd64.AppImage` from the latest release at `https://github.com/DouglasHalse/singsong/releases/latest` and make it executable: `chmod +x SingSong_<version>_amd64.AppImage`.
+2. Run `./SingSong_<version>_amd64.AppImage` (or use `--appimage-extract-and-run` if the system lacks FUSE). The **SingSong control center** opens and starts its bundled local server; no terminal is needed. On first launch (once per version) the AppImage unpacks its bundled server and FFmpeg into `~/.local/share/SingSongData/runtime/<version>/` — this takes a few seconds. App, state, caches, logs and the dedicated Chrome profile live in `~/.local/share/SingSongData` (or `$XDG_DATA_HOME/SingSongData`), never inside the AppImage.
+3. Click **Set up SingSong**. Setup opens `http://localhost:8765/start` in a dedicated Chrome app window using `~/.local/share/SingSongData/chrome-profile`.
+4. Complete the same setup cards as Windows:
+   - **YouTube Premium:** click **Open YouTube**, sign into Premium in the SingSong Chrome window, then click **I'm signed in**. Signing in with a different Chrome profile does not carry into the host window.
+   - **Microphones:** enable microphone access in that Chrome window, choose Mic 1 / optional Mic 2, test the meters, save.
+   - **Phones and network:** choose the guest address, click **Use this address**, and check the QR preview. SingSong detects `ufw` or `firewalld` and shows the state and command on the Setup page: `sudo ufw allow 8765/tcp`, or `sudo firewall-cmd --permanent --add-port=8765/tcp && sudo firewall-cmd --reload`. If polkit is available on the desktop, **Open firewall for guests** opens the system password prompt (`pkexec`) with that command; otherwise copy the command shown into a terminal. If neither backend is present, the Setup page suggests `sudo iptables -I INPUT -p tcp --dport 8765 -j ACCEPT` (or the nftables equivalent), made persistent in your distribution's firewall configuration. The phone check (**I've checked from a phone**) is the real confirmation. Never port-forward SingSong to the internet.
+   - **Cast display (optional):** paste the Cast receiver App ID and click **Save Cast App ID** (`docs/cast-setup.md`).
+5. Click **Finish setup**, then **Open TV display** (or **Start party** in the control center) to open `/host` in Chrome with the dedicated profile; put it on the TV and press F11 for fullscreen if you like.
+6. Click **Start the party** in the host window once; that click unlocks audio playback and the microphones and makes the lobby QR live.
+7. For a Cast TV: reload `/host`, click **Cast display**, pick the Cast device (audio stays on the laptop).
+
+### Install from the .deb package (optional)
+
+`SingSong_<version>_amd64.deb` installs the same app with a desktop menu entry and icon: `sudo apt install ./SingSong_<version>_amd64.deb` (APT installs the declared WebKitGTK, GTK and AppIndicator dependencies). Like the AppImage, the `.deb` ships the bundled server as a compressed archive that is unpacked once per version into `~/.local/share/SingSongData/runtime/<version>/` on first launch. The `.deb` install has **no in-app installer**: the control center detects that it was installed from a package and replaces the install button with upgrade instructions. Upgrade by downloading the new `.deb` or AppImage from GitHub Releases and installing it with `sudo apt install ./SingSong_<version>_amd64.deb`; user data in `~/.local/share/SingSongData` is preserved. Uninstall with `sudo apt remove sing-song`. The AppImage is the primary Linux package because it supports in-app signed updates.
+
+### Linux desktop notes
+
+- **Tray / hide-to-tray:** the control center registers a tray icon (Open SingSong, Start party, Open setup, Quit SingSong). It needs an AppIndicator/StatusNotifier host (`libayatana-appindicator3`); GNOME requires the AppIndicator shell extension (Ubuntu enables it by default). If no tray host exists, SingSong still starts and the window simply stays in the task switcher; **Quit SingSong** in the control center stops the server and exits.
+- **Autostart at login:** the checkbox writes `~/.config/autostart/singsong.desktop` via the XDG autostart plugin. Unchecking it removes the entry. If you delete or move the AppImage, uncheck the box first (or delete that file) so login does not try to start a missing file.
+- **Open logs / Open data folder:** opens `~/.local/share/SingSongData/logs` and the data folder through `xdg-open` (needs `xdg-utils`; it is part of standard desktop installs).
+- **Chrome discovery and snap caveat:** SingSong looks on `PATH` for `google-chrome`, `google-chrome-stable`, `chromium`, `chromium-browser` and checks `/usr/bin/...`, `/usr/local/bin/google-chrome`, `/opt/google/chrome/chrome` and `/snap/bin/chromium`. Snap-confined Chromium can be blocked from using `~/.local/share/SingSongData/chrome-profile`; if a karaoke window does not open or cannot retain your YouTube sign-in, install Google Chrome (`google-chrome-stable`) and reopen SingSong. The control center and diagnostics show which browser was found.
+- **Quitting:** closing the window hides it to the tray; **Quit SingSong** (or the tray's Quit) sends SIGTERM to the bundled server, waits for a clean shutdown, and exits. `diagnostics` reports app/server versions, OS/distribution, Chrome path, sidecar path, data root and the last server error.
+- **Updates:** see [Updating](#updating) — AppImage builds update in place from signed GitHub Releases; `.deb` builds show manual upgrade instructions instead.
+
 ## Updating
 
-The control center checks GitHub Releases on `DouglasHalse/singsong` on launch and via **Check for updates**. When an update is available it shows the version and release notes; **Download & install** verifies the signed update, stops the local server, installs, and relaunches. Updates are blocked while a party is active (a song is playing/preparing or the queue is non-empty) so an update cannot interrupt the queue. User data and the dedicated Chrome profile under `%LOCALAPPDATA%\SingSongData` are preserved across updates. The source repository is public; releases contain the installers, signatures, `latest.json`, and release notes, and the app embeds no GitHub token. See `docs/release.md`.
+The control center checks GitHub Releases on `DouglasHalse/singsong` on launch and via **Check for updates**. When an update is available it shows the version and release notes; **Download & install** verifies the signed update, stops the local server, installs, and relaunches. Updates are blocked while a party is active (a song is playing/preparing or the queue is non-empty) so an update cannot interrupt the queue. User data and the dedicated Chrome profile under `%LOCALAPPDATA%\SingSongData` (Windows) or `~/.local/share/SingSongData` (Linux) are preserved across updates. The source repository is public; releases contain the Windows installer, the Linux AppImage and `.deb`, their signatures, a single `latest.json` with both `windows-x86_64` and `linux-x86_64` entries, and release notes; the app embeds no GitHub token. See `docs/release.md`.
+
+On Linux the in-app update replaces the AppImage file in place, so it requires launching SingSong from the AppImage (the runtime sets `APPIMAGE`). A `.deb` install detects that it is package-managed and shows the upgrade command instead of an enabled install button.
 
 ## Using it
 
@@ -73,10 +105,13 @@ Use the **Setup** link in the host header, or **Open setup** in the control cent
 | --- | --- |
 | `uv sync` | Install/update Python dependencies in `.venv` (includes PyInstaller). |
 | `uv run python -m singsong` | Run the server in the foreground using repo `data/`; no browser opens. |
-| `uv run python -m singsong.launch` | Source-run fallback: starts the server and opens `/start` or `/host` in the default Chrome profile. |
-| `powershell -ExecutionPolicy Bypass -File scripts\build-sidecar.ps1` | Build the PyInstaller sidecar into `desktop/src-tauri/resources/singsong-server/` (needs FFmpeg on `PATH` or `FFMPEG_BIN_DIR`). |
+| `uv run python -m singsong.launch` | Source-run fallback: starts the server and opens `/start` or `/host` in the default browser. |
+| `bash scripts/install.sh` | Linux source-run setup: checks uv/FFmpeg/Chrome, runs `uv sync`, prints launch commands. |
+| `powershell -ExecutionPolicy Bypass -File scripts\\build-sidecar.ps1` | Windows sidecar build into `desktop/src-tauri/resources/singsong-server/` (needs FFmpeg on `PATH` or `FFMPEG_BIN_DIR`). |
+| `bash scripts/build-sidecar.sh` | Linux sidecar build into the same resources folder (`uv run python scripts/fetch_ffmpeg.py` downloads a checksum-verified LGPL FFmpeg build first). |
+| `uv run python scripts/fetch_ffmpeg.py --dest build/ffmpeg` | Download the LGPL FFmpeg/FFprobe binaries for the current platform into `build/ffmpeg`. |
 | `cd desktop && npm install && npm run tauri dev` | Run the Tauri control center in development with the built sidecar. |
-| `cd desktop && npm run build && npm run tauri build` | Build the NSIS installer/updater artifacts locally (requires the Tauri signing key env vars). |
+| `cd desktop && npm run build && npm run tauri build` | Build the local desktop bundles: NSIS installer on Windows; AppImage + `.deb` on Linux (requires the Tauri signing key env vars; AppImage gets a `.sig`). |
 | `--port 8765` | Change the port for direct `python -m singsong` runs only. |
 | `--cookies-from-browser chrome` | Optional: let analysis-only yt-dlp downloads use a browser's YouTube cookies if YouTube asks for a sign-in. |
 
@@ -87,15 +122,15 @@ uv run pytest -q
 node --test tests/web/*.test.mjs
 ```
 
-- `uv run pytest -q` runs the offline Python suite and prints `97 passed, 2 deselected`. It does not touch the network.
-- `node --test tests/web/*.test.mjs` runs the pure browser/desktop-helper tests (escaping, metadata parsing, playback clock, lyric lookup/markup, microphone constraints/mixer logic, display/Cast clock sync and snapshots, update gating/progress formatting, cross-surface design-token parity) and prints `# pass 29`.
+- `uv run pytest -q` runs the offline Python suite and prints `134 passed, 2 deselected`. It does not touch the network.
+- `node --test tests/web/*.test.mjs` runs the pure browser/desktop-helper tests (escaping, metadata parsing, playback clock, lyric lookup/markup, microphone constraints/mixer logic, display/Cast clock sync and snapshots, update gating/progress formatting, firewall setup helpers, cross-surface design-token parity) and prints `# pass 35`.
 - Live diagnostics, network required: `uv run pytest -o addopts="" -m live -q`.
 
 Releases: see `docs/release.md`. Installers and `latest.json` are published to GitHub Releases at `https://github.com/DouglasHalse/singsong/releases`.
 
 ## Privacy, limits, and legal notes
 
-- Installed app state lives under `%LOCALAPPDATA%\SingSongData\` (`state.json`, `config.json`, `prep_cache/`, `audio_cache/`, `logs/`, and the dedicated `chrome-profile/`). The source tree uses `data/` only when running from source. `audio_cache/` is only for offset analysis and is never served to guests. Use **Clear audio cache / Clear prep cache** in the control center (or delete the folders) to reclaim space or force re-preparation. Updates and uninstall do not delete this folder.
+- Installed app state lives under `%LOCALAPPDATA%\SingSongData\` on Windows and `~/.local/share/SingSongData/` on Linux (`state.json`, `config.json`, `prep_cache/`, `audio_cache/`, `logs/`, the dedicated `chrome-profile/`, and on Linux `runtime/<version>/` with the unpacked AppImage server). The source tree uses `data/` only when running from source. `audio_cache/` is only for offset analysis and is never served to guests. Use **Clear audio cache / Clear prep cache** in the control center (or delete the folders) to reclaim space or force re-preparation. Updates, `.deb` removal, and AppImage deletion do not delete this folder; on Linux also remove `~/.config/autostart/singsong.desktop` if you had enabled autostart and `~/.local/share/SingSongData/runtime/` to reclaim the unpacked server copy.
 - All playback is through the official embedded YouTube IFrame player in the Chrome app window. Audio extraction via `yt-dlp` is only for analysis, not playback. This project is private-use software; YouTube's terms, the lyrics providers' terms, and copyright still apply. Do not redistribute downloaded audio or lyrics.
 - Better Lyrics (`api.betterlyrics.org`) is tried first for TTML lyrics. Cached songs work without a key; fresh fetches may be rate-limited or unavailable. LRCLIB is the fallback for synced LRC and plain lyrics.
 - Audio alignment uses `audio-offset-finder`'s MFCC cross-correlation. Instrumentals that are a different arrangement or heavily edited may be rejected (classified unverified or original-vocals); this is deliberate.
@@ -105,7 +140,7 @@ Releases: see `docs/release.md`. Installers and `latest.json` are published to G
 - Browsers require a click for microphone access and audio playback. Setup performs the permission request and device test; the **Start the party** gate on `/host` is required once per page load.
 - The desktop app is packaged with PyInstaller (sidecar) and Tauri (shell). Third-party notices and license notes are in `THIRD_PARTY_NOTICES.md`; FFmpeg is bundled from an LGPL build. Updates are verified with Tauri's updater signature; the first installer is not Authenticode-signed unless a Windows certificate is added later (SmartScreen may warn on first download).
 - The server binds to `0.0.0.0` so guests can reach it, but setup and host controls are restricted to localhost clients. Guests on the LAN can reach the guest page, search, queue, remove waiting songs, and the SSE stream without authentication; keep this on a trusted private network, never port-forward it.
-- The Windows firewall helper launches an elevated `netsh` command via a UAC prompt. It cannot verify whether you accepted it; the phone check is the real confirmation.
+- The Windows firewall helper launches an elevated `netsh` command via a UAC prompt. On Linux the Setup page detects `ufw` or `firewalld`, shows the exact `sudo` command, and can open the desktop's `pkexec` password prompt when available; without a polkit prompt it shows a copyable command (or iptables/nftables guidance). No automatic step can confirm the rule; the phone check is the real confirmation.
 - **Cast display is visual-only.** Cast support uses a Google Cast Custom Web Receiver registered in the Cast SDK Developer Console (historically a one-time non-refundable $5 developer fee, up to 48 h processing; check current terms). Unpublished receivers require registering the Cast device serial for testing; publish the receiver to remove that step. Receiver pages must be served over HTTPS; the receiver folder contains no secrets. The host must stay awake with `/host` open; a Screen Wake Lock is requested while the session is active. Cast adds latency (line-level lyrics only; roughly 100–300 ms expected) and is not used for audio, YouTube playback, or live microphone monitoring. Microphone permission/device IDs and Cast sender support live in the browser used for `/host` (use Chrome for casting). See `docs/cast-setup.md`.
 
 ## Credits and licenses
