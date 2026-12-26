@@ -17,7 +17,7 @@ from . import __version__
 from .align import AudioAligner
 from .config import Settings
 from .events import EventHub
-from .firewall import firewall_command, request_firewall_rule
+from .firewall import firewall_command, firewall_status, request_firewall_rule
 from .lyrics import LyricsService
 from .models import Phase, RoomState, SongInput, Tier
 from .network import candidate_lan_ips, detect_lan_ip
@@ -76,11 +76,13 @@ def create_app(
     cache=None,
     setup_store: SetupStore | None = None,
     firewall_requester=None,
+    firewall_info=None,
 ) -> FastAPI:
     store = store or RoomStore(settings.state_path)
     hub = hub or EventHub()
     setup_store = setup_store or SetupStore(settings.config_path)
     firewall_requester = firewall_requester or request_firewall_rule
+    firewall_info = firewall_info or firewall_status
     display_hub = EventHub()
     playback_state: dict | None = None
     youtube = youtube or YouTubeGateway(
@@ -107,6 +109,7 @@ def create_app(
             "qr_svg": qr,
             "room_code": store.state.room_code,
             "missing": missing_setup_steps(config),
+            "firewall": firewall_info(settings.port),
         }
 
     def display_snapshot() -> dict:
@@ -282,6 +285,7 @@ def create_app(
         return {
             "started": started,
             "command": " ".join(firewall_command(settings.port)),
+            **firewall_info(settings.port),
         }
 
     @app.get("/api/time")
