@@ -64,6 +64,19 @@ def test_rejects_hint_only_unrelated_song():
     assert rank_instrumentals(song, candidates) == []
 
 
+def test_rejects_different_song_sharing_most_title_words():
+    song = original(title="Welcome To Your Life", artist="Grouplove", duration=245)
+    candidates = [
+        cand(
+            "simpleplanA",
+            "CC Karaoke • Simple Plan • Welcome To My Life (CC) [Karaoke] [Instrumental Lyrics]",
+            duration=218,
+            view_count=467_000,
+        )
+    ]
+    assert rank_instrumentals(song, candidates) == []
+
+
 def test_rejects_partial_stem_backing_tracks():
     song = original(title="Jerk It Out", artist="Caesars Palace", duration=189)
     candidates = [

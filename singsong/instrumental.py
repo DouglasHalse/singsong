@@ -55,7 +55,7 @@ REJECT_TERMS = (
     "partial stem",
 )
 
-MIN_TITLE_OVERLAP = 0.5
+MIN_TITLE_OVERLAP = 1.0
 POPULARITY_WEIGHT = 30.0
 
 _WORD_RE = re.compile(r"[a-z0-9]+")

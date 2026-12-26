@@ -2,7 +2,7 @@
 
 ## [0.1.3]
 
-- Instrumental candidate selection: candidates must share at least half of the song-title tokens, partial-stem uploads (`bass backing track`, `guitar only`, etc.) are rejected, and higher-view uploads get a popularity prior so credible instrumentals outrank low-view uploads.
+- Instrumental candidate selection: candidates must include every significant song-title word, partial-stem uploads (`bass backing track`, `guitar only`, etc.) are rejected, and higher-view uploads get a popularity prior so credible instrumentals outrank low-view uploads.
 - Candidates whose YouTube auto-generated captions transcribe sung lyrics are skipped before audio alignment; a vocal upload titled "instrumental" (e.g. a reuploaded vocal mix) can no longer be selected as the backing track.
 - Prep cache version bumped to 4 so cached songs are re-prepared with the stricter instrumental selection.
 
