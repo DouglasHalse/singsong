@@ -1,0 +1,226 @@
+import { MicMixer } from "./mics.js";
+import { esc } from "./shared.js";
+
+const $ = (selector) => document.querySelector(selector);
+const mixer = new MicMixer();
+let info = null;
+let devices = [];
+
+function detailMessage(data, fallback) {
+  if (typeof data?.detail === "string") return data.detail;
+  if (data?.detail?.message) return data.detail.message;
+  if (Array.isArray(data?.detail)) return "The request was not valid.";
+  return fallback;
+}
+
+async function api(path, options = {}) {
+  const response = await fetch(path, options);
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(detailMessage(data, "Request failed."));
+  return data;
+}
+
+function jsonOptions(method, body) {
+  return {
+    method,
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  };
+}
+
+function setState(selector, done) {
+  const element = $(selector);
+  element.textContent = done ? "Done" : "Pending";
+  element.classList.toggle("done", Boolean(done));
+}
+
+function micOptions(selected) {
+  const options = [`<option value="">Off</option>`];
+  for (const device of devices) {
+    options.push(
+      `<option value="${esc(device.deviceId)}" ${device.deviceId === selected ? "selected" : ""}>${esc(device.label)}</option>`,
+    );
+  }
+  return options.join("");
+}
+
+function populateMicSelects() {
+  const [saved1 = "", saved2 = ""] = info.config.mic_device_ids || [];
+  $("#mic-select-0").innerHTML = micOptions(saved1);
+  $("#mic-select-1").innerHTML = micOptions(saved2);
+}
+
+function render() {
+  const config = info.config;
+  const missing = info.missing || [];
+  $("#setup-room").textContent = `Room ${info.room_code}`;
+  $("#room-code").textContent = info.room_code;
+  $("#aside-url").textContent = info.guest_url;
+  $("#aside-qr").innerHTML = info.qr_svg;
+  $("#setup-banner").textContent = config.setup_complete
+    ? "Setup complete. Open the TV display when you are ready."
+    : missing.length
+      ? `Setup steps remaining: ${missing.join(", ")}.`
+      : "Everything is ready. Finish setup to open the TV display.";
+
+  setState("#state-youtube", config.youtube_confirmed);
+  setState("#state-mics", config.mic_device_ids.length > 0);
+  setState("#state-network", config.network_confirmed);
+  $("#youtube-confirm").disabled = config.youtube_confirmed;
+  $("#youtube-confirm").textContent = config.youtube_confirmed ? "Confirmed" : "I'm signed in";
+  $("#network-confirm").disabled = config.network_confirmed;
+  $("#network-confirm").textContent = config.network_confirmed
+    ? "Checked"
+    : "I've checked from a phone";
+  $("#finish-setup").hidden = config.setup_complete;
+  $("#finish-setup").disabled = missing.length > 0;
+  $("#open-tv").hidden = !config.setup_complete;
+  $("#mic-controls").hidden = devices.length === 0;
+
+  const host = config.advertise_host || "";
+  const options = [`<option value="">Auto (${esc(info.detected_ip)})</option>`];
+  for (const ip of info.candidate_ips) {
+    options.push(
+      `<option value="${esc(ip)}" ${ip === host ? "selected" : ""}>${esc(ip)}</option>`,
+    );
+  }
+  $("#host-select").innerHTML = options.join("");
+  if (host) $("#host-select").value = host;
+
+  if (devices.length) {
+    populateMicSelects();
+  } else if (config.mic_device_ids.length) {
+    const count = config.mic_device_ids.length;
+    $("#mic-status").textContent = `${count} microphone${count === 1 ? "" : "s"} saved. Enable microphone access to test or change them.`;
+  } else {
+    $("#mic-status").textContent = "";
+  }
+}
+
+async function load() {
+  try {
+    info = await api("/api/setup");
+    render();
+  } catch (error) {
+    $("#setup-banner").textContent = error.message || "Could not load setup.";
+  }
+}
+
+async function patchSetup(changes, statusSelector) {
+  const target = $(statusSelector);
+  if (target) target.textContent = "";
+  try {
+    info = await api("/api/setup", jsonOptions("PATCH", changes));
+    render();
+    return true;
+  } catch (error) {
+    if (target) target.textContent = error.message || "Could not save.";
+    return false;
+  }
+}
+
+$("#youtube-confirm").addEventListener("click", () =>
+  patchSetup({ youtube_confirmed: true }, "#finish-status"),
+);
+
+$("#mic-permission").addEventListener("click", async () => {
+  $("#mic-error").textContent = "";
+  try {
+    devices = await mixer.listInputs();
+    render();
+    $("#mic-status").textContent = devices.length
+      ? "Choose Mic 1 and optional Mic 2, then test the selected mics."
+      : "No microphone inputs were found.";
+  } catch {
+    $("#mic-error").textContent =
+      "Microphone access was not granted. Allow it in the browser and try again.";
+  }
+});
+
+$("#mic-test").addEventListener("click", async () => {
+  const first = $("#mic-select-0").value;
+  const second = $("#mic-select-1").value;
+  $("#mic-error").textContent = "";
+  if (!first) {
+    $("#mic-error").textContent = "Choose a microphone for Mic 1.";
+    return;
+  }
+  try {
+    await mixer.start([first, second].filter(Boolean));
+    $("#mic-status").textContent = "Testing — speak into each mic and watch its meter.";
+  } catch {
+    $("#mic-error").textContent = "Could not start the selected microphones.";
+  }
+});
+
+$("#mic-save").addEventListener("click", async () => {
+  const first = $("#mic-select-0").value;
+  const second = $("#mic-select-1").value;
+  if (!first) {
+    $("#mic-error").textContent = "Choose a microphone for Mic 1.";
+    return;
+  }
+  const ids = [first, second].filter(Boolean);
+  await mixer.close();
+  devices = [];
+  const saved = await patchSetup({ mic_device_ids: ids }, "#mic-error");
+  if (saved) {
+    $("#mic-status").textContent = "Microphones saved.";
+    $("#mic-error").textContent = "";
+  }
+});
+
+$("#host-save").addEventListener("click", async () => {
+  const custom = $("#host-custom").value.trim();
+  const selected = $("#host-select").value || null;
+  const saved = await patchSetup({ advertise_host: custom || selected }, "#network-status");
+  if (saved) {
+    $("#network-status").textContent =
+      "Guest address updated. The QR code on the right matches it.";
+  }
+});
+
+$("#firewall-open").addEventListener("click", async () => {
+  try {
+    const result = await api("/api/setup/firewall", { method: "POST" });
+    $("#network-status").textContent = result.started
+      ? "Windows asked for permission — click Yes in the UAC prompt, then test the guest URL from a phone."
+      : "Automatic firewall setup is Windows-only. Allow the port in your firewall manually, then test from a phone.";
+  } catch (error) {
+    $("#network-status").textContent = error.message || "Could not open the firewall prompt.";
+  }
+});
+
+$("#network-confirm").addEventListener("click", () =>
+  patchSetup({ network_confirmed: true }, "#network-status"),
+);
+
+$("#finish-setup").addEventListener("click", async () => {
+  try {
+    info = await api("/api/setup/complete", { method: "POST" });
+    render();
+    $("#finish-status").textContent =
+      "Setup complete. Open the TV display and move that window to the TV.";
+  } catch (error) {
+    $("#finish-status").textContent = error.message || "Finish the remaining steps first.";
+  }
+});
+
+$("#open-tv").addEventListener("click", () => {
+  window.open("/host", "singsong_tv");
+});
+
+const drawMeters = () => {
+  for (const index of [0, 1]) {
+    const bar = $(`#setup-meter-${index}`);
+    if (bar) bar.style.width = `${Math.round(mixer.level(index) * 100)}%`;
+  }
+  requestAnimationFrame(drawMeters);
+};
+requestAnimationFrame(drawMeters);
+
+window.addEventListener("pagehide", () => {
+  mixer.close().catch(() => {});
+});
+
+load();
