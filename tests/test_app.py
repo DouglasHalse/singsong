@@ -371,7 +371,18 @@ def test_fallback_switches_instrumental_to_original(tmp_path):
         assert now["playback"] == "original"
         assert now["instrumental_video_id"] is None
         assert now["shift_sec"] == 0
+        assert now["alignment"] is None
         assert now["tier"] == "vocal_synced"
+        assert now["lyrics"]["synced"] is True
+        assert now["skip_suggested"] is False
+        assert now["note"] == "Using the original video."
+
+
+def test_fallback_without_now_playing_is_rejected(tmp_path):
+    app, prep, youtube, store, setup, firewall = make_app(tmp_path)
+    with TestClient(app) as client:
+        response = client.post("/api/host/fallback?room=ABCD")
+    assert response.status_code == 409
 
 
 def test_search_uses_gateway(tmp_path):

@@ -1,3 +1,5 @@
+import hashlib
+
 import pytest
 
 from singsong.models import (
@@ -170,10 +172,10 @@ async def test_verified_instrumental_outcome(tmp_path):
 
 
 @pytest.mark.parametrize(
-    ("score", "expected_shift"),
-    [(7.0, 4.2), (3.0, 0.0)],
+    "score",
+    [9.9, 7.0, 3.0, 0.0],
 )
-async def test_unverified_instrumental(tmp_path, score, expected_shift):
+async def test_unverified_instrumental_falls_back_to_original(tmp_path, score):
     alignment = Alignment(offset_sec=4.2, standard_score=score, duration_delta_sec=2.0)
     manager, store, lyrics, youtube, aligner, events = build(
         tmp_path,
@@ -184,9 +186,14 @@ async def test_unverified_instrumental(tmp_path, score, expected_shift):
     await manager.drain()
     got = store.find_song(item.id)
     assert got is not None
+    assert got.phase is Phase.READY
     assert got.tier is Tier.INSTRUMENTAL_UNVERIFIED
-    assert got.playback is Playback.INSTRUMENTAL
-    assert got.shift_sec == pytest.approx(expected_shift)
+    assert got.playback is Playback.ORIGINAL
+    assert got.instrumental_video_id is None
+    assert got.shift_sec == 0.0
+    assert got.alignment is None
+    assert got.lyrics is not None and got.lyrics.synced
+    assert aligner.calls == [("origAAAAAAA", "instBBBBBBB")]
 
 
 async def test_vocal_caption_candidate_is_skipped(tmp_path):
@@ -295,6 +302,50 @@ async def test_prep_cache_hit_skips_dependencies(tmp_path):
     assert got.phase is Phase.READY
     assert got.tier is Tier.INSTRUMENTAL_VERIFIED
     assert lyrics.calls == [] and youtube.queries == [] and aligner.calls == []
+
+
+def _legacy_prep_key_for_version(version, item):
+    raw = (
+        f"{version}|{item.video_id}|{item.artist.strip().lower()}|"
+        f"{item.title.strip().lower()}|{item.duration_sec}"
+    )
+    return hashlib.sha256(raw.encode("utf-8")).hexdigest()[:24]
+
+
+async def test_cache_version_bump_invalidates_unverified_outcomes(tmp_path):
+    from singsong.quality import PREP_VERSION
+
+    cache = PrepCache(tmp_path / "cache")
+    item = SongItem(**make_song().model_dump(), id="seed")
+    legacy_key = _legacy_prep_key_for_version(PREP_VERSION - 1, item)
+    assert legacy_key != prep_cache_key(item)
+    cache.put(
+        legacy_key,
+        PreparedOutcome(
+            lyrics=synced(),
+            tier=Tier.INSTRUMENTAL_UNVERIFIED,
+            playback=Playback.INSTRUMENTAL,
+            instrumental_video_id="instBBBBBBB",
+            shift_sec=4.2,
+        ),
+    )
+    alignment = Alignment(offset_sec=4.2, standard_score=7.0, duration_delta_sec=2.0)
+    manager, store, lyrics, youtube, aligner, events = build(
+        tmp_path,
+        candidates=[candidate()],
+        alignments={"instBBBBBBB": alignment},
+        cache=cache,
+    )
+    added = store.add_song(make_song())
+    await manager.drain()
+    got = store.find_song(added.id)
+    assert got is not None
+    assert got.phase is Phase.READY
+    assert got.tier is Tier.INSTRUMENTAL_UNVERIFIED
+    assert got.playback is Playback.ORIGINAL
+    assert got.instrumental_video_id is None
+    assert lyrics.calls and aligner.calls, "the stale cache entry must be ignored"
+    assert (tmp_path / "cache" / f"{prep_cache_key(item)}.json").exists()
 
 
 async def test_prep_drain_prioritises_now_playing_then_queue_order(tmp_path):

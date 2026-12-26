@@ -38,10 +38,36 @@ class RoomStore:
 
     def _load_or_create(self, room_code: str | None) -> RoomState:
         if self.path.exists():
-            return RoomState.model_validate_json(self.path.read_text(encoding="utf-8"))
+            state = RoomState.model_validate_json(self.path.read_text(encoding="utf-8"))
+            if self._drop_unverified_playback(state):
+                self._write(state)
+            return state
         state = RoomState(room_code=room_code or make_room_code())
         self._write(state)
         return state
+
+    def _drop_unverified_playback(self, state: RoomState) -> bool:
+        """Older versions played unverified instrumentals; never resume one."""
+
+        def safe(item: SongItem) -> SongItem:
+            if item.playback is Playback.INSTRUMENTAL and (
+                item.tier is not Tier.INSTRUMENTAL_VERIFIED or not item.instrumental_video_id
+            ):
+                return self._downgrade_to_original(item)
+            return item
+
+        changed = False
+        if state.now_playing is not None:
+            updated = safe(state.now_playing)
+            changed = changed or updated is not state.now_playing
+            state.now_playing = updated
+        queue = []
+        for item in state.queue:
+            updated = safe(item)
+            changed = changed or updated is not item
+            queue.append(updated)
+        state.queue = queue
+        return changed
 
     def _write(self, state: RoomState) -> None:
         self.path.parent.mkdir(parents=True, exist_ok=True)
@@ -151,10 +177,7 @@ class RoomStore:
         if changed:
             self.save()
 
-    def fallback_to_original(self, song_id: str) -> SongItem | None:
-        item = self._state.now_playing
-        if item is None or item.id != song_id:
-            return None
+    def _downgrade_to_original(self, item: SongItem) -> SongItem:
         lyrics: LyricsDoc | None = item.lyrics
         if lyrics is not None and lyrics.synced:
             tier = Tier.VOCAL_SYNCED
@@ -162,7 +185,7 @@ class RoomStore:
             tier = Tier.PLAIN_LYRICS
         else:
             tier = Tier.NO_LYRICS
-        updated = SongItem.model_validate(
+        return SongItem.model_validate(
             {
                 **item.model_dump(),
                 "playback": Playback.ORIGINAL,
@@ -171,9 +194,15 @@ class RoomStore:
                 "alignment": None,
                 "tier": tier,
                 "skip_suggested": tier is Tier.NO_LYRICS,
-                "note": "Instrumental unavailable; using the original.",
+                "note": "Using the original video.",
             }
         )
+
+    def fallback_to_original(self, song_id: str) -> SongItem | None:
+        item = self._state.now_playing
+        if item is None or item.id != song_id:
+            return None
+        updated = self._downgrade_to_original(item)
         self._state.now_playing = updated
         self.save()
         return updated

@@ -448,6 +448,19 @@ label { display: flex; flex-direction: column; gap: 6px; font-size: 0.8rem; colo
 .player-screen { align-items: center; justify-content: center; gap: clamp(18px, 2.8vh, 30px); }
 .player-head { display: flex; align-items: center; justify-content: center; gap: 16px; flex-wrap: wrap; max-width: 100%; }
 .player-head .badge { padding: 7px 14px; font-size: clamp(0.78rem, 0.78vw, 0.94rem); }
+.backing {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ss-muted);
+  font-size: clamp(0.78rem, 0.78vw, 0.94rem);
+  font-weight: 500;
+  white-space: nowrap;
+}
+.backing strong { color: var(--ss-text); font-weight: 600; }
+.player-head .backing .backing-action { min-height: 0; }
+.now-card .backing { font-size: clamp(0.78rem, 0.8vw, 0.94rem); }
+.now-card .backing .backing-action::after { inset: -10px 0; }
 .track {
   color: var(--ss-muted);
   font-weight: 500;

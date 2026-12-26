@@ -7,6 +7,7 @@ import {
   displayMarkup,
   estimateServerOffset,
   isPlaybackStale,
+  itemStatus,
   lyricFrame,
   lyricTimeSec,
   lyricsMarkup,
@@ -264,6 +265,14 @@ test("stripWordTiming removes only word tokens for Cast payloads", () => {
   const lineOnly = snapshot();
   assert.equal(stripWordTiming(lineOnly), lineOnly);
   assert.equal(stripWordTiming(null), null);
+});
+
+test("itemStatus labels an unverified instrumental as playing the original", () => {
+  const meta = itemStatus({ phase: "ready", tier: "instrumental_unverified" });
+  assert.equal(meta.cls, "tier-unverified");
+  assert.equal(meta.short, "Unverified");
+  assert.match(meta.label, /^Original vocals · instrumental unverified$/);
+  assert.doesNotMatch(meta.label, /^Instrumental/);
 });
 
 test("structureKey changes when word timing arrives", () => {

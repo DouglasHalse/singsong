@@ -1,7 +1,7 @@
 import pytest
 
-from singsong.models import Alignment, LyricLine, LyricsDoc, Playback, Tier
-from singsong.quality import decide_quality, sanitize_lyrics
+from singsong.models import Alignment, LyricLine, LyricsDoc, LyricWord, Playback, Tier
+from singsong.quality import PREP_VERSION, decide_quality, sanitize_lyrics
 
 
 def synced_doc(*, lines=10, duration=200.0, spacing=10.0, source="test"):
@@ -52,17 +52,35 @@ def test_verified_instrumental_uses_offset():
     assert d.shift_sec == pytest.approx(4.2)
 
 
-def test_moderate_score_is_unverified_and_keeps_offset():
+def test_prep_version_bumped_for_safe_fallback():
+    assert PREP_VERSION == 6
+
+
+def test_moderate_score_falls_back_to_original():
     a = Alignment(offset_sec=4.2, standard_score=7.0, duration_delta_sec=2.0)
     d = decide_quality(synced_doc(), 200, instrumental_video_id="instBBBBBBB", alignment=a)
     assert d.tier is Tier.INSTRUMENTAL_UNVERIFIED
-    assert d.shift_sec == pytest.approx(4.2)
+    assert d.playback is Playback.ORIGINAL
+    assert d.instrumental_video_id is None
+    assert d.shift_sec == 0.0
+    assert d.skip_suggested is False
 
 
-def test_low_score_is_unverified_and_zeroes_offset():
+def test_low_score_falls_back_to_original():
     a = Alignment(offset_sec=4.2, standard_score=3.0, duration_delta_sec=2.0)
     d = decide_quality(synced_doc(), 200, instrumental_video_id="instBBBBBBB", alignment=a)
     assert d.tier is Tier.INSTRUMENTAL_UNVERIFIED
+    assert d.playback is Playback.ORIGINAL
+    assert d.instrumental_video_id is None
+    assert d.shift_sec == 0.0
+
+
+def test_verified_score_with_long_duration_delta_falls_back_to_original():
+    a = Alignment(offset_sec=4.2, standard_score=12.0, duration_delta_sec=15.0)
+    d = decide_quality(synced_doc(), 200, instrumental_video_id="instBBBBBBB", alignment=a)
+    assert d.tier is Tier.INSTRUMENTAL_UNVERIFIED
+    assert d.playback is Playback.ORIGINAL
+    assert d.instrumental_video_id is None
     assert d.shift_sec == 0.0
 
 
@@ -90,8 +108,6 @@ def test_unreliable_synced_lyrics_become_plain(doc):
 
 
 def test_sanitize_lyrics_keeps_word_timing_for_reliable_docs():
-    from singsong.models import LyricWord
-
     lines = [
         LyricLine(
             start_sec=5.0 + i * 10.0,

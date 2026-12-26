@@ -21,10 +21,9 @@ from .models import (
 )
 from .quality import (
     MAX_USABLE_DURATION_DELTA_SEC,
-    MAX_VERIFIED_DURATION_DELTA_SEC,
-    MIN_VERIFIED_SCORE,
     PREP_VERSION,
     QualityDecision,
+    alignment_is_verified,
     decide_quality,
     sanitize_lyrics,
 )
@@ -197,11 +196,7 @@ class PrepManager:
                 continue
             if best is None or alignment.standard_score > best[1].standard_score:
                 best = (candidate, alignment)
-            verified = (
-                alignment.standard_score >= MIN_VERIFIED_SCORE
-                and abs(float(alignment.duration_delta_sec)) <= MAX_VERIFIED_DURATION_DELTA_SEC
-            )
-            if verified:
+            if alignment_is_verified(alignment):
                 return best
         return best
 
@@ -248,6 +243,14 @@ class PrepManager:
             instrumental_video_id=candidate.video_id,
             alignment=alignment,
         )
+        if decision.tier is Tier.INSTRUMENTAL_UNVERIFIED:
+            logger.info(
+                "instrumental candidate %s for %r not verified (score %.2f, delta %.2fs); playing original",
+                candidate.video_id,
+                item.title,
+                alignment.standard_score,
+                alignment.duration_delta_sec,
+            )
         await self._finish(song_id, doc, decision, alignment=alignment)
 
     async def _finish(

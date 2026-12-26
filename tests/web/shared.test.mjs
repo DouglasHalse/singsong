@@ -95,6 +95,11 @@ test("parseSongMetadata keeps Artist - Title order for standard videos", () => {
 test("itemStatus maps ready tiers and prep phases", () => {
   assert.equal(itemStatus({ phase: "ready", tier: "instrumental_verified" }).cls, "tier-verified");
   assert.equal(itemStatus({ phase: "ready", tier: "no_lyrics" }).short, "No lyrics");
+  assert.equal(itemStatus({ phase: "ready", tier: "instrumental_unverified" }).short, "Unverified");
+  assert.match(
+    itemStatus({ phase: "ready", tier: "instrumental_unverified" }).label,
+    /^Original vocals/,
+  );
   assert.match(itemStatus({ phase: "aligning" }).label, /Checking sync/);
   for (const tier of [
     "instrumental_verified",
