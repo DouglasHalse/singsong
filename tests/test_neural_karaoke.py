@@ -1,0 +1,955 @@
+import json
+from pathlib import Path
+
+import httpx
+import pytest
+
+from singsong import neural_karaoke
+from singsong.lyrics import parse_lrc
+from singsong.neural_karaoke import (
+    MDX_MODEL,
+    ROFORMER_MODEL,
+    AudioSeparatorBackend,
+    DeviceInfo,
+    LinePolicy,
+    NeuralKaraokePipeline,
+    OpenAICompatiblePredictor,
+    PipelineConfig,
+    PredictedLine,
+    PredictionOutcome,
+    TranscribedWord,
+    Transcription,
+    VocalActivity,
+    build_lyric_lines,
+    build_lyrics_doc,
+    build_parser,
+    chunk_words,
+    config_from_args,
+    engine_for_model,
+    group_words_into_lines,
+    is_noise_line,
+    lyric_lines_from_prediction,
+    parse_predicted_lines,
+    probe_duration,
+    render_lrc,
+    select_plan,
+    select_words,
+)
+from singsong.quality import decide_quality, sanitize_lyrics
+
+
+def words(*items):
+    """(text, start, end) or (text, start, end, probability) -> TranscribedWord list."""
+    return [
+        TranscribedWord(
+            text=item[0],
+            start_sec=item[1],
+            end_sec=item[2],
+            probability=item[3] if len(item) > 3 else None,
+        )
+        for item in items
+    ]
+
+
+# --- device / model tiers ---------------------------------------------------
+
+
+def test_cuda_with_enough_vram_gets_roformer_and_gpu_whisper():
+    plan = select_plan(DeviceInfo("cuda", "RTX 3080 Ti", 12288))
+    assert plan.separation_model == ROFORMER_MODEL
+    assert plan.whisper_model == "large-v3-turbo"
+    assert plan.whisper_compute_type == "int8_float16"
+
+
+def test_small_vram_gpu_falls_back_to_mdx_but_keeps_gpu_whisper():
+    plan = select_plan(DeviceInfo("cuda", "GeForce 940MX", 2048))
+    assert plan.separation_model == MDX_MODEL
+    assert plan.whisper_model == "large-v3-turbo"
+
+
+def test_cpu_gets_public_mdx_model_and_int8_turbo_whisper():
+    plan = select_plan(DeviceInfo("cpu", "cpu"))
+    assert plan.separation_model == MDX_MODEL
+    assert plan.whisper_model == "large-v3-turbo"
+    assert plan.whisper_compute_type == "int8"
+
+
+def test_explicit_overrides_win():
+    plan = select_plan(
+        DeviceInfo("cpu", "cpu"),
+        separation_model="custom.ckpt",
+        whisper_model="large-v3",
+        whisper_compute_type="float32",
+    )
+    assert plan.separation_model == "custom.ckpt"
+    assert plan.whisper_model == "large-v3"
+    assert plan.whisper_compute_type == "float32"
+
+
+@pytest.mark.parametrize(
+    ("model", "engine"),
+    [
+        ("vocals_mel_band_roformer.ckpt", "roformer"),
+        ("UVR-MDX-NET-Voc_FT.ONNX", "mdx"),
+        ("htdemucs_ft.yaml", "demucs"),
+        ("mystery.bin", "unknown"),
+    ],
+)
+def test_engine_for_model(model, engine):
+    assert engine_for_model(model) == engine
+
+
+def test_stem_output_mapping_rejects_incomplete_outputs():
+    with pytest.raises(neural_karaoke.StemError):
+        neural_karaoke._map_stem_outputs([Path("song_(Vocals)_model.wav")])
+
+
+def test_stem_output_mapping_accepts_custom_and_default_names():
+    mapped = neural_karaoke._map_stem_outputs([Path("vocals.wav"), Path("instrumental.wav")])
+    assert mapped == {"vocals": Path("vocals.wav"), "instrumental": Path("instrumental.wav")}
+    mapped = neural_karaoke._map_stem_outputs(
+        [Path("a_(Vocals)_m.ckpt.wav"), Path("a_(Other)_m.ckpt.wav")]
+    )
+    assert mapped["instrumental"] == Path("a_(Other)_m.ckpt.wav")
+
+
+# --- transcript filtering and heuristic line grouping -----------------------
+
+
+def test_select_words_drops_empty_out_of_order_low_probability_and_unvoiced():
+    transcript = words(
+        ("keep", 1.0, 1.3, 0.9),
+        ("   ", 1.3, 1.4, 0.9),
+        ("back", 0.5, 0.9, 0.9),
+        ("maybe", 1.4, 1.7, 0.05),
+        ("unvoiced", 30.0, 30.4, 0.9),
+        ("last", 1.8, 2.1, 0.8),
+    )
+    selected = select_words(
+        transcript,
+        is_voiced=lambda start, end: start < 20.0,
+        policy=LinePolicy(min_word_probability=0.3),
+    )
+    assert [word.text for word in selected] == ["keep", "last"]
+    assert selected[0].text == "keep" and selected[0].start_sec == 1.0
+
+
+def test_words_group_into_lines_on_gaps_punctuation_and_word_limit():
+    transcript = words(
+        ("Hello", 0.5, 1.0), ("world", 1.1, 1.6), ("again", 1.7, 2.2),
+        ("Next", 4.0, 4.4), ("line", 4.5, 4.9), ("now.", 5.0, 5.4),
+        ("Short", 5.6, 6.0), ("tail", 6.1, 6.5),
+    )
+    lines = build_lyric_lines(transcript, policy=LinePolicy(gap_sec=1.0, max_words=10))
+    assert [line.text for line in lines] == ["Hello world again", "Next line now.", "Short tail"]
+    assert lines[0].start_sec == 0.5 and lines[0].end_sec == 2.2
+    assert lines[1].start_sec == 4.0 and lines[1].end_sec == 5.4
+    assert lines[2].start_sec == 5.6 and lines[2].end_sec == 6.5
+
+
+def test_line_splits_on_sentence_punctuation_even_without_gap():
+    transcript = words(("One!", 1.0, 1.4), ("Two?", 1.45, 1.9), ("Three", 1.95, 2.3), ("four.", 2.35, 2.9))
+    lines = build_lyric_lines(transcript)
+    assert [line.text for line in lines] == ["One!", "Two?", "Three four."]
+
+
+def test_sentence_punctuation_inside_closing_quotes_splits():
+    transcript = words(("Stop", 1.0, 1.3), ('".', 1.3, 1.35), ("Go", 1.4, 1.7), ("on", 1.8, 2.0))
+    lines = build_lyric_lines(transcript)
+    assert [line.text for line in lines] == ['Stop ".', "Go on"]
+
+
+def test_max_words_splits_long_lines():
+    transcript = words(*[(f"w{index}", index * 0.4, index * 0.4 + 0.3) for index in range(7)])
+    lines = build_lyric_lines(transcript, policy=LinePolicy(max_words=3, gap_sec=5.0))
+    assert [line.text for line in lines] == ["w0 w1 w2", "w3 w4 w5", "w6"]
+
+
+def test_max_line_seconds_splits_long_lines():
+    transcript = words(("slow", 0.0, 1.0), ("mo", 1.0, 2.5), ("tion", 2.5, 4.0), ("next", 4.0, 5.0))
+    lines = build_lyric_lines(transcript, policy=LinePolicy(max_line_sec=3.0, gap_sec=5.0, max_words=10))
+    assert [line.text for line in lines] == ["slow mo", "tion next"]
+
+
+def test_silence_gate_drops_words_without_vocal_energy():
+    transcript = words(("real", 1.0, 1.4), ("hallucinated", 30.0, 30.5), ("vocal", 1.5, 2.0))
+    voiced = lambda start, end: not (28.0 <= start <= 32.0)
+    lines = build_lyric_lines(transcript, is_voiced=voiced)
+    assert [line.text for line in lines] == ["real vocal"]
+
+
+def test_group_words_into_lines_uses_already_selected_words():
+    selected = select_words(words(("a", 0.0, 0.2), ("b", 0.3, 0.5), ("c", 5.0, 5.2)))
+    lines = group_words_into_lines(selected, policy=LinePolicy(gap_sec=1.0))
+    assert [line.text for line in lines] == ["a b", "c"]
+
+
+def test_noise_only_lines_are_dropped_and_lyrics_kept():
+    transcript = words(
+        ("Thank", 0.0, 0.3), ("you", 0.3, 0.6),
+        ("for", 0.6, 0.8), ("watching.", 0.8, 1.2),
+        ("Real", 3.0, 3.4), ("lyric", 3.5, 3.9), ("line.", 4.0, 4.4),
+        ("[Music]", 8.0, 8.4), ("\u266a", 12.0, 12.4),
+    )
+    lines = build_lyric_lines(transcript)
+    assert [line.text for line in lines] == ["Real lyric line."]
+
+
+@pytest.mark.parametrize(
+    ("text", "noise"),
+    [
+        ("Thank you for watching!", True),
+        ("Thanks for watching.", True),
+        ("Please subscribe to my channel", True),
+        ("[Applause]", True),
+        ("(Music)", True),
+        ("\u266a \u266a", True),
+        ("...", True),
+        ("", True),
+        ("The end of the video", True),
+        ("Thank you", False),
+        ("The end", False),
+        ("Goodbye", False),
+        ("(Yeah)", False),
+        ("Music sounds better with you", False),
+        ("The end of the world", False),
+        ("Oh", False),
+    ],
+)
+def test_noise_line_classifier(text, noise):
+    assert is_noise_line(text) is noise
+
+
+def test_out_of_order_and_overlapping_words_are_clamped():
+    transcript = words(("first", 1.0, 3.5), ("second", 2.0, 2.4), ("third", 3.6, 4.0))
+    lines = build_lyric_lines(transcript, policy=LinePolicy(gap_sec=5.0))
+    assert [line.text for line in lines] == ["first second third"]
+    assert lines[0].start_sec == 1.0
+    assert lines[0].end_sec == 4.0
+
+    transcript = words(("a", 0.0, 2.0), ("b.", 1.0, 2.5))
+    lines = build_lyric_lines(transcript)
+    assert [line.text for line in lines] == ["a b."]
+    assert lines[0].end_sec == 2.5
+
+
+def test_lines_never_overlap_after_punctuation_split():
+    transcript = words(("end.", 1.0, 2.0), ("start", 1.8, 2.4))
+    lines = build_lyric_lines(transcript)
+    assert [line.text for line in lines] == ["end.", "start"]
+    assert lines[0].end_sec == 1.8
+
+
+def test_empty_input_builds_no_lines_and_no_doc():
+    assert build_lyric_lines([]) == []
+    assert build_lyrics_doc([], 180.0) is None
+
+
+# --- LyricsDoc / LRC in the app's vocabulary --------------------------------
+
+
+def _sample_lines(count=8):
+    return build_lyric_lines(
+        words(*[(f"line{index}", 2.0 + index * 3.0, 2.6 + index * 3.0) for index in range(count)]),
+        policy=LinePolicy(max_words=1, gap_sec=1.0),
+    )
+
+
+def test_generated_doc_passes_sanitize_and_decides_vocal_synced():
+    doc = build_lyrics_doc(_sample_lines(8), 180.0)
+    safe = sanitize_lyrics(doc, 180)
+    assert safe is not None and safe.synced
+    assert safe.source == "neural-karaoke"
+    assert safe.timing == "line"
+    decision = decide_quality(safe, 180)
+    assert decision.tier.value == "vocal_synced"
+
+
+def test_too_few_lines_is_downgraded_to_plain_lyrics():
+    doc = build_lyrics_doc(_sample_lines(3), 180.0)
+    safe = sanitize_lyrics(doc, 180)
+    assert safe is not None and not safe.synced
+    assert "line0" in (safe.plain_text or "")
+    assert decide_quality(safe, 180).tier.value == "plain_lyrics"
+
+
+def test_lrc_rendering_round_trips_through_the_app_parser():
+    doc = build_lyrics_doc(_sample_lines(8), 180.0)
+    lrc = render_lrc(doc)
+    assert lrc.splitlines()[0].startswith("[00:02.00]line0")
+    parsed = parse_lrc(lrc)
+    assert [line.text for line in parsed] == [line.text for line in doc.lines]
+    assert [round(line.start_sec, 2) for line in parsed] == [
+        round(line.start_sec, 2) for line in doc.lines
+    ]
+
+
+def test_render_lrc_handles_minutes_and_empty_doc():
+    assert render_lrc(build_lyrics_doc([], 1.0) or neural_karaoke.LyricsDoc(source="x", synced=False)) == ""
+    line = neural_karaoke.LyricLine(start_sec=125.349, end_sec=126.0, text="late")
+    doc = build_lyrics_doc([line], 200.0)
+    assert render_lrc(doc) == "[02:05.35]late\n"
+
+
+# --- vocal activity gate ----------------------------------------------------
+
+
+def test_vocal_activity_thresholds_from_frames():
+    activity = VocalActivity([-70.0, -18.0, -16.0, -72.0, -20.0], window_sec=0.05, threshold_db=-50.0)
+    assert activity.is_voiced(0.06, 0.1) is True
+    assert activity.is_voiced(0.0, 0.04) is False
+    assert activity.is_voiced(0.16, 0.2) is True
+    assert activity.is_voiced(5.0, 5.1) is False
+
+
+def test_vocal_activity_from_samples_marks_silence_and_singing():
+    np = pytest.importorskip("numpy")
+    sr = 16000
+    silence = np.zeros(sr, dtype=np.float32)
+    tone = 0.4 * np.sin(2 * np.pi * 220 * np.arange(sr, dtype=np.float32) / sr).astype(np.float32)
+    samples = np.concatenate([silence, tone])  # 0..1 s silent, 1..2 s sung
+    activity = VocalActivity.from_samples(samples, sample_rate=sr)
+    assert activity.is_voiced(0.2, 0.6) is False
+    assert activity.is_voiced(1.2, 1.6) is True
+
+
+# --- LLM text prediction ----------------------------------------------------
+
+SEGMENTED = {
+    "lines": [
+        {"first": 0, "last": 1, "text": "We don't need no education."},
+        {"first": 2, "last": 3, "text": "Fixed line."},
+    ]
+}
+
+
+def _chat_response(payload, *, fail_status=None):
+    content = payload if isinstance(payload, str) else json.dumps(payload)
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        if fail_status:
+            return httpx.Response(fail_status, json={"error": "boom"})
+        return httpx.Response(
+            200,
+            json={"choices": [{"message": {"role": "assistant", "content": content}}]},
+        )
+
+    return httpx.MockTransport(handler)
+
+
+PREDICTION_WORDS = words(
+    ("we", 1.0, 1.2, 0.9),
+    ("dont", 1.2, 1.5, 0.8),
+    ("need", 1.6, 1.8, 0.9),
+    ("edukation", 1.8, 2.3, 0.7),
+)
+
+
+def test_predictor_posts_word_timed_transcript_and_returns_segmented_lines():
+    seen = {}
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen["url"] = str(request.url)
+        seen["headers"] = dict(request.headers)
+        seen["body"] = json.loads(request.content)
+        return httpx.Response(
+            200, json={"choices": [{"message": {"content": json.dumps(SEGMENTED)}}]}
+        )
+
+    predictor = OpenAICompatiblePredictor(
+        "http://127.0.0.1:8081/v1/",
+        "local-model",
+        api_key="secret",
+        disable_thinking=True,
+        transport=httpx.MockTransport(handler),
+    )
+    outcome = predictor.predict(
+        PREDICTION_WORDS, artist="Pink Floyd", title="Another Brick", language="en"
+    )
+    assert outcome.applied is True
+    assert outcome.lines == [
+        PredictedLine(first_word=0, last_word=1, text="We don't need no education."),
+        PredictedLine(first_word=2, last_word=3, text="Fixed line."),
+    ]
+    assert outcome.changed_lines == 2
+    assert outcome.error is None
+
+    assert seen["url"] == "http://127.0.0.1:8081/v1/chat/completions"
+    assert seen["headers"]["authorization"] == "Bearer secret"
+    body = seen["body"]
+    assert body["model"] == "local-model"
+    assert body["temperature"] == 0
+    assert body["chat_template_kwargs"] == {"enable_thinking": False}
+    schema = body["response_format"]["json_schema"]["schema"]
+    item_schema = schema["properties"]["lines"]["items"]
+    assert item_schema["required"] == ["first", "last", "text"]
+    assert body["messages"][0]["role"] == "system"
+    payload = json.loads(body["messages"][1]["content"])
+    assert payload == {
+        "artist": "Pink Floyd",
+        "title": "Another Brick",
+        "language": "en",
+        "words": [
+            {"i": 0, "w": "we"},
+            {"i": 1, "w": "dont"},
+            {"i": 2, "w": "need"},
+            {"i": 3, "w": "edukation"},
+        ],
+    }
+
+
+def test_predictor_chunks_long_transcripts_at_the_widest_nearby_pause():
+    calls = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        payload = json.loads(json.loads(request.content)["messages"][1]["content"])
+        calls.append([item["w"] for item in payload["words"]])
+        lines = [
+            {"first": 0, "last": len(payload["words"]) - 1, "text": " ".join(item["w"] for item in payload["words"]).upper()}
+        ]
+        return httpx.Response(200, json={"choices": [{"message": {"content": json.dumps({"lines": lines})}}]})
+
+    transcript = words(
+        ("a", 0.0, 0.2), ("b", 0.3, 0.5), ("c", 2.0, 2.2), ("d", 2.3, 2.5)
+    )
+    predictor = OpenAICompatiblePredictor(
+        "http://x/v1", "m", word_batch=2, transport=httpx.MockTransport(handler)
+    )
+    outcome = predictor.predict(transcript, artist="a", title="t", language="en")
+    assert calls == [["a", "b"], ["c", "d"]]
+    assert outcome.applied is True
+    assert outcome.lines == [
+        PredictedLine(first_word=0, last_word=1, text="A B"),
+        PredictedLine(first_word=2, last_word=3, text="C D"),
+    ]
+
+
+def test_predictor_wrong_word_coverage_falls_back():
+    gaps = {"lines": [{"first": 0, "last": 0, "text": "only one"}]}
+    predictor = OpenAICompatiblePredictor("http://x/v1", "m", transport=_chat_response(gaps))
+    outcome = predictor.predict(PREDICTION_WORDS, artist="a", title="t", language="en")
+    assert outcome.applied is False
+    assert outcome.lines == []
+    assert "cover 1 of 4 words" in (outcome.error or "")
+
+
+def test_predictor_http_error_and_bad_json_fall_back():
+    predictor = OpenAICompatiblePredictor(
+        "http://x/v1", "m", transport=_chat_response(SEGMENTED, fail_status=500)
+    )
+    outcome = predictor.predict(PREDICTION_WORDS, artist="a", title="t", language=None)
+    assert outcome.applied is False and outcome.lines == []
+    assert "HTTP 500" in (outcome.error or "")
+
+    predictor = OpenAICompatiblePredictor("http://x/v1", "m", transport=_chat_response("not json at all"))
+    outcome = predictor.predict(PREDICTION_WORDS, artist="a", title="t", language=None)
+    assert outcome.applied is False and outcome.lines == []
+    assert "did not return JSON" in (outcome.error or "")
+
+
+def test_predictor_timeout_falls_back():
+    def handler(request: httpx.Request) -> httpx.Response:
+        raise httpx.ReadTimeout("timed out", request=request)
+
+    predictor = OpenAICompatiblePredictor("http://x/v1", "m", transport=httpx.MockTransport(handler))
+    outcome = predictor.predict(PREDICTION_WORDS, artist="a", title="t", language=None)
+    assert outcome.applied is False and outcome.lines == []
+    assert "ReadTimeout" in (outcome.error or "")
+
+
+def test_predictor_without_api_key_sends_no_authorization_header():
+    seen = {}
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen.update(dict(request.headers))
+        return httpx.Response(
+            200, json={"choices": [{"message": {"content": json.dumps({"lines": [{"first": 0, "last": 0, "text": "a"}]})}}]}
+        )
+
+    predictor = OpenAICompatiblePredictor(
+        "http://x/v1", "m", word_batch=1, transport=httpx.MockTransport(handler)
+    )
+    predictor.predict(PREDICTION_WORDS[:1], artist="a", title="t", language=None)
+    assert "authorization" not in seen
+    assert "chat_template_kwargs" not in predictor._payload(
+        PREDICTION_WORDS, artist="a", title="t", language=None
+    )
+
+
+def test_parse_predicted_lines_validates_complete_ordered_coverage():
+    parsed = parse_predicted_lines('```json\n' + json.dumps(SEGMENTED) + '\n```', word_count=4)
+    assert [line.text for line in parsed] == ["We don't need no education.", "Fixed line."]
+
+    with pytest.raises(ValueError, match="in order"):
+        parse_predicted_lines(
+            json.dumps({"lines": [{"first": 0, "last": 1, "text": "a"}, {"first": 3, "last": 3, "text": "b"}]}),
+            word_count=4,
+        )
+    with pytest.raises(ValueError, match="cover 2 of 4 words"):
+        parse_predicted_lines(
+            json.dumps({"lines": [{"first": 0, "last": 1, "text": "a"}]}), word_count=4
+        )
+    with pytest.raises(ValueError, match="integer first/last"):
+        parse_predicted_lines(json.dumps({"lines": [{"first": True, "last": 3, "text": "a"}]}), word_count=4)
+    with pytest.raises(ValueError, match="no lines list"):
+        parse_predicted_lines("{}", word_count=4)
+
+
+def test_lyric_lines_from_prediction_takes_timings_from_word_indexes():
+    lines = lyric_lines_from_prediction(PREDICTION_WORDS, [PredictedLine(0, 1, "We don't"), PredictedLine(2, 3, "need education.")])
+    assert [(line.start_sec, line.end_sec, line.text) for line in lines] == [
+        (1.0, 1.5, "We don't"),
+        (1.6, 2.3, "need education."),
+    ]
+    # An empty corrected text falls back to the raw words; a noise-only line is dropped.
+    fallback = lyric_lines_from_prediction(
+        PREDICTION_WORDS, [PredictedLine(0, 1, "   "), PredictedLine(2, 3, "Thank you for watching.")]
+    )
+    assert [(line.text, line.end_sec) for line in fallback] == [("we dont", 1.5)]
+
+
+def test_chunk_words_splits_on_budget_without_losing_words():
+    transcript = words(*[(f"w{index}", index * 1.0, index * 1.0 + 0.4) for index in range(10)])
+    chunks = chunk_words(transcript, max_words=4)
+    assert [len(chunk) for chunk in chunks] == [4, 4, 2]
+    assert [word.text for chunk in chunks for word in chunk] == [word.text for word in transcript]
+    assert chunk_words(transcript[:3], max_words=4) == [list(transcript[:3])]
+
+
+# --- pipeline with fakes ----------------------------------------------------
+
+
+class FakeSeparator:
+    def __init__(self):
+        self.calls = []
+
+    def separate(self, wav_path, output_dir, *, model, device):
+        self.calls.append((Path(wav_path), model, device))
+        vocals = Path(output_dir) / "vocals.wav"
+        instrumental = Path(output_dir) / "instrumental.wav"
+        vocals.write_bytes(b"vocals")
+        instrumental.write_bytes(b"instrumental")
+        return neural_karaoke.Stems(vocals=vocals, instrumental=instrumental, model=model, seconds=1.5)
+
+
+class FakeTranscriber:
+    def __init__(self, transcript_words):
+        self.words = transcript_words
+        self.calls = []
+        self.released = 0
+
+    def release(self):
+        self.released += 1
+
+    def transcribe(self, audio_path, *, model, compute_type, device, language):
+        self.calls.append((Path(audio_path), model, compute_type, device.kind, language))
+        return Transcription(
+            words=self.words,
+            language="en",
+            language_probability=0.98,
+            seconds=2.0,
+            model=model,
+            device=device.kind,
+        )
+
+
+class FakePredictor:
+    def __init__(self, transform=str.upper, applied=True, error=None, merge_first=1):
+        self.transform = transform
+        self.applied = applied
+        self.error = error
+        self.merge_first = merge_first
+        self.calls = []
+
+    def predict(self, transcript_words, *, artist, title, language):
+        self.calls.append((list(transcript_words), artist, title, language))
+        if not self.applied:
+            return PredictionOutcome(lines=[], applied=False, model="fake", error=self.error)
+        lines: list[PredictedLine] = []
+        index = 0
+        while index < len(transcript_words):
+            size = self.merge_first if index == 0 else 1
+            last = min(index + size - 1, len(transcript_words) - 1)
+            text = " ".join(word.text for word in transcript_words[index : last + 1])
+            lines.append(PredictedLine(index, last, self.transform(text)))
+            index = last + 1
+        changed = sum(
+            1
+            for item in lines
+            if item.text != " ".join(w.text for w in transcript_words[item.first_word : item.last_word + 1])
+        )
+        return PredictionOutcome(lines=lines, applied=True, model="fake", seconds=0.1, changed_lines=changed)
+
+
+def _pipeline_config(tmp_path, **overrides):
+    values = dict(
+        output_dir=tmp_path / "out",
+        models_dir=tmp_path / "models",
+        audio_cache_dir=tmp_path / "audio_cache",
+        device="auto",
+    )
+    values.update(overrides)
+    return PipelineConfig(**values)
+
+
+def _fake_duration(path):
+    return 60.0
+
+
+def _write_source(tmp_path):
+    src = tmp_path / "queued.webm"
+    src.write_bytes(b"download")
+    return src
+
+
+def _fake_to_wav(src, dest):
+    Path(dest).parent.mkdir(parents=True, exist_ok=True)
+    Path(dest).write_bytes(Path(src).read_bytes())
+    return Path(dest)
+
+
+def _transcript():
+    return words(
+        *[(f"word{index}", 1.0 + index * 2.0, 1.4 + index * 2.0) for index in range(9)]
+    )
+
+
+def test_pipeline_run_writes_stems_lyrics_report_and_applies_prediction(tmp_path):
+    separator = FakeSeparator()
+    transcriber = FakeTranscriber(_transcript())
+    predictor = FakePredictor()
+    activity = VocalActivity([], 0.05, -50.0)
+    pipeline = NeuralKaraokePipeline(
+        separator=separator,
+        transcriber=transcriber,
+        predictor=predictor,
+        device_probe=lambda: DeviceInfo("cuda", "RTX 3080 Ti", 12288),
+        to_wav=_fake_to_wav,
+        activity_from_file=lambda path: activity,
+        duration_probe=_fake_duration,
+    )
+    config = _pipeline_config(tmp_path)
+    result = pipeline.run(
+        _write_source(tmp_path),
+        artist="Bad Suns",
+        title="Twenty Years",
+        duration_sec=161,
+        config=config,
+        video_id="wi1zMj-RXlU",
+    )
+
+    out = tmp_path / "out"
+    assert result.video_id == "wi1zMj-RXlU"
+    assert result.device.device == "cuda"
+    assert result.separation.model == ROFORMER_MODEL
+    assert result.separation.engine == "roformer"
+    assert result.tier == "vocal_synced"
+    assert result.lyrics is not None and len(result.lyrics.lines) == 9
+    assert result.lyrics.lines[0].text == "WORD0"
+    assert result.lyrics.lines[0].start_sec == 1.0
+    assert result.prediction.applied is True
+    assert result.prediction.changed_lines == 9
+    assert result.transcription.model == "large-v3-turbo"
+    assert result.transcription.compute_type == "int8_float16"
+    assert transcriber.calls == [(out / "vocals.wav", "large-v3-turbo", "int8_float16", "cuda", None)]
+    assert separator.calls[0][1] == ROFORMER_MODEL
+    assert separator.calls[0][2].kind == "cuda"
+    assert predictor.calls[0][1:] == ("Bad Suns", "Twenty Years", "en")
+    assert [word.text for word in predictor.calls[0][0]][:2] == ["word0", "word1"]
+    assert transcriber.released == 1
+
+    for name in ("source.wav", "vocals.wav", "instrumental.wav", "lyrics.json", "lyrics.lrc",
+                 "transcript_raw.txt", "report.json"):
+        assert (out / name).exists(), name
+    assert (out / "transcript_raw.txt").read_text(encoding="utf-8").splitlines()[0] == "word0"
+    report = json.loads((out / "report.json").read_text(encoding="utf-8"))
+    assert report["lyrics"]["lines"][0]["text"] == "WORD0"
+    assert report["prediction"]["model"] == "fake"
+    assert parse_lrc((out / "lyrics.lrc").read_text(encoding="utf-8"))[0].text == "WORD0"
+
+
+def test_pipeline_prediction_line_timings_follow_merged_word_ranges(tmp_path):
+    predictor = FakePredictor(merge_first=2)
+    pipeline = NeuralKaraokePipeline(
+        separator=FakeSeparator(),
+        transcriber=FakeTranscriber(_transcript()),
+        predictor=predictor,
+        device_probe=lambda: DeviceInfo("cpu", "cpu"),
+        to_wav=_fake_to_wav,
+        activity_from_file=lambda path: VocalActivity([], 0.05, -50.0),
+        duration_probe=_fake_duration,
+    )
+    result = pipeline.run(
+        _write_source(tmp_path), artist="a", title="t", duration_sec=60, config=_pipeline_config(tmp_path)
+    )
+    assert result.lyrics is not None
+    first = result.lyrics.lines[0]
+    assert first.text == "WORD0 WORD1"
+    assert (first.start_sec, first.end_sec) == (1.0, 3.4)
+    assert len(result.lyrics.lines) == 8
+
+
+def test_pipeline_cpu_tier_uses_mdx_and_cpu_whisper(tmp_path):
+    separator = FakeSeparator()
+    transcriber = FakeTranscriber(_transcript())
+    pipeline = NeuralKaraokePipeline(
+        separator=separator,
+        transcriber=transcriber,
+        device_probe=lambda: DeviceInfo("cuda", "RTX 3080 Ti", 12288),
+        to_wav=_fake_to_wav,
+        activity_from_file=lambda path: VocalActivity([], 0.05, -50.0),
+        duration_probe=_fake_duration,
+    )
+    result = pipeline.run(
+        _write_source(tmp_path),
+        artist="a",
+        title="t",
+        duration_sec=None,
+        config=_pipeline_config(tmp_path, device="cpu"),
+    )
+    assert result.separation.model == MDX_MODEL
+    assert separator.calls[0][2].kind == "cpu"
+    assert transcriber.calls[0][1] == "large-v3-turbo"
+    assert transcriber.calls[0][2] == "int8"
+    assert transcriber.calls[0][3] == "cpu"
+    assert result.duration_sec == 60.0
+    assert result.prediction.applied is False
+    assert result.tier == "vocal_synced"
+
+
+def test_pipeline_small_gpu_falls_back_to_mdx_separation(tmp_path):
+    separator = FakeSeparator()
+    pipeline = NeuralKaraokePipeline(
+        separator=separator,
+        transcriber=FakeTranscriber(_transcript()),
+        device_probe=lambda: DeviceInfo("cuda", "GeForce 940MX", 2048),
+        to_wav=_fake_to_wav,
+        activity_from_file=lambda path: VocalActivity([], 0.05, -50.0),
+        duration_probe=_fake_duration,
+    )
+    result = pipeline.run(
+        _write_source(tmp_path), artist="a", title="t", duration_sec=60, config=_pipeline_config(tmp_path)
+    )
+    assert result.separation.model == MDX_MODEL
+    assert result.transcription.device == "cuda"
+
+
+def test_pipeline_requested_cuda_without_gpu_fails(tmp_path):
+    pipeline = NeuralKaraokePipeline(
+        device_probe=lambda: DeviceInfo("cpu", "cpu"),
+        to_wav=_fake_to_wav,
+        duration_probe=_fake_duration,
+        activity_from_file=lambda path: VocalActivity([], 0.05, -50.0),
+    )
+    with pytest.raises(RuntimeError, match="CUDA requested"):
+        pipeline.run(
+            _write_source(tmp_path),
+            artist="a",
+            title="t",
+            duration_sec=60,
+            config=_pipeline_config(tmp_path, device="cuda"),
+        )
+
+
+def test_pipeline_failed_prediction_keeps_heuristic_lines_and_records_error(tmp_path):
+    predictor = FakePredictor(applied=False, error="TimeoutError: slow")
+    pipeline = NeuralKaraokePipeline(
+        separator=FakeSeparator(),
+        transcriber=FakeTranscriber(_transcript()),
+        predictor=predictor,
+        device_probe=lambda: DeviceInfo("cpu", "cpu"),
+        to_wav=_fake_to_wav,
+        activity_from_file=lambda path: VocalActivity([], 0.05, -50.0),
+        duration_probe=_fake_duration,
+    )
+    result = pipeline.run(
+        _write_source(tmp_path), artist="a", title="t", duration_sec=60, config=_pipeline_config(tmp_path)
+    )
+    assert result.prediction.applied is False
+    assert result.prediction.error == "TimeoutError: slow"
+    assert result.lyrics.lines[0].text == "word0"
+
+
+def test_pipeline_without_llm_keeps_raw_transcript(tmp_path):
+    pipeline = NeuralKaraokePipeline(
+        separator=FakeSeparator(),
+        transcriber=FakeTranscriber(_transcript()),
+        device_probe=lambda: DeviceInfo("cpu", "cpu"),
+        to_wav=_fake_to_wav,
+        activity_from_file=lambda path: VocalActivity([], 0.05, -50.0),
+        duration_probe=_fake_duration,
+    )
+    result = pipeline.run(
+        _write_source(tmp_path), artist="a", title="t", duration_sec=60, config=_pipeline_config(tmp_path)
+    )
+    assert result.prediction.applied is False
+    assert result.prediction.error is None
+    assert result.lyrics.lines[0].text == "word0"
+
+
+def test_pipeline_silence_gate_and_noise_lines_apply_to_transcript(tmp_path):
+    transcript = words(
+        ("Thank", 0.0, 0.2), ("you", 0.2, 0.4), ("for", 0.4, 0.6), ("watching.", 0.6, 0.9),
+        *[(f"line{index}", 1.0 + index * 2.0, 1.4 + index * 2.0) for index in range(8)],
+        ("ghost", 40.0, 40.4),
+    )
+    pipeline = NeuralKaraokePipeline(
+        separator=FakeSeparator(),
+        transcriber=FakeTranscriber(transcript),
+        device_probe=lambda: DeviceInfo("cpu", "cpu"),
+        to_wav=_fake_to_wav,
+        activity_from_file=lambda path: VocalActivity(
+            [(-15.0 if index < 800 else -80.0) for index in range(1000)], 0.05, -50.0
+        ),
+        duration_probe=_fake_duration,
+    )
+    result = pipeline.run(
+        _write_source(tmp_path), artist="a", title="t", duration_sec=60, config=_pipeline_config(tmp_path)
+    )
+    texts = [line.text for line in result.lyrics.lines]
+    assert texts[0] == "line0"
+    assert not any("Thank" in text or "ghost" in text for text in texts)
+    assert len(texts) == 8
+
+
+def test_pipeline_uses_configured_llm_endpoint(tmp_path, monkeypatch):
+    created = {}
+
+    def fake_predictor(config):
+        created["base_url"] = config.llm_base_url
+        created["model"] = config.llm_model
+        return None
+
+    pipeline = NeuralKaraokePipeline(
+        separator=FakeSeparator(),
+        transcriber=FakeTranscriber(_transcript()),
+        device_probe=lambda: DeviceInfo("cpu", "cpu"),
+        to_wav=_fake_to_wav,
+        activity_from_file=lambda path: VocalActivity([], 0.05, -50.0),
+        duration_probe=_fake_duration,
+    )
+    monkeypatch.setattr(pipeline, "_predictor_for", fake_predictor)
+    pipeline.run(
+        _write_source(tmp_path),
+        artist="a",
+        title="t",
+        duration_sec=60,
+        config=_pipeline_config(tmp_path, llm_base_url="http://llm/v1", llm_model="m"),
+    )
+    assert created == {"base_url": "http://llm/v1", "model": "m"}
+
+
+def test_run_for_video_downloads_through_gateway(tmp_path):
+    fetched = []
+    audio = tmp_path / "cache" / "vid.webm"
+    audio.parent.mkdir(parents=True)
+    audio.write_bytes(b"audio")
+
+    class FakeGateway:
+        def fetch_audio(self, video_id):
+            fetched.append(video_id)
+            return audio
+
+    pipeline = NeuralKaraokePipeline(
+        separator=FakeSeparator(),
+        transcriber=FakeTranscriber(_transcript()),
+        device_probe=lambda: DeviceInfo("cpu", "cpu"),
+        to_wav=_fake_to_wav,
+        activity_from_file=lambda path: VocalActivity([], 0.05, -50.0),
+        duration_probe=_fake_duration,
+    )
+    result = pipeline.run_for_video(
+        "wi1zMj-RXlU",
+        artist="Bad Suns",
+        title="Twenty Years",
+        duration_sec=161,
+        config=_pipeline_config(tmp_path),
+        youtube=FakeGateway(),
+    )
+    assert fetched == ["wi1zMj-RXlU"]
+    assert result.video_id == "wi1zMj-RXlU"
+    assert result.duration_sec == 161.0
+
+
+def test_build_predictor_returns_none_without_llm_config(tmp_path):
+    pipeline = NeuralKaraokePipeline()
+    assert pipeline._predictor_for(_pipeline_config(tmp_path)) is None
+    predictor = pipeline._predictor_for(
+        _pipeline_config(
+            tmp_path, llm_base_url="http://localhost:8081/v1", llm_model="local", llm_disable_thinking=True
+        )
+    )
+    assert isinstance(predictor, OpenAICompatiblePredictor)
+    assert predictor.disable_thinking is True
+
+
+# --- CLI config -------------------------------------------------------------
+
+
+def test_cli_config_reads_llm_settings_from_env(monkeypatch):
+    monkeypatch.setenv("SINGSONG_LLM_BASE_URL", "http://127.0.0.1:8081/v1")
+    monkeypatch.setenv("SINGSONG_LLM_MODEL", "Qwen4")
+    monkeypatch.setenv("SINGSONG_LLM_API_KEY", "key")
+    args = build_parser().parse_args(
+        ["--video-id", "wi1zMj-RXlU", "--artist", "Bad Suns", "--title", "Twenty Years",
+         "--duration", "162", "--out", "out"]
+    )
+    config = config_from_args(args)
+    assert config.llm_base_url == "http://127.0.0.1:8081/v1"
+    assert config.llm_model == "Qwen4"
+    assert config.llm_api_key == "key"
+    assert config.output_dir == Path("out")
+
+    args = build_parser().parse_args(
+        ["--video-id", "x", "--artist", "a", "--title", "t", "--duration", "1", "--out", "o", "--no-llm"]
+    )
+    config = config_from_args(args)
+    assert config.llm_base_url is None and config.llm_model is None and config.llm_api_key is None
+
+
+def test_cli_rejects_incomplete_song_arguments(capsys):
+    with pytest.raises(SystemExit) as excinfo:
+        neural_karaoke.main(["--out", "out"])
+    assert excinfo.value.code == 2
+    with pytest.raises(SystemExit) as excinfo:
+        neural_karaoke.main(["--video-id", "wi1zMj-RXlU", "--out", "out"])
+    assert excinfo.value.code == 2
+    assert "provide --video-id or --audio" in capsys.readouterr().err
+
+
+def test_cli_cpu_device_hides_cuda_before_torch_loads(monkeypatch):
+    monkeypatch.delenv("CUDA_VISIBLE_DEVICES", raising=False)
+    calls = []
+
+    def fake_run(self, audio_path, *, artist, title, duration_sec, config, video_id=None):
+        calls.append((audio_path, config.device))
+        raise RuntimeError("stop after config")
+
+    monkeypatch.setattr(NeuralKaraokePipeline, "run", fake_run)
+    assert neural_karaoke.main(["--audio", "x.wav", "--out", "out", "--device", "cpu"]) == 1
+    import os
+
+    assert os.environ["CUDA_VISIBLE_DEVICES"] == "-1"
+    assert calls and calls[0][1] == "cpu"
+
+
+def test_probe_duration_rejects_missing_file(tmp_path):
+    with pytest.raises(RuntimeError, match="could not read duration"):
+        probe_duration(tmp_path / "missing.wav")
+
+
+def test_whisper_transcriber_release_clears_cached_models():
+    transcriber = neural_karaoke.WhisperTranscriber(Path("models"))
+    transcriber._models[("m", "int8", "cpu")] = object()
+    transcriber.release()
+    assert transcriber._models == {}
+
+
+def test_release_cuda_memory_is_safe_without_torch():
+    neural_karaoke.release_cuda_memory()
+
+
+def test_audio_separator_backend_is_lazy_import_safe():
+    # Constructing the backend must not import audio-separator/torch.
+    backend = AudioSeparatorBackend(Path("models"))
+    assert backend.models_dir == Path("models")

@@ -44,6 +44,31 @@ Rust dependencies are available from their upstream projects and from the lockfi
   <https://github.com/openai/whisper>) is downloaded at runtime into the user's data folder
   (`models/`), not redistributed inside SingSong's installers, and runs on CPU only.
 
+## Neural karaoke PoC (optional, not bundled)
+
+The experimental PoC in `singsong/neural_karaoke.py` runs from the separate `poc/neural_karaoke`
+project; none of the packages or models below are installed by the app's `uv sync`, bundled in the
+sidecar or shipped in installers.
+
+- **audio-separator** — MIT (<https://github.com/nomadkaraoke/python-audio-separator>), with
+  **PyTorch** (BSD-3-Clause, <https://github.com/pytorch/pytorch>), **onnxruntime** (MIT,
+  <https://github.com/microsoft/onnxruntime>), **librosa** deps, and NVIDIA CUDA 12 runtime
+  wheels (`nvidia-cublas-cu12`, `nvidia-cudnn-cu12`, NVIDIA proprietary licence terms) that
+  CTranslate2 needs alongside PyTorch's CUDA 13 wheels.
+- **Mel-Band RoFormer (`vocals_mel_band_roformer.ckpt`)** — model weights by Kimberley Jensen,
+  MIT (<https://huggingface.co/KimberleyJSN/melbandroformer>), downloaded at runtime into
+  `data/models/`, not redistributed with SingSong.
+- **UVR MDX-Net ONNX model (`UVR-MDX-NET-Voc_FT.onnx`)** — public Ultimate Vocal Remover /
+  audio-separator model (<https://github.com/Anjok07/ultimatevocalremovergui>); the distributor
+  does not state a licence for the weights. Downloaded at runtime into `data/models/`, not
+  redistributed with SingSong. Credit to UVR and its developers as requested by audio-separator.
+- **Whisper `large-v3-turbo`** — CTranslate2 conversion of OpenAI's Whisper weights
+  (`mobiuslabsgmbh/faster-whisper-large-v3-turbo` on Hugging Face; OpenAI Whisper is MIT,
+  <https://github.com/openai/whisper>), downloaded at runtime into `data/models/`.
+- **LLM text prediction** calls whatever OpenAI-compatible endpoint the operator configures
+  (the measured runs used a local llama.cpp server with Qwen4-35B-A3B); no LLM API, key or
+  model is bundled or required by SingSong.
+
 ## Desktop shell
 
 - **Tauri** and the official Tauri plugins (updater, process, single-instance,
