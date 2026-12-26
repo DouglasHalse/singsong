@@ -1,5 +1,6 @@
 from fastapi.testclient import TestClient
 
+from singsong import __version__
 from singsong.app import create_app
 from singsong.config import Settings
 from singsong.events import EventHub
@@ -116,7 +117,7 @@ def test_health_endpoint_reports_app_and_setup_state(tmp_path):
     assert response.status_code == 200
     assert response.json() == {
         "app": "singsong",
-        "server_version": "0.1.0",
+        "server_version": __version__,
         "setup_complete": False,
     }
 

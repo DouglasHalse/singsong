@@ -42,6 +42,7 @@ async function refresh() {
     partySub.textContent = status.queue_length ? `${status.queue_length} waiting` : "";
 
     $("#data-path").textContent = status.data_dir;
+    $("#chrome-profile-path").textContent = status.chrome_profile || "not found";
     const chromeWarning = $("#chrome-warning");
     chromeWarning.hidden = Boolean(status.chrome_path);
     if (!status.chrome_path && status.chrome_help) {

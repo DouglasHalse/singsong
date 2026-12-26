@@ -356,3 +356,120 @@ file (resources staged and packed into the NSIS installer) and still emits NSIS 
 - A real `ufw`/`firewalld` rule via Setup/pkexec and phone reachability of port 8765.
 - AppImage in-app update end to end from a signed GitHub Release (needs a published
   v0.1.0 and a later vN+1) and the first GitHub Actions release run on `ubuntu-22.04`.
+
+## v0.1.1 — AppImage child environment and snap Chromium (card T15)
+
+The first v0.1.0 AppImage run on Douglas's Ubuntu 24.04 machine showed the AppImage
+environment leaking into every external process (`realpath`, `nautilus`, `xdg-mime` and
+snap's `desktop-launch` crashed on AppDir libraries and GTK data paths) and snap Chromium
+refusing `~/.local/share/SingSongData/chrome-profile` (`SingletonLock: Permission denied`).
+
+### Fix
+
+- `sanitized_command()` in `desktop/src-tauri/src/lib.rs` builds every external child
+  (`xdg-open`, the Chrome window, the extracted sidecar, `kill`) with the AppImage runtime
+  environment scrubbed by `sanitize_child_env()`: `LD_LIBRARY_PATH`, `LD_PRELOAD`,
+  `APPIMAGE`, `OWD`, `APPDIR`, the GTK/GIO/GSettings paths, `GTK_THEME`, `PYTHONHOME` and
+  `PYTHONDONTWRITEBYTECODE` are removed, and the AppDir entries that AppRun injects into
+  `PATH`, `XDG_DATA_DIRS`, `PYTHONPATH`, `PERLLIB`, `QT_PLUGIN_PATH` and
+  `GST_PLUGIN_SYSTEM_PATH*` are filtered out (host entries kept, including `/snap/bin`).
+  The control center's own environment is untouched (`APPIMAGE`/`APPDIR` still drive the
+  AppImage self-update), and runs without `APPDIR` (`.deb`, source) are unchanged.
+- Chrome selection on Linux ranks native Google Chrome, then native Chromium, then
+  `/snap/bin/chromium`; PATH results under `/snap` are never treated as native.
+- Snap Chromium is detected by path (`/snap/...`) or by Canonical's transitional
+  `/usr/bin/chromium-browser` wrapper content, and gets its profile at
+  `$HOME/snap/chromium/common/SingSongData/chrome-profile`; native Chrome/Chromium keeps
+  `<data root>/chrome-profile`.
+- `DesktopStatus.chrome_profile`, the diagnostics `Chrome profile:` line and the control
+  center footer report the effective profile directory.
+
+### Validation (Ubuntu 24.04.3 LTS WSL2, Xvfb :99, rebuilt 0.1.1 AppImage)
+
+- Offline suites: `uv run pytest -q` → `134 passed, 2 deselected`; `node --test
+  tests/web/*.test.mjs` → `35 pass, 0 fail`; `cargo test --release --lib` → 24 passed on
+  Linux, 20 passed on Windows 11; `uv run python scripts/check-version.py 0.1.1` →
+  `Version files match 0.1.1`; `uv run python scripts/release-notes.py 0.1.1` prints the
+  `[0.1.1]` section. Same Python/JS counts on both platforms.
+- New Rust tests: `sanitize_child_env_removes_appimage_pollution`,
+  `sanitize_child_env_keeps_entries_outside_the_mount`,
+  `sanitize_child_env_drops_list_vars_that_only_pointed_into_the_mount`,
+  `sanitize_child_env_leaves_non_appimage_runs_untouched`,
+  `linux_command_carries_the_sanitized_environment`,
+  `chrome_candidates_linux_ranks_native_before_snap`,
+  `chrome_candidates_linux_prefers_native_chrome_over_snap`,
+  `chrome_candidates_linux_never_rank_snap_paths_as_native`,
+  `chrome_candidates_linux_keeps_non_snap_path_results`,
+  `chrome_is_snap_detects_snap_paths_and_transitional_wrapper`,
+  `chrome_profile_dir_uses_snap_common_for_snap_chromium`,
+  `snap_chrome_help_names_the_snap_profile_and_chrome_fallback`, plus the extended
+  `chrome_help_warns_about_snap_chromium` (kept, now asserts the snap profile path and the
+  `google-chrome-stable` fallback).
+- End-to-end on the rebuilt `SingSong_0.1.1_amd64.AppImage`, extracted to
+  `/tmp/.mount_SingSoNmBmEb` (no FUSE in WSL) and started with the AppRun/GTK-hook
+  environment exported as the FUSE mount leaves it (`APPDIR`, `APPIMAGE`, `OWD`,
+  `LD_LIBRARY_PATH`, `GTK_*`, `GDK_PIXBUF_MODULE_FILE`, `GSETTINGS_SCHEMA_DIR`,
+  `GI_TYPELIB_PATH`, `GIO_MODULE_DIR`, `XDG_DATA_DIRS`, `PYTHONHOME`, `PYTHONPATH`, …);
+  stub `google-chrome` / `xdg-open` / snap `chromium` binaries on PATH recorded argv and
+  full environment. The app process itself still carried the pollution:
+
+  ```text
+  parent app env: APPDIR=/tmp/.mount_SingSoNmBmEb  GTK_THEME=Adwaita:light
+    PYTHONHOME=/tmp/.mount_SingSoNmBmEb/usr/  PYTHONPATH=/tmp/.mount_SingSoNmBmEb/usr/share/pyshared/:
+    XDG_DATA_DIRS=/tmp/.mount_SingSoNmBmEb/usr/share/:/tmp/.mount_SingSoNmBmEb/usr/share:/usr/share:/...
+    PATH=/tmp/.mount_SingSoNmBmEb/usr/bin/:/tmp/.mount_SingSoNmBmEb/usr/sbin/:...:/usr/bin:/bin
+  ```
+
+  Children were clean — stub Chrome (native path) recorded:
+
+  ```text
+  ARGV: --app=http://localhost:8765/host --user-data-dir=/home/halse/ss-t15/xdg-native/SingSongData/chrome-profile --no-first-run --no-default-browser-check
+  DISPLAY=:99  HOME=/home/halse  LANG=C.UTF-8  XDG_DATA_HOME=/home/halse/ss-t15/xdg-native
+  PATH=/home/halse/ss-t15/bin:/usr/local/bin:/usr/bin:/bin
+  XDG_DATA_DIRS=/usr/share:/usr/share
+  ```
+
+  No `APPDIR`, `APPIMAGE`, `OWD`, `LD_LIBRARY_PATH`, `GTK_*`, `PYTHONHOME`, `PYTHONPATH`,
+  `PERLLIB`, `QT_PLUGIN_PATH` or `GST_PLUGIN_SYSTEM_PATH*` in the Chrome, `xdg-open` or
+  sidecar environments; `xdg-open` was called for the data dir and `logs/` with the same
+  clean environment. Extracted sidecar environment (its own `LD_LIBRARY_PATH` is
+  PyInstaller's `_internal`):
+
+  ```text
+  PATH=/home/halse/ss-t15/bin:/usr/local/bin:/usr/bin:/bin
+  DISPLAY=:99  HOME=/home/halse  XDG_DATA_HOME=/home/halse/ss-t15/xdg-native  XDG_DATA_DIRS=/usr/share:/usr/share
+  LD_LIBRARY_PATH=/home/halse/ss-t15/xdg-native/SingSongData/runtime/0.1.1/singsong-server/_internal
+  ```
+
+  Sidecar and ffmpeg with the sanitized environment:
+
+  ```text
+  GET /api/health -> {"app":"singsong","server_version":"0.1.1","setup_complete":false}
+  runtime exe: ~/ss-t15/xdg-native/SingSongData/runtime/0.1.1/singsong-server/singsong-server (executable)
+  _internal/ffmpeg/ffmpeg  -> ffmpeg version N-130956-g65a7c554fe-20261226
+  _internal/ffmpeg/ffprobe -> ffprobe version N-130956-g65a7c554fe-20261226
+  Quit: "Waiting for application shutdown." / "Application shutdown complete." / "Finished server process [35478]"
+  health after quit: health_down; leftover processes: 0
+  ```
+
+  Diagnostics on the native run: `Chrome profile: /home/halse/ss-t15/xdg-native/SingSongData/chrome-profile`.
+
+- Snap Chromium case: PATH without `google-chrome`, `/usr/bin/chromium-browser` holding the
+  transitional wrapper (`exec /snap/bin/chromium "$@"`) and `/snap/bin/chromium` as a
+  logging stub (both created as root in the throwaway WSL environment, removed afterwards):
+
+  ```text
+  diagnostics: Chrome: /usr/bin/chromium-browser
+               Chrome note: Chromium is installed as a snap. SingSong keeps its browser profile under
+                            ~/snap/chromium/common/SingSongData/chrome-profile ...
+  snap stub ARGV: --app=http://localhost:8765/host --user-data-dir=/home/halse/snap/chromium/common/SingSongData/chrome-profile --no-first-run --no-default-browser-check
+  ~/snap/chromium/common/SingSongData/chrome-profile exists after launch (created recursively)
+  snap stub env: clean (no APPDIR/LD_LIBRARY_PATH/GTK_*/PYTHONHOME; PATH=/home/halse/ss-t15/bin-snap:/usr/local/bin:/usr/bin:/bin;
+                 XDG_DATA_DIRS=/usr/share:/usr/share)
+  ```
+
+- Not verified here: a real snap-confined Chromium window on a desktop session with snapd
+  (the WSL environment has no snapd or browser) and an in-app update from a published
+  v0.1.0 to v0.1.1 (the operator tags `v0.1.1` after this PR merges). The local validation
+  build is unsigned (the updater private key password is not available in WSL non-interactively);
+  signing happens in the GitHub Actions release job.
