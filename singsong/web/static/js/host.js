@@ -3,6 +3,7 @@ import { nowCardMarkup, playerHeadMarkup } from "./host-view.js";
 import { HostPlayer } from "./player.js";
 import { HostPopup } from "./host-popup.js";
 import { CastSender } from "./cast-sender.js";
+import { mountVersionWidget } from "./update-widget.js";
 
 const $ = (selector) => document.querySelector(selector);
 const app = $("#app");
@@ -496,9 +497,7 @@ async function boot() {
   }
   room = roomInfo.room_code;
   state = roomInfo.state;
-  if (roomInfo.server_version) {
-    $("#version-widget").textContent = `v${roomInfo.server_version}`;
-  }
+  mountVersionWidget($("#version-widget"), { current: roomInfo.server_version });
   $("#join-hint").textContent = roomInfo.guest_url.replace(/^https?:\/\//, "");
   popup.setDevices(roomInfo.mic_device_ids || []);
   setupNeeded = Boolean(roomInfo.setup_needed);
