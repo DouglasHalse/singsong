@@ -105,3 +105,24 @@ legibility, W6 real Cast device payload/latency (and receiver registration), gue
 display unchanged (it does not render lyrics). No defects were found that remain open; the CSS
 contrast ladder was tuned once after inspecting the first `/display` screenshots (active word got
 a glow, past 0.78→0.70, upcoming 0.38→0.34) and re-captured.
+
+## Instrumental playback safety — card T18 validation (2026-12-26)
+
+Host: Windows 11 development PC (`DouglasGamingPc`); server run from the worktree
+`instrumental-safety` (`uv run python -m singsong --data-dir <scratch> --port 8796`) and headless
+Chromium (Playwright build `chromium-1223`) driven over CDP with the disclosed YouTube IFrame
+API stand-in. No TV, real YouTube embed or USB microphones were used.
+
+| # | Check | Result | Evidence / handover |
+|---:|---|---|---|
+| S1 | Offline suites | **Verified** | After rebasing onto `a70379b` (v0.1.4): `uv run pytest -q` → `199 passed, 50 deselected, 1 warning` (191 passed on `origin/main` before T18); `node --test tests/web/*.test.mjs` → `tests 51, pass 51, fail 0` (was 46), including the new `tests/web/host-view.test.mjs`; `cd desktop && npm ci && npm run build` → `✓ built in 130ms`. Version files stay at 0.1.4; `PREP_VERSION` is 6 (0.1.4 bumped 4→5, T18 bumps 5→6 to invalidate 0.1.4's cached unverified outcomes). No Rust files changed, so `cargo check --locked` was not run. |
+| S2 | Safe playback policy | **Verified** | `tests/test_quality.py`: verified alignment (score 12.5, delta 2 s) still yields `instrumental_verified` + `Playback.INSTRUMENTAL` + offset shift; moderate (7.0), low (3.0/0.0), below-threshold (9.9) and long-duration-delta (score 12, delta 15 s) alignments all yield `instrumental_unverified` + `Playback.ORIGINAL`, `instrumental_video_id=None`, `shift_sec=0`. `tests/test_prep.py`: prep outcomes match, synced lyrics are preserved, and a cached v5 entry with unverified instrumental playback is ignored after the `PREP_VERSION=6` bump (re-prepared to original playback). |
+| S3 | Saved-state migration | **Verified** | `tests/test_room.py` plus real-server load: a seeded `state.json` with a legacy `instrumental_unverified`/`instrumental` item was rewritten on load to `playback=original`, `instrumental_video_id=null`, `shift_sec=0`, `tier=vocal_synced`; verified instrumental state survives unchanged. |
+| S4 | Host backing label + Use original (real server, real `/host` UI) | **Verified** | Seeded verified instrumental now-playing, then headless CDP run at 1920×1080: header and now-card both showed `Instrumental · verified sync` / `Backing: instrumental` with a `Use original` button; a real click on the header button changed state to `playback=original`, `tier=vocal_synced`, `instrumental_video_id=null`, `shift_sec=0`, both badges became `Original vocals · synced lyrics`, both backing labels became `Backing: original video`, the button disappeared, lyrics stayed synced (current line rendered) and the player loaded `origAAAAAAA` after `instBBBBBBB` (stand-in load log). Pause → `/api/display` reported `playing=false`, Resume → `playing=true`. Screenshots inspected: compact inline header row, now-card backing row, no clipping. |
+| S5 | Unverified fallback in the live UI + `/display` label | **Verified** | Advancing to the seeded safe unverified item rendered `Original vocals · instrumental unverified` in both host badges with `Backing: original video` and no `Use original` control; the original video id was loaded. `/display?room=T18X` badge rendered `Original vocals · instrumental unverified`; `tests/web/display-core.test.mjs` and `shared.test.mjs` cover the same labels. Zero JS exceptions. |
+| S6 | Real TV/YouTube playback, HDMI legibility, Cast hardware | **Unverified — handed to Douglas** | The browser run used the IFrame stand-in; no real YouTube video, TV or Cast device was tested. Real-embed behavior and singing-distance legibility of the backing line and **Use original** button remain Douglas's. |
+
+Handed to Douglas for card T18: S6 (real YouTube embed, TV readability of the backing label and
+**Use original** button, Cast hardware). No defects stayed open; the only failure during the
+browser run was in the QA script itself (button text concatenated into `textContent`), fixed in
+the scratch script before the recorded run.

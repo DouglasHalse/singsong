@@ -101,14 +101,15 @@ but above the true Wonderwall (6.03) and alternative Creep (5.92) pairs.
 | unrelated songs | 2.13 – 3.89 |
 
 - The score depends on the upload, not only on the pair: the same Creep original scores 10.60, 10.59 and 5.92
-  with three different instrumental uploads. A true pair landing below 10 is graded `instrumental_unverified`;
-  its measured offset is still applied because it clears `MIN_SHIFT_SCORE = 5.0`.
+  with three different instrumental uploads. A true pair landing below 10 is graded `instrumental_unverified`
+  and now plays the original video with synced lyrics (`shift_sec = 0`, candidate id cleared): a score that
+  uncertain cannot distinguish the same recording from another song.
 - The ceiling is 14.32 (a file against itself), so 10.0 is a high bar. The score does not identify a
   same-recording pair — it only says the MFCC match is strong. True-pair scores and re-recorded backing
   track scores overlap in the wrong order (true Wonderwall 6.03 vs re-recorded Yellow 8.45).
-- The karaoke upload with an 8.9 s intro scored 3.35, below `MIN_SHIFT_SCORE`: its correctly measured offset
-  (8.864 s, onset-confirmed at 8.858 s) would be dropped to `shift_sec = 0` and the item graded
-  `instrumental_unverified`.
+- The karaoke upload with an 8.9 s intro scored 3.35 (below the verified cutoff): its correctly measured offset
+  (8.864 s, onset-confirmed at 8.858 s) is not applied because the item grades `instrumental_unverified` and
+  falls back to the original video.
 
 ## Sign convention and offset accuracy
 

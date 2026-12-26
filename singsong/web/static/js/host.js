@@ -1,4 +1,5 @@
 import { esc, itemStatus, PHASE_LABEL } from "./shared.js";
+import { nowCardMarkup, playerHeadMarkup } from "./host-view.js";
 import { HostPlayer } from "./player.js";
 import { MicPanel } from "./mic-panel.js";
 import { CastSender } from "./cast-sender.js";
@@ -10,8 +11,11 @@ let roomInfo = null;
 let room = "";
 let state = null;
 let renderedStageKey = "";
+let renderedHeadKey = "";
+let renderedNowCardKey = "";
 let forcedPlayFor = null;
 let advancing = false;
+let fallingBack = false;
 let sessionStarted = false;
 let toastTimer = 0;
 let playbackTimer = 0;
@@ -64,11 +68,15 @@ $("#stage").addEventListener("click", (event) => {
   const button = event.target.closest("[data-action]");
   if (!button) return;
   if (button.dataset.action === "skip") advance();
+  if (button.dataset.action === "use-original") fallbackToOriginal();
   if (button.dataset.action === "play-anyway") {
     forcedPlayFor = state?.now_playing?.id ?? null;
     renderedStageKey = "";
     render();
   }
+});
+$("#now-card").addEventListener("click", (event) => {
+  if (event.target.closest("[data-action='use-original']")) fallbackToOriginal();
 });
 $("#host-skip").addEventListener("click", () => advance());
 $("#host-pause").addEventListener("click", () => {
@@ -233,19 +241,21 @@ function renderStage(mode, now) {
     stage.innerHTML = promptHtml(now);
     return;
   }
-  const meta = itemStatus(now);
   stage.innerHTML = `<section class="screen player-screen">
-    <div class="player-head"><span class="badge ${meta.cls}">${esc(meta.label)}</span><span class="track">${esc(now.title)} · ${esc(now.artist)}</span></div>
+    <div class="player-head">${playerHeadMarkup(now)}</div>
     <div id="lyrics" class="lyrics"></div>
   </section>`;
 }
 
+function playerStateKey(now) {
+  return `${now.id}:${now.tier}:${now.playback}:${now.instrumental_video_id}`;
+}
+
 function renderNowCard(now) {
-  const meta = itemStatus(now);
-  $("#now-card").innerHTML = `<div class="eyebrow">Now singing</div>
-    <div class="now-title">${esc(now.title)}</div>
-    <div class="now-artist">${esc(now.artist)}</div>
-    <div class="now-badge badge ${meta.cls}">${esc(meta.label)}</div>`;
+  const key = playerStateKey(now);
+  if (key === renderedNowCardKey) return;
+  renderedNowCardKey = key;
+  $("#now-card").innerHTML = nowCardMarkup(now);
 }
 
 function render() {
@@ -284,14 +294,15 @@ function render() {
 
   if (stageKey !== renderedStageKey) {
     renderedStageKey = stageKey;
+    renderedHeadKey = mode === "player" ? playerStateKey(now) : "";
     renderStage(mode, now);
   } else if (mode === "player") {
-    // Tier can change for the same song (fallback to original); refresh the stage badge without rebuilding the stage.
-    const meta = itemStatus(now);
-    const badge = $("#stage .player-head .badge");
-    if (badge) {
-      badge.className = `badge ${meta.cls}`;
-      badge.textContent = meta.label;
+    // Tier/playback can change for the same song (fallback to original); refresh the header without rebuilding the stage.
+    const headKey = playerStateKey(now);
+    if (headKey !== renderedHeadKey) {
+      renderedHeadKey = headKey;
+      const head = $("#stage .player-head");
+      if (head) head.innerHTML = playerHeadMarkup(now);
     }
   }
   if (mode === "player" && sessionStarted) {
@@ -322,6 +333,8 @@ async function advance() {
 }
 
 async function fallbackToOriginal() {
+  if (fallingBack) return;
+  fallingBack = true;
   try {
     const response = await fetch(
       `/api/host/fallback?room=${encodeURIComponent(room)}`,
@@ -332,7 +345,9 @@ async function fallbackToOriginal() {
     render();
     window.setTimeout(reportPlayback, 250);
   } catch {
-    showToast("Could not load the video.");
+    showToast("Could not switch to the original video.");
+  } finally {
+    fallingBack = false;
   }
 }
 

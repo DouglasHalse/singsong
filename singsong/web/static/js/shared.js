@@ -5,8 +5,8 @@ export const TIER_META = {
     cls: "tier-verified",
   },
   instrumental_unverified: {
-    label: "Instrumental · sync unverified",
-    short: "Instrumental",
+    label: "Original vocals · instrumental unverified",
+    short: "Unverified",
     cls: "tier-unverified",
   },
   vocal_synced: {
@@ -56,6 +56,28 @@ export function itemStatus(item) {
   }
   const label = PHASE_LABEL[item?.phase] || item?.phase || "Waiting";
   return { label, short: label, cls: "tier-wait" };
+}
+
+export function backingStatus(item) {
+  // Mirrors lyrics-view.playerVideoId(): the instrumental only plays when it is the active source.
+  const source =
+    item?.playback === "instrumental" && item?.instrumental_video_id
+      ? "instrumental"
+      : "original";
+  return {
+    source,
+    label: `Backing: ${source === "instrumental" ? "instrumental" : "original video"}`,
+    canUseOriginal: source === "instrumental",
+  };
+}
+
+export function backingMarkup(item) {
+  const status = backingStatus(item);
+  const word = status.source === "instrumental" ? "instrumental" : "original video";
+  const control = status.canUseOriginal
+    ? `<button type="button" class="btn ghost tiny backing-action" data-action="use-original">Use original</button>`
+    : "";
+  return `<span class="backing" data-backing="${status.source}"><span class="backing-label">Backing: <strong>${word}</strong></span>${control}</span>`;
 }
 
 const CHANNEL_DECORATIONS = [

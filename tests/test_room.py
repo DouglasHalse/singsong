@@ -144,6 +144,57 @@ def test_fallback_to_original_downgrades_instrumental(tmp_path):
     assert s.fallback_to_original(b.id) is None
 
 
+def test_loaded_state_never_resumes_unverified_instrumental(tmp_path):
+    s = new_store(tmp_path)
+    a = s.add_song(song("origAAAAAAA"))
+    b = s.add_song(song("origBBBBBBB"))
+    s.update_song(
+        a.id,
+        phase=Phase.READY,
+        tier=Tier.INSTRUMENTAL_UNVERIFIED,
+        playback=Playback.INSTRUMENTAL,
+        instrumental_video_id="instBBBBBBB",
+        shift_sec=4.2,
+        lyrics=synced_lyrics(),
+    )
+    s.update_song(
+        b.id,
+        phase=Phase.READY,
+        tier=Tier.VOCAL_SYNCED,
+        playback=Playback.INSTRUMENTAL,
+        instrumental_video_id="instCCCCCCC",
+    )
+    reloaded = RoomStore(tmp_path / "state.json")
+    now = reloaded.state.now_playing
+    queued = reloaded.state.queue[0]
+    for item in (now, queued):
+        assert item.playback is Playback.ORIGINAL
+        assert item.instrumental_video_id is None
+        assert item.shift_sec == 0.0
+    assert now.tier is Tier.VOCAL_SYNCED
+    assert now.lyrics is not None and now.lyrics.synced
+    assert queued.tier is Tier.NO_LYRICS and queued.skip_suggested is True
+
+
+def test_loaded_state_keeps_verified_instrumental(tmp_path):
+    s = new_store(tmp_path)
+    a = s.add_song(song("origAAAAAAA"))
+    s.update_song(
+        a.id,
+        phase=Phase.READY,
+        tier=Tier.INSTRUMENTAL_VERIFIED,
+        playback=Playback.INSTRUMENTAL,
+        instrumental_video_id="instBBBBBBB",
+        shift_sec=4.2,
+        lyrics=synced_lyrics(),
+    )
+    reloaded = RoomStore(tmp_path / "state.json")
+    now = reloaded.state.now_playing
+    assert now.playback is Playback.INSTRUMENTAL
+    assert now.instrumental_video_id == "instBBBBBBB"
+    assert now.shift_sec == pytest.approx(4.2)
+
+
 def test_state_is_persisted_to_disk(tmp_path):
     path = tmp_path / "state.json"
     s = RoomStore(path, room_code="WXYZ", id_factory=iter(["only-1"]).__next__)

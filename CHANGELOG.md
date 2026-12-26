@@ -1,5 +1,12 @@
 # Changelog
 
+## [Unreleased]
+
+- Instrumental playback is safe by default: `Playback.INSTRUMENTAL` is selected only when the alignment is verified (score >= 10 and duration delta <= 12 s). Moderate/low-score or otherwise unverified candidates fall back to the original vocal video with synced lyrics and no shift; the unverified candidate id is cleared so it can never be the played video.
+- The `instrumental_unverified` tier is now labelled **Original vocals · instrumental unverified** on the host, guest page, `/display` and Cast, and no longer claims instrumental playback. A saved state left by an older version with unverified instrumental playback is downgraded to the original on load.
+- Host now-card and player header show the active backing source (`Backing: original video` / `Backing: instrumental`); while a verified instrumental plays, a **Use original** button calls `POST /api/host/fallback` to switch to the original video (lyrics stay synced, shift cleared, pause/resume and playback reporting unchanged).
+- Prep cache version bumped to 6 (0.1.4 used 5) so cached outcomes that chose an unverified instrumental are re-prepared; `audio_cache/` is untouched.
+
 ## [0.1.4]
 
 - Audio alignment sanity: offsets larger than the plausible lead/trim window (capped at 30 s and leaving at least 80% overlap of the shorter file) are rejected, so a spurious MFCC peak like the -232.5 s match on *Beneath the Mask* is skipped and the next candidate or original-vocals fallback is used. Prep cache version bumped to 5.

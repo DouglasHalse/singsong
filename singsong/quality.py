@@ -4,10 +4,9 @@ from dataclasses import dataclass
 
 from .models import Alignment, LyricsDoc, Playback, Tier
 
-PREP_VERSION = 5
+PREP_VERSION = 6
 
 MIN_VERIFIED_SCORE = 10.0
-MIN_SHIFT_SCORE = 5.0
 MAX_VERIFIED_DURATION_DELTA_SEC = 12.0
 MAX_USABLE_DURATION_DELTA_SEC = 20.0
 MIN_SYNCED_LINES = 8
@@ -57,6 +56,13 @@ def sanitize_lyrics(doc: LyricsDoc | None, original_duration_sec: int) -> Lyrics
     return doc
 
 
+def alignment_is_verified(alignment: Alignment) -> bool:
+    return (
+        alignment.standard_score >= MIN_VERIFIED_SCORE
+        and abs(float(alignment.duration_delta_sec)) <= MAX_VERIFIED_DURATION_DELTA_SEC
+    )
+
+
 def decide_quality(
     lyrics: LyricsDoc | None,
     original_duration_sec: int,
@@ -74,7 +80,7 @@ def decide_quality(
     if delta > MAX_USABLE_DURATION_DELTA_SEC:
         return QualityDecision(Tier.VOCAL_SYNCED, Playback.ORIGINAL, None, 0.0, False)
 
-    if alignment.standard_score >= MIN_VERIFIED_SCORE and delta <= MAX_VERIFIED_DURATION_DELTA_SEC:
+    if alignment_is_verified(alignment):
         return QualityDecision(
             Tier.INSTRUMENTAL_VERIFIED,
             Playback.INSTRUMENTAL,
@@ -83,11 +89,6 @@ def decide_quality(
             False,
         )
 
-    shift = float(alignment.offset_sec) if alignment.standard_score >= MIN_SHIFT_SCORE else 0.0
-    return QualityDecision(
-        Tier.INSTRUMENTAL_UNVERIFIED,
-        Playback.INSTRUMENTAL,
-        instrumental_video_id,
-        shift,
-        False,
-    )
+    # A weak match may be another song: never auto-play the candidate; keep the
+    # original video and synced lyrics, and record that an instrumental was found.
+    return QualityDecision(Tier.INSTRUMENTAL_UNVERIFIED, Playback.ORIGINAL, None, 0.0, False)

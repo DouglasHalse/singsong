@@ -8,8 +8,8 @@ const TIER_META = {
     cls: "tier-verified",
   },
   instrumental_unverified: {
-    label: "Instrumental · sync unverified",
-    short: "Instrumental",
+    label: "Original vocals · instrumental unverified",
+    short: "Unverified",
     cls: "tier-unverified",
   },
   vocal_synced: {
