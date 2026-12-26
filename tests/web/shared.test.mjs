@@ -120,3 +120,18 @@ test("itemStatus maps ready tiers and prep phases", () => {
     assert.ok(TIER_META[tier]?.label, `missing metadata for ${tier}`);
   }
 });
+
+
+test("itemStatus shows processing progress instead of a tier while preparing", () => {
+  const preparing = itemStatus({ phase: "separating_vocals", progress: 42, tier: null });
+  assert.equal(preparing.short, "42%");
+  assert.equal(preparing.label, "Processing · 42%");
+  assert.equal(preparing.cls, "tier-wait");
+  assert.equal(itemStatus({ phase: "aligning", progress: 150 }).short, "100%");
+  // Waiting songs keep their phase label; ready songs show the compatibility tier.
+  assert.equal(itemStatus({ phase: "queued", progress: 0 }).short, "Waiting");
+  assert.equal(
+    itemStatus({ phase: "ready", progress: 100, tier: "instrumental_generated" }).short,
+    "Neural",
+  );
+});

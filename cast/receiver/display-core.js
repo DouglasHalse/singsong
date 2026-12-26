@@ -12,6 +12,11 @@ const TIER_META = {
     short: "Unverified",
     cls: "tier-unverified",
   },
+  instrumental_generated: {
+    label: "Neural instrumental · synced lyrics",
+    short: "Neural",
+    cls: "tier-generated",
+  },
   vocal_synced: {
     label: "Original vocals · synced lyrics",
     short: "Vocals",
@@ -33,6 +38,7 @@ const PHASE_LABEL = {
   queued: "Waiting",
   finding_lyrics: "Finding lyrics…",
   finding_instrumental: "Finding instrumental…",
+  separating_vocals: "Removing vocals…",
   aligning: "Checking sync…",
   ready: "Ready",
 };
@@ -80,6 +86,12 @@ function esc(value) {
 export function itemStatus(item) {
   if (item?.phase === "ready" && item.tier && TIER_META[item.tier]) {
     return TIER_META[item.tier];
+  }
+  // While a song is being prepared its badge is the 0-100% progress, not a tier.
+  const progress = Number(item?.progress);
+  if (item?.phase && item.phase !== "ready" && item.phase !== "queued" && Number.isFinite(progress)) {
+    const pct = Math.max(0, Math.min(100, Math.round(progress)));
+    return { label: `Processing · ${pct}%`, short: `${pct}%`, cls: "tier-wait" };
   }
   const label = PHASE_LABEL[item?.phase] || item?.phase || "Waiting";
   return { label, short: label, cls: "tier-wait" };

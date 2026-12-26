@@ -39,6 +39,7 @@ app.innerHTML = `
     <main class="stage" id="stage"></main>
     <aside class="side">
       <div class="video-frame hidden" id="video-frame"><div id="yt-player"></div></div>
+      <audio id="local-audio" preload="auto" hidden></audio>
       <div class="now-card" id="now-card" hidden></div>
     </aside>
     <section class="queue-rail" id="queue-rail"></section>
@@ -213,15 +214,31 @@ function lobbyHtml() {
   </section>`;
 }
 
+function prepProgress(now) {
+  const value = Number(now?.progress);
+  return Number.isFinite(value) ? Math.max(0, Math.min(100, Math.round(value))) : 0;
+}
+
 function preparingHtml(now) {
+  const pct = prepProgress(now);
   return `<section class="screen prep-screen">
     <div class="eyebrow">Preparing song</div>
     <h1 class="prep-title">${esc(now.title)}</h1>
     <div class="prep-artist">${esc(now.artist)}</div>
-    <div class="prep-bar"><span></span></div>
-    <div class="prep-phase">${esc(PHASE_LABEL[now.phase] || now.phase)}</div>
+    <div class="prep-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><span id="prep-bar-fill" style="width:${pct}%"></span></div>
+    <div class="prep-phase" id="prep-phase">${esc(PHASE_LABEL[now.phase] || now.phase)} · ${pct}%</div>
     <button class="btn ghost" data-action="skip">Skip this song</button>
   </section>`;
+}
+
+function updatePrepProgress(now) {
+  const pct = prepProgress(now);
+  const fill = $("#prep-bar-fill");
+  const bar = fill?.parentElement;
+  if (fill) fill.style.width = `${pct}%`;
+  if (bar) bar.setAttribute("aria-valuenow", String(pct));
+  const phase = $("#prep-phase");
+  if (phase) phase.textContent = `${PHASE_LABEL[now.phase] || now.phase} · ${pct}%`;
 }
 
 function promptHtml(now) {
@@ -305,6 +322,8 @@ function render() {
     renderedStageKey = stageKey;
     renderedHeadKey = mode === "player" ? playerStateKey(now) : "";
     renderStage(mode, now);
+  } else if (mode === "preparing") {
+    updatePrepProgress(now);
   } else if (mode === "player") {
     // Tier/playback can change for the same song (fallback to original); refresh the header without rebuilding the stage.
     const headKey = playerStateKey(now);

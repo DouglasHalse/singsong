@@ -47,6 +47,25 @@ class FakeYouTube:
         ]
 
 
+class FakeRemoverStatus:
+    def __init__(self, available=True, reason=None, llm=False):
+        self.available = available
+        self.reason = reason
+        self.llm = llm
+
+
+class FakeRemover:
+    def __init__(self, available=True, reason=None, llm=False):
+        self.status_value = FakeRemoverStatus(available=available, reason=reason, llm=llm)
+        self.generate_calls = []
+
+    def status(self):
+        return self.status_value
+
+    def generate(self, item, *, lyrics_known, on_progress=None):
+        raise AssertionError("generate should not run in app tests")
+
+
 class FakeFirewall:
     def __init__(self):
         self.calls = []
@@ -83,7 +102,7 @@ def song_json(video_id, title="Creep", artist="Radiohead"):
     }
 
 
-def make_app(tmp_path, *, fail_search=False, seed_host="192.168.1.50"):
+def make_app(tmp_path, *, fail_search=False, seed_host="192.168.1.50", remover=None):
     ids = iter([f"s{i}" for i in range(1, 30)])
     store = RoomStore(
         tmp_path / "state.json",
@@ -98,6 +117,8 @@ def make_app(tmp_path, *, fail_search=False, seed_host="192.168.1.50"):
     firewall = FakeFirewall()
     firewall_info = FakeFirewallInfo()
     settings = Settings(data_dir=tmp_path, port=8765)
+    if remover is None:
+        remover = FakeRemover()
     app = create_app(
         settings,
         store=store,
@@ -107,6 +128,7 @@ def make_app(tmp_path, *, fail_search=False, seed_host="192.168.1.50"):
         setup_store=setup,
         firewall_requester=firewall,
         firewall_info=firewall_info,
+        remover=remover,
     )
     return app, prep, youtube, store, setup, firewall
 
@@ -472,3 +494,130 @@ def test_cast_app_id_can_be_saved_and_is_exposed_to_host(tmp_path):
         cleared = client.patch("/api/setup", json={"cast_app_id": None})
         assert cleared.status_code == 200
         assert cleared.json()["config"]["cast_app_id"] is None
+
+
+def test_setup_payload_reports_vocal_remover_availability(tmp_path):
+    remover = FakeRemover(available=False, reason="PoC env missing", llm=True)
+    app, *rest = make_app(tmp_path, remover=remover)
+    with TestClient(app) as client:
+        body = client.get("/api/setup").json()
+    assert body["config"]["backing_mode"] == "instrumental_search"
+    assert body["vocal_remover"] == {
+        "available": False,
+        "reason": "PoC env missing",
+        "llm": True,
+    }
+
+    app2, *rest2 = make_app(tmp_path / "b")
+    with TestClient(app2) as client:
+        body2 = client.get("/api/setup").json()
+    assert body2["vocal_remover"] == {"available": True, "reason": None, "llm": False}
+
+
+def test_patch_backing_mode_requeues_waiting_songs_and_kicks_prep(tmp_path):
+    app, prep, youtube, store, setup, firewall = make_app(tmp_path)
+    with TestClient(app) as client:
+        first = client.post(
+            "/api/queue", json={"room": "ABCD", "song": song_json("origAAAAAAA")}
+        ).json()
+        second = client.post(
+            "/api/queue",
+            json={"room": "ABCD", "song": song_json("origBBBBBBB", title="Other")},
+        ).json()
+        now_id = first["now_playing"]["id"]
+        queued_id = second["queue"][0]["id"]
+        store.update_song(
+            now_id, phase=Phase.READY, tier=Tier.VOCAL_SYNCED, playback=Playback.ORIGINAL, progress=100
+        )
+        store.update_song(
+            queued_id, phase=Phase.READY, tier=Tier.VOCAL_SYNCED, playback=Playback.ORIGINAL, progress=100
+        )
+        before = prep.kicks
+
+        patched = client.patch("/api/setup", json={"backing_mode": "vocal_remover"})
+        assert patched.status_code == 200
+        assert patched.json()["config"]["backing_mode"] == "vocal_remover"
+        assert prep.kicks == before + 1
+        assert store.state.now_playing.tier is Tier.VOCAL_SYNCED  # playing song untouched
+        requeued = store.find_song(queued_id)
+        assert requeued is not None
+        assert requeued.phase is Phase.QUEUED
+        assert requeued.tier is None and requeued.progress == 0
+
+        # Saving the same mode again neither requeues nor kicks.
+        again = client.patch("/api/setup", json={"backing_mode": "vocal_remover"})
+        assert again.status_code == 200
+        assert prep.kicks == before + 1
+
+        # An unknown backing mode is rejected.
+        bad = client.patch("/api/setup", json={"backing_mode": "sing-along"})
+        assert bad.status_code == 422
+
+
+def test_backing_media_route_serves_mp3_with_ranges_and_rejects_bad_names(tmp_path):
+    app, *rest = make_app(tmp_path)
+    backing = tmp_path / "backing"
+    backing.mkdir()
+    (backing / "wi1zMj-RXlU.mp3").write_bytes(b"ID3fake-mp3-bytes")
+    with TestClient(app) as client:
+        response = client.get("/media/backing/wi1zMj-RXlU.mp3")
+        assert response.status_code == 200
+        assert response.headers["content-type"] == "audio/mpeg"
+        assert response.headers["accept-ranges"] == "bytes"
+        assert response.content == b"ID3fake-mp3-bytes"
+
+        ranged = client.get("/media/backing/wi1zMj-RXlU.mp3", headers={"Range": "bytes=3-6"})
+        assert ranged.status_code == 206
+        assert ranged.content == b"fake"
+
+        assert client.get("/media/backing/other.mp3").status_code == 404
+        assert client.get("/media/backing/wi1zMj-RXlU.wav").status_code == 404
+        assert client.get("/media/backing/not-a-video.mp3").status_code == 404
+    with TestClient(app, client=("192.168.1.20", 50000)) as remote:
+        assert remote.get("/media/backing/wi1zMj-RXlU.mp3").status_code == 403
+
+
+def test_fallback_switches_generated_instrumental_to_original(tmp_path):
+    app, prep, youtube, store, setup, firewall = make_app(tmp_path)
+    with TestClient(app) as client:
+        added = client.post(
+            "/api/queue", json={"room": "ABCD", "song": song_json("origAAAAAAA")}
+        ).json()
+        now_id = added["now_playing"]["id"]
+        store.update_song(
+            now_id,
+            phase=Phase.READY,
+            tier=Tier.INSTRUMENTAL_GENERATED,
+            playback=Playback.GENERATED,
+            instrumental_audio="/media/backing/origAAAAAAA.mp3",
+            lyrics=LyricsDoc(
+                source="neural-karaoke",
+                synced=True,
+                lines=[LyricLine(start_sec=1.0, text="hello")],
+            ),
+        )
+        response = client.post("/api/host/fallback?room=ABCD")
+        assert response.status_code == 200
+        now = response.json()["now_playing"]
+        assert now["playback"] == "original"
+        assert now["instrumental_audio"] is None
+        assert now["tier"] == "vocal_synced"
+        assert now["lyrics"]["synced"] is True
+
+
+def test_display_snapshot_carries_progress(tmp_path):
+    app, prep, youtube, store, setup, firewall = make_app(tmp_path)
+    with TestClient(app) as client:
+        added = client.post(
+            "/api/queue", json={"room": "ABCD", "song": song_json("origAAAAAAA")}
+        ).json()
+        client.post(
+            "/api/queue",
+            json={"room": "ABCD", "song": song_json("origBBBBBBB", title="Other")},
+        )
+        now_id = added["now_playing"]["id"]
+        store.update_song(now_id, phase=Phase.SEPARATING_VOCALS, progress=42)
+        snapshot = client.get("/api/display", params={"room": "ABCD"}).json()
+    assert snapshot["now"]["progress"] == 42
+    assert snapshot["now"]["phase"] == "separating_vocals"
+    assert snapshot["queue"][0]["progress"] == 0

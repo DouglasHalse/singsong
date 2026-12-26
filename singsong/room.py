@@ -54,6 +54,10 @@ class RoomStore:
                 item.tier is not Tier.INSTRUMENTAL_VERIFIED or not item.instrumental_video_id
             ):
                 return self._downgrade_to_original(item)
+            if item.playback is Playback.GENERATED and (
+                item.tier is not Tier.INSTRUMENTAL_GENERATED or not item.instrumental_audio
+            ):
+                return self._downgrade_to_original(item)
             return item
 
         changed = False
@@ -157,11 +161,13 @@ class RoomStore:
                 "tier": None,
                 "playback": None,
                 "instrumental_video_id": None,
+                "instrumental_audio": None,
                 "shift_sec": 0.0,
                 "lyrics": None,
                 "alignment": None,
                 "skip_suggested": False,
                 "note": None,
+                "progress": 0,
             }
         )
 
@@ -177,6 +183,20 @@ class RoomStore:
         if changed:
             self.save()
 
+    def requeue_queue_outcomes(self) -> int:
+        """Drop prepared outcomes of waiting songs so prep redoes them (backing source changed)."""
+        changed = 0
+        queue: list[SongItem] = []
+        for item in self._state.queue:
+            reset = self._reset_item(item)
+            if reset.model_dump() != item.model_dump():
+                changed += 1
+            queue.append(reset)
+        self._state.queue = queue
+        if changed:
+            self.save()
+        return changed
+
     def _downgrade_to_original(self, item: SongItem) -> SongItem:
         lyrics: LyricsDoc | None = item.lyrics
         if lyrics is not None and lyrics.synced:
@@ -190,6 +210,7 @@ class RoomStore:
                 **item.model_dump(),
                 "playback": Playback.ORIGINAL,
                 "instrumental_video_id": None,
+                "instrumental_audio": None,
                 "shift_sec": 0.0,
                 "alignment": None,
                 "tier": tier,

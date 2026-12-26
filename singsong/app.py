@@ -9,12 +9,13 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Query, Request
-from fastapi.responses import Response, StreamingResponse
+from fastapi.responses import FileResponse, Response, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, ValidationError
 
 from . import __version__
 from .align import AudioAligner
+from .backing_remover import MEDIA_NAME_RE, NeuralBackingRemover
 from .config import Settings
 from .events import EventHub
 from .firewall import firewall_command, firewall_status, request_firewall_rule
@@ -50,6 +51,7 @@ class SetupUpdate(BaseModel):
     mic_device_ids: list[str] | None = Field(default=None, max_length=2)
     advertise_host: str | None = None
     cast_app_id: str | None = None
+    backing_mode: str | None = None
 
 
 class PlaybackReport(BaseModel):
@@ -84,12 +86,14 @@ def create_app(
     firewall_info=None,
     vocal_detector=None,
     vocal_cache=None,
+    remover=None,
 ) -> FastAPI:
     store = store or RoomStore(settings.state_path)
     hub = hub or EventHub()
     setup_store = setup_store or SetupStore(settings.config_path)
     firewall_requester = firewall_requester or request_firewall_rule
     firewall_info = firewall_info or firewall_status
+    remover = remover if remover is not None else NeuralBackingRemover.autodetect(settings)
     display_hub = EventHub()
     playback_state: dict | None = None
     youtube = youtube or YouTubeGateway(
@@ -108,6 +112,7 @@ def create_app(
         candidates = candidate_lan_ips()
         if config.advertise_host and config.advertise_host not in candidates:
             candidates = [config.advertise_host, *candidates]
+        remover_status = remover.status()
         return {
             "config": config.model_dump(mode="json"),
             "detected_ip": detect_lan_ip(),
@@ -117,6 +122,11 @@ def create_app(
             "room_code": store.state.room_code,
             "missing": missing_setup_steps(config),
             "firewall": firewall_info(settings.port),
+            "vocal_remover": {
+                "available": remover_status.available,
+                "reason": remover_status.reason,
+                "llm": remover_status.llm,
+            },
         }
 
     def display_snapshot() -> dict:
@@ -145,6 +155,7 @@ def create_app(
                 "tier": now.tier.value if now.tier else None,
                 "skip_suggested": now.skip_suggested,
                 "shift_sec": now.shift_sec,
+                "progress": now.progress,
                 "lyrics": now.lyrics.model_dump(mode="json") if now.lyrics else None,
             }
 
@@ -155,6 +166,7 @@ def create_app(
                 "artist": item.artist,
                 "phase": item.phase.value,
                 "tier": item.tier.value if item.tier else None,
+                "progress": item.progress,
             }
             for item in store.state.queue
         ]
@@ -189,6 +201,9 @@ def create_app(
             vocal_detector=vocal_detector or WhisperVocalDetector(settings.models_dir),
             vocal_cache=vocal_cache or VocalCache(settings.vocal_cache_dir),
             vocal_timeout_sec=settings.vocal_check_timeout_sec,
+            backing_mode=lambda: setup_store.config.backing_mode,
+            remover=remover,
+            remover_timeout_sec=settings.remover_timeout_sec,
         )
 
     @asynccontextmanager
@@ -272,13 +287,14 @@ def create_app(
         return setup_payload()
 
     @app.patch("/api/setup")
-    def patch_setup(update: SetupUpdate, request: Request):
+    async def patch_setup(update: SetupUpdate, request: Request):
         require_local(request)
         changes = update.model_dump(exclude_unset=True)
         for key, value in changes.items():
             if key not in {"advertise_host", "cast_app_id"} and value is None:
                 raise HTTPException(status_code=422, detail=f"{key} cannot be null")
         previous_host = setup_store.config.advertise_host
+        previous_mode = setup_store.config.backing_mode
         if (
             "advertise_host" in changes
             and changes["advertise_host"] != previous_host
@@ -289,6 +305,14 @@ def create_app(
             setup_store.update(**changes)
         except ValidationError as exc:
             raise HTTPException(status_code=422, detail=exc.errors()) from exc
+        if (
+            "backing_mode" in changes
+            and setup_store.config.backing_mode != previous_mode
+        ):
+            # Waiting songs carry outcomes from the old backing source: prepare them again.
+            store.requeue_queue_outcomes()
+            await broadcast(store.state)
+            prep.kick()
         return setup_payload()
 
     @app.post("/api/setup/complete")
@@ -423,6 +447,20 @@ def create_app(
     async def events(request: Request, room: str = Query(...)):
         require_room(room)
         return sse_response(request, hub, store.state.model_dump_json(), "state")
+
+    @app.get("/media/backing/{name}")
+    def backing_audio(name: str, request: Request):
+        require_local(request)
+        if not MEDIA_NAME_RE.match(name):
+            raise HTTPException(status_code=404, detail="Not found")
+        path = settings.data_dir / "backing" / name
+        if not path.is_file():
+            raise HTTPException(status_code=404, detail="Not found")
+        return FileResponse(
+            path,
+            media_type="audio/mpeg",
+            headers={"Cache-Control": "no-store"},
+        )
 
     @app.get("/")
     def guest_page():
