@@ -1,0 +1,1173 @@
+{
+  "version": 1,
+  "created_at": "2026-12-26",
+  "description": "Labeled SingSong lyrics/instrumental testset drawn from Douglas Halse's YouTube Music playlist 'Undemanding Wubs'. Labels were verified against live LRCLIB / Better Lyrics responses and manual review of YouTube instrumental search results; see lyrics_evidence / instrumental_evidence.",
+  "source_playlist": {
+    "title": "Undemanding Wubs",
+    "owner": "Douglas Halse",
+    "url": "https://music.youtube.com/playlist?list=PLnW8xRMW2KEGQgpC92wjvly3jEhyNw291",
+    "raw_entries": 117,
+    "unique_tracks": 115,
+    "excluded": [
+      "u1RSZxajLCs (empty/private playlist entry)"
+    ],
+    "selected_tracks": 37
+  },
+  "label_legend": {
+    "expected_lyrics": "synced = lookup must return synced lyric lines; plain = lookup must return a non-synced plain document; none = lookup must return None (no lyrics found by LRCLIB/Better Lyrics).",
+    "expected_word_sync": "true when a matching word/syllable-timed source exists (LRCLIB lyricsfile hasWordSync on a plausible matching record, or Better Lyrics cached TTML with timing=Word and spans); false when only line-level timing is available.",
+    "instrumental_available": "true when a genuine instrumental/karaoke video for this exact song was found and manually verified on YouTube; false when none was found in the reviewed search results (the app's current rank_instrumentals false positives are noted in instrumental_evidence, not counted as available)."
+  },
+  "stats": {
+    "expected_lyrics": {
+      "synced": 24,
+      "plain": 3,
+      "none": 10
+    },
+    "expected_word_sync_true": 16,
+    "instrumental_available_true": 11
+  },
+  "songs": [
+    {
+      "video_id": "ng6nJTrOPo8",
+      "youtube_title": "The Moss",
+      "youtube_channel": "Cosmo Sheldrake",
+      "duration_sec": 243,
+      "artist": "Cosmo Sheldrake",
+      "title": "The Moss",
+      "expected_lyrics": "synced",
+      "expected_word_sync": true,
+      "word_sync_source": "lrclib",
+      "lyrics_evidence": {
+        "provider": "betterlyrics",
+        "lines": 46,
+        "plain_chars": 0,
+        "lrclib": {
+          "id": 2915752,
+          "artist": "Cosmo Sheldrake",
+          "track": "The Moss",
+          "duration": 243.0,
+          "duration_delta_sec": 0.0,
+          "synced": true,
+          "plain": true,
+          "has_word_sync": true
+        },
+        "better_lyrics": {
+          "album": null,
+          "cache": "HIT",
+          "timing": "Line",
+          "spans": 0,
+          "lines": 46
+        }
+      },
+      "instrumental_available": true,
+      "instrumental_candidate": {
+        "video_id": "pWImPA8ixAU",
+        "title": "The Moss Karaoke (Cosmo Sheldrake)",
+        "channel": "karaoke :D yippee",
+        "duration_sec": 242
+      },
+      "instrumental_evidence": "Verified YouTube candidate: The Moss Karaoke (Cosmo Sheldrake) — karaoke :D yippee (242s; original 243s)."
+    },
+    {
+      "video_id": "534iSC5Dev0",
+      "youtube_title": "Cardiac Arrest (WoodysProduce Remix)",
+      "youtube_channel": "Bad Suns",
+      "duration_sec": 183,
+      "artist": "Bad Suns",
+      "title": "Cardiac Arrest (WoodysProduce Remix)",
+      "expected_lyrics": "synced",
+      "expected_word_sync": true,
+      "word_sync_source": "lrclib",
+      "lyrics_evidence": {
+        "provider": "lrclib",
+        "lines": 21,
+        "plain_chars": 0,
+        "lrclib": {
+          "id": 4175899,
+          "artist": "Bad Suns",
+          "track": "Cardiac Arrest - WoodysProduce Remix",
+          "duration": 182.0,
+          "duration_delta_sec": 1.0,
+          "synced": true,
+          "plain": true,
+          "has_word_sync": true
+        },
+        "better_lyrics": null
+      },
+      "instrumental_available": false,
+      "instrumental_candidate": null,
+      "instrumental_evidence": "Only ranked candidate was Ameritz Digital Karaoke's 'Cardiac Arrest (Karaoke Version)' (169s), a karaoke of Madness' song according to its description — not Bad Suns. No genuine instrumental found."
+    },
+    {
+      "video_id": "RrbQ1FAmLK4",
+      "youtube_title": "Wicked Son",
+      "youtube_channel": "Lincoln Jesser",
+      "duration_sec": 234,
+      "artist": "Lincoln Jesser",
+      "title": "Wicked Son",
+      "expected_lyrics": "synced",
+      "expected_word_sync": true,
+      "word_sync_source": "lrclib",
+      "lyrics_evidence": {
+        "provider": "lrclib",
+        "lines": 26,
+        "plain_chars": 0,
+        "lrclib": {
+          "id": 10094645,
+          "artist": "Lincoln Jesser",
+          "track": "Wicked Son",
+          "duration": 233.0,
+          "duration_delta_sec": 1.0,
+          "synced": true,
+          "plain": true,
+          "has_word_sync": true
+        },
+        "better_lyrics": null
+      },
+      "instrumental_available": false,
+      "instrumental_candidate": null,
+      "instrumental_evidence": "No genuine instrumental/karaoke match found; reviewed top candidates from the app's searches. Current rank_instrumentals returned 2 false-positive candidate(s), e.g. 'Wicked - No Good Deed (Karaoke Version)' by 'Sing King'."
+    },
+    {
+      "video_id": "6Fna2ZMO9VA",
+      "youtube_title": "From Nowhere (Baardsen Remix)",
+      "youtube_channel": "Dan Croll",
+      "duration_sec": 270,
+      "artist": "Dan Croll",
+      "title": "From Nowhere (Baardsen Remix)",
+      "expected_lyrics": "synced",
+      "expected_word_sync": true,
+      "word_sync_source": "lrclib (alternate matching record)",
+      "lyrics_evidence": {
+        "provider": "betterlyrics",
+        "lines": 27,
+        "plain_chars": 0,
+        "lrclib": {
+          "id": 19455248,
+          "artist": "Dan Croll",
+          "track": "From Nowhere (Baardsen remix)",
+          "duration": 270.0,
+          "duration_delta_sec": 0.0,
+          "synced": true,
+          "plain": true,
+          "has_word_sync": false
+        },
+        "better_lyrics": {
+          "album": null,
+          "cache": "HIT",
+          "timing": "Line",
+          "spans": 0,
+          "lines": 27
+        }
+      },
+      "instrumental_available": false,
+      "instrumental_candidate": null,
+      "instrumental_evidence": "No instrumental/karaoke candidates returned by the app's four queries; no genuine match found."
+    },
+    {
+      "video_id": "Ew-QbQisL1s",
+      "youtube_title": "Flame (Roosevelt Remix)",
+      "youtube_channel": "Sundara Karma",
+      "duration_sec": 263,
+      "artist": "Sundara Karma",
+      "title": "Flame (Roosevelt Remix)",
+      "expected_lyrics": "synced",
+      "expected_word_sync": true,
+      "word_sync_source": "lrclib",
+      "lyrics_evidence": {
+        "provider": "lrclib",
+        "lines": 35,
+        "plain_chars": 0,
+        "lrclib": {
+          "id": 14925894,
+          "artist": "Sundara Karma",
+          "track": "Flame - Roosevelt Remix",
+          "duration": 263.0,
+          "duration_delta_sec": 0.0,
+          "synced": true,
+          "plain": true,
+          "has_word_sync": true
+        },
+        "better_lyrics": null
+      },
+      "instrumental_available": false,
+      "instrumental_candidate": null,
+      "instrumental_evidence": "No genuine instrumental/karaoke match found; reviewed top candidates from the app's searches. Current rank_instrumentals returned 3 false-positive candidate(s), e.g. 'Village People - YMCA (Karaoke Version)' by 'Sing King'."
+    },
+    {
+      "video_id": "la5Sp0-ZHFY",
+      "youtube_title": "Ambitionz Az A Ridah",
+      "youtube_channel": "2Pac",
+      "duration_sec": 279,
+      "artist": "2Pac",
+      "title": "Ambitionz Az A Ridah",
+      "expected_lyrics": "synced",
+      "expected_word_sync": true,
+      "word_sync_source": "lrclib+betterlyrics",
+      "lyrics_evidence": {
+        "provider": "betterlyrics",
+        "lines": 102,
+        "plain_chars": 0,
+        "lrclib": {
+          "id": 34133574,
+          "artist": "2Pac",
+          "track": "Ambitionz Az a Ridah",
+          "duration": 279.0,
+          "duration_delta_sec": 0.0,
+          "synced": true,
+          "plain": true,
+          "has_word_sync": true
+        },
+        "better_lyrics": {
+          "album": null,
+          "cache": "HIT",
+          "timing": "Word",
+          "spans": 905,
+          "lines": 102
+        }
+      },
+      "instrumental_available": true,
+      "instrumental_candidate": {
+        "video_id": "icX1Aka2_dk",
+        "title": "2Pac - Ambitionz Az A Ridah Instrumental",
+        "channel": "Audio Isolation",
+        "duration_sec": 280
+      },
+      "instrumental_evidence": "Verified YouTube candidate: 2Pac - Ambitionz Az A Ridah Instrumental — Audio Isolation (280s; original 279s)."
+    },
+    {
+      "video_id": "iqVixt8PtzI",
+      "youtube_title": "You Always Win",
+      "youtube_channel": "Dropout - Topic",
+      "duration_sec": 280,
+      "artist": "Dropout",
+      "title": "You Always Win",
+      "expected_lyrics": "synced",
+      "expected_word_sync": true,
+      "word_sync_source": "lrclib (alternate matching record)",
+      "lyrics_evidence": {
+        "provider": "lrclib",
+        "lines": 65,
+        "plain_chars": 0,
+        "lrclib": {
+          "id": 9491305,
+          "artist": "Dropout",
+          "track": "You Always Win",
+          "duration": 280.0,
+          "duration_delta_sec": 0.0,
+          "synced": true,
+          "plain": true,
+          "has_word_sync": false
+        },
+        "better_lyrics": {
+          "album": "You Always Win",
+          "cache": "HIT",
+          "timing": "Line",
+          "spans": 0,
+          "lines": 35
+        }
+      },
+      "instrumental_available": false,
+      "instrumental_candidate": null,
+      "instrumental_evidence": "No genuine instrumental/karaoke match found; reviewed top candidates from the app's searches. Current rank_instrumentals returned 7 false-positive candidate(s), e.g. 'wura merce (you always win instrumental)' by ' JOY DRUMMER '."
+    },
+    {
+      "video_id": "EPygSTt_USE",
+      "youtube_title": "Nova Scotia",
+      "youtube_channel": "Magic Man",
+      "duration_sec": 256,
+      "artist": "Magic Man",
+      "title": "Nova Scotia",
+      "expected_lyrics": "synced",
+      "expected_word_sync": true,
+      "word_sync_source": "lrclib",
+      "lyrics_evidence": {
+        "provider": "lrclib",
+        "lines": 36,
+        "plain_chars": 0,
+        "lrclib": {
+          "id": 699139,
+          "artist": "Magic Man",
+          "track": "Nova Scotia",
+          "duration": 256.0,
+          "duration_delta_sec": 0.0,
+          "synced": true,
+          "plain": true,
+          "has_word_sync": true
+        },
+        "better_lyrics": null
+      },
+      "instrumental_available": false,
+      "instrumental_candidate": null,
+      "instrumental_evidence": "No genuine instrumental/karaoke match found; reviewed top candidates from the app's searches. Current rank_instrumentals returned 1 false-positive candidate(s), e.g. 'Unnoficial Anthem of NOVA SCOTIA - instrumental [World of Anthems] ' by 'WORLD of ANTHEMS'."
+    },
+    {
+      "video_id": "uhHZ6KumWww",
+      "youtube_title": "Breathing Electricity",
+      "youtube_channel": "The Electric Sons - Topic",
+      "duration_sec": 216,
+      "artist": "The Electric Sons",
+      "title": "Breathing Electricity",
+      "expected_lyrics": "synced",
+      "expected_word_sync": true,
+      "word_sync_source": "lrclib",
+      "lyrics_evidence": {
+        "provider": "lrclib",
+        "lines": 29,
+        "plain_chars": 0,
+        "lrclib": {
+          "id": 24917025,
+          "artist": "The Electric Sons",
+          "track": "Breathing Electricity",
+          "duration": 215.666939,
+          "duration_delta_sec": 0.33,
+          "synced": true,
+          "plain": true,
+          "has_word_sync": true
+        },
+        "better_lyrics": null
+      },
+      "instrumental_available": false,
+      "instrumental_candidate": null,
+      "instrumental_evidence": "No genuine instrumental/karaoke match found; reviewed top candidates from the app's searches. Current rank_instrumentals returned 8 false-positive candidate(s), e.g. 'Orchestral Manoeuvres In The Dark - Electricity (Karaoke Version)' by 'PARTY TYME KARAOKE CHANNEL'."
+    },
+    {
+      "video_id": "UCcGuJzewCo",
+      "youtube_title": "Tongue Tied",
+      "youtube_channel": "GROUPLOVE",
+      "duration_sec": 219,
+      "artist": "Grouplove",
+      "title": "Tongue Tied",
+      "expected_lyrics": "synced",
+      "expected_word_sync": true,
+      "word_sync_source": "lrclib+betterlyrics",
+      "lyrics_evidence": {
+        "provider": "betterlyrics",
+        "lines": 40,
+        "plain_chars": 0,
+        "lrclib": {
+          "id": 23641107,
+          "artist": "Grouplove",
+          "track": "Tongue Tied",
+          "duration": 218.096327,
+          "duration_delta_sec": 0.9,
+          "synced": true,
+          "plain": true,
+          "has_word_sync": true
+        },
+        "better_lyrics": {
+          "album": null,
+          "cache": "HIT",
+          "timing": "Word",
+          "spans": 209,
+          "lines": 40
+        }
+      },
+      "instrumental_available": true,
+      "instrumental_candidate": {
+        "video_id": "Sz8Xq8FR4dQ",
+        "title": "Grouplove - Tongue Tied (Mastered Instrumental)",
+        "channel": "Absolute Instrumentals",
+        "duration_sec": 219
+      },
+      "instrumental_evidence": "Verified YouTube candidate: Grouplove - Tongue Tied (Mastered Instrumental) — Absolute Instrumentals (219s; original 219s)."
+    },
+    {
+      "video_id": "crI88tZxKO0",
+      "youtube_title": "Colors",
+      "youtube_channel": "Beck",
+      "duration_sec": 262,
+      "artist": "Beck",
+      "title": "Colors",
+      "expected_lyrics": "synced",
+      "expected_word_sync": true,
+      "word_sync_source": "lrclib+betterlyrics",
+      "lyrics_evidence": {
+        "provider": "lrclib",
+        "lines": 51,
+        "plain_chars": 0,
+        "lrclib": {
+          "id": 231940,
+          "artist": "Beck",
+          "track": "Colors",
+          "duration": 262.0,
+          "duration_delta_sec": 0.0,
+          "synced": true,
+          "plain": true,
+          "has_word_sync": true
+        },
+        "better_lyrics": {
+          "album": "Colors",
+          "cache": "HIT",
+          "timing": "Word",
+          "spans": 433,
+          "lines": 69
+        }
+      },
+      "instrumental_available": true,
+      "instrumental_candidate": {
+        "video_id": "B_HiOjx9Ymk",
+        "title": "Beck - Colors (Official Instrumental)",
+        "channel": "Cringe Lord",
+        "duration_sec": 259
+      },
+      "instrumental_evidence": "Verified YouTube candidate: Beck - Colors (Official Instrumental) — Cringe Lord (259s; original 262s)."
+    },
+    {
+      "video_id": "dRHcHCz5ruY",
+      "youtube_title": "Gasoline",
+      "youtube_channel": "Halsey",
+      "duration_sec": 200,
+      "artist": "Halsey",
+      "title": "Gasoline",
+      "expected_lyrics": "synced",
+      "expected_word_sync": true,
+      "word_sync_source": "lrclib+betterlyrics",
+      "lyrics_evidence": {
+        "provider": "betterlyrics",
+        "lines": 32,
+        "plain_chars": 0,
+        "lrclib": {
+          "id": 42257873,
+          "artist": "Halsey",
+          "track": "Gasoline",
+          "duration": 200.0,
+          "duration_delta_sec": 0.0,
+          "synced": true,
+          "plain": true,
+          "has_word_sync": true
+        },
+        "better_lyrics": {
+          "album": null,
+          "cache": "HIT",
+          "timing": "Word",
+          "spans": 269,
+          "lines": 32
+        }
+      },
+      "instrumental_available": true,
+      "instrumental_candidate": {
+        "video_id": "7AvCbBsDXGM",
+        "title": "Halsey - Gasoline (Official Instrumental)",
+        "channel": "Instrumanic",
+        "duration_sec": 198
+      },
+      "instrumental_evidence": "Verified YouTube candidate: Halsey - Gasoline (Official Instrumental) — Instrumanic (198s; original 200s)."
+    },
+    {
+      "video_id": "sId8Gjx2F7c",
+      "youtube_title": "A Happening",
+      "youtube_channel": "hyperstory - Topic",
+      "duration_sec": 309,
+      "artist": "hyperstory",
+      "title": "A Happening",
+      "expected_lyrics": "synced",
+      "expected_word_sync": false,
+      "word_sync_source": null,
+      "lyrics_evidence": {
+        "provider": "lrclib",
+        "lines": 61,
+        "plain_chars": 0,
+        "lrclib": {
+          "id": 4456913,
+          "artist": "hyperstory",
+          "track": "A Happening",
+          "duration": 309.0,
+          "duration_delta_sec": 0.0,
+          "synced": true,
+          "plain": true,
+          "has_word_sync": false
+        },
+        "better_lyrics": null
+      },
+      "instrumental_available": false,
+      "instrumental_candidate": null,
+      "instrumental_evidence": "No genuine instrumental/karaoke match found; reviewed top candidates from the app's searches. Current rank_instrumentals returned 7 false-positive candidate(s), e.g. \"T.I. What's Up, What's Happnin (Instrumental) OFFICIAL!!!!\" by 'FreshAkoo'."
+    },
+    {
+      "video_id": "DShKau9dsr0",
+      "youtube_title": "Interstellar",
+      "youtube_channel": "Omar LinX",
+      "duration_sec": 208,
+      "artist": "Omar LinX",
+      "title": "Interstellar",
+      "expected_lyrics": "synced",
+      "expected_word_sync": false,
+      "word_sync_source": null,
+      "lyrics_evidence": {
+        "provider": "lrclib",
+        "lines": 60,
+        "plain_chars": 0,
+        "lrclib": {
+          "id": 12463809,
+          "artist": "Omar Linx",
+          "track": "Interstellar",
+          "duration": 207.0,
+          "duration_delta_sec": 1.0,
+          "synced": true,
+          "plain": true,
+          "has_word_sync": false
+        },
+        "better_lyrics": null
+      },
+      "instrumental_available": false,
+      "instrumental_candidate": null,
+      "instrumental_evidence": "No genuine instrumental/karaoke match found; reviewed top candidates from the app's searches. Current rank_instrumentals returned 2 false-positive candidate(s), e.g. 'Hans Zimmer -  Interstellar - Background, Karaoke Music from ViOLiNiA Zhanna Stelmkah' by 'Karaoke and Sheet Music by ViOLiNiA'."
+    },
+    {
+      "video_id": "4texipD7faM",
+      "youtube_title": "Retrograde",
+      "youtube_channel": "James Blake",
+      "duration_sec": 224,
+      "artist": "James Blake",
+      "title": "Retrograde",
+      "expected_lyrics": "synced",
+      "expected_word_sync": false,
+      "word_sync_source": null,
+      "lyrics_evidence": {
+        "provider": "lrclib",
+        "lines": 32,
+        "plain_chars": 0,
+        "lrclib": {
+          "id": 33861797,
+          "artist": "James Blake",
+          "track": "Retrograde",
+          "duration": 224.0,
+          "duration_delta_sec": 0.0,
+          "synced": true,
+          "plain": true,
+          "has_word_sync": false
+        },
+        "better_lyrics": null
+      },
+      "instrumental_available": true,
+      "instrumental_candidate": {
+        "video_id": "7Pa4o5EgwAY",
+        "title": "james blake RETROGRADE instrumental",
+        "channel": "Ayo InnSTRUMENTALS",
+        "duration_sec": 224
+      },
+      "instrumental_evidence": "Verified YouTube candidate: james blake RETROGRADE instrumental — Ayo InnSTRUMENTALS (224s; original 224s)."
+    },
+    {
+      "video_id": "-CFmIbEdmv8",
+      "youtube_title": "Kisser",
+      "youtube_channel": "Step Rockets - Topic",
+      "duration_sec": 232,
+      "artist": "Step Rockets",
+      "title": "Kisser",
+      "expected_lyrics": "synced",
+      "expected_word_sync": false,
+      "word_sync_source": null,
+      "lyrics_evidence": {
+        "provider": "lrclib",
+        "lines": 33,
+        "plain_chars": 0,
+        "lrclib": {
+          "id": 14240331,
+          "artist": "Step Rockets",
+          "track": "Kisser",
+          "duration": 231.36,
+          "duration_delta_sec": 0.64,
+          "synced": true,
+          "plain": true,
+          "has_word_sync": false
+        },
+        "better_lyrics": null
+      },
+      "instrumental_available": false,
+      "instrumental_candidate": null,
+      "instrumental_evidence": "No genuine instrumental/karaoke match found; reviewed top candidates from the app's searches. Current rank_instrumentals returned 6 false-positive candidate(s), e.g. 'Usher - Good Kisser Lyrics (Instrumental)' by 'Galaxy Zeakwon'."
+    },
+    {
+      "video_id": "abqU2YLFnJ8",
+      "youtube_title": "Your Soul",
+      "youtube_channel": "Hippie Sabotage",
+      "duration_sec": 325,
+      "artist": "Hippie Sabotage",
+      "title": "Your Soul",
+      "expected_lyrics": "synced",
+      "expected_word_sync": false,
+      "word_sync_source": null,
+      "lyrics_evidence": {
+        "provider": "lrclib",
+        "lines": 36,
+        "plain_chars": 0,
+        "lrclib": {
+          "id": 4601191,
+          "artist": "Hippie Sabotage",
+          "track": "Your Soul",
+          "duration": 325.0,
+          "duration_delta_sec": 0.0,
+          "synced": true,
+          "plain": true,
+          "has_word_sync": false
+        },
+        "better_lyrics": null
+      },
+      "instrumental_available": false,
+      "instrumental_candidate": null,
+      "instrumental_evidence": "No genuine instrumental/karaoke match found; reviewed top candidates from the app's searches. Current rank_instrumentals returned 5 false-positive candidate(s), e.g. 'Hi-Rez - Your Soul {INSTRUMENTAL}' by 'MrWitzBeatz'."
+    },
+    {
+      "video_id": "XZS_nYWVOKI",
+      "youtube_title": "Echo Lake",
+      "youtube_channel": "Pierce Fulton",
+      "duration_sec": 183,
+      "artist": "Pierce Fulton",
+      "title": "Echo Lake",
+      "expected_lyrics": "synced",
+      "expected_word_sync": false,
+      "word_sync_source": null,
+      "lyrics_evidence": {
+        "provider": "lrclib",
+        "lines": 18,
+        "plain_chars": 0,
+        "lrclib": {
+          "id": 20720119,
+          "artist": "Pierce Fulton",
+          "track": "Echo Lake",
+          "duration": 182.114104,
+          "duration_delta_sec": 0.89,
+          "synced": true,
+          "plain": true,
+          "has_word_sync": false
+        },
+        "better_lyrics": null
+      },
+      "instrumental_available": false,
+      "instrumental_candidate": null,
+      "instrumental_evidence": "No genuine instrumental/karaoke match found; reviewed top candidates from the app's searches. Current rank_instrumentals returned 3 false-positive candidate(s), e.g. 'Willowake - Echo Odd (No Capo Version) (drums backing track)' by 'Drum Anchor Minus Tracks'."
+    },
+    {
+      "video_id": "QgvBr9Q3sNE",
+      "youtube_title": "Rust",
+      "youtube_channel": "El Huervo - Topic",
+      "duration_sec": 298,
+      "artist": "El Huervo",
+      "title": "Rust",
+      "expected_lyrics": "synced",
+      "expected_word_sync": false,
+      "word_sync_source": null,
+      "lyrics_evidence": {
+        "provider": "lrclib",
+        "lines": 20,
+        "plain_chars": 0,
+        "lrclib": {
+          "id": 32054489,
+          "artist": "El Huervo",
+          "track": "Rust",
+          "duration": 297.0,
+          "duration_delta_sec": 1.0,
+          "synced": true,
+          "plain": true,
+          "has_word_sync": false
+        },
+        "better_lyrics": null
+      },
+      "instrumental_available": false,
+      "instrumental_candidate": null,
+      "instrumental_evidence": "No genuine instrumental/karaoke match found; reviewed top candidates from the app's searches. Current rank_instrumentals returned 2 false-positive candidate(s), e.g. 'Joan Beaz - Diamonds & Rust (Instrumental)' by 'BarbecueJr'."
+    },
+    {
+      "video_id": "koFiE4FspLM",
+      "youtube_title": "Ghosts",
+      "youtube_channel": "Stevie Nicks",
+      "duration_sec": 295,
+      "artist": "Stevie Nicks",
+      "title": "Ghosts",
+      "expected_lyrics": "synced",
+      "expected_word_sync": false,
+      "word_sync_source": null,
+      "lyrics_evidence": {
+        "provider": "lrclib",
+        "lines": 41,
+        "plain_chars": 0,
+        "lrclib": {
+          "id": 29637503,
+          "artist": "Stevie Nicks",
+          "track": "Ghosts",
+          "duration": 295.0,
+          "duration_delta_sec": 0.0,
+          "synced": true,
+          "plain": true,
+          "has_word_sync": false
+        },
+        "better_lyrics": null
+      },
+      "instrumental_available": false,
+      "instrumental_candidate": null,
+      "instrumental_evidence": "No genuine instrumental/karaoke match found; reviewed top candidates from the app's searches. Current rank_instrumentals returned 9 false-positive candidate(s), e.g. 'Michael Jackson  - Ghosts [Album Instrumental]' by 'Energien'."
+    },
+    {
+      "video_id": "s6GIT4RhFv0",
+      "youtube_title": "Snow (Hey Oh)",
+      "youtube_channel": "Red Hot Chili Peppers",
+      "duration_sec": 335,
+      "artist": "Red Hot Chili Peppers",
+      "title": "Snow (Hey Oh)",
+      "expected_lyrics": "synced",
+      "expected_word_sync": true,
+      "word_sync_source": "betterlyrics (TTML Word spans)",
+      "lyrics_evidence": {
+        "provider": "betterlyrics",
+        "lines": 73,
+        "plain_chars": 0,
+        "lrclib": {
+          "id": 28905737,
+          "artist": "Red Hot Chili Peppers",
+          "track": "Snow (hey Oh)",
+          "duration": 335.0,
+          "duration_delta_sec": 0.0,
+          "synced": true,
+          "plain": true,
+          "has_word_sync": false
+        },
+        "better_lyrics": {
+          "album": null,
+          "cache": "HIT",
+          "timing": "Word",
+          "spans": 514,
+          "lines": 73
+        }
+      },
+      "instrumental_available": true,
+      "instrumental_candidate": {
+        "video_id": "S9AA2g8BoYg",
+        "title": "Red Hot Chili Peppers - Snow [Hey Oh] (Instrumental)",
+        "channel": "Justin Pettry",
+        "duration_sec": 335
+      },
+      "instrumental_evidence": "Verified YouTube candidate: Red Hot Chili Peppers - Snow [Hey Oh] (Instrumental) — Justin Pettry (335s; original 335s)."
+    },
+    {
+      "video_id": "5UZ4V16d8eU",
+      "youtube_title": "Shelter",
+      "youtube_channel": "Porter Robinson",
+      "duration_sec": 219,
+      "artist": "Porter Robinson",
+      "title": "Shelter",
+      "expected_lyrics": "synced",
+      "expected_word_sync": true,
+      "word_sync_source": "betterlyrics+lrclib",
+      "lyrics_evidence": {
+        "provider": "betterlyrics",
+        "lines": 23,
+        "plain_chars": 0,
+        "lrclib": {
+          "id": 12027789,
+          "artist": "Porter Robinson",
+          "track": "Shelter",
+          "duration": 219.0106112,
+          "duration_delta_sec": 0.01,
+          "synced": true,
+          "plain": true,
+          "has_word_sync": false
+        },
+        "better_lyrics": {
+          "album": null,
+          "cache": "HIT",
+          "timing": "Word",
+          "spans": 158,
+          "lines": 23
+        }
+      },
+      "instrumental_available": true,
+      "instrumental_candidate": {
+        "video_id": "zu4BqWu_M28",
+        "title": "Porter Robinson & Madeon - Shelter (Instrumental)",
+        "channel": "night_owlll",
+        "duration_sec": 221
+      },
+      "instrumental_evidence": "Verified YouTube candidate: Porter Robinson & Madeon - Shelter (Instrumental) — night_owlll (221s; original 219s)."
+    },
+    {
+      "video_id": "LEQE3c_QJes",
+      "youtube_title": "Crossfire",
+      "youtube_channel": "Stephen",
+      "duration_sec": 271,
+      "artist": "Stephen",
+      "title": "Crossfire",
+      "expected_lyrics": "synced",
+      "expected_word_sync": true,
+      "word_sync_source": "lrclib",
+      "lyrics_evidence": {
+        "provider": "betterlyrics",
+        "lines": 54,
+        "plain_chars": 0,
+        "lrclib": {
+          "id": 1965582,
+          "artist": "Stephen",
+          "track": "Crossfire",
+          "duration": 271.0,
+          "duration_delta_sec": 0.0,
+          "synced": true,
+          "plain": true,
+          "has_word_sync": true
+        },
+        "better_lyrics": {
+          "album": null,
+          "cache": "HIT",
+          "timing": "Line",
+          "spans": 0,
+          "lines": 54
+        }
+      },
+      "instrumental_available": true,
+      "instrumental_candidate": {
+        "video_id": "khwdMAe4jhQ",
+        "title": "Crossfire - Stephen (Instrumental)",
+        "channel": "MyDoctorIsWho",
+        "duration_sec": 271
+      },
+      "instrumental_evidence": "Verified YouTube candidate: Crossfire - Stephen (Instrumental) — MyDoctorIsWho (271s; original 271s)."
+    },
+    {
+      "video_id": "XEW3WZcQFYY",
+      "youtube_title": "Not Too Late",
+      "youtube_channel": "LemaitreMusic",
+      "duration_sec": 197,
+      "artist": "Lemaitre",
+      "title": "Not Too Late",
+      "expected_lyrics": "synced",
+      "expected_word_sync": true,
+      "word_sync_source": "lrclib",
+      "lyrics_evidence": {
+        "provider": "betterlyrics",
+        "lines": 29,
+        "plain_chars": 0,
+        "lrclib": {
+          "id": 26281558,
+          "artist": "Lemaitre",
+          "track": "Not Too Late",
+          "duration": 196.213333,
+          "duration_delta_sec": 0.79,
+          "synced": true,
+          "plain": true,
+          "has_word_sync": true
+        },
+        "better_lyrics": {
+          "album": null,
+          "cache": "HIT",
+          "timing": "Line",
+          "spans": 0,
+          "lines": 29
+        }
+      },
+      "instrumental_available": false,
+      "instrumental_candidate": null,
+      "instrumental_evidence": "No genuine instrumental/karaoke match found; reviewed top candidates from the app's searches. Current rank_instrumentals returned 11 false-positive candidate(s), e.g. 'ATEEZ - NOT TOO LATE [OFFICIAL INSTRUMENTAL]' by 'Minkkiway'."
+    },
+    {
+      "video_id": "TbJiiXdx4kA",
+      "youtube_title": "You, Me, Cellphones",
+      "youtube_channel": "Husbands - Topic",
+      "duration_sec": 219,
+      "artist": "Husbands",
+      "title": "You, Me, Cellphones",
+      "expected_lyrics": "plain",
+      "expected_word_sync": false,
+      "word_sync_source": null,
+      "lyrics_evidence": {
+        "provider": "lrclib",
+        "lines": 0,
+        "plain_chars": 1223,
+        "lrclib": {
+          "id": 2425199,
+          "artist": "Husbands",
+          "track": "You, Me, Cellphones",
+          "duration": 219.0,
+          "duration_delta_sec": 0.0,
+          "synced": false,
+          "plain": true,
+          "has_word_sync": false
+        },
+        "better_lyrics": null
+      },
+      "instrumental_available": false,
+      "instrumental_candidate": null,
+      "instrumental_evidence": "No genuine instrumental/karaoke match found; reviewed top candidates from the app's searches. Current rank_instrumentals returned 10 false-positive candidate(s), e.g. 'BUT IF YOU LEAVE ME (TAGALOG) - Von Arroyo (KARAOKE VERSION)' by 'Agaw Music Karaoke'."
+    },
+    {
+      "video_id": "brwXCK--o40",
+      "youtube_title": "Four Walls and an Amplifier",
+      "youtube_channel": "Brock Berrigan",
+      "duration_sec": 134,
+      "artist": "Brock Berrigan",
+      "title": "Four Walls and an Amplifier",
+      "expected_lyrics": "plain",
+      "expected_word_sync": false,
+      "word_sync_source": null,
+      "lyrics_evidence": {
+        "provider": "lrclib",
+        "lines": 0,
+        "plain_chars": 650,
+        "lrclib": {
+          "id": 2421305,
+          "artist": "Brock Berrigan",
+          "track": "Four Walls and an Amplifier",
+          "duration": 133.0,
+          "duration_delta_sec": 1.0,
+          "synced": false,
+          "plain": true,
+          "has_word_sync": false
+        },
+        "better_lyrics": null
+      },
+      "instrumental_available": false,
+      "instrumental_candidate": null,
+      "instrumental_evidence": "No instrumental/karaoke candidates returned by the app's four queries; no genuine match found."
+    },
+    {
+      "video_id": "-2WkWWi0C6E",
+      "youtube_title": "Old School",
+      "youtube_channel": "B. Reith - Topic",
+      "duration_sec": 187,
+      "artist": "B. Reith",
+      "title": "Old School",
+      "expected_lyrics": "plain",
+      "expected_word_sync": false,
+      "word_sync_source": null,
+      "lyrics_evidence": {
+        "provider": "lrclib",
+        "lines": 0,
+        "plain_chars": 2576,
+        "lrclib": {
+          "id": 9851047,
+          "artist": "B.Reith",
+          "track": "Old School",
+          "duration": 186.0,
+          "duration_delta_sec": 1.0,
+          "synced": false,
+          "plain": true,
+          "has_word_sync": false
+        },
+        "better_lyrics": null
+      },
+      "instrumental_available": true,
+      "instrumental_candidate": {
+        "video_id": "-ONs12auOuo",
+        "title": "Rare Karaoke - Old School - B. Reith",
+        "channel": "Mark Connor",
+        "duration_sec": 187
+      },
+      "instrumental_evidence": "Verified YouTube candidate: Rare Karaoke - Old School - B. Reith — Mark Connor (187s; original 187s)."
+    },
+    {
+      "video_id": "wbYq7_Qj26E",
+      "youtube_title": "Lyla",
+      "youtube_channel": "Essáy - Topic",
+      "duration_sec": 327,
+      "artist": "Essáy",
+      "title": "Lyla",
+      "expected_lyrics": "none",
+      "expected_word_sync": false,
+      "word_sync_source": null,
+      "lyrics_evidence": {
+        "provider": null,
+        "lines": 0,
+        "plain_chars": 0,
+        "lrclib": null,
+        "better_lyrics": null
+      },
+      "instrumental_available": false,
+      "instrumental_candidate": null,
+      "instrumental_evidence": "No genuine instrumental/karaoke match found; reviewed top candidates from the app's searches. Current rank_instrumentals returned 6 false-positive candidate(s), e.g. 'Oasis INSTRUMENTAL \"LYLA\" Official album version' by 'Oasisf1'."
+    },
+    {
+      "video_id": "jAjfeSHDb2s",
+      "youtube_title": "Weightless",
+      "youtube_channel": "Vaski - Topic",
+      "duration_sec": 260,
+      "artist": "Vaski",
+      "title": "Weightless",
+      "expected_lyrics": "none",
+      "expected_word_sync": false,
+      "word_sync_source": null,
+      "lyrics_evidence": {
+        "provider": null,
+        "lines": 0,
+        "plain_chars": 0,
+        "lrclib": null,
+        "better_lyrics": null
+      },
+      "instrumental_available": false,
+      "instrumental_candidate": null,
+      "instrumental_evidence": "No genuine instrumental/karaoke match found; reviewed top candidates from the app's searches. Current rank_instrumentals returned 5 false-positive candidate(s), e.g. 'Martin Garrix, Arijit Singh - Weightless (INSTRUMENTAL)' by 'bradfordkevinr'."
+    },
+    {
+      "video_id": "Us5tr6NiBCM",
+      "youtube_title": "In the Summer (Original Mix)",
+      "youtube_channel": "Mob Device - Topic",
+      "duration_sec": 217,
+      "artist": "Mob Device",
+      "title": "In the Summer (Original Mix)",
+      "expected_lyrics": "none",
+      "expected_word_sync": false,
+      "word_sync_source": null,
+      "lyrics_evidence": {
+        "provider": null,
+        "lines": 0,
+        "plain_chars": 0,
+        "lrclib": null,
+        "better_lyrics": null
+      },
+      "instrumental_available": false,
+      "instrumental_candidate": null,
+      "instrumental_evidence": "No genuine instrumental/karaoke match found; reviewed top candidates from the app's searches. Current rank_instrumentals returned 8 false-positive candidate(s), e.g. 'Emmy Rossum - The Phantom of the Opera (Karaoke Version)' by 'Sing King'."
+    },
+    {
+      "video_id": "TCwL3bpB--w",
+      "youtube_title": "Lose the Lazy (Airwolf VIP Mix)",
+      "youtube_channel": "AIRWOLF PARADISE",
+      "duration_sec": 315,
+      "artist": "AIRWOLF PARADISE",
+      "title": "Lose the Lazy (Airwolf VIP Mix)",
+      "expected_lyrics": "none",
+      "expected_word_sync": false,
+      "word_sync_source": null,
+      "lyrics_evidence": {
+        "provider": null,
+        "lines": 0,
+        "plain_chars": 0,
+        "lrclib": null,
+        "better_lyrics": null
+      },
+      "instrumental_available": false,
+      "instrumental_candidate": null,
+      "instrumental_evidence": "No instrumental/karaoke candidates returned by the app's four queries; no genuine match found."
+    },
+    {
+      "video_id": "o_XmXLyN8Ws",
+      "youtube_title": "Glow",
+      "youtube_channel": "Attom - Topic",
+      "duration_sec": 240,
+      "artist": "Attom",
+      "title": "Glow",
+      "expected_lyrics": "none",
+      "expected_word_sync": false,
+      "word_sync_source": null,
+      "lyrics_evidence": {
+        "provider": null,
+        "lines": 0,
+        "plain_chars": 0,
+        "lrclib": null,
+        "better_lyrics": null
+      },
+      "instrumental_available": false,
+      "instrumental_candidate": null,
+      "instrumental_evidence": "No genuine instrumental/karaoke match found; reviewed top candidates from the app's searches. Current rank_instrumentals returned 10 false-positive candidate(s), e.g. 'Madcon - Glow [Instrumental Only] *Requested*' by 'mylittleflyaway'."
+    },
+    {
+      "video_id": "hhtLlVq0w98",
+      "youtube_title": "Underwater",
+      "youtube_channel": "Kidswaste - Topic",
+      "duration_sec": 245,
+      "artist": "Kidswaste",
+      "title": "Underwater",
+      "expected_lyrics": "none",
+      "expected_word_sync": false,
+      "word_sync_source": null,
+      "lyrics_evidence": {
+        "provider": null,
+        "lines": 0,
+        "plain_chars": 0,
+        "lrclib": null,
+        "better_lyrics": null
+      },
+      "instrumental_available": false,
+      "instrumental_candidate": null,
+      "instrumental_evidence": "No genuine instrumental/karaoke match found; reviewed top candidates from the app's searches. Current rank_instrumentals returned 3 false-positive candidate(s), e.g. '레드벨벳 Red Velvet Underwater Official Instrumental (SMini Album)' by 'Kpop Instrumentals'."
+    },
+    {
+      "video_id": "ikpbnfqy80M",
+      "youtube_title": "Isoterra",
+      "youtube_channel": "dualistinquiry",
+      "duration_sec": 305,
+      "artist": "dualistinquiry",
+      "title": "Isoterra",
+      "expected_lyrics": "none",
+      "expected_word_sync": false,
+      "word_sync_source": null,
+      "lyrics_evidence": {
+        "provider": null,
+        "lines": 0,
+        "plain_chars": 0,
+        "lrclib": null,
+        "better_lyrics": null
+      },
+      "instrumental_available": false,
+      "instrumental_candidate": null,
+      "instrumental_evidence": "No instrumental/karaoke candidates returned by the app's four queries; no genuine match found."
+    },
+    {
+      "video_id": "0h1aH7D-LZ0",
+      "youtube_title": "Gateway",
+      "youtube_channel": "fusq",
+      "duration_sec": 186,
+      "artist": "fusq",
+      "title": "Gateway",
+      "expected_lyrics": "none",
+      "expected_word_sync": false,
+      "word_sync_source": null,
+      "lyrics_evidence": {
+        "provider": null,
+        "lines": 0,
+        "plain_chars": 0,
+        "lrclib": null,
+        "better_lyrics": null
+      },
+      "instrumental_available": false,
+      "instrumental_candidate": null,
+      "instrumental_evidence": "No instrumental/karaoke candidates returned by the app's four queries; no genuine match found."
+    },
+    {
+      "video_id": "6N3nwKHZNio",
+      "youtube_title": "Catherine: Full Body OST - YO!!!",
+      "youtube_channel": "Drifters Play",
+      "duration_sec": 95,
+      "artist": "Drifters Play",
+      "title": "Catherine: Full Body OST - YO!!!",
+      "expected_lyrics": "none",
+      "expected_word_sync": false,
+      "word_sync_source": null,
+      "lyrics_evidence": {
+        "provider": null,
+        "lines": 0,
+        "plain_chars": 0,
+        "lrclib": null,
+        "better_lyrics": null
+      },
+      "instrumental_available": true,
+      "instrumental_candidate": {
+        "video_id": "Au77TB14xHo",
+        "title": "Catherine: Full Body (OST) - Yo! (Acid Jazz Version) [Instrumental]",
+        "channel": "Smu The DJ",
+        "duration_sec": 98
+      },
+      "instrumental_evidence": "Verified YouTube candidate: Catherine: Full Body (OST) - Yo! (Acid Jazz Version) [Instrumental] — Smu The DJ (98s; original 95s)."
+    },
+    {
+      "video_id": "EKaDAFzeGAA",
+      "youtube_title": "Tetris Effect - Stratosphere: So They Say - Theater Mode",
+      "youtube_channel": "Nazo No Hito",
+      "duration_sec": 424,
+      "artist": "Nazo No Hito",
+      "title": "Tetris Effect - Stratosphere: So They Say - Theater Mode",
+      "expected_lyrics": "none",
+      "expected_word_sync": false,
+      "word_sync_source": null,
+      "lyrics_evidence": {
+        "provider": null,
+        "lines": 0,
+        "plain_chars": 0,
+        "lrclib": null,
+        "better_lyrics": null
+      },
+      "instrumental_available": false,
+      "instrumental_candidate": null,
+      "instrumental_evidence": "No instrumental/karaoke candidates returned by the app's four queries; no genuine match found."
+    }
+  ]
+}
