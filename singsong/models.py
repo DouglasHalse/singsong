@@ -1,0 +1,81 @@
+from __future__ import annotations
+
+from enum import Enum
+
+from pydantic import BaseModel, Field
+
+
+class Tier(str, Enum):
+    NO_LYRICS = "no_lyrics"
+    PLAIN_LYRICS = "plain_lyrics"
+    VOCAL_SYNCED = "vocal_synced"
+    INSTRUMENTAL_UNVERIFIED = "instrumental_unverified"
+    INSTRUMENTAL_VERIFIED = "instrumental_verified"
+
+
+class Phase(str, Enum):
+    QUEUED = "queued"
+    FINDING_LYRICS = "finding_lyrics"
+    FINDING_INSTRUMENTAL = "finding_instrumental"
+    ALIGNING = "aligning"
+    READY = "ready"
+
+
+class Playback(str, Enum):
+    ORIGINAL = "original"
+    INSTRUMENTAL = "instrumental"
+
+
+class LyricLine(BaseModel):
+    start_sec: float
+    end_sec: float | None = None
+    text: str
+
+
+class LyricsDoc(BaseModel):
+    source: str
+    synced: bool
+    lines: list[LyricLine] = Field(default_factory=list)
+    plain_text: str | None = None
+    duration_sec: float | None = None
+
+
+class Alignment(BaseModel):
+    offset_sec: float
+    standard_score: float
+    duration_delta_sec: float
+
+
+class SearchResult(BaseModel):
+    video_id: str = Field(pattern=r"^[A-Za-z0-9_-]{11}$")
+    title: str
+    channel: str
+    duration_sec: int
+    thumbnail_url: str
+
+
+class SongInput(BaseModel):
+    video_id: str = Field(pattern=r"^[A-Za-z0-9_-]{11}$")
+    title: str = Field(min_length=1, max_length=300)
+    artist: str = Field(min_length=1, max_length=200)
+    duration_sec: int = Field(ge=1, le=4 * 60 * 60)
+    thumbnail_url: str = Field(max_length=500)
+
+
+class SongItem(SongInput):
+    id: str
+    phase: Phase = Phase.QUEUED
+    tier: Tier | None = None
+    playback: Playback | None = None
+    instrumental_video_id: str | None = None
+    shift_sec: float = 0.0
+    lyrics: LyricsDoc | None = None
+    alignment: Alignment | None = None
+    skip_suggested: bool = False
+    note: str | None = None
+
+
+class RoomState(BaseModel):
+    room_code: str
+    now_playing: SongItem | None = None
+    queue: list[SongItem] = Field(default_factory=list)

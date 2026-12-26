@@ -1,0 +1,93 @@
+from __future__ import annotations
+
+from dataclasses import dataclass
+
+from .models import Alignment, LyricsDoc, Playback, Tier
+
+PREP_VERSION = 1
+
+MIN_VERIFIED_SCORE = 10.0
+MIN_SHIFT_SCORE = 5.0
+MAX_VERIFIED_DURATION_DELTA_SEC = 12.0
+MAX_USABLE_DURATION_DELTA_SEC = 20.0
+MIN_SYNCED_LINES = 8
+MAX_LYRICS_DURATION_DELTA_SEC = 5.0
+
+
+@dataclass(frozen=True)
+class QualityDecision:
+    tier: Tier
+    playback: Playback
+    instrumental_video_id: str | None
+    shift_sec: float
+    skip_suggested: bool
+
+
+def synced_lyrics_reliable(doc: LyricsDoc, original_duration_sec: int) -> bool:
+    if not doc.synced or len(doc.lines) < MIN_SYNCED_LINES:
+        return False
+    if any(line.start_sec < 0 for line in doc.lines):
+        return False
+    if any(b.start_sec < a.start_sec for a, b in zip(doc.lines, doc.lines[1:])):
+        return False
+    if (
+        doc.duration_sec is not None
+        and abs(doc.duration_sec - original_duration_sec) > MAX_LYRICS_DURATION_DELTA_SEC
+    ):
+        return False
+    if doc.lines[-1].start_sec > original_duration_sec + MAX_LYRICS_DURATION_DELTA_SEC:
+        return False
+    return True
+
+
+def sanitize_lyrics(doc: LyricsDoc | None, original_duration_sec: int) -> LyricsDoc | None:
+    """Never let a known-bad synced timeline reach the player."""
+    if doc is None:
+        return None
+    if doc.synced and not synced_lyrics_reliable(doc, original_duration_sec):
+        text = "\n".join(line.text for line in doc.lines if line.text.strip())
+        if not text:
+            return None
+        return LyricsDoc(
+            source=doc.source,
+            synced=False,
+            plain_text=text,
+            duration_sec=doc.duration_sec,
+        )
+    return doc
+
+
+def decide_quality(
+    lyrics: LyricsDoc | None,
+    original_duration_sec: int,
+    instrumental_video_id: str | None = None,
+    alignment: Alignment | None = None,
+) -> QualityDecision:
+    if lyrics is None:
+        return QualityDecision(Tier.NO_LYRICS, Playback.ORIGINAL, None, 0.0, True)
+    if not lyrics.synced:
+        return QualityDecision(Tier.PLAIN_LYRICS, Playback.ORIGINAL, None, 0.0, False)
+    if not instrumental_video_id or alignment is None:
+        return QualityDecision(Tier.VOCAL_SYNCED, Playback.ORIGINAL, None, 0.0, False)
+
+    delta = abs(float(alignment.duration_delta_sec))
+    if delta > MAX_USABLE_DURATION_DELTA_SEC:
+        return QualityDecision(Tier.VOCAL_SYNCED, Playback.ORIGINAL, None, 0.0, False)
+
+    if alignment.standard_score >= MIN_VERIFIED_SCORE and delta <= MAX_VERIFIED_DURATION_DELTA_SEC:
+        return QualityDecision(
+            Tier.INSTRUMENTAL_VERIFIED,
+            Playback.INSTRUMENTAL,
+            instrumental_video_id,
+            float(alignment.offset_sec),
+            False,
+        )
+
+    shift = float(alignment.offset_sec) if alignment.standard_score >= MIN_SHIFT_SCORE else 0.0
+    return QualityDecision(
+        Tier.INSTRUMENTAL_UNVERIFIED,
+        Playback.INSTRUMENTAL,
+        instrumental_video_id,
+        shift,
+        False,
+    )
