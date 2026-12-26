@@ -1,0 +1,14 @@
+import xml.etree.ElementTree as ET
+
+from singsong.qr import guest_url, make_qr_svg
+
+
+def test_guest_url_includes_room():
+    assert guest_url("192.168.1.50", 8765, "ABCD") == "http://192.168.1.50:8765/?room=ABCD"
+
+
+def test_make_qr_svg_is_parseable_svg():
+    svg = make_qr_svg("http://192.168.1.50:8765/?room=ABCD")
+    root = ET.fromstring(svg)
+    assert root.tag.rsplit("}", 1)[-1] == "svg"
+    assert "<path" in svg

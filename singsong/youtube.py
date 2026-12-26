@@ -1,0 +1,156 @@
+from __future__ import annotations
+
+import re
+import subprocess
+from pathlib import Path
+from typing import Any, Callable
+
+from yt_dlp import YoutubeDL
+
+from .models import SearchResult
+
+
+class YouTubeError(RuntimeError):
+    pass
+
+
+class _SilentLogger:
+    def debug(self, msg: str) -> None:
+        pass
+
+    def warning(self, msg: str) -> None:
+        pass
+
+    def error(self, msg: str) -> None:
+        pass
+
+
+def _entry_to_result(entry: dict[str, Any]) -> SearchResult | None:
+    video_id = str(entry.get("id") or "")
+    title = entry.get("title")
+    if not title or not re.fullmatch(r"[A-Za-z0-9_-]{11}", video_id):
+        return None
+    if entry.get("live_status") in ("is_live", "is_upcoming"):
+        return None
+    try:
+        duration = int(round(float(entry.get("duration"))))
+    except (TypeError, ValueError):
+        return None
+    if duration < 30:
+        return None
+    channel = str(entry.get("channel") or entry.get("uploader") or "")
+    return SearchResult(
+        video_id=video_id,
+        title=str(title),
+        channel=channel,
+        duration_sec=duration,
+        thumbnail_url=f"https://i.ytimg.com/vi/{video_id}/mqdefault.jpg",
+    )
+
+
+class YouTubeGateway:
+    """All direct YouTube access lives here.
+
+    Playback never uses this class: only search metadata and audio files for
+    offset analysis (or ffprobe durations) come through yt-dlp.
+    """
+
+    def __init__(
+        self,
+        audio_cache_dir: Path,
+        *,
+        cookies_from_browser: str | None = None,
+        ydl_factory: Callable[[dict[str, Any]], Any] | None = None,
+    ) -> None:
+        self.audio_cache_dir = Path(audio_cache_dir)
+        self._cookies_from_browser = cookies_from_browser
+        self._ydl_factory = ydl_factory or YoutubeDL
+
+    def _base_opts(self) -> dict[str, Any]:
+        opts: dict[str, Any] = {
+            "quiet": True,
+            "no_warnings": True,
+            "logger": _SilentLogger(),
+            "noplaylist": True,
+            # yt-dlp 2026+ solves YouTube's JS player challenges through a
+            # runtime; without both of these, media downloads 403 without cookies.
+            "js_runtimes": {"deno": {}, "node": {}},
+            "remote_components": ["ejs:github"],
+        }
+        if self._cookies_from_browser:
+            opts["cookiesfrombrowser"] = (self._cookies_from_browser,)
+        return opts
+
+    def search(self, query: str, limit: int = 8) -> list[SearchResult]:
+        query = query.strip()
+        if not query:
+            return []
+        opts = {**self._base_opts(), "skip_download": True, "extract_flat": "in_playlist"}
+        try:
+            with self._ydl_factory(opts) as ydl:
+                info = ydl.extract_info(f"ytsearch{int(limit)}:{query}", download=False)
+        except Exception as exc:
+            raise YouTubeError(f"YouTube search failed: {exc}") from exc
+        results: list[SearchResult] = []
+        for entry in (info or {}).get("entries") or []:
+            result = _entry_to_result(entry)
+            if result is not None:
+                results.append(result)
+        return results
+
+    def _cached_audio(self, video_id: str) -> Path | None:
+        if not self.audio_cache_dir.exists():
+            return None
+        candidates = [
+            path
+            for path in self.audio_cache_dir.glob(f"{video_id}.*")
+            if path.is_file() and path.suffix not in {".part", ".ytdl", ".tmp"}
+        ]
+        return max(candidates, key=lambda path: path.stat().st_mtime) if candidates else None
+
+    def fetch_audio(self, video_id: str) -> Path:
+        cached = self._cached_audio(video_id)
+        if cached is not None:
+            return cached
+        self.audio_cache_dir.mkdir(parents=True, exist_ok=True)
+        opts = {
+            **self._base_opts(),
+            "format": "bestaudio/best",
+            "outtmpl": str(self.audio_cache_dir / f"{video_id}.%(ext)s"),
+            "retries": 2,
+            "fragment_retries": 2,
+        }
+        try:
+            with self._ydl_factory(opts) as ydl:
+                ydl.extract_info(
+                    f"https://www.youtube.com/watch?v={video_id}",
+                    download=True,
+                )
+        except Exception as exc:
+            raise YouTubeError(f"Audio download failed for {video_id}: {exc}") from exc
+        found = self._cached_audio(video_id)
+        if found is None:
+            raise YouTubeError(f"Audio download produced no file for {video_id}")
+        return found
+
+    def audio_duration_sec(self, path: Path) -> float:
+        try:
+            completed = subprocess.run(
+                [
+                    "ffprobe",
+                    "-v",
+                    "error",
+                    "-show_entries",
+                    "format=duration",
+                    "-of",
+                    "default=noprint_wrappers=1:nokey=1",
+                    str(path),
+                ],
+                check=True,
+                capture_output=True,
+                text=True,
+                timeout=30,
+            )
+            return float(completed.stdout.strip())
+        except (subprocess.SubprocessError, ValueError) as exc:
+            raise YouTubeError(f"Could not read audio duration for {Path(path).name}: {exc}") from exc

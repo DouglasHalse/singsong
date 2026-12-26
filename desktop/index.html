@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SingSong</title>
+</head>
+<body>
+  <main class="shell">
+    <header class="header">
+      <div>
+        <div class="eyebrow">SingSong</div>
+        <h1>Control center</h1>
+      </div>
+      <div class="version" id="app-version">v—</div>
+    </header>
+
+    <section class="tiles">
+      <div class="tile"><div class="tile-label">Server</div><div class="tile-value" id="server-state">Checking…</div></div>
+      <div class="tile"><div class="tile-label">Setup</div><div class="tile-value" id="setup-state">Checking…</div></div>
+      <div class="tile"><div class="tile-label">Party</div><div class="tile-value" id="party-state">Checking…</div><div class="tile-sub" id="party-sub" hidden></div></div>
+    </section>
+
+    <p class="warning" id="chrome-warning" hidden>Google Chrome is required for the karaoke host window (YouTube Premium, microphones, Cast). Install Chrome and reopen SingSong.</p>
+    <p class="error" id="server-error" hidden></p>
+
+    <div class="actions">
+      <button class="primary" id="primary-action" data-action="open-setup">Set up SingSong</button>
+      <button data-action="open-host" id="open-host">Open host window</button>
+      <button data-action="open-setup" id="open-setup">Open setup</button>
+    </div>
+    <div class="actions secondary">
+      <button data-action="open-data">Open data folder</button>
+      <button data-action="open-logs">Open logs</button>
+      <button id="refresh">Refresh</button>
+      <button data-action="quit">Quit SingSong</button>
+    </div>
+
+    <section class="update-panel" id="update-panel">
+      <div class="update-head">
+        <div><div class="eyebrow">Updates</div><h2>SingSong updates</h2></div>
+        <button id="check-updates">Check for updates</button>
+      </div>
+      <p class="small muted" id="update-status">Updates come from GitHub Releases.</p>
+      <p class="small muted update-notes" id="update-notes" hidden></p>
+      <div class="progress" id="update-progress" hidden><span id="update-progress-bar"></span></div>
+      <div class="actions"><button class="primary" id="install-update" hidden>Download &amp; install</button></div>
+      <p class="error" id="update-error" hidden></p>
+    </section>
+
+    <section class="panel" id="settings-panel">
+      <div class="eyebrow">Settings &amp; support</div>
+      <label class="check-row"><input type="checkbox" id="autostart-toggle"> Start SingSong at login (minimized to tray)</label>
+      <div class="actions">
+        <button id="clear-audio">Clear audio cache</button>
+        <button id="clear-prep">Clear prep cache</button>
+        <button id="show-diagnostics">Show diagnostics</button>
+      </div>
+      <pre id="diagnostics" hidden></pre>
+    </section>
+
+    <section class="panel about">
+      <div class="eyebrow">About</div>
+      <p class="small muted">SingSong is a private karaoke host. The application code was written with Hermes Agent (Nous Research) under human direction; the human set requirements, tested the TV/mics/Cast hardware, and judged the results. Third-party libraries and services are not AI work — see <code>THIRD_PARTY_NOTICES.md</code>. Audio stays on this laptop when the TV display is cast.</p>
+    </section>
+
+    <footer class="footer">
+      Data, caches, logs, and the dedicated Chrome profile live in <code id="data-path">…</code>.
+    </footer>
+  </main>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

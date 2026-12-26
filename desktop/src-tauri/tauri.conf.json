@@ -1,0 +1,47 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "SingSong",
+  "version": "0.1.0",
+  "identifier": "com.douglashalse.singsong",
+  "build": {
+    "beforeDevCommand": "npm run dev",
+    "devUrl": "http://localhost:1420",
+    "beforeBuildCommand": "npm run build",
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "windows": [
+      {
+        "label": "main",
+        "title": "SingSong",
+        "width": 760,
+        "height": 660,
+        "minWidth": 640,
+        "minHeight": 540,
+        "resizable": true
+      }
+    ],
+    "security": { "csp": null }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["nsis"],
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.ico"
+    ],
+    "createUpdaterArtifacts": true,
+    "resources": ["resources/singsong-server/**/*"],
+    "windows": { "nsis": { "installMode": "currentUser" } }
+  },
+  "plugins": {
+    "updater": {
+      "endpoints": [
+        "https://github.com/DouglasHalse/singsong/releases/latest/download/latest.json"
+      ],
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEM2NTUyRjFEM0ZERUUzQzUKUldURjQ5NC9IUzlWeHFJUWJrdzNqdytta3dmWmc4d0VCb3luUE42RmF2OGZEODg4dWFRY1hGeDMK"
+    }
+  }
+}
