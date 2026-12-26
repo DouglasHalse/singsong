@@ -7,9 +7,11 @@ import uvicorn
 
 from .app import create_app
 from .config import Settings
+from .resources import configure_bundled_ffmpeg
 
 
 def main(argv: list[str] | None = None) -> None:
+    configure_bundled_ffmpeg()
     parser = argparse.ArgumentParser(prog="singsong")
     parser.add_argument("--data-dir", type=Path, default=Path("data"))
     parser.add_argument("--host", default="0.0.0.0")

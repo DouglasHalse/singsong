@@ -94,7 +94,11 @@ def test_health_endpoint_reports_app_and_setup_state(tmp_path):
     with TestClient(app) as client:
         response = client.get("/api/health")
     assert response.status_code == 200
-    assert response.json() == {"app": "singsong", "setup_complete": False}
+    assert response.json() == {
+        "app": "singsong",
+        "server_version": "0.1.0",
+        "setup_complete": False,
+    }
 
 
 def test_room_endpoint_has_qr_svg_and_guest_url(tmp_path):

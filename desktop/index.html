@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SingSong</title>
+</head>
+<body>
+  <main class="shell">
+    <header class="header">
+      <div>
+        <div class="eyebrow">SingSong</div>
+        <h1>Control center</h1>
+      </div>
+      <div class="version" id="app-version">v—</div>
+    </header>
+
+    <section class="tiles">
+      <div class="tile"><div class="tile-label">Server</div><div class="tile-value" id="server-state">Checking…</div></div>
+      <div class="tile"><div class="tile-label">Setup</div><div class="tile-value" id="setup-state">Checking…</div></div>
+      <div class="tile"><div class="tile-label">Party</div><div class="tile-value" id="party-state">Checking…</div></div>
+    </section>
+
+    <p class="warning" id="chrome-warning" hidden>Google Chrome is required for the karaoke host window (YouTube Premium, microphones, Cast). Install Chrome and reopen SingSong.</p>
+    <p class="error" id="server-error" hidden></p>
+
+    <div class="actions">
+      <button class="primary" id="primary-action" data-action="open-setup">Set up SingSong</button>
+      <button data-action="open-host" id="open-host">Open host window</button>
+      <button data-action="open-setup" id="open-setup">Open setup</button>
+    </div>
+    <div class="actions secondary">
+      <button data-action="open-data">Open data folder</button>
+      <button data-action="open-logs">Open logs</button>
+      <button id="refresh">Refresh</button>
+      <button data-action="quit">Quit SingSong</button>
+    </div>
+
+    <footer class="footer">
+      Data, caches, logs, and the dedicated Chrome profile live in <code id="data-path">…</code>.
+    </footer>
+  </main>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

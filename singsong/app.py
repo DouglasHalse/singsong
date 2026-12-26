@@ -13,6 +13,7 @@ from fastapi.responses import FileResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, ValidationError
 
+from . import __version__
 from .align import AudioAligner
 from .config import Settings
 from .events import EventHub
@@ -22,6 +23,7 @@ from .models import Phase, RoomState, SongInput, Tier
 from .network import candidate_lan_ips, detect_lan_ip
 from .prep import PrepCache, PrepManager
 from .qr import guest_url, make_qr_svg
+from .resources import resource_path
 from .room import DuplicateSongError, RoomStore
 from .setup import SetupStore, missing_setup_steps
 from .youtube import YouTubeError, YouTubeGateway
@@ -217,6 +219,7 @@ def create_app(
     def health():
         return {
             "app": "singsong",
+            "server_version": __version__,
             "setup_complete": setup_store.config.setup_complete,
         }
 
@@ -377,7 +380,7 @@ def create_app(
         require_room(room)
         return sse_response(request, hub, store.state.model_dump_json(), "state")
 
-    web_dir = Path(__file__).parent / "web"
+    web_dir = resource_path("singsong", "web")
     static_dir = web_dir / "static"
     if static_dir.is_dir():
         app.mount("/static", StaticFiles(directory=static_dir), name="static")
@@ -396,7 +399,7 @@ def create_app(
         require_local(request)
         return FileResponse(web_dir / "host.html")
 
-    cast_dir = Path(__file__).resolve().parent.parent / "cast" / "receiver"
+    cast_dir = resource_path("cast", "receiver")
     if cast_dir.is_dir():
         app.mount("/cast-assets", StaticFiles(directory=cast_dir), name="cast-assets")
 
