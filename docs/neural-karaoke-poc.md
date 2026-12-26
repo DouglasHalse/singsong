@@ -67,7 +67,7 @@ instrumental.
 
 ## In the app: the Backing track option
 
-Setup (`/start`) gains a **Playback → Backing track** panel backed by `SetupConfig.backing_mode`
+The host screen's **Setup** popup gains a **Playback → Backing track** step backed by `SetupConfig.backing_mode`
 (`instrumental_search` | `vocal_remover`, default `instrumental_search`; `PATCH /api/setup`).
 The vocal-remover radio is disabled with a reason when `/api/setup` reports
 `vocal_remover: {available: false, reason, llm}` — availability means the PoC environment was

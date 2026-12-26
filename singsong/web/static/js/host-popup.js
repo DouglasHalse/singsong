@@ -1,0 +1,817 @@
+import { MicMixer } from "./mics.js";
+import { describeFirewall, firewallResultMessage } from "./setup-helpers.js";
+import { esc } from "./shared.js";
+
+const $ = (selector) => document.querySelector(selector);
+
+const TABS = ["setup", "microphones", "app"];
+const MIC_LIVE_ERROR =
+  "Could not start microphones. Check browser permission or reconnect the USB mics.";
+const STEP_LABELS = {
+  youtube: "YouTube Premium",
+  microphones: "Microphones",
+  network: "Phones and network",
+};
+const ABOUT_HTML = `SingSong is a private karaoke host. The application code was written with Hermes Agent (Nous Research) under human direction; the human set requirements, tested the TV/mics/Cast hardware, and judged the results. Third-party libraries and services are not AI work — see <code>THIRD_PARTY_NOTICES.md</code>. Audio stays on this laptop when the TV display is cast.`;
+
+export function setupBannerText(config, missing = []) {
+  if (config?.setup_complete && missing.length === 0) {
+    return "Setup complete. You can reopen this popup any time to change microphones, the guest address, or the backing track.";
+  }
+  if (missing.length > 0) {
+    return `Setup steps remaining: ${missing.map((step) => STEP_LABELS[step] || step).join(", ")}.`;
+  }
+  return "Everything is ready. Press Finish setup.";
+}
+
+function detailMessage(data, fallback) {
+  if (typeof data?.detail === "string") return data.detail;
+  if (data?.detail?.message) return data.detail.message;
+  if (Array.isArray(data?.detail)) return "The request was not valid.";
+  return fallback;
+}
+
+async function api(path, options = {}) {
+  const response = await fetch(path, options);
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(detailMessage(data, "Request failed."));
+  return data;
+}
+
+function jsonOptions(method, body) {
+  return {
+    method,
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  };
+}
+
+function popupShellHtml() {
+  return `<section class="popup" role="dialog" aria-modal="true" aria-label="Setup and settings">
+    <header class="popup-head">
+      <div class="tabs" role="tablist" aria-label="Setup sections">
+        <button class="tab" role="tab" type="button" data-tab="setup" aria-selected="true">Setup</button>
+        <button class="tab" role="tab" type="button" data-tab="microphones" aria-selected="false">Microphones</button>
+        <button class="tab" role="tab" type="button" data-tab="app" aria-selected="false">App</button>
+      </div>
+      <button class="btn ghost tiny" id="popup-close" type="button">Close</button>
+    </header>
+    <div class="popup-body">
+      <section class="tab-pane" data-pane="setup">${setupPaneHtml()}</section>
+      <section class="tab-pane" data-pane="microphones" hidden>${microphonesPaneHtml()}</section>
+      <section class="tab-pane" data-pane="app" hidden>${appPaneHtml()}</section>
+    </div>
+  </section>`;
+}
+
+function setupPaneHtml() {
+  return `<div class="panel setup-banner" id="setup-banner">Loading setup…</div>
+
+<section class="panel setup-step" id="step-youtube">
+  <div class="step-head">
+    <div><div class="eyebrow">Step 1</div><h2>YouTube Premium</h2></div>
+    <span class="step-state" id="state-youtube">Pending</span>
+  </div>
+  <p class="muted small">SingSong plays songs through YouTube's embedded player. Sign into Premium in this browser so playback is not interrupted by ads.</p>
+  <div class="step-actions">
+    <a class="btn ghost" href="https://www.youtube.com" target="_blank" rel="noopener">Open YouTube</a>
+    <button class="btn primary" id="youtube-confirm" type="button">I'm signed in</button>
+  </div>
+</section>
+
+<section class="panel setup-step" id="step-mics">
+  <div class="step-head">
+    <div><div class="eyebrow">Step 2</div><h2>Microphones</h2></div>
+    <span class="step-state" id="state-mics">Pending</span>
+  </div>
+  <p class="muted small" id="mic-step-status">No microphones saved yet.</p>
+  <div class="step-actions">
+    <button class="btn ghost" id="mic-jump" type="button">Set up microphones</button>
+  </div>
+</section>
+
+<section class="panel setup-step" id="step-network">
+  <div class="step-head">
+    <div><div class="eyebrow">Step 3</div><h2>Phones and network</h2></div>
+    <span class="step-state" id="state-network">Pending</span>
+  </div>
+  <p class="muted small">Guests join from the same Wi-Fi by scanning the QR code. Pick the PC's LAN address, allow the firewall if needed, and check that a phone can open the guest URL.</p>
+  <div class="popup-join">
+    <div class="popup-join-info">
+      <p class="small muted">Room</p>
+      <p class="popup-room-code" id="popup-room-code"></p>
+      <p class="small muted">Guest URL</p>
+      <p class="lobby-url small" id="popup-guest-url"></p>
+      <p class="small muted">The QR updates when the guest address changes. Phones must be on the same Wi-Fi as this PC.</p>
+    </div>
+    <div class="qr-card popup-qr" id="popup-qr"></div>
+  </div>
+  <div class="setup-network">
+    <label>Guest address<select id="host-select"></select></label>
+    <label>Custom address (optional)<input id="host-custom" type="text" maxlength="255" placeholder="192.168.1.50"></label>
+    <div class="step-actions">
+      <button class="btn ghost" id="host-save" type="button">Use this address</button>
+      <button class="btn ghost" id="firewall-open" type="button">Open firewall for guests</button>
+      <button class="btn primary" id="network-confirm" type="button">I've checked from a phone</button>
+    </div>
+  </div>
+  <p class="small muted" id="network-status"></p>
+  <p class="small muted" id="firewall-status"></p>
+  <p class="small muted" id="firewall-command" hidden>Firewall command: <code id="firewall-command-text"></code></p>
+</section>
+
+<section class="panel setup-step" id="step-backing">
+  <div class="step-head">
+    <div><div class="eyebrow">Playback</div><h2>Backing track</h2></div>
+    <span class="step-state" id="state-backing">Instrumental search</span>
+  </div>
+  <p class="muted small">How SingSong gets the karaoke backing for a queued song.</p>
+  <div class="backing-options" role="radiogroup" aria-label="Backing track source">
+    <label class="backing-option" id="backing-option-search">
+      <input type="radio" name="backing-mode" value="instrumental_search" id="backing-search">
+      <span><strong>Instrumental search</strong><span class="small muted">Find a karaoke or instrumental video on YouTube and verify it against the song.</span></span>
+    </label>
+    <label class="backing-option" id="backing-option-remover">
+      <input type="radio" name="backing-mode" value="vocal_remover" id="backing-remover">
+      <span><strong>Vocal remover</strong><span class="small muted">Generate the instrumental from the song's own audio with neural vocal separation. When no lyrics are found, Whisper and an LLM generate synced lyrics too. Takes a little longer while preparing.</span></span>
+    </label>
+  </div>
+  <p class="small muted" id="backing-status"></p>
+</section>
+
+<section class="panel setup-step" id="step-cast">
+  <div class="step-head">
+    <div><div class="eyebrow">Optional</div><h2>Cast display</h2></div>
+    <span class="step-state" id="state-cast">Off</span>
+  </div>
+  <p class="muted small">Paste your Google Cast receiver App ID to cast the lobby QR, queue, and lyrics to a Chromecast. Audio stays on this laptop. You can save or change the App ID here at any time; the Cast display button in the host header appears immediately. Setup instructions: <code>docs/cast-setup.md</code>.</p>
+  <label>Cast receiver App ID<input id="cast-app-id" type="text" maxlength="64" placeholder="XXXXXXXX" autocomplete="off"></label>
+  <div class="step-actions">
+    <button class="btn primary" id="cast-save" type="button">Save Cast App ID</button>
+  </div>
+  <p class="small muted" id="cast-status"></p>
+</section>
+
+<div class="setup-finish">
+  <button class="btn primary" id="finish-setup" type="button">Finish setup</button>
+  <p class="small muted" id="finish-status"></p>
+</div>`;
+}
+
+function microphonesPaneHtml() {
+  return `<section class="panel setup-step" id="mic-tab">
+  <div class="step-head">
+    <div><div class="eyebrow">Audio</div><h2>Microphones</h2></div>
+  </div>
+  <p class="muted small">Allow microphone access, choose up to two USB microphones, and test that each meter moves when you speak into it. They are mixed into the TV output by this browser. Keep speaker volume moderate and point mics away from the TV to avoid feedback.</p>
+  <div class="step-actions">
+    <button class="btn primary" id="mic-permission" type="button">Enable microphone access</button>
+  </div>
+  <p class="small muted" id="mic-select-status"></p>
+  <div class="mic-selects" id="mic-selects" hidden>
+    <label>Mic 1<select id="mic-select-0"></select></label>
+    <label>Mic 2 (optional)<select id="mic-select-1"></select></label>
+    <div class="step-actions">
+      <button class="btn ghost" id="mic-test" type="button">Test selected mics</button>
+      <button class="btn primary" id="mic-save" type="button">Save microphones</button>
+    </div>
+  </div>
+  <p class="small error" id="mic-select-error"></p>
+  <div class="live-mix">
+    <button class="btn primary" id="mic-enable" type="button">Enable microphones</button>
+    <div class="mic-rows" id="mic-rows"></div>
+    <p class="small muted" id="mic-live-status">Not started for this session.</p>
+    <p class="small error" id="mic-live-error"></p>
+  </div>
+</section>`;
+}
+
+function appPaneHtml() {
+  return `<section class="panel setup-step" id="app-tab">
+  <div class="step-head">
+    <div><div class="eyebrow">SingSong</div><h2>App</h2></div>
+  </div>
+  <div class="app-status">
+    <div class="app-row"><span class="app-label">Server</span><span class="app-value" id="app-server">…</span></div>
+    <div class="app-row"><span class="app-label">App</span><span class="app-value" id="app-version">…</span></div>
+    <div class="app-row"><span class="app-label">Platform</span><span class="app-value" id="app-platform">…</span></div>
+  </div>
+  <h3>Files</h3>
+  <div class="app-rows">
+    <div class="app-row"><span class="app-label">Data folder</span><code id="app-data-path">…</code><button class="btn ghost tiny" id="open-data" type="button">Open data folder</button></div>
+    <div class="app-row"><span class="app-label">Logs</span><code id="app-logs-path">…</code><button class="btn ghost tiny" id="open-logs" type="button">Open logs</button></div>
+    <div class="app-row"><span class="app-label">Chrome</span><code id="app-chrome-path">…</code></div>
+    <div class="app-row"><span class="app-label">Chrome profile</span><code id="app-chrome-profile">…</code></div>
+  </div>
+  <p class="small muted" id="app-chrome-note" hidden></p>
+  <h3>Maintenance</h3>
+  <div class="step-actions">
+    <button class="btn ghost" id="clear-audio" type="button">Clear audio cache</button>
+    <button class="btn ghost" id="clear-prep" type="button">Clear prep cache</button>
+    <button class="btn ghost" id="show-diagnostics" type="button">Show diagnostics</button>
+  </div>
+  <pre id="diagnostics" hidden></pre>
+  <h3>Settings</h3>
+  <label class="check-row"><input type="checkbox" id="autostart-toggle"> Start SingSong at login (minimized to tray)</label>
+  <p class="small muted" id="autostart-hint" hidden>Start at login is only available in the installed desktop app.</p>
+  <h3>About</h3>
+  <div class="about"><p class="small muted">${ABOUT_HTML}</p></div>
+  <div class="step-actions">
+    <button class="btn ghost" id="quit-app" type="button">Quit SingSong</button>
+  </div>
+  <p class="small error" id="app-error"></p>
+</section>`;
+}
+
+export class HostPopup {
+  constructor(root, { onMicStateChange, onSetupChange, onOpenChange, onQuit } = {}) {
+    this.root = root;
+    this.onMicStateChange = onMicStateChange;
+    this.onSetupChange = onSetupChange;
+    this.onOpenChange = onOpenChange;
+    this.onQuit = onQuit;
+    this.mixer = new MicMixer();
+    this.info = null;
+    this.devices = [];
+    this.savedIds = [];
+    this.mode = "idle";
+    this.gains = [1, 1];
+    this.mutes = [false, false];
+    this.selectStatus = null;
+    this.selectError = "";
+    this.liveError = "";
+    this.rowsCount = -1;
+    this.returnFocus = null;
+
+    this.root.innerHTML = popupShellHtml();
+    this.bind();
+    this.renderMicStatus();
+    this.renderLiveRows();
+    this.renderLiveStatus();
+    this.renderMicErrors();
+    this.startMeterLoop();
+  }
+
+  get active() {
+    return this.mode === "live";
+  }
+
+  get isOpen() {
+    return !this.root.hidden;
+  }
+
+  bind() {
+    this.root.addEventListener("click", (event) => {
+      if (event.target === this.root) this.close();
+    });
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && this.isOpen) this.close();
+    });
+    this.root.querySelectorAll(".tab").forEach((tab) => {
+      tab.addEventListener("click", () => this.selectTab(tab.dataset.tab));
+    });
+
+    $("#popup-close").addEventListener("click", () => this.close());
+    $("#youtube-confirm").addEventListener("click", () =>
+      this.patchSetup({ youtube_confirmed: true }, "#finish-status"),
+    );
+    $("#mic-jump").addEventListener("click", () => this.selectTab("microphones"));
+    $("#host-save").addEventListener("click", () => this.saveHost());
+    $("#firewall-open").addEventListener("click", () => this.openFirewall());
+    $("#network-confirm").addEventListener("click", () =>
+      this.patchSetup({ network_confirmed: true }, "#network-status"),
+    );
+    this.root.querySelectorAll('input[name="backing-mode"]').forEach((input) => {
+      input.addEventListener("change", () => {
+        if (!input.checked) return;
+        void this.patchSetup({ backing_mode: input.value }, "#backing-status");
+      });
+    });
+    $("#finish-setup").addEventListener("click", () => this.finishSetup());
+    $("#cast-save").addEventListener("click", () => this.saveCast());
+
+    $("#mic-permission").addEventListener("click", () => this.askPermission());
+    $("#mic-test").addEventListener("click", () => this.testSelected());
+    $("#mic-save").addEventListener("click", () => this.saveMics());
+    $("#mic-enable").addEventListener("click", () => this.enableMics());
+
+    $("#open-data").addEventListener("click", () => this.openFolder("data"));
+    $("#open-logs").addEventListener("click", () => this.openFolder("logs"));
+    $("#clear-audio").addEventListener("click", () => this.clearCache("audio"));
+    $("#clear-prep").addEventListener("click", () => this.clearCache("prep"));
+    $("#show-diagnostics").addEventListener("click", () => this.showDiagnostics());
+    $("#autostart-toggle").addEventListener("change", (event) =>
+      this.setAutostart(event.target),
+    );
+    $("#quit-app").addEventListener("click", () => this.quitApp());
+  }
+
+  open(tab = "setup") {
+    if (!this.isOpen) this.returnFocus = document.activeElement;
+    this.root.hidden = false;
+    this.selectTab(TABS.includes(tab) ? tab : "setup");
+    this.onOpenChange?.(true);
+    const activeTab = this.root.querySelector('.tab[aria-selected="true"]');
+    if (activeTab) activeTab.focus();
+    void this.loadSetup();
+  }
+
+  close() {
+    if (!this.isOpen) return;
+    this.root.hidden = true;
+    if (this.returnFocus?.focus) this.returnFocus.focus();
+    this.returnFocus = null;
+    this.onOpenChange?.(false);
+  }
+
+  selectTab(name) {
+    if (!TABS.includes(name)) return;
+    for (const tab of this.root.querySelectorAll(".tab")) {
+      tab.setAttribute("aria-selected", String(tab.dataset.tab === name));
+    }
+    for (const pane of this.root.querySelectorAll(".tab-pane")) {
+      pane.hidden = pane.dataset.pane !== name;
+    }
+    if (name === "app") void this.loadApp();
+  }
+
+  setDevices(deviceIds) {
+    this.savedIds = (deviceIds || []).filter(Boolean).slice(0, 2);
+    if (this.devices.length) this.populateMicSelects();
+    this.renderMicStatus();
+    this.renderLiveRows();
+    this.renderLiveStatus();
+  }
+
+  async loadSetup() {
+    try {
+      const payload = await api("/api/setup");
+      this.applyPayload(payload);
+    } catch (error) {
+      $("#setup-banner").textContent = error.message || "Could not load setup.";
+    }
+  }
+
+  applyPayload(payload) {
+    this.info = payload;
+    this.savedIds = (payload.config?.mic_device_ids || []).filter(Boolean).slice(0, 2);
+    this.renderSetup();
+    this.renderMic();
+    this.onSetupChange?.(payload);
+  }
+
+  renderSetup() {
+    const info = this.info;
+    if (!info) return;
+    const config = info.config;
+    const missing = info.missing || [];
+    const needed = info.setup_needed ?? (!config.setup_complete || missing.length > 0);
+
+    $("#setup-banner").textContent = setupBannerText(config, missing);
+    $("#popup-room-code").textContent = info.room_code || "";
+    $("#popup-guest-url").textContent = info.guest_url || "";
+    $("#popup-qr").innerHTML = info.qr_svg || "";
+
+    this.setStepState("#state-youtube", config.youtube_confirmed);
+    const micCount = this.savedIds.length;
+    this.setStepState("#state-mics", micCount > 0);
+    $("#mic-step-status").textContent = micCount
+      ? `${micCount} microphone${micCount === 1 ? "" : "s"} saved.`
+      : "No microphones saved yet.";
+    this.setStepState("#state-network", config.network_confirmed);
+
+    $("#youtube-confirm").disabled = config.youtube_confirmed;
+    $("#youtube-confirm").textContent = config.youtube_confirmed ? "Confirmed" : "I'm signed in";
+    $("#network-confirm").disabled = config.network_confirmed;
+    $("#network-confirm").textContent = config.network_confirmed
+      ? "Checked"
+      : "I've checked from a phone";
+
+    $("#cast-app-id").value = config.cast_app_id || "";
+    const castState = $("#state-cast");
+    castState.textContent = config.cast_app_id ? "Configured" : "Off";
+    castState.classList.toggle("done", Boolean(config.cast_app_id));
+    this.renderBacking(config);
+
+    $("#finish-setup").hidden = !needed;
+    $("#finish-setup").disabled = missing.length > 0;
+
+    const host = config.advertise_host || "";
+    const options = [`<option value="">Auto (${esc(info.detected_ip)})</option>`];
+    for (const ip of info.candidate_ips || []) {
+      options.push(`<option value="${esc(ip)}" ${ip === host ? "selected" : ""}>${esc(ip)}</option>`);
+    }
+    $("#host-select").innerHTML = options.join("");
+    if (host) $("#host-select").value = host;
+    this.renderFirewall(info.firewall);
+  }
+
+  setStepState(selector, done) {
+    const element = $(selector);
+    element.textContent = done ? "Done" : "Pending";
+    element.classList.toggle("done", Boolean(done));
+  }
+
+  renderBacking(config) {
+    const remover = this.info?.vocal_remover || {
+      available: false,
+      reason: "Vocal remover status unavailable.",
+      llm: false,
+    };
+    const mode = config.backing_mode || "instrumental_search";
+    const searchInput = $("#backing-search");
+    const removerInput = $("#backing-remover");
+    if (searchInput) searchInput.checked = mode === "instrumental_search";
+    if (removerInput) {
+      removerInput.checked = mode === "vocal_remover";
+      removerInput.disabled = !remover.available;
+    }
+    $("#backing-option-remover")?.classList.toggle("is-disabled", !remover.available);
+    const state = $("#state-backing");
+    state.textContent = mode === "vocal_remover" ? "Vocal remover" : "Instrumental search";
+    state.classList.toggle("done", mode === "vocal_remover" && remover.available);
+    const status = $("#backing-status");
+    if (!remover.available) {
+      status.textContent = `Vocal remover is unavailable on this PC: ${remover.reason || "PoC environment missing"}`;
+    } else if (mode === "vocal_remover" && !remover.llm) {
+      status.textContent =
+        "Vocal remover is on. No text-prediction LLM is configured (SINGSONG_LLM_BASE_URL / SINGSONG_LLM_MODEL), so generated lyrics stay as the raw Whisper transcript.";
+    } else if (mode === "vocal_remover") {
+      status.textContent =
+        "Vocal remover is on: queued songs are prepared from the song's own audio.";
+    } else {
+      status.textContent =
+        "Instrumental search is on: SingSong looks for a karaoke or instrumental video on YouTube.";
+    }
+  }
+
+  renderFirewall(firewall) {
+    $("#firewall-status").textContent = describeFirewall(firewall);
+    const text = firewall?.command || "";
+    $("#firewall-command-text").textContent = text;
+    $("#firewall-command").hidden = !text;
+  }
+
+  async patchSetup(changes, statusSelector) {
+    const target = $(statusSelector);
+    if (target) target.textContent = "";
+    try {
+      const payload = await api("/api/setup", jsonOptions("PATCH", changes));
+      this.applyPayload(payload);
+      return true;
+    } catch (error) {
+      if (target) target.textContent = error.message || "Could not save.";
+      return false;
+    }
+  }
+
+  async saveHost() {
+    const custom = $("#host-custom").value.trim();
+    const selected = $("#host-select").value || null;
+    const saved = await this.patchSetup({ advertise_host: custom || selected }, "#network-status");
+    if (saved) {
+      $("#host-custom").value = "";
+      $("#network-status").textContent =
+        "Guest address updated. The QR code and lobby now use this address.";
+    }
+  }
+
+  async openFirewall() {
+    try {
+      const result = await api("/api/setup/firewall", { method: "POST" });
+      this.renderFirewall(result);
+      $("#network-status").textContent = firewallResultMessage(result);
+    } catch (error) {
+      $("#network-status").textContent = error.message || "Could not open the firewall prompt.";
+    }
+  }
+
+  async finishSetup() {
+    try {
+      const payload = await api("/api/setup/complete", { method: "POST" });
+      this.applyPayload(payload);
+      $("#finish-status").textContent = "Setup complete.";
+    } catch (error) {
+      $("#finish-status").textContent = error.message || "Finish the remaining steps first.";
+    }
+  }
+
+  async saveCast() {
+    const value = $("#cast-app-id").value.trim() || null;
+    const saved = await this.patchSetup({ cast_app_id: value }, "#cast-status");
+    if (saved) {
+      $("#cast-status").textContent = value
+        ? "Cast App ID saved. The Cast display button is now available."
+        : "Cast App ID cleared.";
+    }
+  }
+
+  micOptions(selected) {
+    const options = [`<option value="">Off</option>`];
+    for (const device of this.devices) {
+      options.push(
+        `<option value="${esc(device.deviceId)}" ${device.deviceId === selected ? "selected" : ""}>${esc(device.label)}</option>`,
+      );
+    }
+    return options.join("");
+  }
+
+  populateMicSelects() {
+    const [saved1 = "", saved2 = ""] = this.savedIds;
+    $("#mic-select-0").innerHTML = this.micOptions(saved1);
+    $("#mic-select-1").innerHTML = this.micOptions(saved2);
+  }
+
+  renderMic() {
+    const enumerated = this.devices.length > 0;
+    $("#mic-selects").hidden = !enumerated;
+    if (enumerated) this.populateMicSelects();
+    this.renderMicStatus();
+    this.renderMicErrors();
+    this.renderLiveRows();
+    this.renderLiveStatus();
+  }
+
+  renderMicStatus() {
+    if (this.selectStatus !== null) {
+      $("#mic-select-status").textContent = this.selectStatus;
+      return;
+    }
+    const count = this.savedIds.length;
+    $("#mic-select-status").textContent = count
+      ? `${count} microphone${count === 1 ? "" : "s"} saved. Enable microphone access to test or change them.`
+      : "";
+  }
+
+  renderMicErrors() {
+    $("#mic-select-error").textContent = this.selectError;
+    $("#mic-live-error").textContent = this.liveError;
+  }
+
+  renderLiveRows() {
+    const count = Math.min(2, this.mixer.channels.length || this.savedIds.length);
+    if (count === this.rowsCount) return;
+    this.rowsCount = count;
+    const container = $("#mic-rows");
+    container.innerHTML = Array.from({ length: count }, (_, index) =>
+      this.meterHtml(index, index === 0 ? "Mic 1" : "Mic 2"),
+    ).join("");
+    container.querySelectorAll("input[data-gain]").forEach((input) => {
+      const index = Number(input.dataset.gain);
+      input.value = String(this.gains[index]);
+      input.addEventListener("input", () => {
+        this.gains[index] = Number(input.value);
+        if (this.mixer.channels.length) this.mixer.setGain(index, this.gains[index]);
+      });
+    });
+    container.querySelectorAll("input[data-mute]").forEach((input) => {
+      const index = Number(input.dataset.mute);
+      input.checked = Boolean(this.mutes[index]);
+      input.addEventListener("change", () => {
+        this.mutes[index] = input.checked;
+        if (this.mixer.channels.length) this.mixer.setMuted(index, this.mutes[index]);
+      });
+    });
+  }
+
+  meterHtml(index, label) {
+    return `<div class="mic-row">
+      <span class="mic-label">${label}</span>
+      <input type="range" min="0" max="1.5" step="0.05" value="1" data-gain="${index}" aria-label="${label} volume">
+      <label class="inline-check"><input type="checkbox" data-mute="${index}"> Mute</label>
+      <div class="meter"><span data-meter="${index}"></span></div>
+    </div>`;
+  }
+
+  renderLiveStatus() {
+    const status = $("#mic-live-status");
+    const enable = $("#mic-enable");
+    if (this.mode === "live") {
+      status.textContent = `Microphones active (${this.mixer.channels.length}).`;
+      enable.textContent = "Restart microphones";
+    } else {
+      status.textContent = "Not started for this session.";
+      enable.textContent = "Enable microphones";
+    }
+    enable.disabled = this.savedIds.length === 0;
+  }
+
+  startMeterLoop() {
+    const draw = () => {
+      if (this.mixer.channels.length) {
+        for (const bar of this.root.querySelectorAll("[data-meter]")) {
+          const level = this.mixer.level(Number(bar.dataset.meter));
+          bar.style.width = `${Math.round(level * 100)}%`;
+        }
+      }
+      requestAnimationFrame(draw);
+    };
+    requestAnimationFrame(draw);
+  }
+
+  async startMixer(ids) {
+    try {
+      await this.mixer.start(ids);
+    } catch {
+      return false;
+    }
+    for (let index = 0; index < this.mixer.channels.length; index += 1) {
+      this.mixer.setGain(index, this.gains[index] ?? 1);
+      this.mixer.setMuted(index, Boolean(this.mutes[index]));
+    }
+    return true;
+  }
+
+  setMicMode(mode) {
+    const wasActive = this.mode === "live";
+    this.mode = mode;
+    const active = this.mode === "live";
+    this.renderLiveRows();
+    this.renderLiveStatus();
+    if (active !== wasActive) this.onMicStateChange?.(active);
+  }
+
+  async enableMics() {
+    if (!this.savedIds.length) return false;
+    const ok = await this.startMixer(this.savedIds);
+    if (!ok) {
+      this.liveError = MIC_LIVE_ERROR;
+      this.setMicMode("idle");
+      this.renderMicErrors();
+      return false;
+    }
+    this.liveError = "";
+    this.setMicMode("live");
+    this.renderMicErrors();
+    return true;
+  }
+
+  async askPermission() {
+    this.selectError = "";
+    this.renderMicErrors();
+    try {
+      this.devices = await this.mixer.listInputs();
+      this.selectStatus = this.devices.length
+        ? "Choose Mic 1 and optional Mic 2, then test the selected mics."
+        : "No microphone inputs were found.";
+      this.renderMic();
+    } catch {
+      this.selectError =
+        "Microphone access was not granted. Allow it in the browser and try again.";
+      this.renderMicErrors();
+    }
+  }
+
+  async testSelected() {
+    const first = $("#mic-select-0").value;
+    const second = $("#mic-select-1").value;
+    this.selectError = "";
+    this.renderMicErrors();
+    if (!first) {
+      this.selectError = "Choose a microphone for Mic 1.";
+      this.renderMicErrors();
+      return;
+    }
+    const ok = await this.startMixer([first, second].filter(Boolean));
+    if (!ok) {
+      this.selectError = "Could not start the selected microphones.";
+      this.renderMicErrors();
+      return;
+    }
+    this.liveError = "";
+    this.selectStatus = "Testing — speak into each mic and watch its meter.";
+    this.setMicMode("test");
+    this.renderMicStatus();
+    this.renderMicErrors();
+  }
+
+  async saveMics() {
+    const first = $("#mic-select-0").value;
+    const second = $("#mic-select-1").value;
+    if (!first) {
+      this.selectError = "Choose a microphone for Mic 1.";
+      this.renderMicErrors();
+      return;
+    }
+    this.selectError = "";
+    this.renderMicErrors();
+    const ids = [first, second].filter(Boolean);
+    const wasRunning = this.mixer.channels.length > 0;
+    let payload;
+    try {
+      payload = await api("/api/setup", jsonOptions("PATCH", { mic_device_ids: ids }));
+    } catch (error) {
+      this.selectError = error.message || "Could not save.";
+      this.renderMicErrors();
+      return;
+    }
+    this.selectStatus = "Microphones saved.";
+    this.applyPayload(payload);
+    if (wasRunning) {
+      const ok = await this.startMixer(this.savedIds);
+      if (ok) {
+        this.liveError = "";
+        this.setMicMode("live");
+      } else {
+        this.liveError = MIC_LIVE_ERROR;
+        this.setMicMode("idle");
+      }
+      this.renderMicErrors();
+    }
+  }
+
+  async loadApp() {
+    try {
+      const data = await api("/api/app");
+      this.renderApp(data);
+    } catch (error) {
+      this.setAppError(error.message || "Could not load app info.");
+    }
+  }
+
+  renderApp(data) {
+    $("#app-server").textContent = `Running · v${data.app_version}`;
+    $("#app-version").textContent = `v${data.app_version}`;
+    $("#app-platform").textContent = data.os_name
+      ? `${data.platform} (${data.os_name})`
+      : data.platform;
+    $("#app-data-path").textContent = data.data_dir || "…";
+    $("#app-logs-path").textContent = data.logs_dir || "…";
+    $("#app-chrome-path").textContent = data.chrome_path || "not found";
+    $("#app-chrome-profile").textContent = data.chrome_profile || "not found";
+    const note = $("#app-chrome-note");
+    note.hidden = !data.chrome_note;
+    note.textContent = data.chrome_note || "";
+    const autostart = data.autostart || { supported: false, enabled: false };
+    const toggle = $("#autostart-toggle");
+    toggle.checked = Boolean(autostart.enabled);
+    toggle.disabled = !autostart.supported;
+    $("#autostart-hint").hidden = Boolean(autostart.supported);
+  }
+
+  setAppError(message) {
+    $("#app-error").textContent = message || "";
+  }
+
+  async openFolder(kind) {
+    this.setAppError("");
+    try {
+      await api("/api/support/open-folder", jsonOptions("POST", { kind }));
+    } catch (error) {
+      this.setAppError(error.message || "Could not open the folder.");
+    }
+  }
+
+  async clearCache(kind) {
+    const prompt =
+      kind === "audio"
+        ? "Delete the cached analysis audio? Songs will analyze again when needed."
+        : "Delete prepared-song results? Queued songs will be prepared again.";
+    if (!window.confirm(prompt)) return;
+    this.setAppError("");
+    try {
+      await api("/api/support/clear-cache", jsonOptions("POST", { kind }));
+    } catch (error) {
+      this.setAppError(error.message || "Could not clear the cache.");
+    }
+  }
+
+  async showDiagnostics() {
+    this.setAppError("");
+    try {
+      const data = await api("/api/support/diagnostics");
+      const node = $("#diagnostics");
+      node.textContent = data.text || "";
+      node.hidden = false;
+    } catch (error) {
+      this.setAppError(error.message || "Could not load diagnostics.");
+    }
+  }
+
+  async setAutostart(input) {
+    this.setAppError("");
+    try {
+      const result = await api(
+        "/api/support/autostart",
+        jsonOptions("POST", { enabled: input.checked }),
+      );
+      input.checked = Boolean(result.enabled);
+      input.disabled = !result.supported;
+      $("#autostart-hint").hidden = Boolean(result.supported);
+    } catch (error) {
+      input.checked = !input.checked;
+      this.setAppError(error.message || "Could not change the startup setting.");
+    }
+  }
+
+  async quitApp() {
+    if (!window.confirm("Quit SingSong? The party server will stop.")) return;
+    this.setAppError("");
+    try {
+      await api("/api/app/quit", { method: "POST" });
+      this.onQuit?.();
+    } catch (error) {
+      this.setAppError(error.message || "Could not quit SingSong.");
+    }
+  }
+}
