@@ -2,7 +2,7 @@ import {
   DISPLAY_NAMESPACE,
   clockOffsetFromPong,
   stripWordTiming,
-} from "/cast-assets/display-core.js";
+} from "../cast/display-core.js";
 
 const SENDER_SDK =
   "https://www.gstatic.com/cv/js/sender/v1/cast_sender.js?loadCastFramework=1";

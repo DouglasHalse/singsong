@@ -130,7 +130,7 @@ def test_room_endpoint_has_qr_svg_and_guest_url(tmp_path):
     assert response.status_code == 200
     body = response.json()
     assert body["room_code"] == "ABCD"
-    assert body["guest_url"] == "http://192.168.1.50:8765/?room=ABCD"
+    assert body["guest_url"] == f"http://192.168.1.50:8765/?room=ABCD&v={__version__}"
     assert body["qr_svg"].lstrip().startswith("<svg")
     assert body["state"]["room_code"] == "ABCD"
     assert body["setup_complete"] is False
@@ -146,7 +146,7 @@ def test_setup_endpoint_returns_defaults_and_join_info(tmp_path):
     assert body["config"]["setup_complete"] is False
     assert body["missing"] == ["youtube", "microphones", "network"]
     assert body["room_code"] == "ABCD"
-    assert body["guest_url"] == "http://192.168.1.50:8765/?room=ABCD"
+    assert body["guest_url"] == f"http://192.168.1.50:8765/?room=ABCD&v={__version__}"
     assert body["qr_svg"].lstrip().startswith("<svg")
     assert isinstance(body["detected_ip"], str)
     assert isinstance(body["candidate_ips"], list) and body["candidate_ips"]
@@ -166,7 +166,7 @@ def test_patch_setup_persists_and_changes_guest_url(tmp_path):
         )
         assert response.status_code == 200
         body = response.json()
-        assert body["guest_url"] == "http://10.0.0.7:8765/?room=ABCD"
+        assert body["guest_url"] == f"http://10.0.0.7:8765/?room=ABCD&v={__version__}"
         assert body["config"]["mic_device_ids"] == ["mic-1", "mic-2"]
         assert body["missing"] == []
 
@@ -427,6 +427,19 @@ def test_search_timeout_returns_504(tmp_path, monkeypatch):
         response = client.get("/api/search", params={"room": "ABCD", "q": "Creep"})
     assert response.status_code == 504
     assert "timed out" in response.json()["detail"].lower()
+
+
+def test_pages_use_versioned_assets_and_no_store(tmp_path):
+    app, *rest = make_app(tmp_path)
+    with TestClient(app) as client:
+        for path in ("/", "/host", "/start", "/display"):
+            response = client.get(path)
+            assert response.status_code == 200
+            assert f"/static/{__version__}/" in response.text
+            assert response.headers["cache-control"] == "no-store"
+        assert client.get(f"/static/{__version__}/js/guest.js").status_code == 200
+        assert client.get(f"/static/{__version__}/cast/display-core.js").status_code == 200
+        assert client.get("/static/js/guest.js").status_code == 200
 
 
 def test_search_gateway_error_returns_502(tmp_path):

@@ -9,7 +9,7 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Query, Request
-from fastapi.responses import FileResponse, StreamingResponse
+from fastapi.responses import Response, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, ValidationError
 
@@ -96,7 +96,7 @@ def create_app(
 
     def current_guest() -> tuple[str, str]:
         host = setup_store.config.advertise_host or detect_lan_ip()
-        url = guest_url(host, settings.port, store.state.room_code)
+        url = guest_url(host, settings.port, store.state.room_code, __version__)
         return url, make_qr_svg(url)
 
     def setup_payload() -> dict:
@@ -193,6 +193,20 @@ def create_app(
 
     app = FastAPI(title="SingSong", lifespan=lifespan)
     search_cache: dict[str, tuple[float, list[dict]]] = {}
+    web_dir = resource_path("singsong", "web")
+    static_dir = web_dir / "static"
+    cast_dir = resource_path("cast", "receiver")
+
+    def page_response(filename: str) -> Response:
+        html = (web_dir / filename).read_text(encoding="utf-8")
+        prefix = f"/static/{__version__}"
+        html = html.replace('"/static/', f'"{prefix}/')
+        html = html.replace('"/cast-assets/', f'"{prefix}/cast/')
+        return Response(
+            content=html,
+            media_type="text/html",
+            headers={"Cache-Control": "no-store"},
+        )
 
     def require_room(code: str) -> None:
         if code != store.state.room_code:
@@ -404,31 +418,38 @@ def create_app(
         require_room(room)
         return sse_response(request, hub, store.state.model_dump_json(), "state")
 
-    web_dir = resource_path("singsong", "web")
-    static_dir = web_dir / "static"
-    if static_dir.is_dir():
-        app.mount("/static", StaticFiles(directory=static_dir), name="static")
-
     @app.get("/")
     def guest_page():
-        return FileResponse(web_dir / "index.html")
+        return page_response("index.html")
 
     @app.get("/start")
     def start_page(request: Request):
         require_local(request)
-        return FileResponse(web_dir / "start.html")
+        return page_response("start.html")
 
     @app.get("/host")
     def host_page(request: Request):
         require_local(request)
-        return FileResponse(web_dir / "host.html")
-
-    cast_dir = resource_path("cast", "receiver")
-    if cast_dir.is_dir():
-        app.mount("/cast-assets", StaticFiles(directory=cast_dir), name="cast-assets")
+        return page_response("host.html")
 
     @app.get("/display")
     def display_page():
-        return FileResponse(web_dir / "display.html")
+        return page_response("display.html")
+
+    if static_dir.is_dir():
+        if cast_dir.is_dir():
+            app.mount(
+                f"/static/{__version__}/cast",
+                StaticFiles(directory=cast_dir),
+                name="cast-versioned",
+            )
+        app.mount(
+            f"/static/{__version__}",
+            StaticFiles(directory=static_dir),
+            name="static-versioned",
+        )
+        app.mount("/static", StaticFiles(directory=static_dir), name="static")
+    if cast_dir.is_dir():
+        app.mount("/cast-assets", StaticFiles(directory=cast_dir), name="cast-assets")
 
     return app

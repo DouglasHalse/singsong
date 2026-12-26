@@ -5,7 +5,7 @@ import {
   lyricFrame,
   lyricsMarkup,
   structureKey,
-} from "/cast-assets/display-core.js";
+} from "../cast/display-core.js";
 
 const app = document.getElementById("app");
 const room = new URLSearchParams(location.search).get("room") || "";

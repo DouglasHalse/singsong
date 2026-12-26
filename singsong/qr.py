@@ -5,8 +5,11 @@ import io
 import segno
 
 
-def guest_url(host: str, port: int, room_code: str) -> str:
-    return f"http://{host}:{port}/?room={room_code}"
+def guest_url(host: str, port: int, room_code: str, version: str | None = None) -> str:
+    url = f"http://{host}:{port}/?room={room_code}"
+    if version:
+        url += f"&v={version}"
+    return url
 
 
 def make_qr_svg(data: str) -> str:

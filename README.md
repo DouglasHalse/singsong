@@ -124,7 +124,7 @@ uv run pytest -q
 node --test tests/web/*.test.mjs
 ```
 
-- `uv run pytest -q` runs the offline Python suite and prints `201 passed, 50 deselected`. It does not touch the network.
+- `uv run pytest -q` runs the offline Python suite and prints `203 passed, 50 deselected`. It does not touch the network.
 - `node --test tests/web/*.test.mjs` runs the pure browser/desktop-helper tests (escaping, metadata parsing, playback clock, lyric lookup/markup including word-token highlighting and escaping, host backing-source/fallback markup, microphone constraints/mixer logic, display/Cast clock sync, word-timing stripping and snapshots, update gating/progress formatting, firewall setup helpers, cross-surface design-token parity) and prints `# pass 51`.
 - Live diagnostics, network required: `uv run pytest -o addopts="" -m live -q`.
 - Labeled lyrics/instrumental testset: `tests/fixtures/lyrics_testset.json` holds 37 songs sampled from the "Undemanding Wubs" YouTube Music playlist, with verified `expected_lyrics` (`synced`/`plain`/`none`), `expected_word_sync`, and manually reviewed `instrumental_available` labels plus evidence. Run its live checks with `uv run pytest -o addopts="" -m live -q tests/test_lyrics_testset.py`.

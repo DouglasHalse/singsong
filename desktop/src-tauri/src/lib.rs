@@ -692,8 +692,10 @@ fn open_in_chrome(app: &AppHandle, page: &str) -> Result<(), String> {
     let home = app.path().home_dir().ok();
     let profile = chrome_profile_dir(&root, &chrome, home.as_deref());
     fs::create_dir_all(&profile).map_err(|e| e.to_string())?;
+    let version = app.package_info().version.to_string();
+    let separator = if page.contains('?') { '&' } else { '?' };
     sanitized_command(&chrome)
-        .arg(format!("--app=http://localhost:8765{page}"))
+        .arg(format!("--app=http://localhost:8765{page}{separator}v={version}"))
         .arg(format!("--user-data-dir={}", profile.display()))
         .arg("--no-first-run")
         .arg("--no-default-browser-check")
