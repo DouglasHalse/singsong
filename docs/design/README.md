@@ -2,6 +2,16 @@
 
 Status: **direction chosen — Midnight Minimal** (Douglas, 2026-12-26). Final design approval: **pending**.
 
+## Directions at a glance — round 1 (all on the Superdesign canvas)
+
+| Direction | Intent | Canvas URL | Status |
+|---|---|---|---|
+| Current UI (baseline) | Pixel reproduction of the shipped 1920×1080 host player screen — validates the pipeline and context fidelity | https://superdesign.dev/teams/6371f672-ab35-4d2a-9fc3-5faa786499cc/projects/caafcfe6-843c-495c-96e6-407f50145b47 | baseline draft v3 |
+| Stage Lights | Warm amber/coral spotlights on deep ink, oversized serif lyric stage — theatrical but legible from across a room | https://superdesign.dev/teams/6371f672-ab35-4d2a-9fc3-5faa786499cc/projects/5ef75ce7-1b45-4810-96f5-1422e3f87837 | not chosen |
+| Neon Arcade | Electric cyan/magenta and chamfered geometric panels — arcade karaoke energy, playful not childish | https://superdesign.dev/teams/6371f672-ab35-4d2a-9fc3-5faa786499cc/projects/6acc9f39-ff39-4cc5-bf14-af140d0ce60c | not chosen |
+| Vinyl Lounge | Cream/oxblood editorial retro, display serif and liner-note queue — record-sleeve warmth | https://superdesign.dev/teams/6371f672-ab35-4d2a-9fc3-5faa786499cc/projects/198d27ca-4345-4e1e-8ed4-56c913b30711 | not chosen |
+| Midnight Minimal | Monochrome ink/glass, hairline restraint — quiet premium control room | https://superdesign.dev/teams/6371f672-ab35-4d2a-9fc3-5faa786499cc/projects/620c3430-a961-4936-9e8f-f47c9a64a45e | **chosen** (Douglas, 2026-12-26) |
+
 ## Chosen direction — Midnight Minimal surfaces (Superdesign project `620c3430-a961-4936-9e8f-f47c9a64a45e`)
 
 | # | Surface | Viewport | Draft id | Version | Canvas | Preview (live render) |
