@@ -1,9 +1,9 @@
 # Changelog
 
-## [Unreleased]
+## [0.2.1]
 
 - The vocal remover installs from inside the app: Setup â Backing track shows **Install vocal remover** when no environment is present. `POST /api/remover/install` (`singsong/remover_install.py`) stages the bundled `neural_karaoke` project and the `singsong` modules its CLI imports under `<data_dir>/neural_karaoke`, downloads the official `uv` release when the machine has none (checksum verified), runs `uv sync --frozen` there, reports `{state, percent, stage, error}` through `/api/setup` (`vocal_remover.install`, `installable`), and the Setup page polls it, enables the radio when done and switches the backing mode to the vocal remover. No repo checkout, Python install or environment variable is needed; `SINGSONG_NEURAL_KARAOKE_DIR` / `SINGSONG_NEURAL_KARAOKE_PYTHON` remain optional overrides.
-- Neural karaoke is a first-class feature now, not a PoC: the project moved from `poc/neural_karaoke/` to `neural_karaoke/`, the doc from `docs/neural-karaoke-poc.md` to `docs/neural-karaoke.md`, the package is `singsong-neural-karaoke`, the CLI program name is `neural-karaoke`, and wording/labels no longer say "PoC". The sidecar bundles the project files under `remover_src/` for the in-app install; `backing_remover.default_remover_paths()` resolves env overrides â source checkout â app-installed runtime, and `NeuralBackingRemover.refresh()` picks the runtime up after an install.
+- Neural karaoke is a first-class feature with its own top-level project (`neural_karaoke/`, package `singsong-neural-karaoke`, CLI program `neural-karaoke`), doc `docs/neural-karaoke.md`, and "Vocal remover" / "Neural karaoke" wording across UI, docs and notes. The sidecar bundles the project files under `remover_src/` for the in-app install; `backing_remover.default_remover_paths()` resolves env overrides → source checkout → app-installed runtime, and `NeuralBackingRemover.refresh()` picks the runtime up after an install.
 
 ## [0.2.0]
 
