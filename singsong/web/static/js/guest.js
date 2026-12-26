@@ -7,7 +7,11 @@ let state = null;
 let lastResults = [];
 let selectedResult = null;
 let searchAbort = null;
+let searchSeq = 0;
+let events = null;
 let toastTimer = 0;
+
+const SEARCH_TIMEOUT_MS = 15000;
 
 function toast(message) {
   const node = $("#guest-toast");
@@ -72,25 +76,71 @@ function renderResults(results) {
 
 async function doSearch(query) {
   if (searchAbort) searchAbort.abort();
-  searchAbort = new AbortController();
+  const controller = new AbortController();
+  searchAbort = controller;
+  const seq = ++searchSeq;
+  let timedOut = false;
+  const timer = setTimeout(() => {
+    timedOut = true;
+    controller.abort();
+  }, SEARCH_TIMEOUT_MS);
   $("#search-btn").disabled = true;
   $("#search-status").textContent = "Searching…";
   try {
     const url = `/api/search?room=${encodeURIComponent(room)}&q=${encodeURIComponent(query)}`;
-    const response = await fetch(url, { signal: searchAbort.signal });
+    const response = await fetch(url, { signal: controller.signal });
     const data = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(data.detail || "Search failed.");
+    if (seq !== searchSeq) return;
     lastResults = data.results || [];
     renderResults(lastResults);
     $("#search-status").textContent = lastResults.length ? "" : "No results.";
   } catch (error) {
-    if (error.name === "AbortError") return;
+    if (seq !== searchSeq) return;
+    if (error.name === "AbortError") {
+      if (!timedOut) return;
+      lastResults = [];
+      $("#search-results").innerHTML = "";
+      $("#search-status").textContent = "Search timed out — try again.";
+      return;
+    }
     lastResults = [];
     $("#search-results").innerHTML = "";
     $("#search-status").textContent = error.message || "Search failed.";
   } finally {
-    $("#search-btn").disabled = false;
+    clearTimeout(timer);
+    if (searchAbort === controller) searchAbort = null;
+    if (seq === searchSeq) $("#search-btn").disabled = false;
   }
+}
+
+function resetSearchUi() {
+  searchSeq += 1;
+  if (searchAbort) {
+    searchAbort.abort();
+    searchAbort = null;
+  }
+  const button = $("#search-btn");
+  if (button) button.disabled = false;
+  const status = $("#search-status");
+  if (status && status.textContent === "Searching…") status.textContent = "";
+}
+
+function openEvents() {
+  if (events || !room) return;
+  const source = new EventSource(`/api/events?room=${encodeURIComponent(room)}`);
+  events = source;
+  source.addEventListener("state", (event) => {
+    if (events !== source) return;
+    state = JSON.parse(event.data);
+    renderState();
+  });
+}
+
+function closeEvents() {
+  if (!events) return;
+  events.close();
+  events = null;
 }
 
 function openConfirm(result) {
@@ -192,11 +242,32 @@ function boot() {
     if (button) removeSong(button.dataset.remove);
   });
 
-  const events = new EventSource(`/api/events?room=${encodeURIComponent(room)}`);
-  events.addEventListener("state", (event) => {
-    state = JSON.parse(event.data);
-    renderState();
-  });
+  openEvents();
 }
+
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "hidden") {
+    closeEvents();
+    resetSearchUi();
+  } else {
+    resetSearchUi();
+    openEvents();
+  }
+});
+
+window.addEventListener("pagehide", () => {
+  closeEvents();
+  resetSearchUi();
+});
+
+window.addEventListener("pageshow", (event) => {
+  if (document.visibilityState !== "visible") return;
+  if (event.persisted) {
+    resetSearchUi();
+    openEvents();
+  } else if (!events) {
+    openEvents();
+  }
+});
 
 boot();

@@ -1,7 +1,10 @@
 # Changelog
 
-## [Unreleased]
+## [0.1.5]
 
+- Guest phone page now keeps a single SSE connection tied to page visibility: it closes on `pagehide`/hidden and reconnects on `pageshow`/visible, so reopened or backgrounded tabs no longer pile up EventSource connections and stall new searches. Search UI state (button/status/in-flight request) is reset when the page resumes.
+- Guest search now aborts after 15 s with a visible "Search timed out — try again" message instead of leaving the button stuck; the server bounds yt-dlp searches at 20 s (504 timeout) and caches identical queries for 45 s.
+- SSE keep-alive interval tightened to 5 s so disconnected guest streams are dropped sooner.
 - Instrumental playback is safe by default: `Playback.INSTRUMENTAL` is selected only when the alignment is verified (score >= 10 and duration delta <= 12 s). Moderate/low-score or otherwise unverified candidates fall back to the original vocal video with synced lyrics and no shift; the unverified candidate id is cleared so it can never be the played video.
 - The `instrumental_unverified` tier is now labelled **Original vocals · instrumental unverified** on the host, guest page, `/display` and Cast, and no longer claims instrumental playback. A saved state left by an older version with unverified instrumental playback is downgraded to the original on load.
 - Host now-card and player header show the active backing source (`Backing: original video` / `Backing: instrumental`); while a verified instrumental plays, a **Use original** button calls `POST /api/host/fallback` to switch to the original video (lyrics stay synced, shift cleared, pause/resume and playback reporting unchanged).

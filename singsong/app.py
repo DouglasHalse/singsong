@@ -30,6 +30,10 @@ from .youtube import YouTubeError, YouTubeGateway
 
 logger = logging.getLogger(__name__)
 
+SEARCH_TIMEOUT_SEC = 20.0
+SEARCH_CACHE_TTL_SEC = 45.0
+SEARCH_CACHE_MAX = 32
+
 # Windows' mimetypes registry maps .js to text/plain; browsers refuse ES modules served that way.
 mimetypes.add_type("text/javascript", ".js")
 
@@ -188,6 +192,7 @@ def create_app(
         yield
 
     app = FastAPI(title="SingSong", lifespan=lifespan)
+    search_cache: dict[str, tuple[float, list[dict]]] = {}
 
     def require_room(code: str) -> None:
         if code != store.state.room_code:
@@ -202,7 +207,7 @@ def create_app(
                 yield f"event: {event_name}\ndata: {initial}\n\n"
                 while True:
                     try:
-                        payload = await asyncio.wait_for(queue.get(), timeout=15.0)
+                        payload = await asyncio.wait_for(queue.get(), timeout=5.0)
                     except asyncio.TimeoutError:
                         if await request.is_disconnected():
                             break
@@ -332,11 +337,26 @@ def create_app(
         q: str = Query(..., min_length=2, max_length=200),
     ):
         require_room(room)
+        key = " ".join(q.split()).lower()
+        cached = search_cache.get(key)
+        if cached is not None and time.monotonic() - cached[0] < SEARCH_CACHE_TTL_SEC:
+            return {"results": cached[1]}
+        if cached is not None:
+            search_cache.pop(key, None)
         try:
-            results = await asyncio.to_thread(youtube.search, q, 8)
+            results = await asyncio.wait_for(
+                asyncio.to_thread(youtube.search, q, 8),
+                timeout=SEARCH_TIMEOUT_SEC,
+            )
+        except asyncio.TimeoutError as exc:
+            raise HTTPException(status_code=504, detail="Search timed out — try again.") from exc
         except YouTubeError as exc:
             raise HTTPException(status_code=502, detail=str(exc)) from exc
-        return {"results": [result.model_dump(mode="json") for result in results]}
+        payload = [result.model_dump(mode="json") for result in results]
+        search_cache[key] = (time.monotonic(), payload)
+        while len(search_cache) > SEARCH_CACHE_MAX:
+            search_cache.pop(next(iter(search_cache)))
+        return {"results": payload}
 
     @app.post("/api/queue", status_code=201)
     async def add_to_queue(request: QueueRequest):

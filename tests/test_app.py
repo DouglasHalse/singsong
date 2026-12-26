@@ -1,4 +1,5 @@
 from fastapi.testclient import TestClient
+import time
 
 from singsong import __version__
 from singsong.app import create_app
@@ -400,6 +401,32 @@ def test_search_short_query_is_rejected(tmp_path):
     with TestClient(app) as client:
         response = client.get("/api/search", params={"room": "ABCD", "q": "x"})
     assert response.status_code == 422
+
+
+def test_search_reuses_recent_results_for_same_query(tmp_path):
+    app, prep, youtube, store, setup, firewall = make_app(tmp_path)
+    with TestClient(app) as client:
+        first = client.get("/api/search", params={"room": "ABCD", "q": "Creep"})
+        second = client.get("/api/search", params={"room": "ABCD", "q": "  creep "})
+        other = client.get("/api/search", params={"room": "ABCD", "q": "Other"})
+    assert first.status_code == 200 and second.status_code == 200 and other.status_code == 200
+    assert first.json() == second.json()
+    assert youtube.queries == ["Creep", "Other"]
+
+
+def test_search_timeout_returns_504(tmp_path, monkeypatch):
+    app, prep, youtube, store, setup, firewall = make_app(tmp_path)
+
+    def slow_search(query, limit=8):
+        time.sleep(0.3)
+        return []
+
+    youtube.search = slow_search
+    monkeypatch.setattr("singsong.app.SEARCH_TIMEOUT_SEC", 0.05)
+    with TestClient(app) as client:
+        response = client.get("/api/search", params={"room": "ABCD", "q": "Creep"})
+    assert response.status_code == 504
+    assert "timed out" in response.json()["detail"].lower()
 
 
 def test_search_gateway_error_returns_502(tmp_path):
