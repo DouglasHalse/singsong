@@ -1,6 +1,7 @@
 import hashlib
 import io
 import zipfile
+from pathlib import Path
 
 import pytest
 
@@ -232,3 +233,71 @@ def test_start_returns_false_while_installing(tmp_path):
     installer._progress.state = "installing"
     assert installer.start() is False
     assert installer.status()["state"] == "installing"
+
+
+def test_sync_sources_refreshes_a_stale_installed_copy(tmp_path):
+    source_root = make_sources(tmp_path)
+    uv_path = tmp_path / "uv"
+    uv_path.write_bytes(b"uv")
+    installer = make_installer(tmp_path, Recorder(create_venv=True), uv_path=uv_path, source_root=source_root)
+    installer.install()
+    staged = installer.project_dir / "singsong"
+    assert installer.sync_sources() is False
+
+    # Simulate an install made by an older build: a missing module and an outdated one.
+    (staged / "youtube.py").unlink()
+    (staged / "models.py").write_text("# old", encoding="utf-8")
+    pycache = staged / "__pycache__"
+    pycache.mkdir()
+    (pycache / "models.cpython-312.pyc").write_bytes(b"stale")
+    (installer.project_dir / "run.py").write_text("# old cli", encoding="utf-8")
+
+    assert installer.sync_sources() is True
+    assert (staged / "youtube.py").read_text(encoding="utf-8") == "# module"
+    assert (staged / "models.py").read_text(encoding="utf-8") == "# module"
+    assert (installer.project_dir / "run.py").read_text(encoding="utf-8") == "# file"
+    assert not pycache.exists()
+    assert installer.sync_sources() is False
+    assert (installer.project_dir / ".venv" / "Scripts" / "python.exe").is_file()
+
+
+def test_sync_sources_ignores_a_missing_install(tmp_path):
+    installer = make_installer(tmp_path, Recorder(create_venv=True))
+    assert installer.sync_sources() is False
+    assert not installer.project_dir.exists()
+
+
+def test_remover_source_modules_cover_the_cli_import_closure():
+    import ast
+
+    package = Path(__file__).resolve().parent.parent / "singsong"
+    known = {path.stem for path in package.glob("*.py")}
+    pending = ["neural_karaoke"]
+    seen = set()
+    while pending:
+        module = pending.pop()
+        if module in seen or module not in known:
+            continue
+        seen.add(module)
+        tree = ast.parse((package / f"{module}.py").read_text(encoding="utf-8"))
+        for node in ast.walk(tree):
+            if isinstance(node, ast.ImportFrom) and node.level >= 1:
+                names = [node.module.split(".")[0]] if node.module else [
+                    alias.name.split(".")[0] for alias in node.names
+                ]
+                pending.extend(names)
+
+    shipped = {Path(name).stem for name in REMOVER_SOURCE_MODULES}
+    assert seen <= shipped, f"missing from REMOVER_SOURCE_MODULES: {sorted(seen - shipped)}"
+
+
+def test_sidecar_spec_bundles_every_remover_source_module():
+    import ast
+    import re
+
+    spec = (Path(__file__).resolve().parent.parent / "packaging" / "singsong-server.spec").read_text(
+        encoding="utf-8"
+    )
+    match = re.search(r"\(([^()]*\"neural_karaoke\.py\"[^()]*)\)", spec)
+    assert match is not None
+    assert ast.literal_eval("(" + match.group(1) + ")") == REMOVER_SOURCE_MODULES

@@ -16,7 +16,7 @@ remover_project = ROOT / "neural_karaoke"
 if (remover_project / "run.py").is_file():
     for name in ("run.py", "pyproject.toml", "uv.lock"):
         datas.append((str(remover_project / name), "remover_src/neural_karaoke"))
-    for name in ("__init__.py", "models.py", "quality.py", "vocal_detect.py", "neural_karaoke.py"):
+    for name in ("__init__.py", "models.py", "quality.py", "vocal_detect.py", "neural_karaoke.py", "youtube.py"):
         datas.append((str(ROOT / "singsong" / name), "remover_src/singsong"))
 if (SPEC_DIR / "ffmpeg").is_dir():
     datas.append((str(SPEC_DIR / "ffmpeg"), "ffmpeg"))

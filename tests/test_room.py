@@ -121,6 +121,34 @@ def test_reset_in_progress_requeues_non_ready_and_clears_results(tmp_path):
     assert b is not None and b.phase is Phase.READY and b.tier is Tier.PLAIN_LYRICS
 
 
+def test_reset_in_progress_requeues_outcomes_from_an_older_prep_version(tmp_path):
+    s = new_store(tmp_path)
+    a = s.add_song(song("origAAAAAAA"))
+    s.update_song(
+        a.id,
+        phase=Phase.READY,
+        tier=Tier.INSTRUMENTAL_UNVERIFIED,
+        playback=Playback.ORIGINAL,
+        progress=100,
+        prep_version=9,
+    )
+    s.reset_in_progress(10)
+    a = s.find_song(a.id)
+    assert a is not None and a.phase is Phase.QUEUED
+    assert a.tier is None and a.playback is None and a.prep_version is None and a.progress == 0
+
+    s.update_song(
+        a.id,
+        phase=Phase.READY,
+        tier=Tier.INSTRUMENTAL_GENERATED,
+        playback=Playback.GENERATED,
+        prep_version=10,
+    )
+    s.reset_in_progress(10)
+    a = s.find_song(a.id)
+    assert a is not None and a.phase is Phase.READY and a.prep_version == 10
+
+
 def test_fallback_to_original_downgrades_instrumental(tmp_path):
     s = new_store(tmp_path)
     a = s.add_song(song("origAAAAAAA"))

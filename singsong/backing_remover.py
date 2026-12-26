@@ -43,6 +43,7 @@ REMOVER_SOURCE_MODULES = (
     "quality.py",
     "vocal_detect.py",
     "neural_karaoke.py",
+    "youtube.py",
 )
 _WAV_STEMS = ("source.wav", "vocals.wav", "instrumental.wav")
 
@@ -223,7 +224,7 @@ class NeuralBackingRemover:
             data_dir=settings.data_dir,
             models_dir=settings.models_dir,
             audio_cache_dir=settings.audio_cache_dir,
-            timeout_sec=getattr(settings, "remover_timeout_sec", 300.0),
+            timeout_sec=getattr(settings, "remover_timeout_sec", 1800.0),
         )
 
     def refresh(self) -> None:

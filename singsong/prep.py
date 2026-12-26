@@ -101,7 +101,7 @@ class PrepManager:
         search_budget_sec: float = SEARCH_BUDGET_SEC,
         backing_mode: Callable[[], str] | None = None,
         remover: NeuralBackingRemover | None = None,
-        remover_timeout_sec: float = 300.0,
+        remover_timeout_sec: float = 1800.0,
     ) -> None:
         self._store = store
         self._publish = publish
@@ -527,6 +527,7 @@ class PrepManager:
             alignment=outcome.alignment,
             note=None,
             progress=100,
+            prep_version=PREP_VERSION,
         )
         if updated is not None:
             await self._publish(self._store.state)

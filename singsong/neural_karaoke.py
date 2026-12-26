@@ -119,7 +119,7 @@ class ModelPlan:
 
 
 def probe_device() -> DeviceInfo:
-    """Choose the inference device: CUDA when PyTorch sees a GPU, else CPU."""
+    """Choose the inference device: CUDA when PyTorch can run on a GPU, else CPU."""
     try:
         import torch
     except Exception:
@@ -127,6 +127,18 @@ def probe_device() -> DeviceInfo:
     try:
         if torch.cuda.is_available():
             props = torch.cuda.get_device_properties(0)
+            capability = tuple(torch.cuda.get_device_capability(0))
+            arch_list = tuple(torch.cuda.get_arch_list())
+            if arch_list and not arch_list_supports(arch_list, capability):
+                logger.warning(
+                    "GPU %s has compute capability %s.%s but this PyTorch build only has kernels "
+                    "for %s; using CPU",
+                    props.name,
+                    capability[0],
+                    capability[1],
+                    ", ".join(arch_list),
+                )
+                return DeviceInfo(kind="cpu", name="cpu")
             return DeviceInfo(
                 kind="cuda",
                 name=str(props.name),
@@ -135,6 +147,71 @@ def probe_device() -> DeviceInfo:
     except Exception:
         logger.warning("CUDA probe failed; falling back to CPU", exc_info=True)
     return DeviceInfo(kind="cpu", name="cpu")
+
+
+_ARCH_ENTRY_RE = re.compile(r"^(sm|compute)_(\d+)$")
+
+
+def arch_list_supports(arch_list: Sequence[str], capability: tuple[int, int]) -> bool:
+    """Whether a PyTorch build's compiled architectures cover a device capability."""
+    want_major, want_minor = capability
+    for entry in arch_list:
+        match = _ARCH_ENTRY_RE.match(str(entry))
+        if match is None:
+            continue
+        kind, digits = match.groups()
+        if len(digits) < 2:
+            continue
+        major, minor = int(digits[:-1]), int(digits[-1])
+        if kind == "sm" and major == want_major and minor <= want_minor:
+            return True
+        if kind == "compute" and (major, minor) <= (want_major, want_minor):
+            return True
+    return False
+
+
+def nvidia_compute_capability() -> str | None:
+    """Compute capability of GPU 0 from nvidia-smi (queries the driver, no CUDA init)."""
+    try:
+        completed = subprocess.run(
+            ["nvidia-smi", "--query-gpu=compute_cap", "--format=csv,noheader"],
+            capture_output=True,
+            text=True,
+            timeout=10,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return None
+    if completed.returncode != 0:
+        return None
+    lines = [line.strip() for line in completed.stdout.splitlines() if line.strip()]
+    if not lines or not re.match(r"^\d+\.\d+$", lines[0]):
+        return None
+    return lines[0]
+
+
+def cuda_kernels_available() -> bool:
+    """True when PyTorch can execute on the visible CUDA GPU.
+
+    Old GPUs (e.g. Maxwell, CC 5.0) have no kernels in current CUDA 13 PyTorch builds and
+    every CUDA op fails with "no kernel image is available". Checked against the build's
+    architecture list before CUDA is initialized, so the caller can hide the GPU from
+    audio-separator (`CUDA_VISIBLE_DEVICES=-1`) and run cleanly on CPU instead.
+    """
+    try:
+        import torch
+    except Exception:
+        return False
+    try:
+        arch_list = tuple(torch.cuda.get_arch_list())
+    except Exception:
+        return False
+    if not arch_list:
+        return False
+    capability = nvidia_compute_capability()
+    if capability is None:
+        return True  # unknown; let probe_device ask torch
+    major, minor = (int(part) for part in capability.split(".", 1))
+    return arch_list_supports(arch_list, (major, minor))
 
 
 def engine_for_model(model_filename: str) -> str:
@@ -1084,6 +1161,7 @@ class NeuralKaraokePipeline:
         transcriber: VocalTranscriber | None = None,
         predictor: LyricPredictor | None = None,
         device_probe: Callable[[], DeviceInfo] = probe_device,
+        cuda_supported: Callable[[], bool] | None = None,
         to_wav: Callable[[Path, Path], Path] = _ffmpeg_to_wav,
         activity_from_file: Callable[[Path], VocalActivity] = vocal_activity_from_file,
         duration_probe: Callable[[Path], float] = probe_duration,
@@ -1092,12 +1170,22 @@ class NeuralKaraokePipeline:
         self._transcriber = transcriber
         self._predictor = predictor
         self._device_probe = device_probe
+        self._cuda_supported = (
+            cuda_supported
+            if cuda_supported is not None
+            else (cuda_kernels_available if device_probe is probe_device else (lambda: True))
+        )
         self._to_wav = to_wav
         self._activity_from_file = activity_from_file
         self._duration_probe = duration_probe
 
     def _resolve_device(self, requested: str) -> DeviceInfo:
         if requested == "cpu":
+            return DeviceInfo(kind="cpu", name="cpu")
+        if requested != "cuda" and not self._cuda_supported():
+            # audio-separator picks CUDA from torch alone; hide an unusable GPU before torch
+            # initializes it so every stage takes the CPU path.
+            os.environ["CUDA_VISIBLE_DEVICES"] = "-1"
             return DeviceInfo(kind="cpu", name="cpu")
         probed = self._device_probe()
         if requested == "cuda" and probed.kind != "cuda":

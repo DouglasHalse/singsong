@@ -168,16 +168,24 @@ class RoomStore:
                 "skip_suggested": False,
                 "note": None,
                 "progress": 0,
+                "prep_version": None,
             }
         )
 
-    def reset_in_progress(self) -> None:
+    def reset_in_progress(self, prep_version: int | None = None) -> None:
+        """Requeue unfinished songs; with `prep_version`, also redo outcomes from older app versions."""
+
+        def stale(item: SongItem) -> bool:
+            if item.phase is not Phase.READY:
+                return True
+            return prep_version is not None and item.prep_version != prep_version
+
         changed = False
-        if self._state.now_playing is not None and self._state.now_playing.phase is not Phase.READY:
+        if self._state.now_playing is not None and stale(self._state.now_playing):
             self._state.now_playing = self._reset_item(self._state.now_playing)
             changed = True
         for index, item in enumerate(self._state.queue):
-            if item.phase is not Phase.READY:
+            if stale(item):
                 self._state.queue[index] = self._reset_item(item)
                 changed = True
         if changed:

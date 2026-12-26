@@ -59,7 +59,7 @@ def test_verified_instrumental_uses_offset():
 
 
 def test_prep_version_bumped_for_safe_fallback():
-    assert PREP_VERSION == 9
+    assert PREP_VERSION == 10
 
 
 def test_unverified_instrumental_decision_plays_original():

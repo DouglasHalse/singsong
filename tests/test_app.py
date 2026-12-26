@@ -78,6 +78,11 @@ class FakeInstaller:
             "error": None,
         }
         self.starts = []
+        self.synced = 0
+
+    def sync_sources(self):
+        self.synced += 1
+        return False
 
     def installable(self):
         return self.installable_value

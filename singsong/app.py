@@ -25,6 +25,7 @@ from .lyrics import LyricsService
 from .models import Phase, RoomState, SongInput, Tier
 from .network import candidate_lan_ips, detect_lan_ip
 from .prep import PrepCache, PrepManager
+from .quality import PREP_VERSION
 from .remover_install import RemoverInstaller
 from .qr import guest_url, make_qr_svg
 from .resources import resource_path
@@ -131,6 +132,11 @@ def create_app(
     shell = shell or ShellContext()
     autostart = autostart or AutostartManager(shell.app_exe)
     folder_opener = folder_opener or open_folder
+    if installer is not None:
+        try:
+            installer.sync_sources()
+        except Exception:  # never block startup on a stale staged copy
+            logger.warning("could not refresh the installed vocal remover sources", exc_info=True)
     display_hub = EventHub()
     playback_state: dict | None = None
     youtube = youtube or YouTubeGateway(
@@ -253,7 +259,7 @@ def create_app(
 
     @asynccontextmanager
     async def lifespan(app: FastAPI):
-        store.reset_in_progress()
+        store.reset_in_progress(PREP_VERSION)
         prep.kick()
         yield
 

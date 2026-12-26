@@ -1,4 +1,6 @@
 import json
+import os
+import sys
 from pathlib import Path
 
 import httpx
@@ -84,6 +86,63 @@ def test_explicit_overrides_win():
     assert plan.separation_model == "custom.ckpt"
     assert plan.whisper_model == "large-v3"
     assert plan.whisper_compute_type == "float32"
+
+
+def test_arch_list_supports_compiled_kernels_and_ptx():
+    archs = ("sm_75", "sm_80", "sm_86", "sm_90", "sm_100", "sm_120")
+    assert neural_karaoke.arch_list_supports(archs, (8, 6)) is True
+    assert neural_karaoke.arch_list_supports(archs, (7, 5)) is True
+    assert neural_karaoke.arch_list_supports(archs, (7, 0)) is False
+    assert neural_karaoke.arch_list_supports(archs, (5, 0)) is False
+    assert neural_karaoke.arch_list_supports(("compute_60",), (6, 1)) is True
+    assert neural_karaoke.arch_list_supports(("compute_80",), (6, 1)) is False
+    assert neural_karaoke.arch_list_supports((), (8, 6)) is False
+
+
+class FakeTorchCuda:
+    def __init__(self, archs):
+        self._archs = list(archs)
+
+    def get_arch_list(self):
+        return list(self._archs)
+
+
+class FakeTorch:
+    def __init__(self, archs):
+        self.cuda = FakeTorchCuda(archs)
+
+
+def test_cuda_kernels_are_unavailable_for_an_unsupported_gpu(monkeypatch):
+    monkeypatch.setitem(sys.modules, "torch", FakeTorch(["sm_75", "sm_86"]))
+    monkeypatch.setattr(neural_karaoke, "nvidia_compute_capability", lambda: "5.0")
+    assert neural_karaoke.cuda_kernels_available() is False
+    monkeypatch.setattr(neural_karaoke, "nvidia_compute_capability", lambda: "8.6")
+    assert neural_karaoke.cuda_kernels_available() is True
+    monkeypatch.setattr(neural_karaoke, "nvidia_compute_capability", lambda: None)
+    assert neural_karaoke.cuda_kernels_available() is True
+
+
+def test_cuda_kernels_false_without_torch(monkeypatch):
+    monkeypatch.setitem(sys.modules, "torch", None)
+    assert neural_karaoke.cuda_kernels_available() is False
+
+
+def test_auto_device_hides_an_unsupported_gpu_and_runs_on_cpu(monkeypatch):
+    monkeypatch.delenv("CUDA_VISIBLE_DEVICES", raising=False)
+    pipeline = NeuralKaraokePipeline(
+        device_probe=lambda: DeviceInfo("cuda", "GeForce 940MX", 2048),
+        cuda_supported=lambda: False,
+    )
+    assert pipeline._resolve_device("auto") == DeviceInfo("cpu", "cpu")
+    assert os.environ["CUDA_VISIBLE_DEVICES"] == "-1"
+
+    monkeypatch.delenv("CUDA_VISIBLE_DEVICES", raising=False)
+    pipeline = NeuralKaraokePipeline(
+        device_probe=lambda: DeviceInfo("cuda", "RTX 3080 Ti", 12288),
+        cuda_supported=lambda: True,
+    )
+    assert pipeline._resolve_device("auto") == DeviceInfo("cuda", "RTX 3080 Ti", 12288)
+    assert "CUDA_VISIBLE_DEVICES" not in os.environ
 
 
 @pytest.mark.parametrize(

@@ -191,6 +191,39 @@ class RemoverInstaller:
         modules = self._modules_source()
         return all((modules / name).is_file() for name in REMOVER_SOURCE_MODULES)
 
+    def sync_sources(self) -> bool:
+        """Refresh the staged project and modules of an existing install from the bundle.
+
+        An older staged copy can be missing a module the CLI imports after an app update;
+        the virtual environment is left untouched. Returns True when files changed.
+        """
+        if not self.project_dir.is_dir():
+            return False
+        project = self._project_source()
+        modules = self._modules_source()
+        package_dir = self.project_dir / "singsong"
+        pairs: list[tuple[Path, Path]] = []
+        for name in PROJECT_FILES:
+            if (project / name).is_file():
+                pairs.append((project / name, self.project_dir / name))
+        if all((modules / name).is_file() for name in REMOVER_SOURCE_MODULES):
+            package_dir.mkdir(parents=True, exist_ok=True)
+            for name in REMOVER_SOURCE_MODULES:
+                pairs.append((modules / name, package_dir / name))
+        changed = False
+        for source, target in pairs:
+            try:
+                if target.is_file() and target.read_bytes() == source.read_bytes():
+                    continue
+            except OSError:
+                pass
+            shutil.copy2(source, target)
+            changed = True
+        if changed:
+            for cache in package_dir.rglob("__pycache__"):
+                shutil.rmtree(cache, ignore_errors=True)
+        return changed
+
     def start(self, on_done: Callable[[], None] | None = None) -> bool:
         """Begin installing in the background; False when an install is already running."""
         with self._lock:

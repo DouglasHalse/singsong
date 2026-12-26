@@ -106,9 +106,13 @@ original video and clears `instrumental_audio`. A remover that is unavailable, e
 times out falls back to the instrumental-search flow for that song; generated audio is never
 used without synced lyrics (`instrumental_audio` stays unset for plain/no lyrics).
 
-Caching and invalidation: `prep_cache_key()` includes the backing mode and `PREP_VERSION` is 9.
-Switching `backing_mode` in Setup requeues waiting songs (resets them to `queued`, progress 0)
-and kicks prep; the song that is currently playing is left alone.
+Caching and invalidation: `prep_cache_key()` includes the backing mode and `PREP_VERSION` is 10.
+Each prepared song records `prep_version`; on startup `RoomStore.reset_in_progress(PREP_VERSION)`
+requeues ready songs whose `prep_version` is missing or older, so outcomes cached before a fix
+(a failed vocal-removal fallback, say) are prepared again after an app update without the user
+re-queuing them. Switching `backing_mode` in Setup requeues waiting songs (resets them to
+`queued`, progress 0) and kicks prep; the now-playing song stays as it is unless its outcome is
+stale.
 
 ### Installing the vocal remover
 
@@ -117,8 +121,8 @@ and kicks prep; the song that is currently playing is left alone.
 
 1. It stages the bundled `neural_karaoke/` project (`run.py`, `pyproject.toml`, `uv.lock`) and
    the `singsong` modules its CLI imports (`__init__.py`, `models.py`, `quality.py`,
-   `vocal_detect.py`, `neural_karaoke.py`; bundled in the sidecar under `remover_src/`) into
-   `<data_dir>/neural_karaoke/`.
+   `vocal_detect.py`, `neural_karaoke.py`, `youtube.py`; bundled in the sidecar under
+   `remover_src/`) into `<data_dir>/neural_karaoke/`.
 2. It locates `uv`: on PATH, then `<data_dir>/tools/uv/uv(.exe)`, else downloads the official
    standalone release (`uv-x86_64-pc-windows-msvc.zip` or `uv-x86_64-unknown-linux-gnu.tar.gz`,
    checksum verified against the published `.sha256`).
@@ -128,6 +132,14 @@ and kicks prep; the song that is currently playing is left alone.
 4. `NeuralBackingRemover.refresh()` re-resolves the paths. The Setup tab of the host popup polls `/api/setup`
    (`vocal_remover.install: {state, percent, stage, error}`), shows the stage and 0–100%
    progress, then enables the radio and switches `backing_mode` to `vocal_remover`.
+
+On every start `RemoverInstaller.sync_sources()` copies the bundled project files and modules
+over an existing `<data_dir>/neural_karaoke` when they differ (dropping stale `__pycache__`), so
+an install made by an older build picks up new modules — `singsong/youtube.py` was missing from
+the 0.2.1 stage and broke the CLI at the audio fetch (`No module named 'singsong.youtube'`,
+falling back to instrumental search) — without re-downloading the 5 GB environment.
+`tests/test_remover_install.py` checks that `REMOVER_SOURCE_MODULES` covers the CLI's
+relative-import closure and matches the PyInstaller spec.
 
 One-time cost: ~15 MB for uv plus ~4 GB of packages (5.2 GB venv). Measured end-to-end on the
 3080 Ti host (2026-12-27, fresh data dir, uv 0.14.0 downloaded by the installer): 450 s to
@@ -181,12 +193,22 @@ milestones for the search flow: lyrics 2, searching instrumentals 8–38 (per qu
 | device | separation model | whisper | notes |
 | --- | --- | --- | --- |
 | CUDA, >= 4 GB VRAM (`auto` on the 3080 Ti) | `vocals_mel_band_roformer.ckpt` (Mel-Band RoFormer, Kim) | `large-v3-turbo`, `int8_float16` | vocals SDR 12.6 in audio-separator's list; weights MIT (`KimberleyJSN/melbandroformer`); PyTorch model |
-| CUDA, < 4 GB VRAM | `UVR-MDX-NET-Voc_FT.onnx` (public MDX-Net) | `large-v3-turbo`, `int8_float16` | separation runs on onnxruntime CPU unless `onnxruntime-gpu` is installed (no CUDA provider in this environment) |
-| CPU (`--device cpu` or no CUDA) | `UVR-MDX-NET-Voc_FT.onnx` | `large-v3-turbo`, `int8` | `--whisper-model small` is 3.4x faster with visibly worse lyrics |
+| CUDA, < 4 GB VRAM | `UVR-MDX-NET-Voc_FT.onnx` (public MDX-Net) | `large-v3-turbo`, `int8_float16` | separation runs on onnxruntime CPU unless `onnxruntime-gpu` is installed (no CUDA provider in this environment); audio-separator's STFT still runs on torch's CUDA device |
+| CUDA GPU with no kernels in the PyTorch build | `UVR-MDX-NET-Voc_FT.onnx` | `large-v3-turbo`, `int8` | e.g. Maxwell GeForce 940MX (CC 5.0) with torch 2.16.0+cu132 (built for sm_75…sm_120) → hidden from torch (`CUDA_VISIBLE_DEVICES=-1`), pure CPU tier |
+| CPU (`--device cpu`, no CUDA, or unsupported GPU) | `UVR-MDX-NET-Voc_FT.onnx` | `large-v3-turbo`, `int8` | `--whisper-model small` is 3.4x faster with visibly worse lyrics |
+
+`cuda_kernels_available()` compares the GPU's compute capability (`nvidia-smi --query-gpu=compute_cap`,
+queried without initializing CUDA) with `torch.cuda.get_arch_list()` before anything touches
+CUDA; when the build has no kernels for the GPU, `auto` sets `CUDA_VISIBLE_DEVICES=-1` up front.
+That hiding step is required because `audio-separator` picks CUDA from `torch.cuda.is_available()`
+alone and its first STFT fails otherwise with `CUDA error: no kernel image is available for
+execution on the device`. `probe_device()` applies the same arch check for direct callers.
 
 Overrides: `--separation-model`, `--whisper-model`, `--whisper-compute-type`, `--device
 auto|cuda|cpu`. `--device cpu` sets `CUDA_VISIBLE_DEVICES=-1` before torch loads (on Windows an
-empty value unsets the variable instead of hiding the GPU).
+empty value unsets the variable instead of hiding the GPU). The app kills a remover run after
+`remover_timeout_sec` (default **1800 s**; it was 300 s when only GPUs were considered) — a
+CPU-only ultrabook needs minutes per song and the song badge shows progress meanwhile.
 
 Licences: `audio-separator` MIT; Mel-Band RoFormer weights MIT; the UVR MDX-Net ONNX weights
 are a public UVR model whose licence the distributor does not state (see

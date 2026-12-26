@@ -91,6 +91,7 @@ class SongItem(SongInput):
     skip_suggested: bool = False
     note: str | None = None
     progress: int = Field(default=0, ge=0, le=100)
+    prep_version: int | None = None
 
 
 class RoomState(BaseModel):
