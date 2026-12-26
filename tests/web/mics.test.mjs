@@ -1,0 +1,113 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { MIC_CONSTRAINTS, MicMixer, micConstraints } from "../../singsong/web/static/js/mics.js";
+
+class FakeParam {
+  constructor(value) {
+    this.value = value;
+  }
+}
+
+class FakeNode {
+  constructor() {
+    this.connect = (target) => target;
+    this.disconnect = () => {};
+  }
+}
+
+class FakeContext {
+  constructor() {
+    this.state = "running";
+    this.destination = {};
+  }
+  async resume() {
+    this.state = "running";
+  }
+  createMediaStreamSource(stream) {
+    const node = new FakeNode();
+    node.stream = stream;
+    return node;
+  }
+  createBiquadFilter() {
+    const node = new FakeNode();
+    node.type = "";
+    node.frequency = new FakeParam(0);
+    return node;
+  }
+  createDynamicsCompressor() {
+    const node = new FakeNode();
+    node.threshold = new FakeParam(0);
+    node.knee = new FakeParam(0);
+    node.ratio = new FakeParam(0);
+    node.attack = new FakeParam(0);
+    node.release = new FakeParam(0);
+    return node;
+  }
+  createGain() {
+    const node = new FakeNode();
+    node.gain = new FakeParam(1);
+    return node;
+  }
+  createAnalyser() {
+    const node = new FakeNode();
+    node.fftSize = 256;
+    node.getByteTimeDomainData = (samples) => samples.fill(128);
+    return node;
+  }
+  async close() {}
+}
+
+test("micConstraints disables DSP and pins the selected device", () => {
+  assert.equal(MIC_CONSTRAINTS.echoCancellation, false);
+  assert.deepEqual(micConstraints("mic-1"), {
+    audio: {
+      echoCancellation: false,
+      noiseSuppression: false,
+      autoGainControl: false,
+      channelCount: 1,
+      deviceId: { exact: "mic-1" },
+    },
+  });
+});
+
+test("start builds one channel and gain/mute/stop control it", async () => {
+  const tracks = [{ stopped: false, stop() { this.stopped = true; } }];
+  const seen = [];
+  const mixer = new MicMixer({
+    AudioContextClass: FakeContext,
+    getUserMedia: async (constraints) => {
+      seen.push(constraints);
+      return { getTracks: () => tracks };
+    },
+  });
+  await mixer.start(["mic-1"]);
+  assert.equal(mixer.channels.length, 1);
+  assert.deepEqual(seen, [micConstraints("mic-1")]);
+
+  mixer.setGain(0, 0.5);
+  assert.equal(mixer.channels[0].gain.gain.value, 0.5);
+  mixer.setMuted(0, true);
+  assert.equal(mixer.channels[0].gain.gain.value, 0);
+  mixer.setMuted(0, false);
+  assert.equal(mixer.channels[0].gain.gain.value, 0.5);
+
+  mixer.stop();
+  assert.equal(tracks[0].stopped, true);
+  assert.equal(mixer.channels.length, 0);
+});
+
+test("a failed second microphone rolls back the first", async () => {
+  let calls = 0;
+  let stopped = false;
+  const mixer = new MicMixer({
+    AudioContextClass: FakeContext,
+    getUserMedia: async () => {
+      calls += 1;
+      if (calls === 2) throw new Error("mic two unavailable");
+      return { getTracks: () => [{ stop: () => { stopped = true; } }] };
+    },
+  });
+  await assert.rejects(() => mixer.start(["mic-1", "mic-2"]), /mic two unavailable/);
+  assert.equal(stopped, true);
+  assert.equal(mixer.channels.length, 0);
+});
