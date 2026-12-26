@@ -195,7 +195,7 @@ fn sidecar_binary_name() -> &'static str {
     SIDECAR_BINARY_NAME
 }
 
-fn sidecar_candidates(resource_dir: Option<&Path>, manifest_dir: &Path) -> Vec<PathBuf> {
+fn sidecar_candidates(resource_dir: Option<&Path>, manifest_dir: Option<&Path>) -> Vec<PathBuf> {
     let mut candidates = Vec::new();
     if let Some(resource) = resource_dir {
         candidates.push(
@@ -210,18 +210,28 @@ fn sidecar_candidates(resource_dir: Option<&Path>, manifest_dir: &Path) -> Vec<P
                 .join(sidecar_binary_name()),
         );
     }
-    candidates.push(
-        manifest_dir
-            .join("resources")
-            .join("singsong-server")
-            .join(sidecar_binary_name()),
-    );
+    if let Some(manifest) = manifest_dir {
+        candidates.push(
+            manifest
+                .join("resources")
+                .join("singsong-server")
+                .join(sidecar_binary_name()),
+        );
+    }
     candidates
+}
+
+fn debug_manifest_dir() -> Option<&'static Path> {
+    if cfg!(debug_assertions) {
+        Some(Path::new(env!("CARGO_MANIFEST_DIR")))
+    } else {
+        None
+    }
 }
 
 fn sidecar_executable(app: &AppHandle) -> Result<PathBuf, String> {
     let resource = app.path().resource_dir().ok();
-    let candidates = sidecar_candidates(resource.as_deref(), Path::new(env!("CARGO_MANIFEST_DIR")));
+    let candidates = sidecar_candidates(resource.as_deref(), debug_manifest_dir());
     for candidate in &candidates {
         if candidate.is_file() {
             return Ok(candidate.clone());
@@ -240,13 +250,15 @@ fn sidecar_executable(app: &AppHandle) -> Result<PathBuf, String> {
 }
 
 #[cfg_attr(not(target_os = "linux"), allow(dead_code))]
-fn sidecar_archive_candidates(resource_dir: Option<&Path>, manifest_dir: &Path) -> Vec<PathBuf> {
+fn sidecar_archive_candidates(resource_dir: Option<&Path>, manifest_dir: Option<&Path>) -> Vec<PathBuf> {
     let mut candidates = Vec::new();
     if let Some(resource) = resource_dir {
         candidates.push(resource.join("resources").join(SIDECAR_ARCHIVE_NAME));
         candidates.push(resource.join(SIDECAR_ARCHIVE_NAME));
     }
-    candidates.push(manifest_dir.join("resources").join(SIDECAR_ARCHIVE_NAME));
+    if let Some(manifest) = manifest_dir {
+        candidates.push(manifest.join("resources").join(SIDECAR_ARCHIVE_NAME));
+    }
     candidates
 }
 
@@ -266,8 +278,7 @@ fn extract_sidecar_archive(archive: &Path, target: &Path) -> Result<(), String> 
 #[cfg(target_os = "linux")]
 fn ensure_sidecar_extracted(app: &AppHandle) -> Result<PathBuf, String> {
     let resource = app.path().resource_dir().ok();
-    let manifest = Path::new(env!("CARGO_MANIFEST_DIR"));
-    let candidates = sidecar_archive_candidates(resource.as_deref(), manifest);
+    let candidates = sidecar_archive_candidates(resource.as_deref(), debug_manifest_dir());
     let archive = candidates
         .iter()
         .find(|candidate| candidate.is_file())
@@ -802,7 +813,7 @@ mod tests {
     fn sidecar_candidates_use_resource_and_dev_paths() {
         let resource = Path::new("/opt/singsong/resources");
         let manifest = Path::new("/dev/singsong/desktop/src-tauri");
-        let candidates = sidecar_candidates(Some(resource), manifest);
+        let candidates = sidecar_candidates(Some(resource), Some(manifest));
         assert_eq!(candidates.len(), 3);
         assert_eq!(
             candidates[0],
@@ -822,7 +833,8 @@ mod tests {
                 .join("singsong-server")
                 .join(sidecar_binary_name())
         );
-        assert_eq!(sidecar_candidates(None, manifest).len(), 1);
+        assert_eq!(sidecar_candidates(Some(resource), None).len(), 2);
+        assert_eq!(sidecar_candidates(None, Some(manifest)).len(), 1);
     }
 
     #[test]
@@ -920,12 +932,13 @@ mod tests {
     fn sidecar_archive_candidates_cover_resource_and_dev_paths() {
         let resource = Path::new("/opt/singsong/resources");
         let manifest = Path::new("/dev/singsong/desktop/src-tauri");
-        let candidates = sidecar_archive_candidates(Some(resource), manifest);
+        let candidates = sidecar_archive_candidates(Some(resource), Some(manifest));
         assert_eq!(candidates.len(), 3);
         assert_eq!(candidates[0], resource.join("resources").join(SIDECAR_ARCHIVE_NAME));
         assert_eq!(candidates[1], resource.join(SIDECAR_ARCHIVE_NAME));
         assert_eq!(candidates[2], manifest.join("resources").join(SIDECAR_ARCHIVE_NAME));
-        assert_eq!(sidecar_archive_candidates(None, manifest).len(), 1);
+        assert_eq!(sidecar_archive_candidates(Some(resource), None).len(), 2);
+        assert_eq!(sidecar_archive_candidates(None, Some(manifest)).len(), 1);
     }
 
     #[test]
