@@ -71,6 +71,19 @@
           <p class="small muted" id="network-status"></p>
         </section>
 
+        <section class="panel setup-step" id="step-cast">
+          <div class="step-head">
+            <div><div class="eyebrow">Optional</div><h2>Cast display</h2></div>
+            <span class="step-state" id="state-cast">Off</span>
+          </div>
+          <p class="muted small">Paste your Google Cast receiver App ID to cast the lobby QR, queue, and lyrics to a Chromecast. Audio stays on this laptop. Setup instructions: <code>docs/cast-setup.md</code>.</p>
+          <label>Cast receiver App ID<input id="cast-app-id" type="text" maxlength="64" placeholder="XXXXXXXX" autocomplete="off"></label>
+          <div class="step-actions">
+            <button class="btn primary" id="cast-save">Save Cast App ID</button>
+          </div>
+          <p class="small muted" id="cast-status"></p>
+        </section>
+
         <div class="setup-finish">
           <button class="btn primary" id="finish-setup">Finish setup</button>
           <button class="btn ghost" id="open-tv" hidden>Open TV display</button>

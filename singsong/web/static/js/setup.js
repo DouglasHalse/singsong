@@ -72,6 +72,10 @@ function render() {
   $("#network-confirm").textContent = config.network_confirmed
     ? "Checked"
     : "I've checked from a phone";
+  $("#cast-app-id").value = config.cast_app_id || "";
+  const castState = $("#state-cast");
+  castState.textContent = config.cast_app_id ? "Configured" : "Off";
+  castState.classList.toggle("done", Boolean(config.cast_app_id));
   $("#finish-setup").hidden = config.setup_complete;
   $("#finish-setup").disabled = missing.length > 0;
   $("#open-tv").hidden = !config.setup_complete;
@@ -203,6 +207,16 @@ $("#finish-setup").addEventListener("click", async () => {
       "Setup complete. Open the TV display and move that window to the TV.";
   } catch (error) {
     $("#finish-status").textContent = error.message || "Finish the remaining steps first.";
+  }
+});
+
+$("#cast-save").addEventListener("click", async () => {
+  const value = $("#cast-app-id").value.trim() || null;
+  const saved = await patchSetup({ cast_app_id: value }, "#cast-status");
+  if (saved) {
+    $("#cast-status").textContent = value
+      ? "Cast App ID saved. Reload the TV host page to show the Cast display button."
+      : "Cast App ID cleared. Reload the TV host page.";
   }
 });
 

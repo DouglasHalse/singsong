@@ -1,6 +1,7 @@
 import { esc, itemStatus, PHASE_LABEL } from "./shared.js";
 import { HostPlayer } from "./player.js";
 import { MicPanel } from "./mic-panel.js";
+import { CastSender } from "./cast-sender.js";
 
 const $ = (selector) => document.querySelector(selector);
 const app = $("#app");
@@ -14,6 +15,8 @@ let advancing = false;
 let sessionStarted = false;
 let toastTimer = 0;
 let playbackTimer = 0;
+let castSender = null;
+let wakeLock = null;
 
 app.innerHTML = `
   <div class="host-shell">
@@ -23,6 +26,7 @@ app.innerHTML = `
       <div class="top-actions">
         <button class="btn ghost" id="host-pause" hidden>Pause / Resume</button>
         <button class="btn ghost" id="host-skip" hidden>Skip</button>
+        <button class="btn ghost" id="cast-open" hidden>Cast display</button>
         <a class="btn ghost" href="/start?edit=1" target="_blank" rel="noopener">Setup</a>
         <button class="btn ghost" id="mic-open">Microphones</button>
       </div>
@@ -71,6 +75,20 @@ $("#host-pause").addEventListener("click", () => {
   window.setTimeout(reportPlayback, 200);
 });
 $("#mic-open").addEventListener("click", () => micPanel.open());
+$("#cast-open").addEventListener("click", async () => {
+  if (!roomInfo?.cast_app_id) return;
+  if (castSender?.connected) {
+    await castSender.disconnect();
+    return;
+  }
+  try {
+    await castSender.connect(roomInfo.cast_app_id);
+  } catch {
+    showToast(
+      "Could not start Cast. Check the Cast App ID and that a Cast device is on this Wi-Fi.",
+    );
+  }
+});
 $("#session-start").addEventListener("click", startSession);
 
 function startSession() {
@@ -86,6 +104,7 @@ function startSession() {
   playbackTimer = window.setInterval(() => {
     if (sessionStarted) reportPlayback();
   }, 1000);
+  requestWakeLock();
 }
 
 function showToast(message) {
@@ -103,7 +122,7 @@ async function reportPlayback() {
   if (!room || !now) return;
   const playback = player.playbackState();
   try {
-    await fetch(`/api/host/playback?room=${encodeURIComponent(room)}`, {
+    const response = await fetch(`/api/host/playback?room=${encodeURIComponent(room)}`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -112,6 +131,23 @@ async function reportPlayback() {
         position_sec: sessionStarted ? playback.positionSec : 0,
       }),
     });
+    if (response.ok) await pushCastDisplay();
+  } catch {}
+}
+
+async function pushCastDisplay() {
+  if (!castSender?.connected) return;
+  try {
+    const response = await fetch(`/api/display?room=${encodeURIComponent(room)}`);
+    if (response.ok) await castSender.sendSnapshot(await response.json());
+  } catch {}
+}
+
+async function requestWakeLock() {
+  try {
+    if ("wakeLock" in navigator) {
+      wakeLock = await navigator.wakeLock.request("screen");
+    }
   } catch {}
 }
 
@@ -238,6 +274,7 @@ function render() {
   if (mode === "player" && sessionStarted) {
     player.setSong(now).catch(() => showToast("YouTube player failed to load."));
   }
+  void pushCastDisplay();
 }
 
 async function advance() {
@@ -289,6 +326,16 @@ async function boot() {
   state = roomInfo.state;
   $("#join-hint").textContent = roomInfo.guest_url.replace(/^https?:\/\//, "");
   micPanel.setDevices(roomInfo.mic_device_ids || []);
+  if (roomInfo.cast_app_id) {
+    castSender = new CastSender({
+      onStateChange: (connected) => {
+        $("#cast-open").textContent = connected ? "Stop casting" : "Cast display";
+        if (connected) void pushCastDisplay();
+      },
+    });
+    $("#cast-open").hidden = false;
+    castSender.prepare(roomInfo.cast_app_id).catch(() => {});
+  }
   const events = new EventSource(`/api/events?room=${encodeURIComponent(room)}`);
   events.addEventListener("state", (event) => {
     state = JSON.parse(event.data);
@@ -296,5 +343,11 @@ async function boot() {
   });
   render();
 }
+
+document.addEventListener("visibilitychange", () => {
+  if (sessionStarted && document.visibilityState === "visible") {
+    requestWakeLock();
+  }
+});
 
 boot();

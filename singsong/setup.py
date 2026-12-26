@@ -12,6 +12,7 @@ class SetupConfig(BaseModel):
     network_confirmed: bool = False
     mic_device_ids: list[str] = Field(default_factory=list, max_length=2)
     advertise_host: str | None = None
+    cast_app_id: str | None = None
 
 
 def missing_setup_steps(config: SetupConfig) -> list[str]:
@@ -59,6 +60,10 @@ class SetupStore:
             payload["advertise_host"] = None
         else:
             payload["advertise_host"] = str(host).strip() or None
+        cast_id = payload.get("cast_app_id")
+        payload["cast_app_id"] = (
+            None if cast_id is None else (str(cast_id).strip() or None)
+        )
         config = SetupConfig.model_validate(payload)
         self._config = config
         self._write(config)

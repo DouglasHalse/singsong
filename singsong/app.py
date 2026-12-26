@@ -42,6 +42,7 @@ class SetupUpdate(BaseModel):
     network_confirmed: bool | None = None
     mic_device_ids: list[str] | None = Field(default=None, max_length=2)
     advertise_host: str | None = None
+    cast_app_id: str | None = None
 
 
 class PlaybackReport(BaseModel):
@@ -231,6 +232,7 @@ def create_app(
             "state": store.state.model_dump(mode="json"),
             "setup_complete": config.setup_complete,
             "mic_device_ids": config.mic_device_ids,
+            "cast_app_id": config.cast_app_id,
         }
 
     @app.get("/api/setup")
@@ -243,7 +245,7 @@ def create_app(
         require_local(request)
         changes = update.model_dump(exclude_unset=True)
         for key, value in changes.items():
-            if key != "advertise_host" and value is None:
+            if key not in {"advertise_host", "cast_app_id"} and value is None:
                 raise HTTPException(status_code=422, detail=f"{key} cannot be null")
         previous_host = setup_store.config.advertise_host
         if (

@@ -339,3 +339,16 @@ def test_unknown_room_is_rejected(tmp_path):
         )
     assert state.status_code == 403
     assert queue.status_code == 403
+
+
+def test_cast_app_id_can_be_saved_and_is_exposed_to_host(tmp_path):
+    app, *rest = make_app(tmp_path)
+    with TestClient(app) as client:
+        assert client.get("/api/room").json()["cast_app_id"] is None
+        patched = client.patch("/api/setup", json={"cast_app_id": "ABC123"})
+        assert patched.status_code == 200
+        assert patched.json()["config"]["cast_app_id"] == "ABC123"
+        assert client.get("/api/room").json()["cast_app_id"] == "ABC123"
+        cleared = client.patch("/api/setup", json={"cast_app_id": None})
+        assert cleared.status_code == 200
+        assert cleared.json()["config"]["cast_app_id"] is None
