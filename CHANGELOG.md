@@ -1,5 +1,9 @@
 # Changelog
 
+## [Unreleased]
+
+- Neural karaoke PoC (`singsong/neural_karaoke.py`, `poc/neural_karaoke/`, `docs/neural-karaoke-poc.md`): for queued songs with no lyrics and no usable instrumental, generate both — vocal removal with audio-separator 0.49.2 (Mel-Band RoFormer on CUDA GPUs with >= 4 GB VRAM, public MDX-Net ONNX on CPU / small GPUs), faster-whisper `large-v3-turbo` word-timestamped transcription of the isolated vocal stem with a vocal-energy silence gate against Whisper's stock hallucinations, and an LLM text-prediction request that segments the word-timed transcript into natural lyric lines and corrects the text (strict word-coverage validation; raw transcript kept on any failure). The generated `LyricsDoc`/LRC pass `sanitize_lyrics`/`decide_quality` (`vocal_synced` with >= 8 lines). Not wired into the server, prep or sidecar; the PoC runs from its own `poc/neural_karaoke` project because audio-separator requires numpy>=2 while audio-offset-finder pins numpy<2. Measured on Bad Suns — "Twenty Years" (no LRCLIB/Better Lyrics lyrics): 3080 Ti tier 31-75 s end to end (separation 7.6-7.9 s, peak ~2.0 GB VRAM, Whisper 1.7-2.3 s), CPU tier 79-82 s; the generated instrumental transcribes as clean of lyrics. Tests: `tests/test_neural_karaoke.py`.
+
 ## [0.1.7]
 
 - Fixed the lyrics view being blank until the first line started (host, `/display`, Cast): runtime-sized top/bottom spacers were measured before their height reached flex layout, shifting the whole track below the viewport until a line became active. The scrolling track now positions directly from stable line offsets with no spacers, so upcoming lines are visible immediately during long intros.

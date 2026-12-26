@@ -103,6 +103,19 @@ On Linux the in-app update replaces the AppImage file in place, so it requires l
 
 Use the **Setup** link in the host header, or **Open setup** in the control center. Microphone IDs, the advertised LAN address, confirmation steps, and the optional Cast App ID can be changed at any time; the guest URL and QR update without restarting the server.
 
+## Neural karaoke PoC (experiment)
+
+An experimental pipeline for queued songs with no lyrics and no usable instrumental is described in
+[docs/neural-karaoke-poc.md](docs/neural-karaoke-poc.md): neural vocal removal (Mel-Band RoFormer on CUDA,
+public MDX-Net ONNX on CPU / small GPUs), faster-whisper `large-v3-turbo` transcription of the isolated
+vocal stem, and LLM text prediction that turns the word-timed transcript into corrected, line-synced
+lyrics. It runs from its own project and is not wired into the app or the packaged sidecar:
+
+```sh
+uv sync --project poc/neural_karaoke
+uv run --project poc/neural_karaoke python poc/neural_karaoke/run.py --help
+```
+
 ## Commands for development
 
 | Command | Purpose |
