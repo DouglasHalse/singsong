@@ -21,7 +21,17 @@ hiddenimports = [
     "uvicorn.protocols.websockets.auto",
     "uvicorn.lifespan.on",
 ]
-for package in ("yt_dlp", "librosa", "audio_offset_finder", "segno", "yaml"):
+for package in (
+    "yt_dlp",
+    "librosa",
+    "audio_offset_finder",
+    "segno",
+    "yaml",
+    "faster_whisper",
+    "ctranslate2",
+    "tokenizers",
+    "huggingface_hub",
+):
     pkg_datas, pkg_binaries, pkg_hidden = collect_all(package)
     datas += pkg_datas
     binaries += pkg_binaries
@@ -33,6 +43,11 @@ a = Analysis(
     binaries=binaries,
     datas=datas,
     hiddenimports=hiddenimports,
+    # faster-whisper imports onnxruntime only for its optional VAD filter (Silero VAD treats
+    # singing as non-speech, so the vocal check leaves it off) and PyAV only for file decoding
+    # (ffmpeg does that here); hf_xet is an optional Hugging Face download accelerator that
+    # falls back to plain HTTPS in the frozen app. Excluding all three saves ~140 MB.
+    excludes=["onnxruntime", "av", "hf_xet"],
 )
 pyz = PYZ(a.pure)
 exe = EXE(

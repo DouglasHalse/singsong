@@ -4,7 +4,7 @@ from dataclasses import dataclass
 
 from .models import Alignment, LyricsDoc, Playback, Tier
 
-PREP_VERSION = 6
+PREP_VERSION = 7
 
 MIN_VERIFIED_SCORE = 10.0
 MAX_VERIFIED_DURATION_DELTA_SEC = 12.0
@@ -61,6 +61,11 @@ def alignment_is_verified(alignment: Alignment) -> bool:
         alignment.standard_score >= MIN_VERIFIED_SCORE
         and abs(float(alignment.duration_delta_sec)) <= MAX_VERIFIED_DURATION_DELTA_SEC
     )
+
+
+def unverified_instrumental_decision() -> QualityDecision:
+    """A candidate exists but the app could not verify it (e.g. the vocal check could not run)."""
+    return QualityDecision(Tier.INSTRUMENTAL_UNVERIFIED, Playback.ORIGINAL, None, 0.0, False)
 
 
 def decide_quality(

@@ -12,6 +12,7 @@ class Settings:
     cookies_from_browser: str | None = None
     prep_timeout_sec: float = 90.0
     max_align_attempts: int = 3
+    vocal_check_timeout_sec: float = 180.0
 
     @property
     def state_path(self) -> Path:
@@ -28,6 +29,14 @@ class Settings:
     @property
     def prep_cache_dir(self) -> Path:
         return self.data_dir / "prep_cache"
+
+    @property
+    def vocal_cache_dir(self) -> Path:
+        return self.data_dir / "vocal_cache"
+
+    @property
+    def models_dir(self) -> Path:
+        return self.data_dir / "models"
 
     @property
     def log_path(self) -> Path:

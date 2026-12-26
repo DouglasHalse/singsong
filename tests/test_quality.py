@@ -1,7 +1,7 @@
 import pytest
 
 from singsong.models import Alignment, LyricLine, LyricsDoc, LyricWord, Playback, Tier
-from singsong.quality import PREP_VERSION, decide_quality, sanitize_lyrics
+from singsong.quality import PREP_VERSION, decide_quality, sanitize_lyrics, unverified_instrumental_decision
 
 
 def synced_doc(*, lines=10, duration=200.0, spacing=10.0, source="test"):
@@ -53,7 +53,16 @@ def test_verified_instrumental_uses_offset():
 
 
 def test_prep_version_bumped_for_safe_fallback():
-    assert PREP_VERSION == 6
+    assert PREP_VERSION == 7
+
+
+def test_unverified_instrumental_decision_plays_original():
+    d = unverified_instrumental_decision()
+    assert d.tier is Tier.INSTRUMENTAL_UNVERIFIED
+    assert d.playback is Playback.ORIGINAL
+    assert d.instrumental_video_id is None
+    assert d.shift_sec == 0.0
+    assert d.skip_suggested is False
 
 
 def test_moderate_score_falls_back_to_original():

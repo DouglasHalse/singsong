@@ -26,6 +26,7 @@ from .qr import guest_url, make_qr_svg
 from .resources import resource_path
 from .room import DuplicateSongError, RoomStore
 from .setup import SetupStore, missing_setup_steps
+from .vocal_detect import VocalCache, WhisperVocalDetector
 from .youtube import YouTubeError, YouTubeGateway
 
 logger = logging.getLogger(__name__)
@@ -81,6 +82,8 @@ def create_app(
     setup_store: SetupStore | None = None,
     firewall_requester=None,
     firewall_info=None,
+    vocal_detector=None,
+    vocal_cache=None,
 ) -> FastAPI:
     store = store or RoomStore(settings.state_path)
     hub = hub or EventHub()
@@ -183,6 +186,9 @@ def create_app(
             prep_cache,
             timeout_sec=settings.prep_timeout_sec,
             max_attempts=settings.max_align_attempts,
+            vocal_detector=vocal_detector or WhisperVocalDetector(settings.models_dir),
+            vocal_cache=vocal_cache or VocalCache(settings.vocal_cache_dir),
+            vocal_timeout_sec=settings.vocal_check_timeout_sec,
         )
 
     @asynccontextmanager
