@@ -158,6 +158,7 @@ test("displayMarkup renders lobby, preparing, prompt, player, queue and escapes"
   assert.ok(html.includes("&lt;b&gt;first"));
   assert.ok(html.includes("second"));
   assert.ok(html.includes("Next &lt;song&gt;"));
+  assert.ok(html.includes('<span class="disp-q-title"><span class="marquee-text">Next &lt;song&gt;</span></span>'));
   assert.ok(html.includes("Checking sync"));
 });
 

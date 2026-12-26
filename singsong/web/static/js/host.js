@@ -1,4 +1,4 @@
-import { esc, itemStatus, PHASE_LABEL } from "./shared.js";
+import { esc, itemStatus, PHASE_LABEL, setupMarquees } from "./shared.js";
 import { nowCardMarkup, playerHeadMarkup } from "./host-view.js";
 import { HostPlayer } from "./player.js";
 import { MicPanel } from "./mic-panel.js";
@@ -184,12 +184,21 @@ function renderQueue() {
       const active = Boolean(now) && item.id === now.id;
       return `<article class="q-card ${meta.cls}${active ? " active" : ""}">
         <div class="q-index">${index + 1}</div>
-        <div class="q-main"><div class="q-title">${esc(item.title)}</div><div class="q-artist">${esc(item.artist)}</div></div>
+        <div class="q-main"><div class="q-title"><span class="marquee-text">${esc(item.title)}</span></div><div class="q-artist"><span class="marquee-text">${esc(item.artist)}</span></div></div>
         <div class="q-tags">${active ? `<span class="q-now">Now</span>` : ""}<div class="q-badge badge ${meta.cls}">${esc(meta.short)}</div></div>
       </article>`;
     })
     .join("");
+  setupMarquees(rail);
+  document.fonts?.ready?.then(() => {
+    if (rail.isConnected) setupMarquees(rail);
+  });
 }
+
+window.addEventListener("resize", () => {
+  const rail = $("#queue-rail");
+  if (rail) setupMarquees(rail);
+});
 
 function lobbyHtml() {
   return `<section class="screen lobby-screen">

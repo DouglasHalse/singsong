@@ -34,6 +34,36 @@ export const PHASE_LABEL = {
   ready: "Ready",
 };
 
+export function marqueeMetrics(textWidth, availableWidth) {
+  if (
+    !Number.isFinite(textWidth) ||
+    !Number.isFinite(availableWidth) ||
+    availableWidth <= 0
+  ) {
+    return null;
+  }
+  const distance = Math.ceil(textWidth - availableWidth);
+  if (distance <= 1) return null;
+  const durationSec = Math.max(4, Math.min(18, distance / 32));
+  return { distance, durationSec: Math.round(durationSec * 10) / 10 };
+}
+
+export function setupMarquees(root) {
+  if (!root?.querySelectorAll) return;
+  root.querySelectorAll(".marquee-text").forEach((el) => {
+    const box = el.parentElement;
+    if (!box) return;
+    el.classList.remove("is-scrolling");
+    el.style.removeProperty("--marquee-distance");
+    el.style.removeProperty("--marquee-duration");
+    const plan = marqueeMetrics(el.scrollWidth, box.clientWidth);
+    if (!plan) return;
+    el.style.setProperty("--marquee-distance", `${plan.distance}px`);
+    el.style.setProperty("--marquee-duration", `${plan.durationSec}s`);
+    el.classList.add("is-scrolling");
+  });
+}
+
 export function esc(value) {
   return String(value ?? "").replace(/[&<>"']/g, (ch) => ({
     "&": "&amp;",

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { TIER_META, esc, formatDuration, itemStatus, parseSongMetadata } from "../../singsong/web/static/js/shared.js";
+import { TIER_META, esc, formatDuration, itemStatus, marqueeMetrics, parseSongMetadata } from "../../singsong/web/static/js/shared.js";
 
 test("esc escapes HTML metacharacters", () => {
   assert.equal(esc(`<a href="x">'&`), "&lt;a href=&quot;x&quot;&gt;&#39;&amp;");
@@ -12,6 +12,15 @@ test("formatDuration formats minutes and seconds", () => {
   assert.equal(formatDuration(239), "3:59");
   assert.equal(formatDuration(3601), "60:01");
   assert.equal(formatDuration(-5), "0:00");
+});
+
+test("marqueeMetrics scrolls only overflowing text and bounds the duration", () => {
+  assert.equal(marqueeMetrics(200, 200), null);
+  assert.equal(marqueeMetrics(201, 200), null);
+  assert.equal(marqueeMetrics(300, 0), null);
+  assert.deepEqual(marqueeMetrics(300, 200), { distance: 100, durationSec: 4 });
+  assert.deepEqual(marqueeMetrics(900, 200), { distance: 700, durationSec: 18 });
+  assert.deepEqual(marqueeMetrics(520, 200), { distance: 320, durationSec: 10 });
 });
 
 test("parseSongMetadata splits artist and title from bracketed titles", () => {

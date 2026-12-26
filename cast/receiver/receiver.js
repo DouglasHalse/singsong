@@ -4,6 +4,7 @@ import {
   isPlaybackStale,
   lyricFrame,
   positionLyricsView,
+  setupMarquees,
   structureKey,
   updateLyricsView,
 } from "./display-core.js";
@@ -31,6 +32,8 @@ function renderAll() {
     });
     const box = document.getElementById("disp-lyrics");
     if (box) positionLyricsView(box, { animate: false });
+    setupMarquees(app);
+    document.fonts?.ready?.then(() => setupMarquees(app));
     return;
   }
   if (
@@ -57,6 +60,7 @@ function tick() {
 window.addEventListener("resize", () => {
   const box = document.getElementById("disp-lyrics");
   if (box) positionLyricsView(box, { animate: false });
+  setupMarquees(app);
 });
 
 const context = window.cast.framework.CastReceiverContext.getInstance();
