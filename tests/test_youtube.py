@@ -1,6 +1,11 @@
 import pytest
 
-from singsong.youtube import YouTubeError, YouTubeGateway, _entry_to_result
+from singsong.youtube import (
+    YouTubeError,
+    YouTubeGateway,
+    _entry_to_result,
+    caption_word_count,
+)
 
 
 class YDLFactory:
@@ -44,6 +49,53 @@ def test_entry_to_result_normalizes_fields():
     assert result.duration_sec == 239
     assert result.channel == "Radiohead"
     assert result.thumbnail_url == "https://i.ytimg.com/vi/origAAAAAAA/mqdefault.jpg"
+    assert result.view_count == 0
+
+
+def test_entry_to_result_keeps_view_count():
+    result = _entry_to_result(
+        {
+            "id": "origAAAAAAA",
+            "title": "Creep",
+            "duration": 239.4,
+            "channel": "Radiohead",
+            "view_count": 246311,
+        }
+    )
+    assert result is not None and result.view_count == 246311
+
+
+def test_caption_word_count_ignores_music_tags_and_speaker_markers():
+    payload = (
+        '{"events":[{"segs":[{"utf8":"[music] >> Wind me up, put me down"},'
+        '{"utf8":" [applause] >> sooner than you know"}]}]}'
+    )
+    assert caption_word_count(payload, "json3") == 10
+
+
+def test_has_sung_vocals_detects_asr_lyrics(tmp_path, monkeypatch):
+    class InfoFactory(YDLFactory):
+        def extract_info(self, url, download=False):
+            return {"automatic_captions": {"en": [{"ext": "json3", "url": "https://example.test/c.json3"}]}}
+
+    class Response:
+        text = '{"events":[{"segs":[{"utf8":"wind me up put me down start me off and watch me go I will be running circles around you sooner than you know"}]}]}'
+
+        def raise_for_status(self):
+            return None
+
+    monkeypatch.setattr("singsong.youtube.httpx.get", lambda *args, **kwargs: Response())
+    gateway = YouTubeGateway(tmp_path, ydl_factory=InfoFactory())
+    assert gateway.has_sung_vocals("XOB0r6n_rEg") is True
+
+
+def test_has_sung_vocals_returns_false_without_captions(tmp_path):
+    class InfoFactory(YDLFactory):
+        def extract_info(self, url, download=False):
+            return {"automatic_captions": {}}
+
+    gateway = YouTubeGateway(tmp_path, ydl_factory=InfoFactory())
+    assert gateway.has_sung_vocals("6P83Ignwdck") is False
 
 
 @pytest.mark.parametrize(

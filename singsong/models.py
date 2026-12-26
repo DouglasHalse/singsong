@@ -61,6 +61,7 @@ class SearchResult(BaseModel):
     channel: str
     duration_sec: int
     thumbnail_url: str
+    view_count: int = 0
 
 
 class SongInput(BaseModel):

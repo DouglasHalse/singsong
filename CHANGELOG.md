@@ -1,13 +1,17 @@
 # Changelog
 
-## [Unreleased]
+## [0.1.3]
+
+- Instrumental candidate selection: candidates must share at least half of the song-title tokens, partial-stem uploads (`bass backing track`, `guitar only`, etc.) are rejected, and higher-view uploads get a popularity prior so credible instrumentals outrank low-view uploads.
+- Candidates whose YouTube auto-generated captions transcribe sung lyrics are skipped before audio alignment; a vocal upload titled "instrumental" (e.g. a reuploaded vocal mix) can no longer be selected as the backing track.
+- Prep cache version bumped to 4 so cached songs are re-prepared with the stricter instrumental selection.
 
 - Word/syllable-level lyric highlighting on the host and `/display`: when the lyrics source carries word timing, the current line renders token by token with past, active and upcoming words; songs without word timing keep the existing line-level highlight and markup.
 - LRCLIB `lyricsfile` YAML is now parsed (PyYAML dependency): `lines[]` and `words[]` supply word timing when `hasWordSync` is set, with YAML 1.1 bare tokens such as `no`/`on`/`12:30` kept as lyric text and words validated (monotonic starts inside the line, non-empty text) before use; invalid words fall back to the line.
 - Better Lyrics TTML keeps `<span begin end>` word tokens (`itunes:timing="Word"`); line-only TTML output is unchanged, nested background-vocal spans are flattened, and untimed/malformed spans degrade to plain text.
 - Lyrics source selection: a word-timed LRCLIB record (or a word-timed Better Lyrics document) wins over a line-timed hit only when the record matches artist/title and is within 3 seconds of the video duration; a line-only `/api/get` hit gets one strict search probe for a same-duration word-timed alternate, and unrelated radio/live edits are never used for word timing.
 - Cast display remains line-synced: Cast snapshots strip `words` before sending (measured snapshot growth with words: 11–63 KB vs 4–12 KB stripped), while `/display` and the host use word highlighting.
-- Prep cache version bumped to 3 so cached songs are looked up again with word timing; `audio_cache/` is untouched. Sidecar spec collects `yaml`.
+- Prep cache version bumped to invalidate cached songs for the new word timing and instrumental validation; `audio_cache/` is untouched. Sidecar spec collects `yaml`.
 
 ## [0.1.2]
 

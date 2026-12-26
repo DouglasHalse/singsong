@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import math
 import re
 
 from .models import SearchResult, SongInput
@@ -44,9 +45,26 @@ REJECT_TERMS = (
     "8d audio",
     "1 hour",
     "loop",
+    "bass backing",
+    "bass only",
+    "guitar backing",
+    "guitar only",
+    "drum backing",
+    "drum only",
+    "lead guitar",
+    "partial stem",
 )
 
+MIN_TITLE_OVERLAP = 0.5
+POPULARITY_WEIGHT = 30.0
+
 _WORD_RE = re.compile(r"[a-z0-9]+")
+
+
+def _popularity_score(view_count: int) -> float:
+    if view_count <= 0:
+        return 0.0
+    return POPULARITY_WEIGHT * min(1.0, math.log10(1 + view_count) / 6.0)
 
 
 def _norm(text: str) -> str:
@@ -69,8 +87,13 @@ def build_queries(artist: str, title: str) -> list[str]:
     return out
 
 
-def _title_overlap(title: str, candidate_title: str) -> float:
+def _title_words(title: str) -> set[str]:
     words = {w for w in _WORD_RE.findall(title.lower()) if len(w) >= 3}
+    return words or set(_WORD_RE.findall(title.lower()))
+
+
+def _title_overlap(title: str, candidate_title: str) -> float:
+    words = _title_words(title)
     if not words:
         return 0.0
     lowered = candidate_title.lower()
@@ -95,9 +118,13 @@ def score_candidate(candidate: SearchResult, original: SongInput) -> float | Non
     if delta > 25 and delta > 0.20 * original.duration_sec:
         return None
 
+    overlap = _title_overlap(original.title, candidate.title)
+    if overlap < MIN_TITLE_OVERLAP:
+        return None
+
     duration_score = max(0.0, 35.0 - 1.5 * delta)
-    overlap_score = 25.0 * _title_overlap(original.title, candidate.title)
-    return hint + duration_score + overlap_score
+    overlap_score = 25.0 * overlap
+    return hint + duration_score + overlap_score + _popularity_score(candidate.view_count)
 
 
 def rank_instrumentals(original: SongInput, candidates: list[SearchResult]) -> list[SearchResult]:

@@ -1,13 +1,19 @@
 from __future__ import annotations
 
+import json
+import logging
 import re
 import subprocess
 from pathlib import Path
 from typing import Any, Callable
 
+import httpx
 from yt_dlp import YoutubeDL
 
 from .models import SearchResult
+
+logger = logging.getLogger(__name__)
+MIN_SUNG_CAPTION_WORDS = 15
 
 
 class YouTubeError(RuntimeError):
@@ -39,13 +45,51 @@ def _entry_to_result(entry: dict[str, Any]) -> SearchResult | None:
     if duration < 30:
         return None
     channel = str(entry.get("channel") or entry.get("uploader") or "")
+    try:
+        view_count = max(0, int(entry.get("view_count") or 0))
+    except (TypeError, ValueError):
+        view_count = 0
     return SearchResult(
         video_id=video_id,
         title=str(title),
         channel=channel,
         duration_sec=duration,
         thumbnail_url=f"https://i.ytimg.com/vi/{video_id}/mqdefault.jpg",
+        view_count=view_count,
     )
+
+
+def caption_word_count(payload: str, ext: str = "json3") -> int:
+    if ext == "json3":
+        try:
+            data = json.loads(payload)
+        except ValueError:
+            return 0
+        parts = [
+            str(seg.get("utf8") or "")
+            for event in data.get("events") or []
+            for seg in event.get("segs") or []
+        ]
+        text = " ".join(parts)
+    else:
+        lines = []
+        for line in payload.splitlines():
+            if line.startswith(("WEBVTT", "Kind:", "Language:")) or "-->" in line:
+                continue
+            if line.strip().isdigit():
+                continue
+            lines.append(re.sub(r"<[^>]+>", "", line))
+        text = "\n".join(lines)
+    text = re.sub(r"\[[^\]]*\]", " ", text).replace(">>", " ")
+    return len(re.findall(r"[^\W\d_]+", text, flags=re.UNICODE))
+
+
+def _caption_format(entries: list[dict[str, Any]]) -> dict[str, Any] | None:
+    for wanted in ("json3", "vtt"):
+        for entry in entries:
+            if entry.get("ext") == wanted and entry.get("url"):
+                return entry
+    return None
 
 
 class YouTubeGateway:
@@ -132,6 +176,47 @@ class YouTubeGateway:
         if found is None:
             raise YouTubeError(f"Audio download produced no file for {video_id}")
         return found
+
+    def has_sung_vocals(self, video_id: str) -> bool:
+        """Caption ASR transcribes sung lyrics for vocal uploads; clean instrumentals have none."""
+        opts = {**self._base_opts(), "skip_download": True}
+        try:
+            with self._ydl_factory(opts) as ydl:
+                info = ydl.extract_info(
+                    f"https://www.youtube.com/watch?v={video_id}",
+                    download=False,
+                )
+        except Exception as exc:
+            logger.info("caption probe failed for %s: %s", video_id, exc)
+            return False
+        tracks = (info or {}).get("automatic_captions") or {}
+        if not tracks:
+            return False
+        entries = None
+        for lang in ("en", "en-US", "en-GB", "en-orig"):
+            if tracks.get(lang):
+                entries = tracks[lang]
+                break
+        if entries is None:
+            for candidate_entries in tracks.values():
+                if candidate_entries:
+                    entries = candidate_entries
+                    break
+        chosen = _caption_format(entries or [])
+        if chosen is None:
+            return False
+        try:
+            response = httpx.get(
+                chosen["url"],
+                timeout=15.0,
+                follow_redirects=True,
+                headers={"User-Agent": "Mozilla/5.0"},
+            )
+            response.raise_for_status()
+        except Exception as exc:
+            logger.info("caption fetch failed for %s: %s", video_id, exc)
+            return False
+        return caption_word_count(response.text, str(chosen.get("ext") or "json3")) >= MIN_SUNG_CAPTION_WORDS
 
     def audio_duration_sec(self, path: Path) -> float:
         try:

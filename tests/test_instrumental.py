@@ -12,13 +12,14 @@ def original(title="Creep", artist="Radiohead", duration=239):
     )
 
 
-def cand(video_id, title, duration=239, channel="Channel"):
+def cand(video_id, title, duration=239, channel="Channel", view_count=0):
     return SearchResult(
         video_id=video_id,
         title=title,
         channel=channel,
         duration_sec=duration,
         thumbnail_url="x",
+        view_count=view_count,
     )
 
 
@@ -55,3 +56,38 @@ def test_prefers_closer_duration_over_higher_keyword():
 def test_duration_outlier_is_rejected():
     candidates = [cand("instruAAAAA", "Creep Instrumental", duration=400)]
     assert rank_instrumentals(original(), candidates) == []
+
+
+def test_rejects_hint_only_unrelated_song():
+    song = original(title="Flame", artist="Sundara Karma", duration=263)
+    candidates = [cand("ymcaAAAAAAA", "Village People - YMCA (Karaoke Version)", duration=263)]
+    assert rank_instrumentals(song, candidates) == []
+
+
+def test_rejects_partial_stem_backing_tracks():
+    song = original(title="Jerk It Out", artist="Caesars Palace", duration=189)
+    candidates = [
+        cand("bassAAAAAAA", "Caesars - Jerk It Out (bass backing track)", duration=192),
+        cand("guitarAAAAA", "Caesars - Jerk It Out (guitar only)", duration=189),
+    ]
+    assert rank_instrumentals(song, candidates) == []
+
+
+def test_prefers_popular_credible_instrumental_over_low_view_fake():
+    song = original(title="Jerk It Out", artist="Caesars Palace", duration=189)
+    candidates = [
+        cand(
+            "fakeAAAAAAA",
+            "Caesars - Jerk It Out (instrumental backing track)",
+            duration=192,
+            view_count=54,
+        ),
+        cand(
+            "realBBBBBBB",
+            "The Caesars - Jerk it out (INSTRUMENTAL - no vocals)",
+            duration=197,
+            view_count=246_000,
+        ),
+    ]
+    ranked = rank_instrumentals(song, candidates)
+    assert [c.video_id for c in ranked] == ["realBBBBBBB", "fakeAAAAAAA"]

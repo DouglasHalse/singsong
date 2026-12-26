@@ -45,13 +45,19 @@ def candidate(video_id="instBBBBBBB", title="Radiohead - Creep (Instrumental)", 
 
 
 class FakeYouTube:
-    def __init__(self, candidates=None):
+    def __init__(self, candidates=None, vocal_ids=None):
         self.candidates = candidates or []
+        self.vocal_ids = set(vocal_ids or [])
         self.queries = []
+        self.vocal_checks = []
 
     def search(self, query, limit=8):
         self.queries.append(query)
         return list(self.candidates)
+
+    def has_sung_vocals(self, video_id):
+        self.vocal_checks.append(video_id)
+        return video_id in self.vocal_ids
 
 
 class FakeLyrics:
@@ -80,7 +86,7 @@ class FakeAligner:
         return value
 
 
-def build(tmp_path, *, docs=None, candidates=None, alignments=None, cache=None):
+def build(tmp_path, *, docs=None, candidates=None, alignments=None, cache=None, vocal_ids=None):
     ids = iter([f"song-{i}" for i in range(1, 30)])
     store = RoomStore(tmp_path / "state.json", room_code="ABCD", id_factory=lambda: next(ids))
     events = []
@@ -89,7 +95,7 @@ def build(tmp_path, *, docs=None, candidates=None, alignments=None, cache=None):
         events.append(state.model_copy(deep=True))
 
     lyrics = FakeLyrics({"Creep": synced()} if docs is None else docs)
-    youtube = FakeYouTube(candidates or [])
+    youtube = FakeYouTube(candidates or [], vocal_ids)
     aligner = FakeAligner(alignments or {})
     manager = PrepManager(
         store,
@@ -181,6 +187,30 @@ async def test_unverified_instrumental(tmp_path, score, expected_shift):
     assert got.tier is Tier.INSTRUMENTAL_UNVERIFIED
     assert got.playback is Playback.INSTRUMENTAL
     assert got.shift_sec == pytest.approx(expected_shift)
+
+
+async def test_vocal_caption_candidate_is_skipped(tmp_path):
+    candidates = [
+        candidate("vocalAAAAAA", "Radiohead - Creep (Instrumental)", duration=200),
+        candidate("instBBBBBBB", "Radiohead - Creep (Karaoke Version)", duration=200),
+    ]
+    manager, store, lyrics, youtube, aligner, events = build(
+        tmp_path,
+        candidates=candidates,
+        alignments={
+            "vocalAAAAAA": Alignment(offset_sec=0.0, standard_score=21.0, duration_delta_sec=0.0),
+            "instBBBBBBB": Alignment(offset_sec=1.0, standard_score=13.0, duration_delta_sec=0.0),
+        },
+        vocal_ids={"vocalAAAAAA"},
+    )
+    item = store.add_song(make_song())
+    await manager.drain()
+    got = store.find_song(item.id)
+    assert got is not None
+    assert got.tier is Tier.INSTRUMENTAL_VERIFIED
+    assert got.instrumental_video_id == "instBBBBBBB"
+    assert youtube.vocal_checks == ["vocalAAAAAA", "instBBBBBBB"]
+    assert aligner.calls == [("origAAAAAAA", "instBBBBBBB")]
 
 
 async def test_failed_candidate_falls_through_to_next(tmp_path):

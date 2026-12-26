@@ -149,11 +149,35 @@ class PrepManager:
                 continue
             for result in results:
                 seen.setdefault(result.video_id, result)
-        return rank_instrumentals(item, list(seen.values()))[: self._max_attempts]
+        return rank_instrumentals(item, list(seen.values()))[
+            : max(self._max_attempts * 2, 5)
+        ]
 
     async def _best_alignment(self, item: SongItem, candidates):
         best = None
-        for candidate in candidates[: self._max_attempts]:
+        attempts = 0
+        vocal_check = getattr(self._youtube, "has_sung_vocals", None)
+        for candidate in candidates:
+            if attempts >= self._max_attempts:
+                break
+            if vocal_check is not None:
+                try:
+                    has_vocals = await asyncio.wait_for(
+                        asyncio.to_thread(vocal_check, candidate.video_id),
+                        timeout=30.0,
+                    )
+                except Exception as exc:
+                    logger.warning(
+                        "vocal check failed for %s: %s", candidate.video_id, exc
+                    )
+                    has_vocals = False
+                if has_vocals:
+                    logger.info(
+                        "skipping instrumental candidate %s: auto captions contain sung lyrics",
+                        candidate.video_id,
+                    )
+                    continue
+            attempts += 1
             try:
                 alignment = await asyncio.wait_for(
                     asyncio.to_thread(
