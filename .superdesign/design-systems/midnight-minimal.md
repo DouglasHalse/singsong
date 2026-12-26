@@ -1,9 +1,9 @@
 # Design System — Midnight Minimal (`midnight-minimal`)
 
 **Status:** chosen and approved by Douglas on 2026-12-26 as the SingSong visual direction
-(`docs/design/README.md`). `.superdesign/design-system.md` mirrors this file and is the single design source
-for the design-update task (plan Task 23). Nothing under `singsong/`, `desktop/` or `cast/` implements this
-system yet — the shipped functional UI is unchanged.
+(`docs/design/README.md`); implemented across the web pages, Cast receiver and desktop control center in
+Task 23 (card T11). `.superdesign/design-system.md` mirrors this file and is the single design source for
+the design-update task (plan Task 23).
 
 **Direction:** Monochrome ink and glass, soft restrained highlights, quiet premium control-room feel.
 Almost no color: grayscale typography, frosted glass panels over a deep ink field, thin light hairlines,

@@ -37,6 +37,9 @@ async function refresh() {
       ? `Active · ${status.now_playing_title || "preparing"}`
       : "Idle";
     party.title = status.queue_length ? `${status.queue_length} waiting` : "";
+    const partySub = $("#party-sub");
+    partySub.hidden = !status.queue_length;
+    partySub.textContent = status.queue_length ? `${status.queue_length} waiting` : "";
 
     $("#data-path").textContent = status.data_dir;
     $("#chrome-warning").hidden = Boolean(status.chrome_path);

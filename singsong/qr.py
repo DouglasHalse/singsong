@@ -21,5 +21,6 @@ def make_qr_svg(data: str) -> str:
         light="#ffffff",
         xmldecl=False,
         svgns=True,
+        omitsize=True,
     )
     return buffer.getvalue().decode("utf-8")

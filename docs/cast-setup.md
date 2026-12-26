@@ -11,12 +11,14 @@ SingSong can cast the lobby QR, queue, preparing status, and big lyrics to a Chr
 
 ## 1. Deploy the receiver
 
-Upload the contents of `cast/receiver/` as the root of an HTTPS static site. The site must load an `index.html` at its root URL, for example `https://singsong-cast.example.com/`. All four files are required:
+Upload the contents of `cast/receiver/` as the root of an HTTPS static site. The site must load an `index.html` at its root URL, for example `https://singsong-cast.example.com/`. All four root files are required:
 
 - `index.html`
 - `receiver.js`
 - `display-core.js`
 - `display.css`
+
+Also upload the `fonts/` folder next to them (bundled Inter, Inter Tight and JetBrains Mono woff2 files and their SIL OFL license texts, referenced by `display.css`).
 
 No build step. Do not add auth secrets or server code to this folder.
 

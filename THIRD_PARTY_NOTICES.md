@@ -43,6 +43,18 @@ Rust dependencies are available from their upstream projects and from the lockfi
   assets and are subject to the Google Cast SDK Additional Developer Terms and Google
   APIs Terms of Service.
 
+## Bundled fonts
+
+- **Inter** and **Inter Tight** — Copyright (c) 2016 The Inter Project Authors
+  (<https://github.com/rsms/inter>), licensed under the SIL Open Font License,
+  Version 1.1. Latin-subset woff2 files are bundled with the web app
+  (`singsong/web/static/fonts/`), the Cast receiver (`cast/receiver/fonts/`) and the
+  desktop control center (`desktop/src/fonts/`); the license text ships alongside them
+  as `OFL-Inter.txt`.
+- **JetBrains Mono** — Copyright 2020 The JetBrains Mono Project Authors
+  (<https://github.com/JetBrains/JetBrainsMono>), licensed under the SIL Open Font
+  License, Version 1.1; bundled in the same three folders with `OFL-JetBrainsMono.txt`.
+
 ## Third-party services and content
 
 - **Better Lyrics API**, **LRCLIB**, **YouTube** — SingSong queries these services at

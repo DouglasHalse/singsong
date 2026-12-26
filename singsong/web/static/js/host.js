@@ -24,11 +24,12 @@ app.innerHTML = `
       <div class="brand">SingSong <span class="room-chip" id="room-chip"></span></div>
       <div class="join-hint" id="join-hint"></div>
       <div class="top-actions">
+        <span class="mic-pill off" id="mic-pill" hidden><i></i><span id="mic-pill-text"></span></span>
         <button class="btn ghost" id="host-pause" hidden>Pause / Resume</button>
         <button class="btn ghost" id="host-skip" hidden>Skip</button>
         <button class="btn ghost" id="cast-open" hidden>Cast display</button>
         <a class="btn ghost" href="/start?edit=1" target="_blank" rel="noopener">Setup</a>
-        <button class="btn ghost" id="mic-open">Microphones</button>
+        <button class="btn ghost hi" id="mic-open">Microphones</button>
       </div>
     </header>
     <main class="stage" id="stage"></main>
@@ -49,7 +50,7 @@ app.innerHTML = `
   <div class="drawer" id="mic-drawer" hidden></div>
   <div class="toast" id="toast" hidden></div>`;
 
-const micPanel = new MicPanel($("#mic-drawer"));
+const micPanel = new MicPanel($("#mic-drawer"), { onStateChange: renderMicPill });
 const player = new HostPlayer({
   onEnded: () => advance(),
   onInstrumentalError: () => fallbackToOriginal(),
@@ -151,20 +152,32 @@ async function requestWakeLock() {
   } catch {}
 }
 
+function renderMicPill() {
+  const pill = $("#mic-pill");
+  const count = Math.min((roomInfo?.mic_device_ids || []).filter(Boolean).length, 2);
+  pill.hidden = !roomInfo || count === 0;
+  pill.classList.toggle("off", !micPanel.active);
+  const label = count === 2 ? "Mics 1 + 2" : "Mic 1";
+  $("#mic-pill-text").textContent = micPanel.active ? `${label} live` : label;
+}
+
 function renderQueue() {
   const rail = $("#queue-rail");
-  const queue = state?.queue || [];
-  if (queue.length === 0) {
+  const now = state?.now_playing;
+  const waiting = state?.queue || [];
+  const items = now ? [now, ...waiting] : waiting;
+  if (items.length === 0) {
     rail.innerHTML = `<div class="q-empty">Queue is empty — scan the QR code to add songs.</div>`;
     return;
   }
-  rail.innerHTML = queue
+  rail.innerHTML = items
     .map((item, index) => {
       const meta = itemStatus(item);
-      return `<article class="q-card ${meta.cls}">
+      const active = Boolean(now) && item.id === now.id;
+      return `<article class="q-card ${meta.cls}${active ? " active" : ""}">
         <div class="q-index">${index + 1}</div>
         <div class="q-main"><div class="q-title">${esc(item.title)}</div><div class="q-artist">${esc(item.artist)}</div></div>
-        <div class="q-badge badge ${meta.cls}">${esc(meta.short)}</div>
+        <div class="q-tags">${active ? `<span class="q-now">Now</span>` : ""}<div class="q-badge badge ${meta.cls}">${esc(meta.short)}</div></div>
       </article>`;
     })
     .join("");
@@ -256,11 +269,13 @@ function render() {
   }
 
   if (mode !== "player") {
+    $(".host-shell")?.classList.remove("is-playing");
     player.stop();
     $("#video-frame").classList.add("hidden");
     $("#now-card").hidden = true;
     $("#host-pause").hidden = true;
   } else {
+    $(".host-shell")?.classList.add("is-playing");
     $("#video-frame").classList.remove("hidden");
     $("#now-card").hidden = false;
     $("#host-pause").hidden = false;
@@ -326,6 +341,7 @@ async function boot() {
   state = roomInfo.state;
   $("#join-hint").textContent = roomInfo.guest_url.replace(/^https?:\/\//, "");
   micPanel.setDevices(roomInfo.mic_device_ids || []);
+  renderMicPill();
   if (roomInfo.cast_app_id) {
     castSender = new CastSender({
       onStateChange: (connected) => {

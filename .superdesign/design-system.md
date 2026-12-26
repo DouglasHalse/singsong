@@ -1,13 +1,13 @@
 # SingSong — Design System (approved direction: Midnight Minimal)
 
-> **Implementation status — shipped UI is unchanged.** This file is the single design source for the
+> **Implementation status — implemented (Task 23).** This file is the single design source for the
 > design-update task (plan Task 23). It records the **Midnight Minimal** direction Douglas chose on
-> 2026-12-26 and approved by Douglas on 2026-12-26 (`docs/design/README.md`). Nothing under `singsong/`,
-> `desktop/` or `cast/` implements these tokens yet: the shipped functional UI (plan Tasks 1–21) still uses
-> the baseline system documented in `.superdesign/init/theme.md`, `.superdesign/init/components.md` and
+> 2026-12-26 and approved by Douglas on 2026-12-26 (`docs/design/README.md`). `singsong/`, `desktop/` and
+> `cast/` now implement these tokens and styles; the applied token table, files touched and visual-QA
+> record are in `docs/design/README.md` (section "Applied design — Task 23 implementation"). The baseline
+> system remains documented in `.superdesign/init/theme.md`, `.superdesign/init/components.md` and
 > `.superdesign/init/layouts.md` (and reproduced in Superdesign project
-> `caafcfe6-843c-495c-96e6-407f50145b47`, draft `66a0f204-c02f-4ef1-9227-9e99bca94a27`). App code changes
-> belong to the implementation card, not this one.
+> `caafcfe6-843c-495c-96e6-407f50145b47`, draft `66a0f204-c02f-4ef1-9227-9e99bca94a27`).
 
 **Direction (Midnight Minimal, `midnight-minimal`):** Monochrome ink and glass, soft restrained highlights,
 quiet premium control-room feel. Almost no color: grayscale typography, frosted glass panels over a deep ink

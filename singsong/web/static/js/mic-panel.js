@@ -1,8 +1,9 @@
 import { MicMixer } from "./mics.js";
 
 export class MicPanel {
-  constructor(root) {
+  constructor(root, { onStateChange } = {}) {
     this.root = root;
+    this.onStateChange = onStateChange;
     this.mixer = new MicMixer();
     this.deviceIds = [];
     this.active = false;
@@ -46,12 +47,14 @@ export class MicPanel {
       const status = this.root.querySelector("#mic-status");
       if (status) status.textContent = `Microphones active (${this.mixer.channels.length}).`;
       this._showError("");
+      this.onStateChange?.(this.active);
       return true;
     } catch {
       this.active = false;
       this._showError(
         "Could not start microphones. Check browser permission or reconnect the USB mics.",
       );
+      this.onStateChange?.(this.active);
       return false;
     }
   }

@@ -248,6 +248,154 @@ center) after reviewing the canvas links above.
 The design-update task (implementation in `singsong/**`, `desktop/**`, `cast/**`) can start; this card
 remains design artifacts and docs only. The shipped functional UI is unchanged until that task lands.
 
+## Applied design — Task 23 implementation (card T11)
+
+**Status: implemented.** Midnight Minimal now ships in the web guest/setup/host/display pages, the Cast
+web receiver and the Tauri control center. No functional behavior, API shape, tier, queue semantics or
+Cast protocol changed; the design system is the single source (`.superdesign/design-system.md`).
+
+### Applied tokens
+
+The 15 parity tokens are identical in the single `:root` block of `singsong/web/static/app.css`,
+`cast/receiver/display.css` and `desktop/src/styles.css`, enforced by `tests/web/design-tokens.test.mjs`:
+
+| Token | Applied value |
+|---|---|
+| `--ss-bg` | `#090B0F` |
+| `--ss-surface` | `#12151B` |
+| `--ss-surface-2` | `#1A1E26` |
+| `--ss-text` | `#F2F4F7` |
+| `--ss-muted` | `#8C94A1` |
+| `--ss-line` | `rgba(255, 255, 255, 0.08)` |
+| `--ss-accent` | `#E8EBEF` |
+| `--ss-accent-contrast` | `#0B0D11` |
+| `--ss-ok` | `#8FC9A6` |
+| `--ss-warn` | `#D6C38B` |
+| `--ss-bad` | `#E39191` |
+| `--ss-font-display` | `"Inter Tight", "Inter", ui-sans-serif, system-ui, "Segoe UI", sans-serif` |
+| `--ss-font-body` | `"Inter", ui-sans-serif, system-ui, "Segoe UI", sans-serif` |
+| `--ss-radius-card` | `16px` |
+| `--ss-radius-pill` | `999px` |
+
+Local helper tokens (same values in all three files): `--ss-glass: rgba(255, 255, 255, 0.045)`,
+`--ss-glass-strong: rgba(255, 255, 255, 0.075)`, `--ss-line-strong: rgba(255, 255, 255, 0.16)`,
+`--ss-accent-2: #A9B6C7`, `--ss-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace`,
+`--ss-ease: cubic-bezier(0.2, 0, 0, 1)`, plus the desaturated tier palette
+(`--ss-tier-verified: #8FC9A6`, `-unverified: #D6C38B`, `-vocal: #9DB9E0`, `-plain: #B9ACD9`,
+`-none: #E39191`, `-wait: #8C94A1`). The baseline `--bg/--bg2/--panel/--panel2/--font/--mono` set is gone.
+
+**Bundled fonts (offline, no runtime network font):** Inter, Inter Tight and JetBrains Mono latin woff2
+files ship in `singsong/web/static/fonts/`, `cast/receiver/fonts/` and `desktop/src/fonts/` with their
+SIL OFL 1.1 texts (`OFL-Inter.txt`, `OFL-JetBrainsMono.txt`); `@font-face` declarations live at the top
+of each stylesheet, and the Vite build copies the fonts into `desktop/dist/assets/`.
+
+### Files touched
+
+- `tests/web/design-tokens.test.mjs` — new token-parity test (web, Cast, desktop).
+- `singsong/web/static/app.css` — full restyle (host player/lobby/preparing/prompt, guest phone, setup,
+  mic drawer, session gate, toast, badges, queue cards, focus/hover/disabled states, motion and
+  `prefers-reduced-motion`) on the `--ss-*` tokens.
+- `singsong/web/static/js/host.js` — markup hooks for the design: top-bar mic-status pill, `is-playing`
+  shell class (side rail only while a song is playing), now-playing queue card with `Now` chip.
+- `singsong/web/static/js/mic-panel.js` — optional `onStateChange` callback so the host pill reflects
+  when session microphones actually start; meter behavior unchanged.
+- `singsong/web/start.html` — `setup-body` class for the setup type scale.
+- `singsong/web/display.html` — dark color-scheme/theme-color meta.
+- `singsong/qr.py` — Segno `omitsize=True` so the QR carries a `viewBox` and scales to its white card
+  (previously the 198px SVG sat fixed inside the 368px card, on the baseline too).
+- `cast/receiver/display.css` — tokens + Midnight Minimal treatment for lobby/preparing/prompt/lyrics/queue;
+  `.display-missing` placeholder padding no longer applies once the display shell mounts.
+- `cast/receiver/index.html` — font preloads, dark color-scheme/theme-color meta.
+- `cast/receiver/fonts/` — bundled woff2 + OFL texts.
+- `desktop/index.html` — `#party-sub` line for the waiting count.
+- `desktop/src/main.js` — fills `#party-sub` from `queue_length`; all existing IDs preserved.
+- `desktop/src/styles.css` — tokens + glass control center (tiles, actions, update panel, settings,
+  About, error/warning bars, focus ring) and compact 760×660 spacing.
+- `desktop/src/fonts/` — bundled woff2 + OFL texts.
+- `desktop/app-icon.svg` + `desktop/src-tauri/icons/*` — icon recolored to the Midnight Minimal mark
+  (ink `#090B0F` field, hairline, soft-white microphone + brand dot), regenerated with
+  `npm run tauri -- icon app-icon.svg`.
+- `docs/cast-setup.md`, `THIRD_PARTY_NOTICES.md` — fonts folder in the receiver deploy list; font license
+  attribution.
+- `docs/design/README.md` — this section.
+
+### Real-browser visual QA (screenshots kept outside the repo)
+
+Captured with a CDP-driven Chromium (playwright `chromium-1223`) at the design viewports against the
+running app (`uv run python -m singsong`) with seeded QA data dirs outside the repo. Screenshots live in
+the QA scratch dir (`%LOCALAPPDATA%\\hermes\\cache\\scratch\\singsong-qa\\shots\\`, outside the repo) and
+belong in the PR body, never in git:
+
+| Surface | Viewport | Screenshot (scratch, off-repo) |
+|---|---|---|
+| Host lobby (empty room, QR) | 1920×1080 | `host-lobby-1920x1080.png` |
+| Host player (verified instrumental, 3 queued + now) | 1920×1080 | `host-player-1920x1080.png` |
+| Host preparing (real guest-added song) | 1920×1080 | `host-after-guest-add-1920x1080.png` |
+| Host no-lyrics prompt | 1920×1080 | `host-prompt-1920x1080.png` |
+| Host mic drawer | 1920×1080 | `host-mic-drawer-1920x1080.png` |
+| `/display` player | 1920×1080 | `display-player-1920x1080.png` |
+| `/display` lobby | 1920×1080 | `display-lobby-1920x1080.png` |
+| Cast receiver player (preview) | 1920×1080 | `cast-receiver-player-1920x1080.png` |
+| Cast receiver lobby (preview) | 1920×1080 | `cast-receiver-lobby-1920x1080.png` |
+| Guest phone: search results | 390×844 | `guest-search-390x844.png` (+ `guest-initial-390x844.png`) |
+| Guest phone: confirm sheet | 390×844 | `guest-confirm-390x844.png` |
+| Guest phone: Up next cards | 390×844 | `guest-queue-390x844.png` |
+| Setup page | 1280×800 (full: 1280×1464) | `setup-1280x800.png` / `setup-mics-1280x800.png` / `setup-1280x-full.png` |
+| Control center default | 760×660 | `control-center-default-760x660.png` |
+| Control center downloading v1.1.0 at 62% | 760×660 | `control-center-updating-760x660.png` |
+| Control center party + update ready | 760×660 | `control-center-party-update-760x660.png` |
+
+Measured in the browser during QA: no horizontal scroll at any viewport; host lyric sizes 115.2px
+current / 41.6px prev / 44.8px next, track 21.1px, wordmark 30px, buttons ≥44px; `/display` lyric sizes
+121.6px current / 44px prev / 46px next, badge 24px, track 26.9px; queue titles ellipsize without
+horizontal rail scroll; guest search input/button 52px, result rows 85px, sheet submit 52px; setup
+inputs 44–46px, buttons 44px; control center default 590px tall and download state 651px tall inside
+660px with no scroll; fonts loaded from the bundled woff2 files (no network font request).
+
+Smoke checks (real server, real UI): guest YouTube search + add-to-queue, host switch to preparing and
+preparing phase label, mic drawer open/close with meters, Skip advances the queue, Pause/Resume toggles
+the reported playback state, `/display` player and lobby, control-center update check + download
+progress (62% / 37.2 MB of 60.0 MB) + busy-party guard, keyboard `:focus-visible` ring (2px `#E8EBEF`,
+offset 2px).
+
+### QA harness notes and remaining deltas
+
+- **YouTube embed in the automated QA browser:** the real embed is not playable from the throw-away QA
+  profile (YouTube returns a player configuration/unavailable error, which triggers the app's real
+  instrumental→original fallback). For the host player screenshot the QA harness supplied a stand-in
+  `window.YT` Player object so `HostPlayer`'s real clock, lyric painting and playback reporting ran; the
+  video frame stays black exactly as in the approved canvas draft. No app code was changed for this.
+- **Cast receiver preview-only:** no Cast hardware in this QA run. The receiver's `receiver.js`,
+  `display-core.js` and `display.css` ran unmodified with a stub `window.cast` context fed a real
+  `/api/display` snapshot (lobby snapshot from the empty-room server). The gstatic Cast SDK script was
+  blocked only in the QA browser.
+- **Desktop control center:** verified through the built Vite bundle (`desktop/dist`) in Chromium with a
+  stub `window.__TAURI_INTERNALS__` returning real `desktop_status` shapes (Tauri dev window not opened
+  in this run; `cargo check` passes). Default and download states fit 760×660 with no scroll; the
+  update-available-at-rest state scrolls ~15px and party-active + update-ready scrolls ~32px because the
+  full About attribution and update notes stay visible (the canvas draft used a shorter About line).
+- **Host mic pill:** shows the configured microphone count (`Mics 1 + 2` / `Mic 1`) and adds `live` with
+  the soft-white→`--ok` dot only after the session microphones actually start; the canvas draft shows
+  the live state.
+- **Native selects:** setup keeps native `<select>` controls under `color-scheme: dark` instead of the
+  mock's drawn caret for accessibility; radius/fill/hairline match the system.
+- **Guest Remove button:** 30px tall visually as in the canvas, with the touch target extended to
+  ~50×86px via a pseudo-element to satisfy the 48px minimum hit area.
+- **Host top bar `Skip`/`Pause`:** hidden by the app's state machine when no song is playing/ready, as
+  before; the canvas lobby shows no Pause/Skip, the preparing draft shows Skip only.
+
+### Verification commands
+
+```bash
+node --test tests/web/design-tokens.test.mjs   # 1 pass
+node --test tests/web/*.test.mjs               # 29 pass
+uv run pytest -q                               # 97 passed
+for f in shared clock lyrics-view player mics mic-panel guest host setup display cast-sender; do
+  node --check "singsong/web/static/js/$f.js"; done
+node --check cast/receiver/receiver.js
+cd desktop && npm install && npm run build && cd src-tauri && cargo check
+```
+
 ## Files
 
 - `.superdesign/init/{components,layouts,routes,theme,pages,extractable-components}.md` — repo analysis
