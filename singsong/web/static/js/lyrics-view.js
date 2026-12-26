@@ -91,7 +91,7 @@ export function lyricsMarkup(item, lineIdx = -1, timeSec) {
     lines.length > 0
       ? lines.map((line, index) => lineMarkup(line, index, activeIdx, timeSec)).join("")
       : `<div class="lyrics-line">♪</div>`;
-  return `<div class="lyrics-track" data-active-line="${activeIdx}"><div class="lyrics-spacer lyrics-spacer-top"></div>${rows}<div class="lyrics-spacer lyrics-spacer-bottom"></div></div>`;
+  return `<div class="lyrics-track" data-active-line="${activeIdx}">${rows}</div>`;
 }
 
 function applyWordStates(lineEl, words, timeSec) {
@@ -113,10 +113,6 @@ export function positionLyricsView(container, { animate = false } = {}) {
   const viewportHeight = container.clientHeight;
   if (!viewportHeight) return;
   const focus = Math.max(96, Math.min(viewportHeight * 0.4, viewportHeight - 96));
-  const topSpacer = track.querySelector(".lyrics-spacer-top");
-  const bottomSpacer = track.querySelector(".lyrics-spacer-bottom");
-  if (topSpacer) topSpacer.style.height = `${focus}px`;
-  if (bottomSpacer) bottomSpacer.style.height = `${Math.max(0, viewportHeight - focus)}px`;
   const activeIdx = Number(track.dataset.activeLine ?? "-1");
   const targetLine =
     activeIdx >= 0 && activeIdx < lines.length ? lines[activeIdx] : lines[0];

@@ -1,7 +1,8 @@
 # Changelog
 
-## [Unreleased]
+## [0.1.7]
 
+- Fixed the lyrics view being blank until the first line started (host, `/display`, Cast): runtime-sized top/bottom spacers were measured before their height reached flex layout, shifting the whole track below the viewport until a line became active. The scrolling track now positions directly from stable line offsets with no spacers, so upcoming lines are visible immediately during long intros.
 - Instrumental search now runs ten query variants per song instead of four (artist + title instrumental/karaoke/instrumental version/minus one, quoted exact artist + title, and title-only instrumental/karaoke/backing track/minus one/off vocal), eight results each instead of six, de-duplicated, bounded by a 45 s search budget (15 s per query) so prep cannot hang on YouTube search.
 - Candidate matching (`singsong/instrumental.py`) normalizes title, artist and credits before comparing: case, punctuation, Unicode folding, apostrophes, `feat.`/`ft.`/`featuring`/`with` credits and `Official Video/Audio` noise are folded away while meaningful parentheticals ("Snow (Hey Oh)") stay required title words. Every significant title word is still required, whole tokens now instead of substrings.
 - Artist identity is scored and conflicts reject a candidate: a foreign artist named in the title credit ("Simple Plan • Welcome To My Life", "Faber Drive - Tongue Tied", "Die Krupps - Crossfire"), a Topic/VEVO channel of another artist, a description whose `Artist:` field names someone else (vocal reuploads such as "Tongue Tied FABER DRIVE Karaoke"), or a verified channel of another artist when the title names no requested artist are rejected. Anonymous karaoke channels without the artist in the title still pass, collaborators ("Porter Robinson & Madeon") and one-letter misspellings ("Caesers" for Caesars) are tolerated, and title/channel/description artist matches add to the score.

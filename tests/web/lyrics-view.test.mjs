@@ -66,11 +66,9 @@ test("lyricsMarkup renders a scrolling track with active/past lines and escapes 
   };
   const html = lyricsMarkup(item, 1);
   assert.ok(html.includes('<div class="lyrics-track" data-active-line="1">'));
-  assert.ok(html.includes('class="lyrics-spacer lyrics-spacer-top"'));
   assert.ok(html.includes('<div class="lyrics-line past" data-line="0">first</div>'));
   assert.ok(html.includes('<div class="lyrics-line active" data-line="1">&lt;b&gt; &amp; c</div>'));
   assert.ok(html.includes('<div class="lyrics-line" data-line="2">last</div>'));
-  assert.ok(html.includes('class="lyrics-spacer lyrics-spacer-bottom"'));
   const before = lyricsMarkup(item, -1);
   assert.ok(before.includes('data-active-line="-1"'));
   assert.ok(!before.includes("lyrics-line active"));
@@ -155,14 +153,14 @@ test("lyricsMarkup renders every line as a uniform scrollable row", () => {
   };
   assert.equal(
     lyricsMarkup(item, 0, 1.5),
-    '<div class="lyrics-track" data-active-line="0"><div class="lyrics-spacer lyrics-spacer-top"></div><div class="lyrics-line active" data-line="0">a</div><div class="lyrics-line" data-line="1">b</div><div class="lyrics-spacer lyrics-spacer-bottom"></div></div>',
+    '<div class="lyrics-track" data-active-line="0"><div class="lyrics-line active" data-line="0">a</div><div class="lyrics-line" data-line="1">b</div></div>',
   );
   assert.equal(
     lyricsMarkup(item, 1, 2.5),
-    '<div class="lyrics-track" data-active-line="1"><div class="lyrics-spacer lyrics-spacer-top"></div><div class="lyrics-line past" data-line="0">a</div><div class="lyrics-line active" data-line="1">b</div><div class="lyrics-spacer lyrics-spacer-bottom"></div></div>',
+    '<div class="lyrics-track" data-active-line="1"><div class="lyrics-line past" data-line="0">a</div><div class="lyrics-line active" data-line="1">b</div></div>',
   );
   assert.equal(
     lyricsMarkup({ lyrics: { synced: true, lines: [] } }, -1),
-    '<div class="lyrics-track" data-active-line="-1"><div class="lyrics-spacer lyrics-spacer-top"></div><div class="lyrics-line">♪</div><div class="lyrics-spacer lyrics-spacer-bottom"></div></div>',
+    '<div class="lyrics-track" data-active-line="-1"><div class="lyrics-line">♪</div></div>',
   );
 });
