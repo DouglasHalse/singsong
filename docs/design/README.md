@@ -1,9 +1,55 @@
 # SingSong design exploration — Task 22 (card T10)
 
-Status: **awaiting Douglas's direction choice** (baseline + four 16:9 TV host concepts are on the Superdesign
-canvas).
+Status: **direction chosen — Midnight Minimal** (Douglas, 2026-12-26). Final design approval: **pending**.
 
-## Drafts
+## Chosen direction — Midnight Minimal surfaces (Superdesign project `620c3430-a961-4936-9e8f-f47c9a64a45e`)
+
+| # | Surface | Viewport | Draft id | Version | Canvas | Preview (live render) |
+|---|---|---|---|---|---|---|
+| C | TV host · player (chosen concept from round 1) | 1920×1080 | `40ab3d3b-4bf7-4224-9fea-002881042b56` | v2 | https://superdesign.dev/teams/6371f672-ab35-4d2a-9fc3-5faa786499cc/projects/620c3430-a961-4936-9e8f-f47c9a64a45e | https://p.superdesign.dev/draft/40ab3d3b-4bf7-4224-9fea-002881042b56 |
+| 1 | Host — lobby (empty room, QR) | 1920×1080 | `a9412fe5-e8c4-493e-9cd3-1e31960e322c` | v1 | https://superdesign.dev/teams/6371f672-ab35-4d2a-9fc3-5faa786499cc/projects/620c3430-a961-4936-9e8f-f47c9a64a45e?node=draft-variant-a9412fe5-e8c4-493e-9cd3-1e31960e322c | https://p.superdesign.dev/draft/a9412fe5-e8c4-493e-9cd3-1e31960e322c |
+| 2 | Host — preparing & queue | 1920×1080 | `09463b93-c338-49a8-bf7c-aaef87a94b4b` | v1 | https://superdesign.dev/teams/6371f672-ab35-4d2a-9fc3-5faa786499cc/projects/620c3430-a961-4936-9e8f-f47c9a64a45e?node=draft-variant-09463b93-c338-49a8-bf7c-aaef87a94b4b | https://p.superdesign.dev/draft/09463b93-c338-49a8-bf7c-aaef87a94b4b |
+| 3 | Display — player (`/display` + Cast receiver, shared tokens) | 1920×1080 | `aa2f228c-ff7b-4610-b384-e4a3f557331d` | v1 | https://superdesign.dev/teams/6371f672-ab35-4d2a-9fc3-5faa786499cc/projects/620c3430-a961-4936-9e8f-f47c9a64a45e?node=draft-variant-aa2f228c-ff7b-4610-b384-e4a3f557331d | https://p.superdesign.dev/draft/aa2f228c-ff7b-4610-b384-e4a3f557331d |
+| 4 | Display — lobby (`/display` + Cast receiver) | 1920×1080 | `fc7cb423-4142-4dd8-9f30-d3646b402271` | v1 | https://superdesign.dev/teams/6371f672-ab35-4d2a-9fc3-5faa786499cc/projects/620c3430-a961-4936-9e8f-f47c9a64a45e?node=draft-variant-fc7cb423-4142-4dd8-9f30-d3646b402271 | https://p.superdesign.dev/draft/fc7cb423-4142-4dd8-9f30-d3646b402271 |
+| 5 | Guest phone | 390×844 | `398b594d-54e0-40c8-8298-af65fab4d6cc` | v1 | https://superdesign.dev/teams/6371f672-ab35-4d2a-9fc3-5faa786499cc/projects/620c3430-a961-4936-9e8f-f47c9a64a45e?node=draft-variant-398b594d-54e0-40c8-8298-af65fab4d6cc | https://p.superdesign.dev/draft/398b594d-54e0-40c8-8298-af65fab4d6cc |
+| 6 | Setup page | 1280×1621 (full page) | `bff18719-ef33-4849-92c8-58b894839375` | v1 | https://superdesign.dev/teams/6371f672-ab35-4d2a-9fc3-5faa786499cc/projects/620c3430-a961-4936-9e8f-f47c9a64a45e?node=draft-variant-bff18719-ef33-4849-92c8-58b894839375 | https://p.superdesign.dev/draft/bff18719-ef33-4849-92c8-58b894839375 |
+| 7 | Tauri control center | 760×660 | `4062f321-5a4b-48e9-b7a1-4cb2052339f6` | v1 | https://superdesign.dev/teams/6371f672-ab35-4d2a-9fc3-5faa786499cc/projects/620c3430-a961-4936-9e8f-f47c9a64a45e?node=draft-variant-4062f321-5a4b-48e9-b7a1-4cb2052339f6 | https://p.superdesign.dev/draft/4062f321-5a4b-48e9-b7a1-4cb2052339f6 |
+
+`.superdesign/design-system.md` now holds the chosen Midnight Minimal system (verbatim from
+`.superdesign/design-systems/midnight-minimal.md`, plus a status line and the two host-state surface notes); it is
+the single design source for the design-update task.
+
+### Sample state per surface
+
+- **Host lobby** — empty room: top bar (wordmark, `K7QP` chip, join hint, `Mics 1 + 2 live`, `Cast display`,
+  `Setup`, `Microphones`), white QR card (Segno QR of `http://192.168.1.50:8765/?room=K7QP`), eyebrow
+  `SingSong host`, `Scan to add a song`, mono guest URL, room note, step chips `1 · Scan the code` /
+  `2 · Search a song` / `3 · Join the queue`, queue rail `Queue is empty — scan the QR code to add songs.`
+- **Host preparing & queue** — `Wonderwall` / `Oasis`, eyebrow `Preparing song`, hairline progress track with a
+  soft-white segment, `Finding instrumental…`, `Skip this song`; top bar adds `Skip` (no pause in this state);
+  queue rail: `Sweet Caroline` / `Neil Diamond` and `Take On Me` / `a-ha`, both tier-wait badge `Waiting`.
+- **Display player** — centered meta (`Instrumental · verified sync` + `Wonderwall · Oasis`), prev/current/next
+  lyrics `Today is gonna be the day` / `That they're gonna throw it back to you` / `By now you should've somehow`
+  at 44 / 121 / 46px, glass queue footer with `Don't Stop Me Now` / Queen / Verified, `Sweet Caroline` /
+  Neil Diamond / Instrumental, `Take On Me` / a-ha / Vocals.
+- **Display lobby** — QR card, eyebrow `SingSong`, `Scan to add a song`, mono guest URL,
+  `Room K7QP · phones on the same Wi-Fi`, queue footer empty-queue line.
+- **Guest phone** — `SingSong` / `Pick a song` + `Room K7QP` pill; Now strip `Wonderwall` / `Oasis` / `Verified`;
+  sticky search row with `wonderwall oasis` and soft-white `Search`; three results with black 112×63 thumbnails
+  (`Oasis - Wonderwall (Official Video)`, `Wonderwall (Live at Knebworth, 1996)`, `Wonderwall — acoustic cover`);
+  `Up next` with `Sweet Caroline` (Instrumental) and `Take On Me` (Vocals) cards and `Remove`.
+- **Setup page** — banner `Setup complete. Open the TV display when you are ready.`; Step 1 YouTube Premium `Done`
+  with disabled `Confirmed`; Step 2 Microphones `Done` with Mic 1/Mic 2 selects, `Test selected mics` /
+  `Save microphones`, meters at 62% and 28%, `Microphones saved.`; Step 3 Phones and network `Done` (`Checked`);
+  Optional Cast display `Configured` (`7B3F2C1A`, saved status); `Open TV display`; Join info aside with room
+  code, guest URL and white QR card.
+- **Control center** — `Server` `Running · v1.0.0`, `Setup` `Complete`, `Party` `Active · Wonderwall` (2 waiting);
+  `Start party` primary + `Open host window` / `Open setup`; ghost row `Open data folder`, `Open logs`, `Refresh`,
+  `Quit SingSong`; Updates panel `Downloading v1.1.0… 62% (37.2 MB of 60.0 MB)` with soft-white progress bar;
+  Settings & support (`Start SingSong at login (minimized to tray)` checked, cache + diagnostics buttons); About;
+  data path footer.
+
+## Round 1 alternatives (all still on the canvas)
 
 | # | Draft | Project | Draft id | Version | Canvas | Preview (live render) |
 |---|---|---|---|---|---|---|
@@ -11,15 +57,15 @@ canvas).
 | 1 | **Stage Lights** — TV host | `5ef75ce7-1b45-4810-96f5-1422e3f87837` | `484c25dd-743c-4efe-aee3-619ab93fadf7` | v2 | https://superdesign.dev/teams/6371f672-ab35-4d2a-9fc3-5faa786499cc/projects/5ef75ce7-1b45-4810-96f5-1422e3f87837 | https://p.superdesign.dev/draft/484c25dd-743c-4efe-aee3-619ab93fadf7 |
 | 2 | **Neon Arcade** — TV host | `6acc9f39-ff39-4cc5-bf14-af140d0ce60c` | `1a984be0-ca11-44cc-90f0-f25be3819168` | v2 | https://superdesign.dev/teams/6371f672-ab35-4d2a-9fc3-5faa786499cc/projects/6acc9f39-ff39-4cc5-bf14-af140d0ce60c | https://p.superdesign.dev/draft/1a984be0-ca11-44cc-90f0-f25be3819168 |
 | 3 | **Vinyl Lounge** — TV host | `198d27ca-4345-4e1e-8ed4-56c913b30711` | `10fa685e-c44b-4a53-b5a8-f15e272b941e` | v2 | https://superdesign.dev/teams/6371f672-ab35-4d2a-9fc3-5faa786499cc/projects/198d27ca-4345-4e1e-8ed4-56c913b30711 | https://p.superdesign.dev/draft/10fa685e-c44b-4a53-b5a8-f15e272b941e |
-| 4 | **Midnight Minimal** — TV host | `620c3430-a961-4936-9e8f-f47c9a64a45e` | `40ab3d3b-4bf7-4224-9fea-002881042b56` | v2 | https://superdesign.dev/teams/6371f672-ab35-4d2a-9fc3-5faa786499cc/projects/620c3430-a961-4936-9e8f-f47c9a64a45e | https://p.superdesign.dev/draft/40ab3d3b-4bf7-4224-9fea-002881042b56 |
+| 4 | **Midnight Minimal** — TV host (chosen) | `620c3430-a961-4936-9e8f-f47c9a64a45e` | `40ab3d3b-4bf7-4224-9fea-002881042b56` | v2 | https://superdesign.dev/teams/6371f672-ab35-4d2a-9fc3-5faa786499cc/projects/620c3430-a961-4936-9e8f-f47c9a64a45e | https://p.superdesign.dev/draft/40ab3d3b-4bf7-4224-9fea-002881042b56 |
 
 | # | Design system file | Fonts | Palette summary | Direction note |
 |---|---|---|---|---|
-| 0 | `.superdesign/design-system.md` | system sans + system mono | current app tokens (`#090b12` ink, `#ffb35c` amber) | ground truth, pixel reproduction of `app.css` + `host.js` |
+| 0 | `.superdesign/design-system.md` (was the baseline; now holds Midnight Minimal) | Inter Tight · Inter · JetBrains Mono | current app tokens were `#090b12` ink, `#ffb35c` amber | ground truth for the baseline reproduction |
 | 1 | `.superdesign/design-systems/stage-lights.md` | Fraunces · Manrope · JetBrains Mono | deep ink `#120906`, amber `#FFB347`, coral `#FF6B5A`, cream `#FFF4E6` | warm amber/coral spotlights, oversized serif lyric stage, theatrical but legible across a room |
 | 2 | `.superdesign/design-systems/neon-arcade.md` | Chakra Petch · Space Grotesk · JetBrains Mono | indigo `#06081A`, cyan `#22E1FF`, magenta `#FF3DBE`, yellow `#FFE14D` | electric cyan/magenta, chamfered geometric panels, arcade karaoke energy, playful not childish |
 | 3 | `.superdesign/design-systems/vinyl-lounge.md` | DM Serif Display · Source Sans 3 · IBM Plex Mono | cream paper `#F4EADB`, oxblood `#7B1E2B`, espresso ink `#2B1B14`, gold text `#8A6414` / deco `#C79A3C` | cream/oxblood editorial retro, record-sleeve warmth, liner-note queue |
-| 4 | `.superdesign/design-systems/midnight-minimal.md` | Inter Tight · Inter · JetBrains Mono | ink `#090B0F`, glass 4.5–7.5% white, soft-white highlight `#E8EBEF`, muted `#8C94A1` | monochrome ink/glass, hairline restraint, quiet premium control room |
+| 4 | `.superdesign/design-systems/midnight-minimal.md` (chosen) | Inter Tight · Inter · JetBrains Mono | ink `#090B0F`, glass 4.5–7.5% white, soft-white highlight `#E8EBEF`, muted `#8C94A1` | monochrome ink/glass, hairline restraint, quiet premium control room |
 
 ## Model choice
 
@@ -52,20 +98,24 @@ canvas).
    authored to its `.superdesign/design-systems/<slug>.md` tokens and the common sample state, then imported
    as **v2** of the same draft (`import-design-draft --into`, `--generated-by deepseek-v4-flash`, no credits).
    Every v2 was rendered in headless Chrome at 1920×1080 and checked for clipped/overlapping content.
-4. The AI-generated v1 screens stay in each draft's version history (`superdesign revert-design-draft
-   --draft-id <id> --to-version 1` restores them) if you want to compare them with the spec-following v2s.
-
-## Common sample state (all five drafts, 1920×1080)
-
-- Room code `K7QP`, guest URL `192.168.1.50:8765/?room=K7QP`.
-- Now playing **Wonderwall · Oasis**, tier badge `Instrumental · verified sync`.
-- Lyrics: previous "Today is gonna be the day", current "That they're gonna throw it back to you",
-  next "By now you should've somehow".
-- Top bar: wordmark, room chip, join hint, mic status `Mics 1 + 2 live`, controls `Cast display`,
-  `Pause / Resume`, `Skip`, `Setup`, `Microphones`.
-- Side rail: 16:9 video frame (black placeholder) + "Now singing" card.
-- Queue rail: 1) Don't Stop Me Now · Queen · Verified (active), 2) Sweet Caroline · Neil Diamond ·
-  Instrumental, 3) Take On Me · a-ha · Vocals.
+   The AI-generated v1 screens stay in each draft's version history (`superdesign revert-design-draft
+   --draft-id <id> --to-version 1` restores them).
+4. **Douglas chose Midnight Minimal** (unblock comment on card T10, 2026-12-26).
+5. **Extension — generation blocked again**: `execute-flow-pages` on the chosen draft
+   (`40ab3d3b-4bf7-4224-9fea-002881042b56`, five requested surfaces, `--context-file
+   .superdesign/design-systems/midnight-minimal.md`) returned, verbatim:
+   `✗ You're out of credits, so this generation was blocked.` / `Upgrade your plan to keep generating designs:`
+   `https://superdesign.dev/teams/6371f672-ab35-4d2a-9fc3-5faa786499cc/billing?gate=api_credits` (exit 4).
+6. **Extension — surfaces 1–7**: following the skill's *design-with-your-model* fallback, each surface was
+   authored to the Midnight Minimal design-system file (same tokens, fonts and component styles as the chosen
+   TV concept, plus the app's real markup/copy) and imported as a **new draft** in the chosen project
+   (`import-design-draft --project-id 620c3430-a961-4936-9e8f-f47c9a64a45e --width W --height H
+   --generated-by deepseek-v4-flash`, no credits; no import warnings; every fetch-back is byte-identical to
+   the authored HTML). Viewports: 1920×1080 (host/display), 390×844 (guest phone), 1280×1621 (setup full page,
+   measured content height), 760×660 (control center window; measured content 625px, fits without scrolling).
+7. Every surface was rendered in headless Chrome at its viewport and visually checked for clipped/overlapping
+   content. The QR in the lobby/display/setup drafts is a real Segno QR of the sample guest URL, not a
+   placeholder image.
 
 ## Contrast verification (WCAG 2.x relative-luminance ratios)
 
@@ -77,7 +127,7 @@ text meets AAA (≥ 7:1).
 | Stage Lights | 18.11 | 17.19 | 9.50 | 10.49 | 10.68 | 8.06 (wait) |
 | Neon Arcade | 18.35 | 16.30 | 8.80 | 11.16 | 12.15 | 6.44 (wait) |
 | Vinyl Lounge (light) | 13.89 | 15.13 | 6.37 | 9.31 | 9.31 | 4.75 (wait) |
-| Midnight Minimal | 17.87 | 16.59 | 5.98 | 15.29 | 16.26 | 5.46 (wait) |
+| Midnight Minimal (chosen) | 17.87 | 16.59 | 5.98 | 15.29 | 16.26 | 5.46 (wait) |
 
 Notes: Vinyl Lounge decorative gold `#C79A3C` is never used as text on cream (2.96) — only as fills/rules;
 gold text is `#8A6414` (4.91 on `#FBF4E8`). Neon cyan never sits on magenta (1.99). Midnight glass tint is
@@ -85,15 +135,15 @@ capped at 7.5% white so muted text stays ≥ 5.4:1.
 
 ## Selection
 
-**pending Douglas** — choose Stage Lights, Neon Arcade, Vinyl Lounge or Midnight Minimal (or ask for another
-round). After the choice: the chosen design system is copied into `.superdesign/design-system.md` and the
-remaining surfaces (lobby/queue host state, `/display` + Cast receiver, guest phone 390×844, setup page,
-Tauri control center 760×660) are designed from the chosen direction.
+**Chosen: Midnight Minimal** — Douglas, 2026-12-26. **Final design approval: pending Douglas.**
+
+After explicit final approval this file is updated to `Approved by Douglas on <date>` and the design-update
+task (implementation in `singsong/**`, `desktop/**`, `cast/**`) starts.
 
 ## Files
 
 - `.superdesign/init/{components,layouts,routes,theme,pages,extractable-components}.md` — repo analysis
-- `.superdesign/design-system.md` — baseline (current functional UI) design system
+- `.superdesign/design-system.md` — chosen Midnight Minimal design system (single source for the design update)
 - `.superdesign/design-systems/{stage-lights,neon-arcade,vinyl-lounge,midnight-minimal}.md` — four candidates
-- `.superdesign/resume.json` — project/draft ids, context bundles and fingerprints
-- `.gitignore` — ignores `.superdesign/tmp/`
+- `.superdesign/resume.json` — project/draft ids, per-surface targets, context bundles and fingerprints
+- `.gitignore` — ignores `.superdesign/tmp/` (authored HTML, screenshots, import logs)

@@ -16,7 +16,7 @@
         "singsong/web/static/js/cast-sender.js"
       ],
       "fingerprints": {
-        ".superdesign/design-system.md": "48c67a4546d7997e1d78e1cc1124c651ac672d1ca72060081eb9406d9d5f34e0",
+        ".superdesign/design-system.md": "2d4463d7033085b8ddd807fe5b35280ac577a6858c6b83a612528018e52250e0",
         "singsong/web/host.html": "09a4f406d926a1977b7bcf9c691d380a9db04ad6b679172dc021996e661b70ba",
         "singsong/web/static/app.css": "5af1ab8f3117432823ff4a696bcba58d5ee27b8b06729489652776332bbfd7ed",
         "singsong/web/static/js/host.js": "fdf57861853f196ec3037186e95abb6eb82970879ded0ebc689fbce5570ec8d9",
@@ -26,12 +26,12 @@
       },
       "drafts": {
         "66a0f204-c02f-4ef1-9227-9e99bca94a27": {
-          "title": "Current TV host \u2014 1920x1080 player state",
+          "title": "Current TV host — 1920x1080 player state",
           "visualDirection": "current functional UI (pixel reproduction, authored from app.css + host.js and imported as v3)",
           "currentVersion": 3
         }
       },
-      "updatedAt": "2026-12-26T12:15:39Z",
+      "updatedAt": "2026-12-26T12:27:35Z",
       "baselineDraftId": "66a0f204-c02f-4ef1-9227-9e99bca94a27"
     },
     "host-direction:stage-lights": {
@@ -51,7 +51,7 @@
       },
       "drafts": {
         "484c25dd-743c-4efe-aee3-619ab93fadf7": {
-          "title": "stage-lights \u2014 TV host concept",
+          "title": "stage-lights — TV host concept",
           "visualDirection": "stage-lights",
           "currentVersion": 2
         }
@@ -75,7 +75,7 @@
       },
       "drafts": {
         "1a984be0-ca11-44cc-90f0-f25be3819168": {
-          "title": "neon-arcade \u2014 TV host concept",
+          "title": "neon-arcade — TV host concept",
           "visualDirection": "neon-arcade",
           "currentVersion": 2
         }
@@ -99,7 +99,7 @@
       },
       "drafts": {
         "10fa685e-c44b-4a53-b5a8-f15e272b941e": {
-          "title": "vinyl-lounge \u2014 TV host concept",
+          "title": "vinyl-lounge — TV host concept",
           "visualDirection": "vinyl-lounge",
           "currentVersion": 2
         }
@@ -123,12 +123,244 @@
       },
       "drafts": {
         "40ab3d3b-4bf7-4224-9fea-002881042b56": {
-          "title": "midnight-minimal \u2014 TV host concept",
+          "title": "midnight-minimal — TV host concept",
           "visualDirection": "midnight-minimal",
           "currentVersion": 2
         }
       },
-      "updatedAt": "2026-12-26T12:15:39Z"
+      "updatedAt": "2026-12-26T12:27:35Z",
+      "selected": true,
+      "selectedOn": "2026-12-26",
+      "surfaceTargets": [
+        "/host#lobby",
+        "/host#preparing",
+        "/display#player",
+        "/display#lobby",
+        "/",
+        "/start",
+        "desktop:control-center"
+      ]
+    },
+    "/host#lobby": {
+      "targetKind": "existing-ui",
+      "projectId": "620c3430-a961-4936-9e8f-f47c9a64a45e",
+      "activeDraftId": "a9412fe5-e8c4-493e-9cd3-1e31960e322c",
+      "designSystemPath": ".superdesign/design-system.md",
+      "sourceTarget": "host-direction:midnight-minimal",
+      "sourceDraftId": "40ab3d3b-4bf7-4224-9fea-002881042b56",
+      "contextFiles": [
+        ".superdesign/design-system.md",
+        "singsong/web/host.html",
+        "singsong/web/static/app.css",
+        "singsong/web/static/js/host.js",
+        "singsong/web/static/js/shared.js"
+      ],
+      "fingerprints": {
+        ".superdesign/design-system.md": "2d4463d7033085b8ddd807fe5b35280ac577a6858c6b83a612528018e52250e0",
+        "singsong/web/host.html": "09a4f406d926a1977b7bcf9c691d380a9db04ad6b679172dc021996e661b70ba",
+        "singsong/web/static/app.css": "5af1ab8f3117432823ff4a696bcba58d5ee27b8b06729489652776332bbfd7ed",
+        "singsong/web/static/js/host.js": "fdf57861853f196ec3037186e95abb6eb82970879ded0ebc689fbce5570ec8d9",
+        "singsong/web/static/js/shared.js": "ac7d75cc0a54b5164f99eb68a6473b523564511f46e95385d58d454578e831c2"
+      },
+      "drafts": {
+        "a9412fe5-e8c4-493e-9cd3-1e31960e322c": {
+          "title": "Midnight Minimal — Host lobby (1920×1080)",
+          "visualDirection": "midnight-minimal",
+          "parentDraftId": "40ab3d3b-4bf7-4224-9fea-002881042b56",
+          "currentVersion": 1
+        }
+      },
+      "updatedAt": "2026-12-26T12:27:35Z"
+    },
+    "/host#preparing": {
+      "targetKind": "existing-ui",
+      "projectId": "620c3430-a961-4936-9e8f-f47c9a64a45e",
+      "activeDraftId": "09463b93-c338-49a8-bf7c-aaef87a94b4b",
+      "designSystemPath": ".superdesign/design-system.md",
+      "sourceTarget": "host-direction:midnight-minimal",
+      "sourceDraftId": "40ab3d3b-4bf7-4224-9fea-002881042b56",
+      "contextFiles": [
+        ".superdesign/design-system.md",
+        "singsong/web/host.html",
+        "singsong/web/static/app.css",
+        "singsong/web/static/js/host.js",
+        "singsong/web/static/js/shared.js"
+      ],
+      "fingerprints": {
+        ".superdesign/design-system.md": "2d4463d7033085b8ddd807fe5b35280ac577a6858c6b83a612528018e52250e0",
+        "singsong/web/host.html": "09a4f406d926a1977b7bcf9c691d380a9db04ad6b679172dc021996e661b70ba",
+        "singsong/web/static/app.css": "5af1ab8f3117432823ff4a696bcba58d5ee27b8b06729489652776332bbfd7ed",
+        "singsong/web/static/js/host.js": "fdf57861853f196ec3037186e95abb6eb82970879ded0ebc689fbce5570ec8d9",
+        "singsong/web/static/js/shared.js": "ac7d75cc0a54b5164f99eb68a6473b523564511f46e95385d58d454578e831c2"
+      },
+      "drafts": {
+        "09463b93-c338-49a8-bf7c-aaef87a94b4b": {
+          "title": "Midnight Minimal — Host preparing & queue (1920×1080)",
+          "visualDirection": "midnight-minimal",
+          "parentDraftId": "40ab3d3b-4bf7-4224-9fea-002881042b56",
+          "currentVersion": 1
+        }
+      },
+      "updatedAt": "2026-12-26T12:27:35Z"
+    },
+    "/display#player": {
+      "targetKind": "existing-ui",
+      "projectId": "620c3430-a961-4936-9e8f-f47c9a64a45e",
+      "activeDraftId": "aa2f228c-ff7b-4610-b384-e4a3f557331d",
+      "designSystemPath": ".superdesign/design-system.md",
+      "sourceTarget": "host-direction:midnight-minimal",
+      "sourceDraftId": "40ab3d3b-4bf7-4224-9fea-002881042b56",
+      "contextFiles": [
+        ".superdesign/design-system.md",
+        "singsong/web/display.html",
+        "singsong/web/static/js/display.js",
+        "cast/receiver/index.html",
+        "cast/receiver/receiver.js",
+        "cast/receiver/display-core.js",
+        "cast/receiver/display.css"
+      ],
+      "fingerprints": {
+        ".superdesign/design-system.md": "2d4463d7033085b8ddd807fe5b35280ac577a6858c6b83a612528018e52250e0",
+        "singsong/web/display.html": "58b4f9d732635710f333124f4df207ba3790a8e228e22ce343b3f6e073d54dd7",
+        "singsong/web/static/js/display.js": "ddb16c3707f779254935ea41aaa304453840ef3722bed36cebc0e545a4cefae2",
+        "cast/receiver/index.html": "49f42da945d2ef9199379248f9e434f8d64f29a547514bcf9b97b6daff0b9bcb",
+        "cast/receiver/receiver.js": "3ab74f13e5e756302f577d6fbab12264d21b31c94bacba8505fbcfd34a4adb86",
+        "cast/receiver/display-core.js": "72a783020e969ec41804aa57c7d87031035073da1101284cae65686adcac102c",
+        "cast/receiver/display.css": "d840e945a32530c1b9fca553b5604e500728f15b7d47277a28007f444eccd0c6"
+      },
+      "drafts": {
+        "aa2f228c-ff7b-4610-b384-e4a3f557331d": {
+          "title": "Midnight Minimal — Display player (/display + Cast receiver, 1920×1080)",
+          "visualDirection": "midnight-minimal",
+          "parentDraftId": "40ab3d3b-4bf7-4224-9fea-002881042b56",
+          "currentVersion": 1
+        }
+      },
+      "updatedAt": "2026-12-26T12:27:35Z"
+    },
+    "/display#lobby": {
+      "targetKind": "existing-ui",
+      "projectId": "620c3430-a961-4936-9e8f-f47c9a64a45e",
+      "activeDraftId": "fc7cb423-4142-4dd8-9f30-d3646b402271",
+      "designSystemPath": ".superdesign/design-system.md",
+      "sourceTarget": "host-direction:midnight-minimal",
+      "sourceDraftId": "40ab3d3b-4bf7-4224-9fea-002881042b56",
+      "contextFiles": [
+        ".superdesign/design-system.md",
+        "singsong/web/display.html",
+        "singsong/web/static/js/display.js",
+        "cast/receiver/index.html",
+        "cast/receiver/receiver.js",
+        "cast/receiver/display-core.js",
+        "cast/receiver/display.css"
+      ],
+      "fingerprints": {
+        ".superdesign/design-system.md": "2d4463d7033085b8ddd807fe5b35280ac577a6858c6b83a612528018e52250e0",
+        "singsong/web/display.html": "58b4f9d732635710f333124f4df207ba3790a8e228e22ce343b3f6e073d54dd7",
+        "singsong/web/static/js/display.js": "ddb16c3707f779254935ea41aaa304453840ef3722bed36cebc0e545a4cefae2",
+        "cast/receiver/index.html": "49f42da945d2ef9199379248f9e434f8d64f29a547514bcf9b97b6daff0b9bcb",
+        "cast/receiver/receiver.js": "3ab74f13e5e756302f577d6fbab12264d21b31c94bacba8505fbcfd34a4adb86",
+        "cast/receiver/display-core.js": "72a783020e969ec41804aa57c7d87031035073da1101284cae65686adcac102c",
+        "cast/receiver/display.css": "d840e945a32530c1b9fca553b5604e500728f15b7d47277a28007f444eccd0c6"
+      },
+      "drafts": {
+        "fc7cb423-4142-4dd8-9f30-d3646b402271": {
+          "title": "Midnight Minimal — Display lobby (/display + Cast receiver, 1920×1080)",
+          "visualDirection": "midnight-minimal",
+          "parentDraftId": "40ab3d3b-4bf7-4224-9fea-002881042b56",
+          "currentVersion": 1
+        }
+      },
+      "updatedAt": "2026-12-26T12:27:35Z"
+    },
+    "/": {
+      "targetKind": "existing-ui",
+      "projectId": "620c3430-a961-4936-9e8f-f47c9a64a45e",
+      "activeDraftId": "398b594d-54e0-40c8-8298-af65fab4d6cc",
+      "designSystemPath": ".superdesign/design-system.md",
+      "sourceTarget": "host-direction:midnight-minimal",
+      "sourceDraftId": "40ab3d3b-4bf7-4224-9fea-002881042b56",
+      "contextFiles": [
+        ".superdesign/design-system.md",
+        "singsong/web/index.html",
+        "singsong/web/static/app.css",
+        "singsong/web/static/js/guest.js",
+        "singsong/web/static/js/shared.js"
+      ],
+      "fingerprints": {
+        ".superdesign/design-system.md": "2d4463d7033085b8ddd807fe5b35280ac577a6858c6b83a612528018e52250e0",
+        "singsong/web/index.html": "b93f5edc9c1de5087132f7bdc51cf96dc32876d4425e1fc8fbba7f75dc321fa4",
+        "singsong/web/static/app.css": "5af1ab8f3117432823ff4a696bcba58d5ee27b8b06729489652776332bbfd7ed",
+        "singsong/web/static/js/guest.js": "8083b3ef19e86c1e4df21ce479bdee5cb0a09dde9063c22c600fb85abf9a5a90",
+        "singsong/web/static/js/shared.js": "ac7d75cc0a54b5164f99eb68a6473b523564511f46e95385d58d454578e831c2"
+      },
+      "drafts": {
+        "398b594d-54e0-40c8-8298-af65fab4d6cc": {
+          "title": "Midnight Minimal — Guest phone (390×844)",
+          "visualDirection": "midnight-minimal",
+          "parentDraftId": "40ab3d3b-4bf7-4224-9fea-002881042b56",
+          "currentVersion": 1
+        }
+      },
+      "updatedAt": "2026-12-26T12:27:35Z"
+    },
+    "/start": {
+      "targetKind": "existing-ui",
+      "projectId": "620c3430-a961-4936-9e8f-f47c9a64a45e",
+      "activeDraftId": "bff18719-ef33-4849-92c8-58b894839375",
+      "designSystemPath": ".superdesign/design-system.md",
+      "sourceTarget": "host-direction:midnight-minimal",
+      "sourceDraftId": "40ab3d3b-4bf7-4224-9fea-002881042b56",
+      "contextFiles": [
+        ".superdesign/design-system.md",
+        "singsong/web/start.html",
+        "singsong/web/static/app.css",
+        "singsong/web/static/js/setup.js"
+      ],
+      "fingerprints": {
+        ".superdesign/design-system.md": "2d4463d7033085b8ddd807fe5b35280ac577a6858c6b83a612528018e52250e0",
+        "singsong/web/start.html": "da1b450c667f821c18ffbdfef8dd6f1ad08bb42d3d022e761c7275ea375094f5",
+        "singsong/web/static/app.css": "5af1ab8f3117432823ff4a696bcba58d5ee27b8b06729489652776332bbfd7ed",
+        "singsong/web/static/js/setup.js": "9e32016d9e150b8d2d6b538cffa74092e2d1be6f88028805a81b1ccf2940dd82"
+      },
+      "drafts": {
+        "bff18719-ef33-4849-92c8-58b894839375": {
+          "title": "Midnight Minimal — Setup page (1280×1621)",
+          "visualDirection": "midnight-minimal",
+          "parentDraftId": "40ab3d3b-4bf7-4224-9fea-002881042b56",
+          "currentVersion": 1
+        }
+      },
+      "updatedAt": "2026-12-26T12:27:35Z"
+    },
+    "desktop:control-center": {
+      "targetKind": "existing-ui",
+      "projectId": "620c3430-a961-4936-9e8f-f47c9a64a45e",
+      "activeDraftId": "4062f321-5a48-48e9-b7a1-4cb2052339f6",
+      "designSystemPath": ".superdesign/design-system.md",
+      "sourceTarget": "host-direction:midnight-minimal",
+      "sourceDraftId": "40ab3d3b-4bf7-4224-9fea-002881042b56",
+      "contextFiles": [
+        ".superdesign/design-system.md",
+        "desktop/index.html",
+        "desktop/src/styles.css",
+        "desktop/src/main.js"
+      ],
+      "fingerprints": {
+        ".superdesign/design-system.md": "2d4463d7033085b8ddd807fe5b35280ac577a6858c6b83a612528018e52250e0",
+        "desktop/index.html": "4512e9d63023b0f04a53fb8ecc7432391529fa5a2051b4107987b86c5b3c110f",
+        "desktop/src/styles.css": "fe8ed2f0266255e3df7d20305f5894776573fb85f9b96773830e30366dfe195a",
+        "desktop/src/main.js": "4d4198240c205a011bebb294c0fe125330335ab7fe9723e57cf320db552d3483"
+      },
+      "drafts": {
+        "4062f321-5a48-48e9-b7a1-4cb2052339f6": {
+          "title": "Midnight Minimal — Control center (760×660)",
+          "visualDirection": "midnight-minimal",
+          "parentDraftId": "40ab3d3b-4bf7-4224-9fea-002881042b56",
+          "currentVersion": 1
+        }
+      },
+      "updatedAt": "2026-12-26T12:27:35Z"
     }
   }
 }
