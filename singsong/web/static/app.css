@@ -563,14 +563,16 @@ label { display: flex; flex-direction: column; gap: 6px; font-size: 0.8rem; colo
   backdrop-filter: blur(18px);
   border-left: 1px solid var(--ss-line);
 }
+/* Keep the YouTube iframe mounted with a real box size so it still plays audio; never show it on the host. */
 .video-frame {
-  width: 100%;
-  aspect-ratio: 16 / 9;
-  flex: 0 0 auto;
-  background: #000;
-  border: 1px solid var(--ss-line);
-  border-radius: var(--ss-radius-card);
+  position: fixed;
+  left: -10000px;
+  top: 0;
+  width: 320px;
+  height: 180px;
   overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
 }
 #yt-player,
 #yt-player iframe { width: 100%; height: 100%; display: block; border: 0; }

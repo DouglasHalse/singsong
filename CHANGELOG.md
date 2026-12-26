@@ -8,6 +8,7 @@
 - Prep cache version bumped to 7 (0.1.5 used 6) so cached outcomes from versions without the audio vocal check are re-prepared; `audio_cache/`, `vocal_cache/` and `models/` are untouched by the bump.
 - Package changes: `faster-whisper>=1.2` added (CTranslate2, PyAV, tokenizers, huggingface_hub); the PyInstaller sidecar collects those packages and excludes `onnxruntime` (only faster-whisper's unused VAD filter needs it), `av` (PyAV's FFmpeg libs; the bundled ffmpeg decodes candidate audio) and `hf_xet` (Hugging Face falls back to plain HTTPS downloads).
 - Synced lyrics now render as a vertically scrolling track: every lyric line uses the same font size, weight and wrapping whether it is upcoming, current or past, so lines no longer reflow/re-wrap when they become active. The active line stays at a fixed focal position, the track glides up smoothly (~500 ms) as lines advance, past lines fade out above and several upcoming lines stay readable below. Host, `/display` and the Cast receiver share the layout; word/syllable token highlighting and plain/no-lyrics views are preserved.
+- The host now hides the YouTube video preview entirely (`App` audio-only): the IFrame player remains mounted offscreen at a real box size so playback and the API continue to work, while the stage is dedicated to the scrolling lyrics and the sidebar shows only the now-playing card.
 
 ## [0.1.5]
 
