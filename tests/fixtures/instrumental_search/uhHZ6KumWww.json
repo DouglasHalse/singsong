@@ -1,0 +1,876 @@
+{
+ "version": 1,
+ "recorded_at": "2026-12-26",
+ "kind": "testset",
+ "results_per_query": 8,
+ "song": {
+  "video_id": "uhHZ6KumWww",
+  "artist": "The Electric Sons",
+  "title": "Breathing Electricity",
+  "duration_sec": 216
+ },
+ "expect": {
+  "testset_instrumental_available": false,
+  "review_instrumental_available": false,
+  "verified_candidate": null,
+  "genuine": [],
+  "vocal_upload": [],
+  "wrong": [],
+  "never_shortlist": [],
+  "leaked": [],
+  "ranked": [],
+  "notes": ""
+ },
+ "queries": [
+  {
+   "query": "The Electric Sons Breathing Electricity instrumental",
+   "results": [
+    {
+     "video_id": "sdKXOO-PzvA",
+     "title": "The Electric Sons // Sessions Ep. 2 - Islands",
+     "channel": "The Electric Sons",
+     "channel_id": "UC-kNmevs7pAfdpquoTb5Xiw",
+     "channel_is_verified": false,
+     "duration_sec": 256,
+     "view_count": 1120,
+     "description": "Pleased as punch to bring you episode two of #Sessions! Thanks to @traplorddylan for the suggestion. We're thinking of doing a ..."
+    },
+    {
+     "video_id": "xVEfWasV240",
+     "title": "The Electric Sons - Cool",
+     "channel": "FruxSound",
+     "channel_id": "UCzqJFBW7KOzCvcx7QQxactw",
+     "channel_is_verified": false,
+     "duration_sec": 222,
+     "view_count": 450,
+     "description": "The Electric Sons - Cool Spotify: https://open.spotify.com/track/76oBr8nFoNWvtxNlgpeA95 ☁ SoundCloud: ..."
+    },
+    {
+     "video_id": "7zGJYEq_BuM",
+     "title": "Stay With Me (Sam Smith) - The Electric Sons Cover",
+     "channel": "The Electric Sons",
+     "channel_id": "UC-kNmevs7pAfdpquoTb5Xiw",
+     "channel_is_verified": false,
+     "duration_sec": 194,
+     "view_count": 1011,
+     "description": "A little Grammy themed cover action!"
+    },
+    {
+     "video_id": "u2XA7kiD0jQ",
+     "title": "The Electric Sons - Carry On",
+     "channel": "IRPMay2013",
+     "channel_id": "UCkCTQmRhN-Sjc_uoZ7ckXuA",
+     "channel_is_verified": false,
+     "duration_sec": 228,
+     "view_count": 1175,
+     "description": "The Electric Sons - Carry On http://theindierockplaylist.com."
+    },
+    {
+     "video_id": "RhS0aKygDww",
+     "title": "Pheelz x Davido - \"Electricity\" (Official Music Video)",
+     "channel": "Pheelz",
+     "channel_id": "UC2ATJOoUQi2OdX4fqDXweNg",
+     "channel_is_verified": true,
+     "duration_sec": 135,
+     "view_count": 39223977,
+     "description": "Pheelz x Davido - “Electricity” (Official Music Video) Pheelz x Davido - “Electricity” out now: https://pheelz.lnk.to/Electricity Pheelz ..."
+    },
+    {
+     "video_id": "F4gUkN4Ohho",
+     "title": "U2 - 'Electrical Storm' (Directors Cut)",
+     "channel": "U2",
+     "channel_id": "UC4gPNusMDwx2Xm-YI35AkCA",
+     "channel_is_verified": true,
+     "duration_sec": 273,
+     "view_count": 10269685,
+     "description": "U2's 16th studio album “Carnaval De Luz”, out now: https://u2.lnk.to/CarnavalDeLuz REMASTERED IN HD! UP TO 4K!! Starring ..."
+    },
+    {
+     "video_id": "dck6m5guuIE",
+     "title": "Boss RC-505 Loop Station - Multi-Instrumental Live Looping - Reinhardt Buhr",
+     "channel": "Reinhardt Buhr",
+     "channel_id": "UCCD_GyqAJ2w5UpH9R4yIEjw",
+     "channel_is_verified": true,
+     "duration_sec": 565,
+     "view_count": 14503977,
+     "description": "New Website Live 🔥 — Free Hidden Album & Exclusive Content! ✨\nhttps://reinhardtbuhr.com\n\n➥➥➥ AFFILIATE LINKS TO MY EQUIPMENT ..."
+    },
+    {
+     "video_id": "ojpTpT5i-PI",
+     "title": "Katy Perry - Electric",
+     "channel": "Katy Perry",
+     "channel_id": "UCYvmuw-JtVrTZQ-7Y4kd63Q",
+     "channel_is_verified": true,
+     "duration_sec": 202,
+     "view_count": 58044584,
+     "description": "Listen to “Electric” here: http://katy.to/electricID Katy Perry Complete Collection on Spotify: http://katy.to/SpotifyCompleteYD Katy ..."
+    }
+   ]
+  },
+  {
+   "query": "\"The Electric Sons\" \"Breathing Electricity\" instrumental",
+   "results": [
+    {
+     "video_id": "sdKXOO-PzvA",
+     "title": "The Electric Sons // Sessions Ep. 2 - Islands",
+     "channel": "The Electric Sons",
+     "channel_id": "UC-kNmevs7pAfdpquoTb5Xiw",
+     "channel_is_verified": false,
+     "duration_sec": 256,
+     "view_count": 1120,
+     "description": "Pleased as punch to bring you episode two of #Sessions! Thanks to @traplorddylan for the suggestion. We're thinking of doing a ..."
+    },
+    {
+     "video_id": "xVEfWasV240",
+     "title": "The Electric Sons - Cool",
+     "channel": "FruxSound",
+     "channel_id": "UCzqJFBW7KOzCvcx7QQxactw",
+     "channel_is_verified": false,
+     "duration_sec": 222,
+     "view_count": 450,
+     "description": "The Electric Sons - Cool Spotify: https://open.spotify.com/track/76oBr8nFoNWvtxNlgpeA95 ☁ SoundCloud: ..."
+    },
+    {
+     "video_id": "u2XA7kiD0jQ",
+     "title": "The Electric Sons - Carry On",
+     "channel": "IRPMay2013",
+     "channel_id": "UCkCTQmRhN-Sjc_uoZ7ckXuA",
+     "channel_is_verified": false,
+     "duration_sec": 228,
+     "view_count": 1175,
+     "description": "The Electric Sons - Carry On http://theindierockplaylist.com."
+    },
+    {
+     "video_id": "7zGJYEq_BuM",
+     "title": "Stay With Me (Sam Smith) - The Electric Sons Cover",
+     "channel": "The Electric Sons",
+     "channel_id": "UC-kNmevs7pAfdpquoTb5Xiw",
+     "channel_is_verified": false,
+     "duration_sec": 194,
+     "view_count": 1011,
+     "description": "A little Grammy themed cover action!"
+    },
+    {
+     "video_id": "vDnJgDvt77c",
+     "title": "Seven Electric Breaths - Never Lookin' Back",
+     "channel": "Electric Gate",
+     "channel_id": "UCzFCZ39AnxHW04BnqLwjsBg",
+     "channel_is_verified": false,
+     "duration_sec": 162,
+     "view_count": 315,
+     "description": "From 7EB's debut full length \"The Sting\" - 2013. 4/17/2013 www.sevenelectricbreaths.bandcamp.com."
+    },
+    {
+     "video_id": "44wdBjtHufY",
+     "title": "Semeron - Breathing Scarlet Release Date",
+     "channel": "Semeronmusic",
+     "channel_id": "UCE8IDhs_Bpv4lCgb9nQ0DAw",
+     "channel_is_verified": false,
+     "duration_sec": 43,
+     "view_count": 155,
+     "description": "Semeron's new album titled \"Breathing Scarlet\" finally has a release date: 5-3-13! Available on iTunes. Release show 5-3-13 at ..."
+    },
+    {
+     "video_id": "4B0v_6DJW9A",
+     "title": "Feeling Electricity",
+     "channel": "Paul Basile - Topic",
+     "channel_id": "UCdNGKjlEVMNz4vJoGeH-WUA",
+     "channel_is_verified": false,
+     "duration_sec": 183,
+     "view_count": 75,
+     "description": "Provided to YouTube by CDBaby Feeling Electricity · Paul Basile Skeletons ℗ 2006 Paul Basile Released on: 2006-01-01 ..."
+    },
+    {
+     "video_id": "5wnSfIwnPvo",
+     "title": "son tres electro 100$",
+     "channel": "sedirck longpré perreault",
+     "channel_id": "UCTy-XArC3mYve_Xaef5IW9g",
+     "channel_is_verified": false,
+     "duration_sec": 183,
+     "view_count": 48,
+     "description": "instrumental a vendre , beat for sale - 100$ . contact facebook ; sedrick longpré perreault , phone 514-713-0703."
+    }
+   ]
+  },
+  {
+   "query": "The Electric Sons Breathing Electricity karaoke",
+   "results": [
+    {
+     "video_id": "XWq1hK6XtjU",
+     "title": "Vance Joy - Riptide (Karaoke Version)",
+     "channel": "Sing King",
+     "channel_id": "UCwTRjvjVge51X-ILJ4i22ew",
+     "channel_is_verified": true,
+     "duration_sec": 226,
+     "view_count": 26257485,
+     "description": "Want to request your favourite songs, share your performances, and meet other singers? Join our Discord community: ..."
+    },
+    {
+     "video_id": "yPaHm9w-EEw",
+     "title": "Benson Boone - Beautiful Things (Karaoke Version)",
+     "channel": "Sing King",
+     "channel_id": "UCwTRjvjVge51X-ILJ4i22ew",
+     "channel_is_verified": true,
+     "duration_sec": 194,
+     "view_count": 10968528,
+     "description": "Want to request your favourite songs, share your performances, and meet other singers? Join our Discord community: ..."
+    },
+    {
+     "video_id": "R_EXyGWI9rU",
+     "title": "Oasis - Wonderwall (Karaoke Version)",
+     "channel": "Sing King",
+     "channel_id": "UCwTRjvjVge51X-ILJ4i22ew",
+     "channel_is_verified": true,
+     "duration_sec": 291,
+     "view_count": 16216228,
+     "description": "Want to request your favourite songs, share your performances, and meet other singers? Join our Discord community: ..."
+    },
+    {
+     "video_id": "srLoAl1mhFw",
+     "title": "Neil Diamond  - Sweet Caroline (Karaoke Version)",
+     "channel": "Sing King",
+     "channel_id": "UCwTRjvjVge51X-ILJ4i22ew",
+     "channel_is_verified": true,
+     "duration_sec": 241,
+     "view_count": 12747273,
+     "description": "Want to request your favourite songs, share your performances, and meet other singers? Join our Discord community: ..."
+    },
+    {
+     "video_id": "CRrZlEF7-SU",
+     "title": "Toto - Africa (Karaoke Version)",
+     "channel": "Sing King",
+     "channel_id": "UCwTRjvjVge51X-ILJ4i22ew",
+     "channel_is_verified": true,
+     "duration_sec": 310,
+     "view_count": 4425959,
+     "description": "Want to request your favourite songs, share your performances, and meet other singers? Join our Discord community: ..."
+    },
+    {
+     "video_id": "B8S0l--gHgA",
+     "title": "Kelly Clarkson - Since U Been Gone (Karaoke Version)",
+     "channel": "Sing King",
+     "channel_id": "UCwTRjvjVge51X-ILJ4i22ew",
+     "channel_is_verified": true,
+     "duration_sec": 224,
+     "view_count": 3417672,
+     "description": "Want to request your favourite songs, share your performances, and meet other singers? Join our Discord community: ..."
+    },
+    {
+     "video_id": "A7ftOYzRLcw",
+     "title": "Stephanie Mabey - The Zombie Song (Karaoke Version)",
+     "channel": "Sing King",
+     "channel_id": "UCwTRjvjVge51X-ILJ4i22ew",
+     "channel_is_verified": true,
+     "duration_sec": 194,
+     "view_count": 1420605,
+     "description": "Want to request your favourite songs, share your performances, and meet other singers? Join our Discord community: ..."
+    },
+    {
+     "video_id": "gRs06F494Ao",
+     "title": "Alphaville - Forever Young (Karaoke Version)",
+     "channel": "Sing King",
+     "channel_id": "UCwTRjvjVge51X-ILJ4i22ew",
+     "channel_is_verified": true,
+     "duration_sec": 239,
+     "view_count": 3440352,
+     "description": "Want to request your favourite songs, share your performances, and meet other singers? Join our Discord community: ..."
+    }
+   ]
+  },
+  {
+   "query": "The Electric Sons Breathing Electricity instrumental version",
+   "results": [
+    {
+     "video_id": "qnkuBUAwfe0",
+     "title": "Creed - One Last Breath (Official HD Music Video)",
+     "channel": "Creed",
+     "channel_id": "UCP-tFf_VMQzhyeKMONL1KvQ",
+     "channel_is_verified": true,
+     "duration_sec": 240,
+     "view_count": 536723338,
+     "description": "Now in HD! Official music video for \"One Last Breath\" from Creed's multi-platinum third album, Weathered (2001). Subscribe to ..."
+    },
+    {
+     "video_id": "SEGaufBGkUs",
+     "title": "Debbie Gibson - Lost In Your Eyes (Karaoke Version)",
+     "channel": "Sing King",
+     "channel_id": "UCwTRjvjVge51X-ILJ4i22ew",
+     "channel_is_verified": true,
+     "duration_sec": 229,
+     "view_count": 6948065,
+     "description": "Want to request your favourite songs, share your performances, and meet other singers? Join our Discord community: ..."
+    },
+    {
+     "video_id": "pEW3KcJ0m-0",
+     "title": "BREATHLESS - The Corrs (HD Karaoke)",
+     "channel": "Atomic Karaoke... ",
+     "channel_id": "UCutZyApGOjqhOS-pp7yAj4Q",
+     "channel_is_verified": false,
+     "duration_sec": 231,
+     "view_count": 75179093,
+     "description": "\"Breathless\" was written and performed by Irish Pop Rock group known as \"The Corrs\". The song was released on July 3, 2000 as ..."
+    },
+    {
+     "video_id": "R_EXyGWI9rU",
+     "title": "Oasis - Wonderwall (Karaoke Version)",
+     "channel": "Sing King",
+     "channel_id": "UCwTRjvjVge51X-ILJ4i22ew",
+     "channel_is_verified": true,
+     "duration_sec": 291,
+     "view_count": 16216228,
+     "description": "Want to request your favourite songs, share your performances, and meet other singers? Join our Discord community: ..."
+    },
+    {
+     "video_id": "CDPujxEQq60",
+     "title": "Summer Of 69 - Bryan Adams (Karaoke version)",
+     "channel": "Bryan Adams",
+     "channel_id": "UCxuYPUdTZHRZKVRZ1km1plw",
+     "channel_is_verified": true,
+     "duration_sec": 252,
+     "view_count": 981085,
+     "description": "Summer Of 69 Karaoke version is in the original key of D Subscribe for more videos: https://lnk.to/BAYTSubscribe Listen to Bryan ..."
+    },
+    {
+     "video_id": "MR70Dg0_o1A",
+     "title": "John Lennon - Imagine (Karaoke Version)",
+     "channel": "Sing King",
+     "channel_id": "UCwTRjvjVge51X-ILJ4i22ew",
+     "channel_is_verified": true,
+     "duration_sec": 206,
+     "view_count": 25081545,
+     "description": "Want to request your favourite songs, share your performances, and meet other singers? Join our Discord community: ..."
+    },
+    {
+     "video_id": "p1r1DHgYm9Y",
+     "title": "Foreigner - I Want To Know What Love Is (Karaoke Version)",
+     "channel": "Sing King",
+     "channel_id": "UCwTRjvjVge51X-ILJ4i22ew",
+     "channel_is_verified": true,
+     "duration_sec": 307,
+     "view_count": 13667942,
+     "description": "Want to request your favourite songs, share your performances, and meet other singers? Join our Discord community: ..."
+    },
+    {
+     "video_id": "_YJ_SHDienw",
+     "title": "Jealous Guy - John Lennon | Karaoke Version | KaraFun",
+     "channel": "KaraFun Karaoke",
+     "channel_id": "UCbqcG1rdt9LMwOJN4PyGTKg",
+     "channel_is_verified": true,
+     "duration_sec": 260,
+     "view_count": 24860187,
+     "description": "You wish to organize the best karaoke party? https://app.karafun.com/cKyd/youtube Try KaraFun App, available on all ..."
+    }
+   ]
+  },
+  {
+   "query": "The Electric Sons Breathing Electricity minus one",
+   "results": [
+    {
+     "video_id": "-oknXxz__X4",
+     "title": "Godzilla Minus One (2023): Atomic breath scene (No background music)",
+     "channel": "ゴジラ_-0.0",
+     "channel_id": "UCSBoBNbVRFsyF9JZIZ8a8vA",
+     "channel_is_verified": false,
+     "duration_sec": 31,
+     "view_count": 2426247,
+     "description": "I don't own this content all credit goes to: Toho studio and Takashi Yamasaki work."
+    },
+    {
+     "video_id": "lQeLdONDiyA",
+     "title": "Godzilla Minus One - Cena do Sopro Atômico sem Música de Fundo (4K UHD)",
+     "channel": "Universo Godzilla",
+     "channel_id": "UChhGevRvfAYCESyK27_3IVw",
+     "channel_is_verified": false,
+     "duration_sec": 44,
+     "view_count": 902311,
+     "description": "godzilla #godzillaminusone #atomicbreath #viral #cena #cenas #filme #filmes #kaiju #tokusatsu #4k #gojira #cgi."
+    },
+    {
+     "video_id": "VtPBuUySBps",
+     "title": "Michael W. Smith - Waymaker | Karaoke (Minus One)",
+     "channel": "Worship Jamz",
+     "channel_id": "UCzG-DMiY3DUgQbzXjk1XkWg",
+     "channel_is_verified": false,
+     "duration_sec": 436,
+     "view_count": 5046088,
+     "description": "Sing \"Waymaker\" by Michael W. Smith - karaoke sing along with lyrics from Worship Jamz. Full instrumental backing track (minus ..."
+    },
+    {
+     "video_id": "pEW3KcJ0m-0",
+     "title": "BREATHLESS - The Corrs (HD Karaoke)",
+     "channel": "Atomic Karaoke... ",
+     "channel_id": "UCutZyApGOjqhOS-pp7yAj4Q",
+     "channel_is_verified": false,
+     "duration_sec": 231,
+     "view_count": 75179093,
+     "description": "\"Breathless\" was written and performed by Irish Pop Rock group known as \"The Corrs\". The song was released on July 3, 2000 as ..."
+    },
+    {
+     "video_id": "qkIJidLfHjk",
+     "title": "Godzilla-1.0 Godzilla Suite II | Godzilla Minus One (Original Motion Picture Soundtrack)",
+     "channel": "Milan Records USA",
+     "channel_id": "UCjg1s-_biCpF9fQM1r0IiyA",
+     "channel_is_verified": false,
+     "duration_sec": 289,
+     "view_count": 7359688,
+     "description": "Godzilla-1.0 Godzilla Suite II” from Godzilla Minus One (Original Motion Picture Soundtrack) | Music by Naoki Sato ▻ Listen to the ..."
+    },
+    {
+     "video_id": "MR70Dg0_o1A",
+     "title": "John Lennon - Imagine (Karaoke Version)",
+     "channel": "Sing King",
+     "channel_id": "UCwTRjvjVge51X-ILJ4i22ew",
+     "channel_is_verified": true,
+     "duration_sec": 206,
+     "view_count": 25081545,
+     "description": "Want to request your favourite songs, share your performances, and meet other singers? Join our Discord community: ..."
+    },
+    {
+     "video_id": "hLj7gXs7oPU",
+     "title": "Burning godzilla atomic breath sound effect",
+     "channel": "Raptor king kaiju inc.",
+     "channel_id": "UC53Lg5XTgd3IAq-bzp7vPiQ",
+     "channel_is_verified": false,
+     "duration_sec": 16,
+     "view_count": 1227171,
+     "description": "godzilla burning godzilla 2019 legendary burning godzilla #Godzilla #BurningGodzilla #Monsterverse ..."
+    },
+    {
+     "video_id": "3vCkwTHAiX4",
+     "title": "Breathless - The Corrs (Lyrics) 🎵",
+     "channel": "Pillow",
+     "channel_id": "UC8DBdOsq1zu-PbKHG8kNV0g",
+     "channel_is_verified": false,
+     "duration_sec": 217,
+     "view_count": 22172349,
+     "description": "Check out PillowQuotes: https://www.youtube.com/@PillowQuotes Breathless - The Corrs (Lyrics) Lyrics video for \"Breathless\" by ..."
+    }
+   ]
+  },
+  {
+   "query": "Breathing Electricity instrumental",
+   "results": [
+    {
+     "video_id": "LxoKRAAgC6Y",
+     "title": "The Prodigy - Breathe Instrumental",
+     "channel": "Instrumental Music",
+     "channel_id": "UCaFU-vVu-lCDy_NJTHmtKbw",
+     "channel_is_verified": false,
+     "duration_sec": 221,
+     "view_count": 276465,
+     "description": "Breathe with me Breathe the pressure Come play my game I'll test ya Psychosomatic addict insane Breathe the pressure Come ..."
+    },
+    {
+     "video_id": "is5XFE-DNho",
+     "title": "Every Breath You Take - The Police (Full Band Karaoke) Male Key - Instrumental",
+     "channel": "KB Arrangements Ph",
+     "channel_id": "UC6x7CwyCgeMagcC6-4IZvwA",
+     "channel_is_verified": true,
+     "duration_sec": 234,
+     "view_count": 15457,
+     "description": "Every Breath You Take - The Police (Karaoke Instrumental) This is a professional, Full Band karaoke version of Every Breath You ..."
+    },
+    {
+     "video_id": "Ztxp9iEnWyY",
+     "title": "THE PRODIGY - BREATHE (THE STICKMEN PROJECT REMIX)",
+     "channel": "The Stickmen Project",
+     "channel_id": "UC2eTX3jDug-6fUt89uWaPCQ",
+     "channel_is_verified": true,
+     "duration_sec": 125,
+     "view_count": 41530032,
+     "description": "Breathe is OUT NOW… Listen / Stream https://tinyurl.com/breathetsp Buy https://www.beatport.com/release/breathe/5748558 Sign ..."
+    },
+    {
+     "video_id": "8Pp8kL6MXZ4",
+     "title": "Breaking Benjamin - Breath (Official Instrumental)",
+     "channel": "Quarker",
+     "channel_id": "UCdpp8cL_9p08_qY0WlasjzQ",
+     "channel_is_verified": false,
+     "duration_sec": 219,
+     "view_count": 196109,
+     "description": "The official almost-never-before-heard instrumental track of Breath by Breaking Benjamin. The band rarely releases instrumentals ..."
+    },
+    {
+     "video_id": "M4_EM8hHJi8",
+     "title": "Anbaric - Breath Between Blows (instrumental)",
+     "channel": "ANBARIC",
+     "channel_id": "UCiGi-U18QMGnKlITRy2Fugw",
+     "channel_is_verified": false,
+     "duration_sec": 242,
+     "view_count": 142,
+     "description": "Breath Between Blows is a boosted instrumental track by Anbaric — capturing the tension between impact and recovery, power ..."
+    },
+    {
+     "video_id": "lLg_AHNARuc",
+     "title": "\"Take My Breath Away\" (Guitar Instrumental)",
+     "channel": "geoffers47",
+     "channel_id": "UCOIOSsLudot0BxNrMgTIdGA",
+     "channel_is_verified": true,
+     "duration_sec": 271,
+     "view_count": 507262,
+     "description": "\"Take My Breath Away\" is a song written by Giorgio Moroder and Tom Whitlock for the 1986 film Top Gun, performed by American ..."
+    },
+    {
+     "video_id": "mDOeTE7j_hk",
+     "title": "Pink Floyd - Breathe (In the Air) (Instrumental Mix)",
+     "channel": "Deirdre",
+     "channel_id": "UCKsxr1MGD6tSZmiWMbgiY5Q",
+     "channel_is_verified": false,
+     "duration_sec": 189,
+     "view_count": 33239,
+     "description": "Pinki Floyd Breathe (In the Air) The Dark Side Of The Moon 1973 ..."
+    },
+    {
+     "video_id": "NnGhFwLN1sE",
+     "title": "Russ - 3:15 Breathe (Instrumental with  Hook)",
+     "channel": "iloveyoumadi",
+     "channel_id": "UCBm1NFA6PmbwuC88nisui7Q",
+     "channel_is_verified": true,
+     "duration_sec": 185,
+     "view_count": 178976,
+     "description": "Purchase beats here: https://www.beatstars.com/iloveyoumadi Bulk Deals: ➤ Buy 2 Get 1 Free (Basic license - add 3 to cart) ..."
+    }
+   ]
+  },
+  {
+   "query": "Breathing Electricity karaoke",
+   "results": [
+    {
+     "video_id": "3WLy3AblvmQ",
+     "title": "Radiohead - Creep (Karaoke Version)",
+     "channel": "Sing King",
+     "channel_id": "UCwTRjvjVge51X-ILJ4i22ew",
+     "channel_is_verified": true,
+     "duration_sec": 258,
+     "view_count": 45670798,
+     "description": "Want to request your favourite songs, share your performances, and meet other singers? Join our Discord community: ..."
+    },
+    {
+     "video_id": "lAw9xnQb4AQ",
+     "title": "U2 - Electrical Storm (Easy Karaoke Version) with Lyrics On Screen",
+     "channel": "Easy Karaoke",
+     "channel_id": "UC-tDkOgdiO7FPav2sF5nkUg",
+     "channel_is_verified": true,
+     "duration_sec": 270,
+     "view_count": 23644,
+     "description": "SING THIS ONE: Electrical Storm is a moody, atmospheric track that demands a controlled and emotive vocal performance."
+    },
+    {
+     "video_id": "pEW3KcJ0m-0",
+     "title": "BREATHLESS - The Corrs (HD Karaoke)",
+     "channel": "Atomic Karaoke... ",
+     "channel_id": "UCutZyApGOjqhOS-pp7yAj4Q",
+     "channel_is_verified": false,
+     "duration_sec": 231,
+     "view_count": 75179093,
+     "description": "\"Breathless\" was written and performed by Irish Pop Rock group known as \"The Corrs\". The song was released on July 3, 2000 as ..."
+    },
+    {
+     "video_id": "yPaHm9w-EEw",
+     "title": "Benson Boone - Beautiful Things (Karaoke Version)",
+     "channel": "Sing King",
+     "channel_id": "UCwTRjvjVge51X-ILJ4i22ew",
+     "channel_is_verified": true,
+     "duration_sec": 194,
+     "view_count": 10968528,
+     "description": "Want to request your favourite songs, share your performances, and meet other singers? Join our Discord community: ..."
+    },
+    {
+     "video_id": "gKjIiaAXfDs",
+     "title": "The Police - Every Breath You Take (Karaoke Version)",
+     "channel": "Sing King",
+     "channel_id": "UCwTRjvjVge51X-ILJ4i22ew",
+     "channel_is_verified": true,
+     "duration_sec": 259,
+     "view_count": 17375935,
+     "description": "Want to request your favourite songs, share your performances, and meet other singers? Join our Discord community: ..."
+    },
+    {
+     "video_id": "MR70Dg0_o1A",
+     "title": "John Lennon - Imagine (Karaoke Version)",
+     "channel": "Sing King",
+     "channel_id": "UCwTRjvjVge51X-ILJ4i22ew",
+     "channel_is_verified": true,
+     "duration_sec": 206,
+     "view_count": 25081545,
+     "description": "Want to request your favourite songs, share your performances, and meet other singers? Join our Discord community: ..."
+    },
+    {
+     "video_id": "WHayJZ3eMcE",
+     "title": "ABBA - Dancing Queen (Karaoke Version)",
+     "channel": "Sing King",
+     "channel_id": "UCwTRjvjVge51X-ILJ4i22ew",
+     "channel_is_verified": true,
+     "duration_sec": 256,
+     "view_count": 50822606,
+     "description": "Want to request your favourite songs, share your performances, and meet other singers? Join our Discord community: ..."
+    },
+    {
+     "video_id": "hMF4h0gYN-0",
+     "title": "Katy Perry - Roar (Karaoke Version)",
+     "channel": "Sing King",
+     "channel_id": "UCwTRjvjVge51X-ILJ4i22ew",
+     "channel_is_verified": true,
+     "duration_sec": 250,
+     "view_count": 18881093,
+     "description": "Want to request your favourite songs, share your performances, and meet other singers? Join our Discord community: ..."
+    }
+   ]
+  },
+  {
+   "query": "Breathing Electricity backing track",
+   "results": [
+    {
+     "video_id": "XLebcZ9brCw",
+     "title": "The Electric Sons: Breathing Electricity [OFFICIAL VIDEO]",
+     "channel": "The Electric Sons",
+     "channel_id": "UC-kNmevs7pAfdpquoTb5Xiw",
+     "channel_is_verified": false,
+     "duration_sec": 235,
+     "view_count": 76798,
+     "description": "2013 1183 Music. Get the single and debut E.P. now on iTunes! https://itunes.apple.com/us/artist/the-electric-sons/id522963335 ..."
+    },
+    {
+     "video_id": "J68DpG9b7nE",
+     "title": "Orchestral Manoeuvres In The Dark - Electricity (Karaoke Version)",
+     "channel": "PARTY TYME KARAOKE CHANNEL",
+     "channel_id": "UCWLqO9ztz16a_Ko4YB9PnFQ",
+     "channel_is_verified": true,
+     "duration_sec": 219,
+     "view_count": 2181,
+     "description": "Karaoke sing-along version of 'Electricity' made popular by Orchestral Manoeuvres In The Dark, produced by Party Tyme Karaoke ..."
+    },
+    {
+     "video_id": "u4TMxrZ2axA",
+     "title": "★Boost The Electricity Inside Your Body★ Cellular Electricity SuperCharger | 882Hz + 1900Hz + 3333Hz",
+     "channel": "Quadible Integrity - Healing Frequency Music",
+     "channel_id": "UCsRDV8w4EpmyBw3TpUfkOqA",
+     "channel_is_verified": false,
+     "duration_sec": 348,
+     "view_count": 257070,
+     "description": "Boost The Electricity Inside Your Body☆ Cellular Electricity SuperCharger | 882Hz + 1900Hz + 3333Hz + 771Hz ⭐ Website: ..."
+    },
+    {
+     "video_id": "RFS2F6IDQHY",
+     "title": "Electric Sons - \"Breathing Electricity\" [OFFICIAL VIDEO]",
+     "channel": "Tim Redman",
+     "channel_id": "UCKdmi64pwlGC7EfRfPt9jZQ",
+     "channel_is_verified": false,
+     "duration_sec": 235,
+     "view_count": 499,
+     "description": "http://www.redmanphoto.com Check out more great music from the Electric Sons! http://www.theelectricsons.com ..."
+    },
+    {
+     "video_id": "dFhK0ivFato",
+     "title": "MESYA – Breath and Electricity (Raw Version)",
+     "channel": "MESYA",
+     "channel_id": "UC5-BA91WWf8uIf3YvrvfAlg",
+     "channel_is_verified": false,
+     "duration_sec": 267,
+     "view_count": 518,
+     "description": "Breath becomes rhythm. Silence becomes sound. The body becomes electricity. “Breath and Electricity (Raw Version)” is a ..."
+    },
+    {
+     "video_id": "OW8XDR2DFmg",
+     "title": "The Electric Sons - Breathing Electricity",
+     "channel": "TheHawkEyeMusic",
+     "channel_id": "UCTkWoW7WdGlRmWXDWZRdnyA",
+     "channel_is_verified": false,
+     "duration_sec": 216,
+     "view_count": 5586,
+     "description": "Great Light rock song by The Electric Sons Hawk eye makes no profits from these videos and if these videos infringe on copyright ..."
+    },
+    {
+     "video_id": "i9K1z074kJg",
+     "title": "Billy Elliot: Electricity (Piano Accompaniment)",
+     "channel": "Michael Ierace - Topic",
+     "channel_id": "UCSrzycc58J87cwcJ_-on5HQ",
+     "channel_is_verified": false,
+     "duration_sec": 222,
+     "view_count": 22840,
+     "description": "Provided to YouTube by Believe SAS Billy Elliot: Electricity (Piano Accompaniment) · Michael Ierace AMEB Musical Theatre Grade ..."
+    },
+    {
+     "video_id": "iho-xcNV0bw",
+     "title": "\"Lifeboat\" (Karaoke) – Heathers: The Musical | Lyrics on Screen",
+     "channel": "CurtainUp Karaoke",
+     "channel_id": "UCj7S40KeV1AHEz9CEGNJ34w",
+     "channel_is_verified": true,
+     "duration_sec": 116,
+     "view_count": 1156873,
+     "description": "\"Lifeboat\" from Heathers: The Musical karaoke with lyrics on screen, original key. Buy this “Lifeboat” backing track from ..."
+    }
+   ]
+  },
+  {
+   "query": "Breathing Electricity minus one",
+   "results": [
+    {
+     "video_id": "-oknXxz__X4",
+     "title": "Godzilla Minus One (2023): Atomic breath scene (No background music)",
+     "channel": "ゴジラ_-0.0",
+     "channel_id": "UCSBoBNbVRFsyF9JZIZ8a8vA",
+     "channel_is_verified": false,
+     "duration_sec": 31,
+     "view_count": 2426247,
+     "description": "I don't own this content all credit goes to: Toho studio and Takashi Yamasaki work."
+    },
+    {
+     "video_id": "FUUst0TdusM",
+     "title": "ALL of Godzilla Minus One’s Atomic Breath Scenes. GENUINELY",
+     "channel": "TJ Bricks Productions",
+     "channel_id": "UCrzDFI1KFSVO6VMfF4lyBIA",
+     "channel_is_verified": false,
+     "duration_sec": 79,
+     "view_count": 182638,
+     "description": "godzilla #action #fight #monster #monsterverse #godzillaminusone."
+    },
+    {
+     "video_id": "yAguu4VW4KU",
+     "title": "Atomic Breath Scene - Godzilla Minus One",
+     "channel": "Capivara Honesta",
+     "channel_id": "UCWZyCayaIRwhrA29azr7E4w",
+     "channel_is_verified": false,
+     "duration_sec": 48,
+     "view_count": 1123193,
+     "description": "godzilla #godzillaminusone #godzillavskong #atomicbreath #oscar #oscar2024 #gojira #kaiju #monsterverse."
+    },
+    {
+     "video_id": "e28An0I3tWs",
+     "title": "Sarival - \"Minus One\" [Breathing room Sessions]",
+     "channel": "Bad Take",
+     "channel_id": "UCCYY0mOipZMifHTuFuBiw4w",
+     "channel_is_verified": false,
+     "duration_sec": 280,
+     "view_count": 119,
+     "description": "Thanks for watching art by @rubby_senpai co-written by @inadrm_ performed by @mathew.c.higgins/@sarivalofficial #BadTake ..."
+    },
+    {
+     "video_id": "OQYP62BcUeE",
+     "title": "(SFM) Godzilla Minus One atomic breath test",
+     "channel": "Protama-Kun",
+     "channel_id": "UC00DsDztKUbg7kiTpNd9kDw",
+     "channel_is_verified": false,
+     "duration_sec": 24,
+     "view_count": 3431,
+     "description": "nothing analogue horror related this time, just saw that there were some Minus One models in the Workshop and was temped to ..."
+    },
+    {
+     "video_id": "kq8rxtopgKo",
+     "title": "Godzilla: Minus Zero | IMAX Atomic Breath Scene",
+     "channel": "Eu, Henriq ",
+     "channel_id": "UCJ4pOnX5rGnablVj5R3Ux-A",
+     "channel_is_verified": false,
+     "duration_sec": 17,
+     "view_count": 160450,
+     "description": ""
+    },
+    {
+     "video_id": "xqjztQF4kz8",
+     "title": "BREATH ON ME (minus 1)",
+     "channel": "ADVENTIST music TV",
+     "channel_id": "UC495OxAOtJpMGaO4nrHLcgA",
+     "channel_is_verified": false,
+     "duration_sec": 314,
+     "view_count": 90238,
+     "description": ""
+    },
+    {
+     "video_id": "QazOEXSFgds",
+     "title": "Reactors Reactions to GODZILLA USING ATOMIC BREATH On Godzilla Minus One (2023) | Mixed Reactions",
+     "channel": "Mixed Reactions",
+     "channel_id": "UC2ZE6KuIyWjyOrGZFYXIIzg",
+     "channel_is_verified": true,
+     "duration_sec": 1910,
+     "view_count": 644749,
+     "description": "Reactors reactions to the devastating Godzilla atomic breath scene in Godzilla Minus One (2023), where Godzilla unleashes his ..."
+    }
+   ]
+  },
+  {
+   "query": "Breathing Electricity off vocal",
+   "results": [
+    {
+     "video_id": "8Pp8kL6MXZ4",
+     "title": "Breaking Benjamin - Breath (Official Instrumental)",
+     "channel": "Quarker",
+     "channel_id": "UCdpp8cL_9p08_qY0WlasjzQ",
+     "channel_is_verified": false,
+     "duration_sec": 219,
+     "view_count": 196109,
+     "description": "The official almost-never-before-heard instrumental track of Breath by Breaking Benjamin. The band rarely releases instrumentals ..."
+    },
+    {
+     "video_id": "RbxxqHJymBI",
+     "title": "5 Breathing Exercises - from Easy to Super Challenging!",
+     "channel": "Healthy Vocal Technique",
+     "channel_id": "UCad2KyUz2GYgSjm9UlgUSDA",
+     "channel_is_verified": true,
+     "duration_sec": 523,
+     "view_count": 310728,
+     "description": "Breathing Exercises for Singing - ARE YOU READY FOR FUN AND CHALLENGE? Is your breathing/singing automatic? Well ..."
+    },
+    {
+     "video_id": "jqjneevmGL8",
+     "title": "Breathe Upon by Apostle Joshua Selman- Prophetic Worship Instrumental",
+     "channel": "Worship Piano Music",
+     "channel_id": "UCye284H0lH2BWWdaMw2TPKQ",
+     "channel_is_verified": true,
+     "duration_sec": 4455,
+     "view_count": 76794,
+     "description": "Powerful Prophetic Worship Music by God's servant Apostle Joshua Selman For more anointed music listen to my playlist ..."
+    },
+    {
+     "video_id": "Wj-gqIPy_44",
+     "title": "How to breathe for METAL VOCALS (the right way)",
+     "channel": "Extreme Vocal Institute",
+     "channel_id": "UCcwi3nbrAzTuvnheiqaFVtg",
+     "channel_is_verified": false,
+     "duration_sec": 1379,
+     "view_count": 82715,
+     "description": "Breathing should be silent. David walks you through how to properly breathe for your metal vocals. ⚠️NEW! ⚠️ EVI NOW ..."
+    },
+    {
+     "video_id": "RzSpxcj9gZc",
+     "title": "Breath Support Made Simple - Appoggio for Beginner Singers",
+     "channel": "Aussie Vocal Coach",
+     "channel_id": "UCbAHuHgj0RjadzpDzZ0OWVA",
+     "channel_is_verified": false,
+     "duration_sec": 401,
+     "view_count": 65434,
+     "description": "Sign up for my Free Sing Smarter System: https://www.aussievocalcoach.com/sing-smarter Learn how to improve your breath ..."
+    },
+    {
+     "video_id": "lNhnpCsoGdQ",
+     "title": "😮💨 Three Breathing Exercise Compilation | Singers All Levels",
+     "channel": "Dots Singing",
+     "channel_id": "UC7fotclodu3kXe6qKoC1GBQ",
+     "channel_is_verified": false,
+     "duration_sec": 226,
+     "view_count": 874657,
+     "description": "Breathing exercises for singing. A compilation of three exercises for singers of all levels, kids and beginners. Do one of these ..."
+    },
+    {
+     "video_id": "WR2772TGrgo",
+     "title": "Breath Support for Singing - CLEARLY & CORRECTLY explained - FINALLY!",
+     "channel": "Healthy Vocal Technique",
+     "channel_id": "UCad2KyUz2GYgSjm9UlgUSDA",
+     "channel_is_verified": true,
+     "duration_sec": 839,
+     "view_count": 973344,
+     "description": "Breath Support for Singing (Supporting the Voice) - so often misunderstood and/or taught incorrectly or not at all. Here is the ..."
+    },
+    {
+     "video_id": "2idDr72FYA8",
+     "title": "The Warning - Breathe (Live from Pepsi Center CDMX)",
+     "channel": "The Warning",
+     "channel_id": "UCeZHVOA5rP9rHoa7zKCx7kQ",
+     "channel_is_verified": true,
+     "duration_sec": 235,
+     "view_count": 575515,
+     "description": "Nos vemos en nuestro primer show en el ESTADIO GNP SEGUROS y en nuestra gira mundial Our first STADIUM show: ..."
+    }
+   ]
+  }
+ ]
+}

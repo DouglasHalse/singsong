@@ -1,0 +1,888 @@
+{
+ "version": 1,
+ "recorded_at": "2026-12-26",
+ "kind": "testset",
+ "results_per_query": 8,
+ "song": {
+  "video_id": "6Fna2ZMO9VA",
+  "artist": "Dan Croll",
+  "title": "From Nowhere (Baardsen Remix)",
+  "duration_sec": 270
+ },
+ "expect": {
+  "testset_instrumental_available": false,
+  "review_instrumental_available": true,
+  "verified_candidate": null,
+  "genuine": [
+   "ftEuysdRBPQ",
+   "gWj5XymJMx0",
+   "lw7shJV9Umo",
+   "qhp_vdgc_Zw",
+   "sTF6Wo00SE8"
+  ],
+  "vocal_upload": [],
+  "wrong": [],
+  "never_shortlist": [],
+  "leaked": [],
+  "ranked": [
+   "ftEuysdRBPQ",
+   "lw7shJV9Umo",
+   "sTF6Wo00SE8",
+   "qhp_vdgc_Zw",
+   "gWj5XymJMx0"
+  ],
+  "notes": "Testset row is labeled instrumental_available=false because the old matcher rejected any title containing 'remix'; these five Baardsen Remix instrumentals/karaoke come from the expanded queries and are caption-clean (has_sung_vocals false) but were not re-transcribed with the Whisper vocal gate."
+ },
+ "queries": [
+  {
+   "query": "Dan Croll From Nowhere (Baardsen Remix) instrumental",
+   "results": [
+    {
+     "video_id": "gWj5XymJMx0",
+     "title": "Dan Croll - from nowhere - (baardsen remix - Oficial Instrumental)",
+     "channel": "Sam",
+     "channel_id": "UCBTbGC9HuoQBuuMloqfDO4A",
+     "channel_is_verified": false,
+     "duration_sec": 267,
+     "view_count": 314,
+     "description": "music #instrumental #karaoke #official #officialinstrumental #pop."
+    },
+    {
+     "video_id": "lw7shJV9Umo",
+     "title": "From Nowhere (Baardsen Remix) - Dan Croll [Unofficial Instrumental]",
+     "channel": "Metal Instrumentals",
+     "channel_id": "UCVUvhoX4kDRCrJSgqF6SQ7Q",
+     "channel_is_verified": false,
+     "duration_sec": 271,
+     "view_count": 292,
+     "description": "I create instrumentals for music. If you want to request specific songs, feel free to do so in the comments, and I will try to get to them ..."
+    },
+    {
+     "video_id": "kcWNepO_r44",
+     "title": "Dan Croll - From Nowhere (Baardsen Remix Video)",
+     "channel": "Dan Croll",
+     "channel_id": "UCJ9MgJgn1WAfYBiphEW_SpQ",
+     "channel_is_verified": true,
+     "duration_sec": 268,
+     "view_count": 3911680,
+     "description": "New album 'Emerging Adulthood' out now: https://DanCroll.lnk.to/EmergingAdulthoodID 'Bad Boy' out now: ..."
+    },
+    {
+     "video_id": "qhp_vdgc_Zw",
+     "title": "Dan Croll - From Nowhere {Baardsen remix} (KARAOKE)",
+     "channel": "Empty Orchestra Karaoke",
+     "channel_id": "UCWS1D-wdkqQ9Xo3txuOh_Pw",
+     "channel_is_verified": false,
+     "duration_sec": 274,
+     "view_count": 1058,
+     "description": "dancroll #karaoke #instrumental #emptyorchestra DISCLAIMERS: • I hold no rights to any of the music or lyrics. All rights to these ..."
+    },
+    {
+     "video_id": "ftEuysdRBPQ",
+     "title": "Dan Croll - From Nowhere Baardsen Remix Unofficial Instrumental (HQ)",
+     "channel": "Love Music",
+     "channel_id": "UCRoCj-431yxs1fCr8ZwAHYw",
+     "channel_is_verified": false,
+     "duration_sec": 269,
+     "view_count": 933,
+     "description": "Please Note: I do not own the rights to any of the music and also I don't claim the music to be my own in anyway, shape or form."
+    },
+    {
+     "video_id": "XTvOtGuUHBw",
+     "title": "Dan Croll - From Nowhere (Instrumental)",
+     "channel": "Scott's Music Roundhouse",
+     "channel_id": "UCaU-S-ipqZUr-GUFRD2dU9Q",
+     "channel_is_verified": false,
+     "duration_sec": 196,
+     "view_count": 4444,
+     "description": "Track - \" From Nowhere ( Unoffical Instrumental) \" CD - \" From Nowhere '' Label: SV's Remastering Artist - Dan Croll ... All credit ..."
+    },
+    {
+     "video_id": "sTF6Wo00SE8",
+     "title": "Dan Croll - From Nowhere (Baardsen Remix) Unofficial Instrumental",
+     "channel": "Love Music",
+     "channel_id": "UCRoCj-431yxs1fCr8ZwAHYw",
+     "channel_is_verified": false,
+     "duration_sec": 269,
+     "view_count": 413,
+     "description": "Please Note: I do not own the rights to any of the music and also I don't claim the music to be my own in anyway, shape or form."
+    },
+    {
+     "video_id": "0XiJ7fMei6U",
+     "title": "Dan Croll - From Nowhere (Baardsen Remix)",
+     "channel": "Sonderism Music",
+     "channel_id": "UCc7EYxdML-CBxpdFlKApPjw",
+     "channel_is_verified": false,
+     "duration_sec": 267,
+     "view_count": 702504,
+     "description": "No copyright infringement intended. Promotional use only."
+    }
+   ]
+  },
+  {
+   "query": "\"Dan Croll\" \"From Nowhere (Baardsen Remix)\" instrumental",
+   "results": [
+    {
+     "video_id": "lw7shJV9Umo",
+     "title": "From Nowhere (Baardsen Remix) - Dan Croll [Unofficial Instrumental]",
+     "channel": "Metal Instrumentals",
+     "channel_id": "UCVUvhoX4kDRCrJSgqF6SQ7Q",
+     "channel_is_verified": false,
+     "duration_sec": 271,
+     "view_count": 292,
+     "description": "I create instrumentals for music. If you want to request specific songs, feel free to do so in the comments, and I will try to get to them ..."
+    },
+    {
+     "video_id": "gWj5XymJMx0",
+     "title": "Dan Croll - from nowhere - (baardsen remix - Oficial Instrumental)",
+     "channel": "Sam",
+     "channel_id": "UCBTbGC9HuoQBuuMloqfDO4A",
+     "channel_is_verified": false,
+     "duration_sec": 267,
+     "view_count": 314,
+     "description": "music #instrumental #karaoke #official #officialinstrumental #pop."
+    },
+    {
+     "video_id": "XTvOtGuUHBw",
+     "title": "Dan Croll - From Nowhere (Instrumental)",
+     "channel": "Scott's Music Roundhouse",
+     "channel_id": "UCaU-S-ipqZUr-GUFRD2dU9Q",
+     "channel_is_verified": false,
+     "duration_sec": 196,
+     "view_count": 4444,
+     "description": "Track - \" From Nowhere ( Unoffical Instrumental) \" CD - \" From Nowhere '' Label: SV's Remastering Artist - Dan Croll ... All credit ..."
+    },
+    {
+     "video_id": "kcWNepO_r44",
+     "title": "Dan Croll - From Nowhere (Baardsen Remix Video)",
+     "channel": "Dan Croll",
+     "channel_id": "UCJ9MgJgn1WAfYBiphEW_SpQ",
+     "channel_is_verified": true,
+     "duration_sec": 268,
+     "view_count": 3911680,
+     "description": "New album 'Emerging Adulthood' out now: https://DanCroll.lnk.to/EmergingAdulthoodID 'Bad Boy' out now: ..."
+    },
+    {
+     "video_id": "ftEuysdRBPQ",
+     "title": "Dan Croll - From Nowhere Baardsen Remix Unofficial Instrumental (HQ)",
+     "channel": "Love Music",
+     "channel_id": "UCRoCj-431yxs1fCr8ZwAHYw",
+     "channel_is_verified": false,
+     "duration_sec": 269,
+     "view_count": 933,
+     "description": "Please Note: I do not own the rights to any of the music and also I don't claim the music to be my own in anyway, shape or form."
+    },
+    {
+     "video_id": "sTF6Wo00SE8",
+     "title": "Dan Croll - From Nowhere (Baardsen Remix) Unofficial Instrumental",
+     "channel": "Love Music",
+     "channel_id": "UCRoCj-431yxs1fCr8ZwAHYw",
+     "channel_is_verified": false,
+     "duration_sec": 269,
+     "view_count": 413,
+     "description": "Please Note: I do not own the rights to any of the music and also I don't claim the music to be my own in anyway, shape or form."
+    },
+    {
+     "video_id": "S08TLcwuqEM",
+     "title": "Dan Croll - NoWhere (INSTRUMENTAL)",
+     "channel": "alexkk",
+     "channel_id": "UCEDl--SqwPnWHYbewW0OGkA",
+     "channel_is_verified": false,
+     "duration_sec": 130,
+     "view_count": 15274,
+     "description": "Edited with Garage Band. Original song by Dan Croll."
+    },
+    {
+     "video_id": "973ibay5504",
+     "title": "Dan Croll - From Nowhere",
+     "channel": "Dan Croll",
+     "channel_id": "UCJ9MgJgn1WAfYBiphEW_SpQ",
+     "channel_is_verified": true,
+     "duration_sec": 196,
+     "view_count": 21764811,
+     "description": "Dan Croll \"From Nowhere\" Official Music Video Order \"Sweet Disarray\" on iTunes: http://smarturl.it/sweetdisarray Download \"From ..."
+    }
+   ]
+  },
+  {
+   "query": "Dan Croll From Nowhere (Baardsen Remix) karaoke",
+   "results": [
+    {
+     "video_id": "qhp_vdgc_Zw",
+     "title": "Dan Croll - From Nowhere {Baardsen remix} (KARAOKE)",
+     "channel": "Empty Orchestra Karaoke",
+     "channel_id": "UCWS1D-wdkqQ9Xo3txuOh_Pw",
+     "channel_is_verified": false,
+     "duration_sec": 274,
+     "view_count": 1058,
+     "description": "dancroll #karaoke #instrumental #emptyorchestra DISCLAIMERS: • I hold no rights to any of the music or lyrics. All rights to these ..."
+    },
+    {
+     "video_id": "gWj5XymJMx0",
+     "title": "Dan Croll - from nowhere - (baardsen remix - Oficial Instrumental)",
+     "channel": "Sam",
+     "channel_id": "UCBTbGC9HuoQBuuMloqfDO4A",
+     "channel_is_verified": false,
+     "duration_sec": 267,
+     "view_count": 314,
+     "description": "music #instrumental #karaoke #official #officialinstrumental #pop."
+    },
+    {
+     "video_id": "kPN3tWexycc",
+     "title": "From Nowhere (Baardsen Remix) - Dan Croll",
+     "channel": "INSTRUMENTAL",
+     "channel_id": "UC3LC5Zz0EH5UontXh1bjDXA",
+     "channel_is_verified": false,
+     "duration_sec": 272,
+     "view_count": 128,
+     "description": "Instrumental.#realinstrumental.#offvocal.#BGM.#karaoke.#topic.#officialinstrumental No copyright infringement intended. I do not ..."
+    },
+    {
+     "video_id": "ftEuysdRBPQ",
+     "title": "Dan Croll - From Nowhere Baardsen Remix Unofficial Instrumental (HQ)",
+     "channel": "Love Music",
+     "channel_id": "UCRoCj-431yxs1fCr8ZwAHYw",
+     "channel_is_verified": false,
+     "duration_sec": 269,
+     "view_count": 933,
+     "description": "Please Note: I do not own the rights to any of the music and also I don't claim the music to be my own in anyway, shape or form."
+    },
+    {
+     "video_id": "XTvOtGuUHBw",
+     "title": "Dan Croll - From Nowhere (Instrumental)",
+     "channel": "Scott's Music Roundhouse",
+     "channel_id": "UCaU-S-ipqZUr-GUFRD2dU9Q",
+     "channel_is_verified": false,
+     "duration_sec": 196,
+     "view_count": 4444,
+     "description": "Track - \" From Nowhere ( Unoffical Instrumental) \" CD - \" From Nowhere '' Label: SV's Remastering Artist - Dan Croll ... All credit ..."
+    },
+    {
+     "video_id": "KYdB3rectmc",
+     "title": "Dan Croll - From Nowhere",
+     "channel": "Dan Croll",
+     "channel_id": "UCJ9MgJgn1WAfYBiphEW_SpQ",
+     "channel_is_verified": true,
+     "duration_sec": 201,
+     "view_count": 2147530,
+     "description": "New album 'Emerging Adulthood' out now: https://DanCroll.lnk.to/EmergingAdulthoodID 'Bad Boy' out now: ..."
+    },
+    {
+     "video_id": "sTF6Wo00SE8",
+     "title": "Dan Croll - From Nowhere (Baardsen Remix) Unofficial Instrumental",
+     "channel": "Love Music",
+     "channel_id": "UCRoCj-431yxs1fCr8ZwAHYw",
+     "channel_is_verified": false,
+     "duration_sec": 269,
+     "view_count": 413,
+     "description": "Please Note: I do not own the rights to any of the music and also I don't claim the music to be my own in anyway, shape or form."
+    },
+    {
+     "video_id": "973ibay5504",
+     "title": "Dan Croll - From Nowhere",
+     "channel": "Dan Croll",
+     "channel_id": "UCJ9MgJgn1WAfYBiphEW_SpQ",
+     "channel_is_verified": true,
+     "duration_sec": 196,
+     "view_count": 21764811,
+     "description": "Dan Croll \"From Nowhere\" Official Music Video Order \"Sweet Disarray\" on iTunes: http://smarturl.it/sweetdisarray Download \"From ..."
+    }
+   ]
+  },
+  {
+   "query": "Dan Croll From Nowhere (Baardsen Remix) instrumental version",
+   "results": [
+    {
+     "video_id": "gWj5XymJMx0",
+     "title": "Dan Croll - from nowhere - (baardsen remix - Oficial Instrumental)",
+     "channel": "Sam",
+     "channel_id": "UCBTbGC9HuoQBuuMloqfDO4A",
+     "channel_is_verified": false,
+     "duration_sec": 267,
+     "view_count": 314,
+     "description": "music #instrumental #karaoke #official #officialinstrumental #pop."
+    },
+    {
+     "video_id": "lw7shJV9Umo",
+     "title": "From Nowhere (Baardsen Remix) - Dan Croll [Unofficial Instrumental]",
+     "channel": "Metal Instrumentals",
+     "channel_id": "UCVUvhoX4kDRCrJSgqF6SQ7Q",
+     "channel_is_verified": false,
+     "duration_sec": 271,
+     "view_count": 292,
+     "description": "I create instrumentals for music. If you want to request specific songs, feel free to do so in the comments, and I will try to get to them ..."
+    },
+    {
+     "video_id": "XTvOtGuUHBw",
+     "title": "Dan Croll - From Nowhere (Instrumental)",
+     "channel": "Scott's Music Roundhouse",
+     "channel_id": "UCaU-S-ipqZUr-GUFRD2dU9Q",
+     "channel_is_verified": false,
+     "duration_sec": 196,
+     "view_count": 4444,
+     "description": "Track - \" From Nowhere ( Unoffical Instrumental) \" CD - \" From Nowhere '' Label: SV's Remastering Artist - Dan Croll ... All credit ..."
+    },
+    {
+     "video_id": "kcWNepO_r44",
+     "title": "Dan Croll - From Nowhere (Baardsen Remix Video)",
+     "channel": "Dan Croll",
+     "channel_id": "UCJ9MgJgn1WAfYBiphEW_SpQ",
+     "channel_is_verified": true,
+     "duration_sec": 268,
+     "view_count": 3911680,
+     "description": "New album 'Emerging Adulthood' out now: https://DanCroll.lnk.to/EmergingAdulthoodID 'Bad Boy' out now: ..."
+    },
+    {
+     "video_id": "ftEuysdRBPQ",
+     "title": "Dan Croll - From Nowhere Baardsen Remix Unofficial Instrumental (HQ)",
+     "channel": "Love Music",
+     "channel_id": "UCRoCj-431yxs1fCr8ZwAHYw",
+     "channel_is_verified": false,
+     "duration_sec": 269,
+     "view_count": 933,
+     "description": "Please Note: I do not own the rights to any of the music and also I don't claim the music to be my own in anyway, shape or form."
+    },
+    {
+     "video_id": "qhp_vdgc_Zw",
+     "title": "Dan Croll - From Nowhere {Baardsen remix} (KARAOKE)",
+     "channel": "Empty Orchestra Karaoke",
+     "channel_id": "UCWS1D-wdkqQ9Xo3txuOh_Pw",
+     "channel_is_verified": false,
+     "duration_sec": 274,
+     "view_count": 1058,
+     "description": "dancroll #karaoke #instrumental #emptyorchestra DISCLAIMERS: • I hold no rights to any of the music or lyrics. All rights to these ..."
+    },
+    {
+     "video_id": "sTF6Wo00SE8",
+     "title": "Dan Croll - From Nowhere (Baardsen Remix) Unofficial Instrumental",
+     "channel": "Love Music",
+     "channel_id": "UCRoCj-431yxs1fCr8ZwAHYw",
+     "channel_is_verified": false,
+     "duration_sec": 269,
+     "view_count": 413,
+     "description": "Please Note: I do not own the rights to any of the music and also I don't claim the music to be my own in anyway, shape or form."
+    },
+    {
+     "video_id": "S08TLcwuqEM",
+     "title": "Dan Croll - NoWhere (INSTRUMENTAL)",
+     "channel": "alexkk",
+     "channel_id": "UCEDl--SqwPnWHYbewW0OGkA",
+     "channel_is_verified": false,
+     "duration_sec": 130,
+     "view_count": 15274,
+     "description": "Edited with Garage Band. Original song by Dan Croll."
+    }
+   ]
+  },
+  {
+   "query": "Dan Croll From Nowhere (Baardsen Remix) minus one",
+   "results": [
+    {
+     "video_id": "kcWNepO_r44",
+     "title": "Dan Croll - From Nowhere (Baardsen Remix Video)",
+     "channel": "Dan Croll",
+     "channel_id": "UCJ9MgJgn1WAfYBiphEW_SpQ",
+     "channel_is_verified": true,
+     "duration_sec": 268,
+     "view_count": 3911680,
+     "description": "New album 'Emerging Adulthood' out now: https://DanCroll.lnk.to/EmergingAdulthoodID 'Bad Boy' out now: ..."
+    },
+    {
+     "video_id": "1W9u2aE2OLk",
+     "title": "He is Gay - Boys From Nowhere",
+     "channel": "Toskerman",
+     "channel_id": "UCUwEfm3Zyfe86Lf0dsY9cYw",
+     "channel_is_verified": false,
+     "duration_sec": 223,
+     "view_count": 907,
+     "description": "Som próprio da banda na em apresentação na escola Provedor, Monte Sião MG Guitarras: Matheus Zucato/Luis Fernando Baixo: ..."
+    },
+    {
+     "video_id": "92KjgBRKaMU",
+     "title": "Late For The Sky - Delusional",
+     "channel": "Resinveins",
+     "channel_id": "UCUxvYmP8jUND_u7qbnoYIog",
+     "channel_is_verified": false,
+     "duration_sec": 270,
+     "view_count": 49,
+     "description": "Delusional by Late For The Sky All rights belong to the artist."
+    },
+    {
+     "video_id": "L8hXSZiSWp0",
+     "title": "B-Front & Frequencerz - Psycho (Bass Boosted)",
+     "channel": "BassBoostedHardstyle",
+     "channel_id": "UC0rbMJxW29xXfSRMJNo6WHA",
+     "channel_is_verified": false,
+     "duration_sec": 174,
+     "view_count": 3201,
+     "description": "You can support the channel here! https://bassboosthardstyle.backme.org/ Thank you! This is not me."
+    },
+    {
+     "video_id": "MmyddmFH810",
+     "title": "Red Dead Redemption 2 5 Years Later",
+     "channel": "JAWs Gaming",
+     "channel_id": "UCXsgDnrVaIOiQjTKZfRsCdg",
+     "channel_is_verified": false,
+     "duration_sec": 537,
+     "view_count": 3091,
+     "description": "Red Dead Redemption 2 5 years later... no really it's the anniversary. But does it hold up 5 years later? Well, short answer is yes."
+    },
+    {
+     "video_id": "KiJMG45g3tE",
+     "title": "I Finally Unlocked the FINAL BOSS for Online PVP in Godzilla Destroy All Monsters Melee Remastered",
+     "channel": "BloodThirstyLord",
+     "channel_id": "UCESFj1tTuVTz86UAkv9EKkw",
+     "channel_is_verified": true,
+     "duration_sec": 1131,
+     "view_count": 27213,
+     "description": "I Finally Unlocked Mechagodzilla for Online Matches aka PVP Battles in a series of 1v1s in the New Godzilla Game in 2026 by ..."
+    },
+    {
+     "video_id": "_V16f4DXDdE",
+     "title": "The ultimate guide to the best fighter jets in GTA Online!!",
+     "channel": "Chrisgamer",
+     "channel_id": "UCjgsm98SqQ1vhYOXr5Y9ypw",
+     "channel_is_verified": false,
+     "duration_sec": 776,
+     "view_count": 284,
+     "description": "Hey guys!! In this video I show the positive and negative aspects of the most used fighter jets in GTA Online, such as the ..."
+    },
+    {
+     "video_id": "SOrRvpp2dMY",
+     "title": "Grand Theft Auto Online: Official Gameplay Video VF",
+     "channel": "Takumi No Sekai",
+     "channel_id": "UCfD4kaB_UNxb-TWxEQ6p9Hg",
+     "channel_is_verified": false,
+     "duration_sec": 190,
+     "view_count": 260,
+     "description": "http://www.takuminosekai.com/jeux-video/75-multi-plateforme/grand-theft-auto-5/3952-grand-theft-auto-5-une-demonstration-du- ..."
+    }
+   ]
+  },
+  {
+   "query": "From Nowhere (Baardsen Remix) instrumental",
+   "results": [
+    {
+     "video_id": "gWj5XymJMx0",
+     "title": "Dan Croll - from nowhere - (baardsen remix - Oficial Instrumental)",
+     "channel": "Sam",
+     "channel_id": "UCBTbGC9HuoQBuuMloqfDO4A",
+     "channel_is_verified": false,
+     "duration_sec": 267,
+     "view_count": 314,
+     "description": "music #instrumental #karaoke #official #officialinstrumental #pop."
+    },
+    {
+     "video_id": "lw7shJV9Umo",
+     "title": "From Nowhere (Baardsen Remix) - Dan Croll [Unofficial Instrumental]",
+     "channel": "Metal Instrumentals",
+     "channel_id": "UCVUvhoX4kDRCrJSgqF6SQ7Q",
+     "channel_is_verified": false,
+     "duration_sec": 271,
+     "view_count": 292,
+     "description": "I create instrumentals for music. If you want to request specific songs, feel free to do so in the comments, and I will try to get to them ..."
+    },
+    {
+     "video_id": "kcWNepO_r44",
+     "title": "Dan Croll - From Nowhere (Baardsen Remix Video)",
+     "channel": "Dan Croll",
+     "channel_id": "UCJ9MgJgn1WAfYBiphEW_SpQ",
+     "channel_is_verified": true,
+     "duration_sec": 268,
+     "view_count": 3911680,
+     "description": "New album 'Emerging Adulthood' out now: https://DanCroll.lnk.to/EmergingAdulthoodID 'Bad Boy' out now: ..."
+    },
+    {
+     "video_id": "0XiJ7fMei6U",
+     "title": "Dan Croll - From Nowhere (Baardsen Remix)",
+     "channel": "Sonderism Music",
+     "channel_id": "UCc7EYxdML-CBxpdFlKApPjw",
+     "channel_is_verified": false,
+     "duration_sec": 267,
+     "view_count": 702504,
+     "description": "No copyright infringement intended. Promotional use only."
+    },
+    {
+     "video_id": "XTvOtGuUHBw",
+     "title": "Dan Croll - From Nowhere (Instrumental)",
+     "channel": "Scott's Music Roundhouse",
+     "channel_id": "UCaU-S-ipqZUr-GUFRD2dU9Q",
+     "channel_is_verified": false,
+     "duration_sec": 196,
+     "view_count": 4444,
+     "description": "Track - \" From Nowhere ( Unoffical Instrumental) \" CD - \" From Nowhere '' Label: SV's Remastering Artist - Dan Croll ... All credit ..."
+    },
+    {
+     "video_id": "sTF6Wo00SE8",
+     "title": "Dan Croll - From Nowhere (Baardsen Remix) Unofficial Instrumental",
+     "channel": "Love Music",
+     "channel_id": "UCRoCj-431yxs1fCr8ZwAHYw",
+     "channel_is_verified": false,
+     "duration_sec": 269,
+     "view_count": 413,
+     "description": "Please Note: I do not own the rights to any of the music and also I don't claim the music to be my own in anyway, shape or form."
+    },
+    {
+     "video_id": "qhp_vdgc_Zw",
+     "title": "Dan Croll - From Nowhere {Baardsen remix} (KARAOKE)",
+     "channel": "Empty Orchestra Karaoke",
+     "channel_id": "UCWS1D-wdkqQ9Xo3txuOh_Pw",
+     "channel_is_verified": false,
+     "duration_sec": 274,
+     "view_count": 1058,
+     "description": "dancroll #karaoke #instrumental #emptyorchestra DISCLAIMERS: • I hold no rights to any of the music or lyrics. All rights to these ..."
+    },
+    {
+     "video_id": "ftEuysdRBPQ",
+     "title": "Dan Croll - From Nowhere Baardsen Remix Unofficial Instrumental (HQ)",
+     "channel": "Love Music",
+     "channel_id": "UCRoCj-431yxs1fCr8ZwAHYw",
+     "channel_is_verified": false,
+     "duration_sec": 269,
+     "view_count": 933,
+     "description": "Please Note: I do not own the rights to any of the music and also I don't claim the music to be my own in anyway, shape or form."
+    }
+   ]
+  },
+  {
+   "query": "From Nowhere (Baardsen Remix) karaoke",
+   "results": [
+    {
+     "video_id": "qhp_vdgc_Zw",
+     "title": "Dan Croll - From Nowhere {Baardsen remix} (KARAOKE)",
+     "channel": "Empty Orchestra Karaoke",
+     "channel_id": "UCWS1D-wdkqQ9Xo3txuOh_Pw",
+     "channel_is_verified": false,
+     "duration_sec": 274,
+     "view_count": 1058,
+     "description": "dancroll #karaoke #instrumental #emptyorchestra DISCLAIMERS: • I hold no rights to any of the music or lyrics. All rights to these ..."
+    },
+    {
+     "video_id": "gWj5XymJMx0",
+     "title": "Dan Croll - from nowhere - (baardsen remix - Oficial Instrumental)",
+     "channel": "Sam",
+     "channel_id": "UCBTbGC9HuoQBuuMloqfDO4A",
+     "channel_is_verified": false,
+     "duration_sec": 267,
+     "view_count": 314,
+     "description": "music #instrumental #karaoke #official #officialinstrumental #pop."
+    },
+    {
+     "video_id": "kPN3tWexycc",
+     "title": "From Nowhere (Baardsen Remix) - Dan Croll",
+     "channel": "INSTRUMENTAL",
+     "channel_id": "UC3LC5Zz0EH5UontXh1bjDXA",
+     "channel_is_verified": false,
+     "duration_sec": 272,
+     "view_count": 128,
+     "description": "Instrumental.#realinstrumental.#offvocal.#BGM.#karaoke.#topic.#officialinstrumental No copyright infringement intended. I do not ..."
+    },
+    {
+     "video_id": "sTF6Wo00SE8",
+     "title": "Dan Croll - From Nowhere (Baardsen Remix) Unofficial Instrumental",
+     "channel": "Love Music",
+     "channel_id": "UCRoCj-431yxs1fCr8ZwAHYw",
+     "channel_is_verified": false,
+     "duration_sec": 269,
+     "view_count": 413,
+     "description": "Please Note: I do not own the rights to any of the music and also I don't claim the music to be my own in anyway, shape or form."
+    },
+    {
+     "video_id": "LjjNVL4F0EM",
+     "title": "Dan Croll | From Nowhere | Baardsen Remix | Lyrics",
+     "channel": "Most Wanted",
+     "channel_id": "UCLK7Pl5J_c8WEyxGwotNaVQ",
+     "channel_is_verified": false,
+     "duration_sec": 271,
+     "view_count": 81,
+     "description": "Heute bin ich mal mit dem GTA V Trailer-Song am Start. Hoffe er gefällt euch : )"
+    },
+    {
+     "video_id": "973ibay5504",
+     "title": "Dan Croll - From Nowhere",
+     "channel": "Dan Croll",
+     "channel_id": "UCJ9MgJgn1WAfYBiphEW_SpQ",
+     "channel_is_verified": true,
+     "duration_sec": 196,
+     "view_count": 21764811,
+     "description": "Dan Croll \"From Nowhere\" Official Music Video Order \"Sweet Disarray\" on iTunes: http://smarturl.it/sweetdisarray Download \"From ..."
+    },
+    {
+     "video_id": "ftEuysdRBPQ",
+     "title": "Dan Croll - From Nowhere Baardsen Remix Unofficial Instrumental (HQ)",
+     "channel": "Love Music",
+     "channel_id": "UCRoCj-431yxs1fCr8ZwAHYw",
+     "channel_is_verified": false,
+     "duration_sec": 269,
+     "view_count": 933,
+     "description": "Please Note: I do not own the rights to any of the music and also I don't claim the music to be my own in anyway, shape or form."
+    },
+    {
+     "video_id": "XTvOtGuUHBw",
+     "title": "Dan Croll - From Nowhere (Instrumental)",
+     "channel": "Scott's Music Roundhouse",
+     "channel_id": "UCaU-S-ipqZUr-GUFRD2dU9Q",
+     "channel_is_verified": false,
+     "duration_sec": 196,
+     "view_count": 4444,
+     "description": "Track - \" From Nowhere ( Unoffical Instrumental) \" CD - \" From Nowhere '' Label: SV's Remastering Artist - Dan Croll ... All credit ..."
+    }
+   ]
+  },
+  {
+   "query": "From Nowhere (Baardsen Remix) backing track",
+   "results": [
+    {
+     "video_id": "qhp_vdgc_Zw",
+     "title": "Dan Croll - From Nowhere {Baardsen remix} (KARAOKE)",
+     "channel": "Empty Orchestra Karaoke",
+     "channel_id": "UCWS1D-wdkqQ9Xo3txuOh_Pw",
+     "channel_is_verified": false,
+     "duration_sec": 274,
+     "view_count": 1058,
+     "description": "dancroll #karaoke #instrumental #emptyorchestra DISCLAIMERS: • I hold no rights to any of the music or lyrics. All rights to these ..."
+    },
+    {
+     "video_id": "Rtp7tcPRk7A",
+     "title": "Dan Croll - From Nowhere Backing Track",
+     "channel": "DuraNGuihuB",
+     "channel_id": "UCDQTeWSHR8DwHGR5kUI8xww",
+     "channel_is_verified": false,
+     "duration_sec": 196,
+     "view_count": 10,
+     "description": "Practice adding your guitar cover to your favorite Rock songs and greatest genres, you already have the Drum and Bass of the ..."
+    },
+    {
+     "video_id": "XTvOtGuUHBw",
+     "title": "Dan Croll - From Nowhere (Instrumental)",
+     "channel": "Scott's Music Roundhouse",
+     "channel_id": "UCaU-S-ipqZUr-GUFRD2dU9Q",
+     "channel_is_verified": false,
+     "duration_sec": 196,
+     "view_count": 4444,
+     "description": "Track - \" From Nowhere ( Unoffical Instrumental) \" CD - \" From Nowhere '' Label: SV's Remastering Artist - Dan Croll ... All credit ..."
+    },
+    {
+     "video_id": "kPN3tWexycc",
+     "title": "From Nowhere (Baardsen Remix) - Dan Croll",
+     "channel": "INSTRUMENTAL",
+     "channel_id": "UC3LC5Zz0EH5UontXh1bjDXA",
+     "channel_is_verified": false,
+     "duration_sec": 272,
+     "view_count": 128,
+     "description": "Instrumental.#realinstrumental.#offvocal.#BGM.#karaoke.#topic.#officialinstrumental No copyright infringement intended. I do not ..."
+    },
+    {
+     "video_id": "A5k3w2fHqHY",
+     "title": "Dan Croll   From Nowhere Baardsen remix",
+     "channel": "ANIMES, GAMES & MOVIES OST",
+     "channel_id": "UCCQmeT5N9l1c4zuTABI45dg",
+     "channel_is_verified": false,
+     "duration_sec": 212,
+     "view_count": 978,
+     "description": ""
+    },
+    {
+     "video_id": "l0wtkNwtWlk",
+     "title": "Dan Croll - From Nowhere (Baardsen Remix) [Bass Boosted] || by XtremeBoosts",
+     "channel": "XtremeBoosts",
+     "channel_id": "UC_PTg3ApvjXq7XmYV0oislA",
+     "channel_is_verified": false,
+     "duration_sec": 225,
+     "view_count": 14663,
+     "description": "Heyy ihr da draußen! Hoffentlich gefällt euch mein Bass Boost von diesem Song! Hinterlasst doch ein Like oder abonniert mich, ..."
+    },
+    {
+     "video_id": "ziEB4FrZ7Ps",
+     "title": "Dan Croll  From Nowhere Baardsen Remix)",
+     "channel": "fevec II",
+     "channel_id": "UCOgZ8oMMWc4goGTziti1X3w",
+     "channel_is_verified": false,
+     "duration_sec": 269,
+     "view_count": 567,
+     "description": ""
+    },
+    {
+     "video_id": "ETimHHgFgNk",
+     "title": "Dan Croll - From Nowhere (Baardsen Remix)",
+     "channel": "ChillBackSounds",
+     "channel_id": "UCAuUn4UaijtroBS9LywTcrA",
+     "channel_is_verified": false,
+     "duration_sec": 272,
+     "view_count": 142,
+     "description": "... From Nowhere (Baardsen Remix) Listen on Soundcloud - https://soundcloud.com/dancrollmusic/dan-croll-from-nowhere-2 ..."
+    }
+   ]
+  },
+  {
+   "query": "From Nowhere (Baardsen Remix) minus one",
+   "results": [
+    {
+     "video_id": "kcWNepO_r44",
+     "title": "Dan Croll - From Nowhere (Baardsen Remix Video)",
+     "channel": "Dan Croll",
+     "channel_id": "UCJ9MgJgn1WAfYBiphEW_SpQ",
+     "channel_is_verified": true,
+     "duration_sec": 268,
+     "view_count": 3911680,
+     "description": "New album 'Emerging Adulthood' out now: https://DanCroll.lnk.to/EmergingAdulthoodID 'Bad Boy' out now: ..."
+    },
+    {
+     "video_id": "0XiJ7fMei6U",
+     "title": "Dan Croll - From Nowhere (Baardsen Remix)",
+     "channel": "Sonderism Music",
+     "channel_id": "UCc7EYxdML-CBxpdFlKApPjw",
+     "channel_is_verified": false,
+     "duration_sec": 267,
+     "view_count": 702504,
+     "description": "No copyright infringement intended. Promotional use only."
+    },
+    {
+     "video_id": "Snsz5PP41Bw",
+     "title": "GTA V [Radio Mirror Park] Dan Croll - From Nowhere (Baardsen Remix)",
+     "channel": "GrandTheftRadioFM",
+     "channel_id": "UCx_vqcqvHmgqtgfdI5nD06A",
+     "channel_is_verified": false,
+     "duration_sec": 268,
+     "view_count": 1826070,
+     "description": "Music from Grand Theft Auto V radio station 'Radio Mirror Park'. All rights belongs to it's owners. Check out the full playlist of this ..."
+    },
+    {
+     "video_id": "pUjVhBF5sXc",
+     "title": "[GTA V Soundtrack] Dan Croll - From Nowhere (Baardsen Remix) [Radio Mirror Park]",
+     "channel": "Quantum",
+     "channel_id": "UCsziM1GNftimAh3uKxislCg",
+     "channel_is_verified": false,
+     "duration_sec": 271,
+     "view_count": 2393216,
+     "description": "GTA V Soundtrack here !"
+    },
+    {
+     "video_id": "GvBz5LZ2gX0",
+     "title": "GTA V Dan Croll - From Nowhere Baardsen Remix",
+     "channel": "Kalendarnik",
+     "channel_id": "UC3X6KX76HxKTbKtSioXCnEQ",
+     "channel_is_verified": false,
+     "duration_sec": 268,
+     "view_count": 56777,
+     "description": ""
+    },
+    {
+     "video_id": "973ibay5504",
+     "title": "Dan Croll - From Nowhere",
+     "channel": "Dan Croll",
+     "channel_id": "UCJ9MgJgn1WAfYBiphEW_SpQ",
+     "channel_is_verified": true,
+     "duration_sec": 196,
+     "view_count": 21764811,
+     "description": "Dan Croll \"From Nowhere\" Official Music Video Order \"Sweet Disarray\" on iTunes: http://smarturl.it/sweetdisarray Download \"From ..."
+    },
+    {
+     "video_id": "KYdB3rectmc",
+     "title": "Dan Croll - From Nowhere",
+     "channel": "Dan Croll",
+     "channel_id": "UCJ9MgJgn1WAfYBiphEW_SpQ",
+     "channel_is_verified": true,
+     "duration_sec": 201,
+     "view_count": 2147530,
+     "description": "New album 'Emerging Adulthood' out now: https://DanCroll.lnk.to/EmergingAdulthoodID 'Bad Boy' out now: ..."
+    },
+    {
+     "video_id": "bDlfNXB52jE",
+     "title": "Dan Croll - From Nowhere",
+     "channel": "FrenchBassiste",
+     "channel_id": "UCTp15jqD4jIaSzQ-Mops6vw",
+     "channel_is_verified": false,
+     "duration_sec": 198,
+     "view_count": 801541,
+     "description": "Music by Dan Croll. http://soundcloud.com/dancrollmusic http://www.facebook.com/dancroll http://twitter.com/dancrollmusic."
+    }
+   ]
+  },
+  {
+   "query": "From Nowhere (Baardsen Remix) off vocal",
+   "results": [
+    {
+     "video_id": "gWj5XymJMx0",
+     "title": "Dan Croll - from nowhere - (baardsen remix - Oficial Instrumental)",
+     "channel": "Sam",
+     "channel_id": "UCBTbGC9HuoQBuuMloqfDO4A",
+     "channel_is_verified": false,
+     "duration_sec": 267,
+     "view_count": 314,
+     "description": "music #instrumental #karaoke #official #officialinstrumental #pop."
+    },
+    {
+     "video_id": "lw7shJV9Umo",
+     "title": "From Nowhere (Baardsen Remix) - Dan Croll [Unofficial Instrumental]",
+     "channel": "Metal Instrumentals",
+     "channel_id": "UCVUvhoX4kDRCrJSgqF6SQ7Q",
+     "channel_is_verified": false,
+     "duration_sec": 271,
+     "view_count": 292,
+     "description": "I create instrumentals for music. If you want to request specific songs, feel free to do so in the comments, and I will try to get to them ..."
+    },
+    {
+     "video_id": "qhp_vdgc_Zw",
+     "title": "Dan Croll - From Nowhere {Baardsen remix} (KARAOKE)",
+     "channel": "Empty Orchestra Karaoke",
+     "channel_id": "UCWS1D-wdkqQ9Xo3txuOh_Pw",
+     "channel_is_verified": false,
+     "duration_sec": 274,
+     "view_count": 1058,
+     "description": "dancroll #karaoke #instrumental #emptyorchestra DISCLAIMERS: • I hold no rights to any of the music or lyrics. All rights to these ..."
+    },
+    {
+     "video_id": "0XiJ7fMei6U",
+     "title": "Dan Croll - From Nowhere (Baardsen Remix)",
+     "channel": "Sonderism Music",
+     "channel_id": "UCc7EYxdML-CBxpdFlKApPjw",
+     "channel_is_verified": false,
+     "duration_sec": 267,
+     "view_count": 702504,
+     "description": "No copyright infringement intended. Promotional use only."
+    },
+    {
+     "video_id": "kcWNepO_r44",
+     "title": "Dan Croll - From Nowhere (Baardsen Remix Video)",
+     "channel": "Dan Croll",
+     "channel_id": "UCJ9MgJgn1WAfYBiphEW_SpQ",
+     "channel_is_verified": true,
+     "duration_sec": 268,
+     "view_count": 3911680,
+     "description": "New album 'Emerging Adulthood' out now: https://DanCroll.lnk.to/EmergingAdulthoodID 'Bad Boy' out now: ..."
+    },
+    {
+     "video_id": "sTF6Wo00SE8",
+     "title": "Dan Croll - From Nowhere (Baardsen Remix) Unofficial Instrumental",
+     "channel": "Love Music",
+     "channel_id": "UCRoCj-431yxs1fCr8ZwAHYw",
+     "channel_is_verified": false,
+     "duration_sec": 269,
+     "view_count": 413,
+     "description": "Please Note: I do not own the rights to any of the music and also I don't claim the music to be my own in anyway, shape or form."
+    },
+    {
+     "video_id": "i3-OEgdm-5Y",
+     "title": "Dan Croll - From Nowhere (Baardsen Remix) Remake",
+     "channel": "TheDizzyViper",
+     "channel_id": "UCh7xN0HjMH4o0luqO8NDUdw",
+     "channel_is_verified": false,
+     "duration_sec": 255,
+     "view_count": 27674,
+     "description": "One of my best remakes so far I guess, pls give me some feedback :)"
+    },
+    {
+     "video_id": "ftEuysdRBPQ",
+     "title": "Dan Croll - From Nowhere Baardsen Remix Unofficial Instrumental (HQ)",
+     "channel": "Love Music",
+     "channel_id": "UCRoCj-431yxs1fCr8ZwAHYw",
+     "channel_is_verified": false,
+     "duration_sec": 269,
+     "view_count": 933,
+     "description": "Please Note: I do not own the rights to any of the music and also I don't claim the music to be my own in anyway, shape or form."
+    }
+   ]
+  }
+ ]
+}

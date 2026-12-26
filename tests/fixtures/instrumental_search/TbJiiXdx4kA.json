@@ -1,0 +1,876 @@
+{
+ "version": 1,
+ "recorded_at": "2026-12-26",
+ "kind": "testset",
+ "results_per_query": 8,
+ "song": {
+  "video_id": "TbJiiXdx4kA",
+  "artist": "Husbands",
+  "title": "You, Me, Cellphones",
+  "duration_sec": 219
+ },
+ "expect": {
+  "testset_instrumental_available": false,
+  "review_instrumental_available": false,
+  "verified_candidate": null,
+  "genuine": [],
+  "vocal_upload": [],
+  "wrong": [],
+  "never_shortlist": [],
+  "leaked": [],
+  "ranked": [],
+  "notes": ""
+ },
+ "queries": [
+  {
+   "query": "Husbands You, Me, Cellphones instrumental",
+   "results": [
+    {
+     "video_id": "TbJiiXdx4kA",
+     "title": "You, Me, Cellphones",
+     "channel": "Husbands - Topic",
+     "channel_id": "UCjTQglIPT_GIC2ra-gaYQMQ",
+     "channel_is_verified": false,
+     "duration_sec": 219,
+     "view_count": 133443,
+     "description": "Provided to YouTube by Pias UK Limited You, Me, Cellphones · Husbands Husbands ℗ 2014 Microphone Recodings Released ..."
+    },
+    {
+     "video_id": "dLzwCfw2BZc",
+     "title": "You Belong with Me - Taylor Swift | Karaoke Version with Lyrics (Instrumental)",
+     "channel": "Mi Balmz Karaoke Tracks",
+     "channel_id": "UCRoAoGqqLuOIWztkcxUiYoA",
+     "channel_is_verified": false,
+     "duration_sec": 239,
+     "view_count": 3579804,
+     "description": "karaoke #karaokeversion #karaokesongs This is my Karaoke cover of You Belong with Me by Taylor Swift. Sing along to \"You ..."
+    },
+    {
+     "video_id": "xFmmTuT1BHk",
+     "title": "I wish I was my wife’s phone… 😏 right Kristen Wiltz? 😂 #facts #viralsong #couple #marriedlife",
+     "channel": "Steve & Kristen Wiltz",
+     "channel_id": "UCLk0VlGM7W8TAVjbyGGyP-g",
+     "channel_is_verified": false,
+     "duration_sec": 81,
+     "view_count": 158157,
+     "description": "I wish I was my wife's phone… right Kristen Wiltz? #facts #viralsong #couple #marriedlife There's a lot of relatable truth here, ..."
+    },
+    {
+     "video_id": "ShlW5plD_40",
+     "title": "Meghan Trainor - Dear Future Husband (Official Video)",
+     "channel": "Meghan Trainor",
+     "channel_id": "UCkXgEcpoTE4tHsebYBouWpA",
+     "channel_is_verified": true,
+     "duration_sec": 201,
+     "view_count": 696331474,
+     "description": "Official music video for “Dear Future Husband” by Meghan Trainor Listen to Meghan Trainor: https://MeghanTrainor.lnk.to/listenYD ..."
+    },
+    {
+     "video_id": "y8IS36i_yOc",
+     "title": "Saxophone Instrumental Love Songs 🎷 Timeless Romantic Hits for Relaxing & Dinner",
+     "channel": "MEMORIES PATH",
+     "channel_id": "UCaRN8GVKJrzD6RhW9Eazzfg",
+     "channel_is_verified": false,
+     "duration_sec": 3361,
+     "view_count": 862223,
+     "description": "Saxophone Instrumental Love Songs Timeless Romantic Hits for Relaxing & Dinner Welcome to MEMORIES PATH ..."
+    },
+    {
+     "video_id": "8_OIkuwEGtg",
+     "title": "Tom Zanetti - You Want Me (Official Video) ft. Sadie Ama",
+     "channel": "Tom Zanetti",
+     "channel_id": "UCC_X0F8R00FdN37XepRuMFA",
+     "channel_is_verified": true,
+     "duration_sec": 192,
+     "view_count": 72014167,
+     "description": "Tom Zanetti - You Want Me (Official Video) ft. Sadie Ama Follow Tom Zanetti: Facebook ..."
+    },
+    {
+     "video_id": "aBt8fN7mJNg",
+     "title": "Backstreet Boys - Show Me The Meaning Of Being Lonely (Official Video)",
+     "channel": "Backstreet Boys",
+     "channel_id": "UC1OR2YNQLZJYFdQjFrPWvVw",
+     "channel_is_verified": true,
+     "duration_sec": 261,
+     "view_count": 368225652,
+     "description": "Official video for \"Show Me the Meaning of Being Lonely\" by the Backstreet Boys Listen to the Backstreet Boys: ..."
+    },
+    {
+     "video_id": "Rf2pDDSVmiU",
+     "title": "Marichu - Play date",
+     "channel": "shooterpilled",
+     "channel_id": "UCze7Bs2NjocpWtSGhC-RN5Q",
+     "channel_is_verified": false,
+     "duration_sec": 185,
+     "view_count": 1193897,
+     "description": "lyrics: You call me on the telephone, you feel so far away You tell me to come over, there's some games you wanna play I'm ..."
+    }
+   ]
+  },
+  {
+   "query": "\"Husbands\" \"You, Me, Cellphones\" instrumental",
+   "results": [
+    {
+     "video_id": "TbJiiXdx4kA",
+     "title": "You, Me, Cellphones",
+     "channel": "Husbands - Topic",
+     "channel_id": "UCjTQglIPT_GIC2ra-gaYQMQ",
+     "channel_is_verified": false,
+     "duration_sec": 219,
+     "view_count": 133443,
+     "description": "Provided to YouTube by Pias UK Limited You, Me, Cellphones · Husbands Husbands ℗ 2014 Microphone Recodings Released ..."
+    },
+    {
+     "video_id": "odkVFr2Oqm8",
+     "title": "She's a Betty",
+     "channel": "HusbandsOKC",
+     "channel_id": "UCE1BCoFfNIryyd7SCEs8C4A",
+     "channel_is_verified": true,
+     "duration_sec": 119,
+     "view_count": 45158,
+     "description": "Provided to YouTube by CDBaby She's a Betty · Husbands Culebra ℗ 2019 Husbands Released on: 2019-11-26 Auto-generated ..."
+    },
+    {
+     "video_id": "mqAAhSBKy3Q",
+     "title": "Bikini Machine - Travel Free",
+     "channel": "Alter K",
+     "channel_id": "UCLF9tyS_uu-O-8xe3R54gTA",
+     "channel_is_verified": false,
+     "duration_sec": 184,
+     "view_count": 2988,
+     "description": "HUSBANDS - You, me, cellphones KID FRANCESCOLI - Blow up (Rules of the game edit) THE YOLKS - Virgin boy HELLO BYE ..."
+    },
+    {
+     "video_id": "F7oGwagf4Ms",
+     "title": "HUSBANDS - Dream",
+     "channel": "The Indie Electro Breakdown",
+     "channel_id": "UCM2i7uuD7O0Qoutmi7TFHnw",
+     "channel_is_verified": false,
+     "duration_sec": 219,
+     "view_count": 342,
+     "description": "Follow on Spotify: http://open.spotify.com/user/indieelectrobreakdown Follow on Soundcloud: ..."
+    },
+    {
+     "video_id": "MdvORNFrRRA",
+     "title": "Husbands - Where is my Ego?",
+     "channel": "Husbands Marseille",
+     "channel_id": "UCYF8xf6kou_CYkIaNgqlYKw",
+     "channel_is_verified": false,
+     "duration_sec": 247,
+     "view_count": 91982,
+     "description": "EP/ Where is my Ego? available on december 4th www.wearehusbands.com www.facebook.com/wearehusbands directed by ..."
+    },
+    {
+     "video_id": "jTKiIU5QKsc",
+     "title": "The Kills - Doing It To Death",
+     "channel": "Sérgio Mendes",
+     "channel_id": "UCQI1Wec1gN0NwZf_0F4M6LQ",
+     "channel_is_verified": false,
+     "duration_sec": 230,
+     "view_count": 51,
+     "description": ""
+    },
+    {
+     "video_id": "USWl5sr9J6A",
+     "title": "Ocean - The Good Husbands [Hip-hop]",
+     "channel": "holandês voador",
+     "channel_id": "UCSi368EBXsbwQCDz2CxfaQQ",
+     "channel_is_verified": false,
+     "duration_sec": 225,
+     "view_count": 123,
+     "description": "Download: https://soundcloud.com/the-good-husbands/ocean ☛ Artist: The Good Husbands ..."
+    },
+    {
+     "video_id": "DsCBZNVPBDU",
+     "title": "Shredding the mountain!",
+     "channel": "Krizmo Crew",
+     "channel_id": "UCN5E9bgDlfZd9bpZwvHHBhg",
+     "channel_is_verified": false,
+     "duration_sec": 606,
+     "view_count": 80,
+     "description": "Shredding Mount Spokane for the day session! Just having a bit of fun trying out my new camera mount! New video coming next ..."
+    }
+   ]
+  },
+  {
+   "query": "Husbands You, Me, Cellphones karaoke",
+   "results": [
+    {
+     "video_id": "v5-md-AtzWo",
+     "title": "Husbands - You, Me, Cellphones Lyrics",
+     "channel": "Manuel",
+     "channel_id": "UC0xYDKvksIklnZEBG3KLcPw",
+     "channel_is_verified": false,
+     "duration_sec": 223,
+     "view_count": 5576,
+     "description": "Back with another video (: if you repost this give me credits or i will report♥ and don't forget to subscribe, I worked hard on this ..."
+    },
+    {
+     "video_id": "dLzwCfw2BZc",
+     "title": "You Belong with Me - Taylor Swift | Karaoke Version with Lyrics (Instrumental)",
+     "channel": "Mi Balmz Karaoke Tracks",
+     "channel_id": "UCRoAoGqqLuOIWztkcxUiYoA",
+     "channel_is_verified": false,
+     "duration_sec": 239,
+     "view_count": 3579804,
+     "description": "karaoke #karaokeversion #karaokesongs This is my Karaoke cover of You Belong with Me by Taylor Swift. Sing along to \"You ..."
+    },
+    {
+     "video_id": "a3fckaE66mw",
+     "title": "If I Sing You a Love Song - Bonnie Tyler | KARAOKE with lyrics",
+     "channel": "Harana Karaoke",
+     "channel_id": "UCjpmz7p9aFNuHP_AuQDxYRw",
+     "channel_is_verified": false,
+     "duration_sec": 302,
+     "view_count": 12217663,
+     "description": "Sing along to the classic hit \"If I Sing You a Love Song\" by Bonnie Tyler! This karaoke version includes high-quality audio and ..."
+    },
+    {
+     "video_id": "pvgScUhloHM",
+     "title": "CLOSER YOU AND I - Gino Padilla (HD Karaoke)",
+     "channel": "Atomic Karaoke... ",
+     "channel_id": "UCutZyApGOjqhOS-pp7yAj4Q",
+     "channel_is_verified": false,
+     "duration_sec": 195,
+     "view_count": 25103331,
+     "description": "\"Closer You and I\" was a hit single during the 80's and was performed by a Filipino pop singer and actor, Gino Padilla. Thanks for ..."
+    },
+    {
+     "video_id": "tAEek8nO11c",
+     "title": "Frank Sinatra - My Way (Karaoke Version)",
+     "channel": "Sing King",
+     "channel_id": "UCwTRjvjVge51X-ILJ4i22ew",
+     "channel_is_verified": true,
+     "duration_sec": 293,
+     "view_count": 37227053,
+     "description": "Want to request your favourite songs, share your performances, and meet other singers? Join our Discord community: ..."
+    },
+    {
+     "video_id": "Qx68B1mHyGQ",
+     "title": "Only Reminds Me Of You - MYMP (KARAOKE)",
+     "channel": "PRO music COVER",
+     "channel_id": "UCU8_75EyN-sf6EECum_CMmw",
+     "channel_is_verified": false,
+     "duration_sec": 265,
+     "view_count": 77633892,
+     "description": "A KARAOKE COVER SONG Good for low Speed Internet connection. BEST VIEWED IN HD format PC or MOBILE Cell phones."
+    },
+    {
+     "video_id": "WBdGMtZ8vf8",
+     "title": "Put Your Head on My Shoulder - Paul Anka (Karaoke Songs With Lyrics - Original Key)",
+     "channel": "Musisi Karaoke",
+     "channel_id": "UCJw1qyMF4m3ZIBWdhogkcsw",
+     "channel_is_verified": true,
+     "duration_sec": 169,
+     "view_count": 1728259,
+     "description": "Put Your Head on My Shoulder Paul Anka Karaoke Songs With Lyrics in Original Key Karaoke Version Instrumental Put Your ..."
+    },
+    {
+     "video_id": "3qFOlhAfs4Q",
+     "title": "BUT IF YOU LEAVE ME (TAGALOG) - Von Arroyo (KARAOKE VERSION)",
+     "channel": "Agaw Music Karaoke",
+     "channel_id": "UCvGYpmXfVvBJYv456Q1RM4A",
+     "channel_is_verified": true,
+     "duration_sec": 225,
+     "view_count": 8766041,
+     "description": "Help us reach 5000 subscribers! Turn on bell notifications to stay updated with new uploads. Please leave a like."
+    }
+   ]
+  },
+  {
+   "query": "Husbands You, Me, Cellphones instrumental version",
+   "results": [
+    {
+     "video_id": "TbJiiXdx4kA",
+     "title": "You, Me, Cellphones",
+     "channel": "Husbands - Topic",
+     "channel_id": "UCjTQglIPT_GIC2ra-gaYQMQ",
+     "channel_is_verified": false,
+     "duration_sec": 219,
+     "view_count": 133443,
+     "description": "Provided to YouTube by Pias UK Limited You, Me, Cellphones · Husbands Husbands ℗ 2014 Microphone Recodings Released ..."
+    },
+    {
+     "video_id": "v5-md-AtzWo",
+     "title": "Husbands - You, Me, Cellphones Lyrics",
+     "channel": "Manuel",
+     "channel_id": "UC0xYDKvksIklnZEBG3KLcPw",
+     "channel_is_verified": false,
+     "duration_sec": 223,
+     "view_count": 5576,
+     "description": "Back with another video (: if you repost this give me credits or i will report♥ and don't forget to subscribe, I worked hard on this ..."
+    },
+    {
+     "video_id": "dLzwCfw2BZc",
+     "title": "You Belong with Me - Taylor Swift | Karaoke Version with Lyrics (Instrumental)",
+     "channel": "Mi Balmz Karaoke Tracks",
+     "channel_id": "UCRoAoGqqLuOIWztkcxUiYoA",
+     "channel_is_verified": false,
+     "duration_sec": 239,
+     "view_count": 3579804,
+     "description": "karaoke #karaokeversion #karaokesongs This is my Karaoke cover of You Belong with Me by Taylor Swift. Sing along to \"You ..."
+    },
+    {
+     "video_id": "ShlW5plD_40",
+     "title": "Meghan Trainor - Dear Future Husband (Official Video)",
+     "channel": "Meghan Trainor",
+     "channel_id": "UCkXgEcpoTE4tHsebYBouWpA",
+     "channel_is_verified": true,
+     "duration_sec": 201,
+     "view_count": 696331474,
+     "description": "Official music video for “Dear Future Husband” by Meghan Trainor Listen to Meghan Trainor: https://MeghanTrainor.lnk.to/listenYD ..."
+    },
+    {
+     "video_id": "xFmmTuT1BHk",
+     "title": "I wish I was my wife’s phone… 😏 right Kristen Wiltz? 😂 #facts #viralsong #couple #marriedlife",
+     "channel": "Steve & Kristen Wiltz",
+     "channel_id": "UCLk0VlGM7W8TAVjbyGGyP-g",
+     "channel_is_verified": false,
+     "duration_sec": 81,
+     "view_count": 158157,
+     "description": "I wish I was my wife's phone… right Kristen Wiltz? #facts #viralsong #couple #marriedlife There's a lot of relatable truth here, ..."
+    },
+    {
+     "video_id": "nsXwi67WgOo",
+     "title": "Lil Nas X - MONTERO (Call Me By Your Name) (Lyrics)",
+     "channel": "7clouds",
+     "channel_id": "UCNqFDjYTexJDET3rPDrmJKg",
+     "channel_is_verified": true,
+     "duration_sec": 138,
+     "view_count": 393237479,
+     "description": "Follow the official 7clouds playlist on Spotify : https://lnkfi.re/7cloudsSpotify​ Lil Nas X - MONTERO (Call Me By Your Name) ..."
+    },
+    {
+     "video_id": "3qFOlhAfs4Q",
+     "title": "BUT IF YOU LEAVE ME (TAGALOG) - Von Arroyo (KARAOKE VERSION)",
+     "channel": "Agaw Music Karaoke",
+     "channel_id": "UCvGYpmXfVvBJYv456Q1RM4A",
+     "channel_is_verified": true,
+     "duration_sec": 225,
+     "view_count": 8766041,
+     "description": "Help us reach 5000 subscribers! Turn on bell notifications to stay updated with new uploads. Please leave a like."
+    },
+    {
+     "video_id": "LCoSzpiCPc0",
+     "title": "Bryan White - God Gave Me You (Lyrics)",
+     "channel": "Lyrics 90's",
+     "channel_id": "UC9H5FS9llRNL-TkzXqsBOaA",
+     "channel_is_verified": false,
+     "duration_sec": 247,
+     "view_count": 5188901,
+     "description": "Pls. Like and Subscribe... And Comment...Thanks..... [Disclaimer] This lyric music video is crafted for entertainment and ..."
+    }
+   ]
+  },
+  {
+   "query": "Husbands You, Me, Cellphones minus one",
+   "results": [
+    {
+     "video_id": "0tVw2xArV0k",
+     "title": "How Cell Phones Impact Our Relationships",
+     "channel": "Simon Sinek",
+     "channel_id": "UCPmfPl-BsCd3wmE8i45LAoA",
+     "channel_is_verified": true,
+     "duration_sec": 126,
+     "view_count": 275615,
+     "description": "Are you making others feel less important than a device? Video from the Banca Mediolanum National Convention, May 2023 + + + ..."
+    },
+    {
+     "video_id": "brCi1KujfTQ",
+     "title": "Hangtud May Kinabuhi-Victory Band | Karaoke | Minus One",
+     "channel": "Kristohanong Bisdak Music",
+     "channel_id": "UCyvK9w_dLPmY2obDRsDHoaw",
+     "channel_is_verified": true,
+     "duration_sec": 426,
+     "view_count": 2040977,
+     "description": "This is my take for the karaoke version of the touching song by the Victory Band. All tracks represents my interpretation of the song ..."
+    },
+    {
+     "video_id": "tYkwyo4OQYo",
+     "title": "Mouban Ka Ba Karaoke | Minus-One | Instrumental",
+     "channel": "Kristohanong Bisdak Music",
+     "channel_id": "UCyvK9w_dLPmY2obDRsDHoaw",
+     "channel_is_verified": true,
+     "duration_sec": 254,
+     "view_count": 990901,
+     "description": "This is my take for the karaoke version of the inspiring song by Edgar Chuca. All tracks represents my interpretation of the song ..."
+    },
+    {
+     "video_id": "qE1Y0OgfvXg",
+     "title": "When Unconditional Love Kills | The Perfect Husband's Final Betrayal (FULL MOVIE)",
+     "channel": "Randos Productions",
+     "channel_id": "UCV4clna2pnoYPklJfAfdklw",
+     "channel_is_verified": false,
+     "duration_sec": 3988,
+     "view_count": 5780,
+     "description": "This Documentary explores the dynamics In a wealthy Lake Tahoe family, where two sisters take opposite paths: Erin, reckless ..."
+    },
+    {
+     "video_id": "dLzwCfw2BZc",
+     "title": "You Belong with Me - Taylor Swift | Karaoke Version with Lyrics (Instrumental)",
+     "channel": "Mi Balmz Karaoke Tracks",
+     "channel_id": "UCRoAoGqqLuOIWztkcxUiYoA",
+     "channel_is_verified": false,
+     "duration_sec": 239,
+     "view_count": 3579804,
+     "description": "karaoke #karaokeversion #karaokesongs This is my Karaoke cover of You Belong with Me by Taylor Swift. Sing along to \"You ..."
+    },
+    {
+     "video_id": "VWAhbaQFzRw",
+     "title": "Weekend Update: Marcello Hernández on Depression in Men - SNL",
+     "channel": "Saturday Night Live",
+     "channel_id": "UCqFzWxSCi39LnW1JKFR3efg",
+     "channel_is_verified": true,
+     "duration_sec": 229,
+     "view_count": 6307520,
+     "description": "Marcello Hernández stops by Weekend Update to discuss why men are depressed. Saturday Night Live. Stream now on Peacock: ..."
+    },
+    {
+     "video_id": "K__A9VbcbXA",
+     "title": "Lowbat Na Ba? - Ganny Brown (Karaoke Version)",
+     "channel": "KaraokeyTV",
+     "channel_id": "UCNbFgUCJj2Ls6LVzBbL8fqA",
+     "channel_is_verified": false,
+     "duration_sec": 293,
+     "view_count": 641450,
+     "description": "karaokeversion #karaokesongs #karaoke #karaokeytv Lowbat Na Ba? - Ganny Brown (Karaoke Version) This is from KaraokeyTV ..."
+    },
+    {
+     "video_id": "ymalJ5AMH4U",
+     "title": "Stay - CUESHE (KARAOKE)",
+     "channel": "PRO music COVER",
+     "channel_id": "UCU8_75EyN-sf6EECum_CMmw",
+     "channel_is_verified": false,
+     "duration_sec": 241,
+     "view_count": 18028621,
+     "description": "KARAOKE COVER SONG Good for low Speed Internet connection. BEST VIEWED IN HD format PC or MOBILE Cell phones."
+    }
+   ]
+  },
+  {
+   "query": "You, Me, Cellphones instrumental",
+   "results": [
+    {
+     "video_id": "TbJiiXdx4kA",
+     "title": "You, Me, Cellphones",
+     "channel": "Husbands - Topic",
+     "channel_id": "UCjTQglIPT_GIC2ra-gaYQMQ",
+     "channel_is_verified": false,
+     "duration_sec": 219,
+     "view_count": 133443,
+     "description": "Provided to YouTube by Pias UK Limited You, Me, Cellphones · Husbands Husbands ℗ 2014 Microphone Recodings Released ..."
+    },
+    {
+     "video_id": "QOsFE3RHRME",
+     "title": "The Game - Cellphone (Instrumental) [Prod By SeanKeatonTheHNIC]",
+     "channel": "TheOneAndOnlySeanKeaton",
+     "channel_id": "UCYdR9GowIN9S1Y2-XPPo1Tw",
+     "channel_is_verified": false,
+     "duration_sec": 208,
+     "view_count": 3275,
+     "description": "Remade By TheHNIC (Originally produced by The Mekanics/ Remake By SeanKeatonTheHNIC) for Beat Inquiries contact me ..."
+    },
+    {
+     "video_id": "V4sLcWCVu0w",
+     "title": "iPhone 3G TV ad INSTRUMENTAL music!",
+     "channel": "Ted Appleseed Subtitles",
+     "channel_id": "UC4nJWhgFkQ-SRj0HmtVXmiQ",
+     "channel_is_verified": false,
+     "duration_sec": 48,
+     "view_count": 4273,
+     "description": "This is the INSTRUMENTAL of iPhone 3G (2008) TV commercial. Version 1.0. I used some iPhone 3G TV commercials in U.S. and ..."
+    },
+    {
+     "video_id": "bbOtk4Dsj0I",
+     "title": "Cellphone (feat. Rhove & Bianca Costa) - Shiva | INSTRUMENTAL extracted by Drumm3r",
+     "channel": "Drumm3r",
+     "channel_id": "UCkyDXo8hA3DmZbZwFdWK1Ww",
+     "channel_is_verified": false,
+     "duration_sec": 209,
+     "view_count": 6563,
+     "description": "Cellphone INSTRUMENTAL originally prod. by Finesse, Julio Masidi Se vuoi utilizzare questa instrumental, devi citarmi nel titolo ..."
+    },
+    {
+     "video_id": "cyKbutbho48",
+     "title": "drake x travis scott x Simple Beat \"Cell Phone\" -  | Rap/instrumental (2020)",
+     "channel": "Rodeo Young",
+     "channel_id": "UCfpKxZ_gcb5hat2AiK2InkA",
+     "channel_is_verified": true,
+     "duration_sec": 210,
+     "view_count": 155,
+     "description": "Free for NON PROFIT ONLY! MUST Credit (Prod. By juabelbeatz) PURCHASE HERE: ..."
+    },
+    {
+     "video_id": "dLzwCfw2BZc",
+     "title": "You Belong with Me - Taylor Swift | Karaoke Version with Lyrics (Instrumental)",
+     "channel": "Mi Balmz Karaoke Tracks",
+     "channel_id": "UCRoAoGqqLuOIWztkcxUiYoA",
+     "channel_is_verified": false,
+     "duration_sec": 239,
+     "view_count": 3579804,
+     "description": "karaoke #karaokeversion #karaokesongs This is my Karaoke cover of You Belong with Me by Taylor Swift. Sing along to \"You ..."
+    },
+    {
+     "video_id": "_Yaq926G4-Y",
+     "title": "texako-cellphone pt2 (instrumental)",
+     "channel": "Yakiii",
+     "channel_id": "UC59zYhVZsU7FwnZX7144Yvg",
+     "channel_is_verified": false,
+     "duration_sec": 155,
+     "view_count": 2660,
+     "description": "Reprod me."
+    },
+    {
+     "video_id": "oNpDttMiAik",
+     "title": "Drake - Nokia (Instrumental)",
+     "channel": "BO Beatz",
+     "channel_id": "UCjhosJ2OB2pzpT8q30OhxqA",
+     "channel_is_verified": true,
+     "duration_sec": 240,
+     "view_count": 147634,
+     "description": "Download This beat: https://bsta.rs/jcqTCk Purchase | Instant Delivery (Untagged): http://BoBeatz.com ○ Lease 2 Beats, Get 1 ..."
+    }
+   ]
+  },
+  {
+   "query": "You, Me, Cellphones karaoke",
+   "results": [
+    {
+     "video_id": "v5-md-AtzWo",
+     "title": "Husbands - You, Me, Cellphones Lyrics",
+     "channel": "Manuel",
+     "channel_id": "UC0xYDKvksIklnZEBG3KLcPw",
+     "channel_is_verified": false,
+     "duration_sec": 223,
+     "view_count": 5576,
+     "description": "Back with another video (: if you repost this give me credits or i will report♥ and don't forget to subscribe, I worked hard on this ..."
+    },
+    {
+     "video_id": "1a5SWpp9Wfg",
+     "title": "Justin Bieber ft. Ludacris - Baby (Karaoke Version)",
+     "channel": "Sing King",
+     "channel_id": "UCwTRjvjVge51X-ILJ4i22ew",
+     "channel_is_verified": true,
+     "duration_sec": 238,
+     "view_count": 55800454,
+     "description": "Want to request your favourite songs, share your performances, and meet other singers? Join our Discord community: ..."
+    },
+    {
+     "video_id": "LJCLefw3_1g",
+     "title": "Basta't Mag Hintay ka  Lamang bisaya version Cellphone nga kagubaon  karaoke",
+     "channel": "Quingas Karaoke",
+     "channel_id": "UC4GOj-P2K2ABUvKH93lX4SA",
+     "channel_is_verified": false,
+     "duration_sec": 239,
+     "view_count": 209971,
+     "description": "Quingas karaoke."
+    },
+    {
+     "video_id": "uxpDa-c-4Mc",
+     "title": "Drake - Hotline Bling",
+     "channel": "Drake",
+     "channel_id": "UCByOQJjav0CUDwxCk-jVNRQ",
+     "channel_is_verified": true,
+     "duration_sec": 296,
+     "view_count": 2174635147,
+     "description": "Hotline Bling (Official Video) Available for download here! http://republicrec.co/DrakeHotlineBling Share/Stream “Hotline Bling” on ..."
+    },
+    {
+     "video_id": "LxxnSDmGUc4",
+     "title": "Drake - Hotline Bling (Lyrics)",
+     "channel": "Lyrics Of The Song",
+     "channel_id": "UClJkk7CVVkhnU4PkyJq8QbA",
+     "channel_is_verified": false,
+     "duration_sec": 223,
+     "view_count": 13814065,
+     "description": "If you love songs in English but still struggle to understand them… this guide is for you. \"The Ultimate Guide to Understanding ..."
+    },
+    {
+     "video_id": "gLIaz2b4vmc",
+     "title": "Drake - Hotline Bling (Karaoke Version)",
+     "channel": "Sing King",
+     "channel_id": "UCwTRjvjVge51X-ILJ4i22ew",
+     "channel_is_verified": true,
+     "duration_sec": 231,
+     "view_count": 546719,
+     "description": "Want to request your favourite songs, share your performances, and meet other singers? Join our Discord community: ..."
+    },
+    {
+     "video_id": "dLzwCfw2BZc",
+     "title": "You Belong with Me - Taylor Swift | Karaoke Version with Lyrics (Instrumental)",
+     "channel": "Mi Balmz Karaoke Tracks",
+     "channel_id": "UCRoAoGqqLuOIWztkcxUiYoA",
+     "channel_is_verified": false,
+     "duration_sec": 239,
+     "view_count": 3579804,
+     "description": "karaoke #karaokeversion #karaokesongs This is my Karaoke cover of You Belong with Me by Taylor Swift. Sing along to \"You ..."
+    },
+    {
+     "video_id": "jHCNqXX55pI",
+     "title": "Bob Marley - Is This Love (Karaoke Version)",
+     "channel": "Sing King",
+     "channel_id": "UCwTRjvjVge51X-ILJ4i22ew",
+     "channel_is_verified": true,
+     "duration_sec": 246,
+     "view_count": 1004715,
+     "description": "Want to request your favourite songs, share your performances, and meet other singers? Join our Discord community: ..."
+    }
+   ]
+  },
+  {
+   "query": "You, Me, Cellphones backing track",
+   "results": [
+    {
+     "video_id": "43gsjPGbRfw",
+     "title": "Someone To Watch Over Me Bb Instruments Sheet Music Backing Track Partitura Single Page for Screensh",
+     "channel": "Your Key Karaoke",
+     "channel_id": "UC0KsZ6R6ukjZKKX9SXq_7-w",
+     "channel_is_verified": false,
+     "duration_sec": 222,
+     "view_count": 1335,
+     "description": "Sheet Music and Backing Tracks in one or two pages ready for screenshot. You may find this channel useful in case you need a ..."
+    },
+    {
+     "video_id": "dLzwCfw2BZc",
+     "title": "You Belong with Me - Taylor Swift | Karaoke Version with Lyrics (Instrumental)",
+     "channel": "Mi Balmz Karaoke Tracks",
+     "channel_id": "UCRoAoGqqLuOIWztkcxUiYoA",
+     "channel_is_verified": false,
+     "duration_sec": 239,
+     "view_count": 3579804,
+     "description": "karaoke #karaokeversion #karaokesongs This is my Karaoke cover of You Belong with Me by Taylor Swift. Sing along to \"You ..."
+    },
+    {
+     "video_id": "wqqFwLi3o1M",
+     "title": "Call Me Bb Instruments Sheet Music Backing Track Partitura",
+     "channel": "Your Key Karaoke",
+     "channel_id": "UC0KsZ6R6ukjZKKX9SXq_7-w",
+     "channel_is_verified": false,
+     "duration_sec": 165,
+     "view_count": 326,
+     "description": "Sheet Music and Backing Tracks in one or two pages ready for screenshot. You may find this channel useful in case you need a ..."
+    },
+    {
+     "video_id": "9pDGBFVVN44",
+     "title": "All Of Me Bb Instruments Sheet Music Backing Track Partitura Single Page for Screenshot",
+     "channel": "Your Key Karaoke",
+     "channel_id": "UC0KsZ6R6ukjZKKX9SXq_7-w",
+     "channel_is_verified": false,
+     "duration_sec": 282,
+     "view_count": 934,
+     "description": "Sheet Music and Backing Tracks in one or two pages ready for screenshot. You may find this channel useful in case you need a ..."
+    },
+    {
+     "video_id": "GK2iVGud3rw",
+     "title": "You Don't Know Me Trumpet Clarinet Sheet Music Backing Track Partitura Ray Charles",
+     "channel": "Your Key Karaoke",
+     "channel_id": "UC0KsZ6R6ukjZKKX9SXq_7-w",
+     "channel_is_verified": false,
+     "duration_sec": 210,
+     "view_count": 582,
+     "description": "Sheet Music and Backing Tracks in one or two pages ready for screenshot. You may find this channel useful in case you need a ..."
+    },
+    {
+     "video_id": "bTDSaEVqMKU",
+     "title": "Fly Me To The Moon Swing Bb Instruments Sheet Music Backing Track Partitura Single Page for Screensh",
+     "channel": "Your Key Karaoke",
+     "channel_id": "UC0KsZ6R6ukjZKKX9SXq_7-w",
+     "channel_is_verified": false,
+     "duration_sec": 150,
+     "view_count": 960,
+     "description": "Sheet Music and Backing Tracks in one or two pages ready for screenshot. You may find this channel useful in case you need a ..."
+    },
+    {
+     "video_id": "sgKr_UrzW-M",
+     "title": "Someone To Watch Over Me Flute Violin Sheet Music Backing Track Partitura Single Page for Screenshot",
+     "channel": "Your Key Karaoke",
+     "channel_id": "UC0KsZ6R6ukjZKKX9SXq_7-w",
+     "channel_is_verified": false,
+     "duration_sec": 222,
+     "view_count": 586,
+     "description": "Sheet Music and Backing Tracks in one or two pages ready for screenshot. You may find this channel useful in case you need a ..."
+    },
+    {
+     "video_id": "vQKk6Rqu8H0",
+     "title": "FLY ME TO THE MOON | CELLPHONE | VIEW | BOSSA | JAZZ | BACKGROUND TRACK | KARAOKE | 2020",
+     "channel": "CLEPHRA",
+     "channel_id": "UCi6_7Tt4d5h4ZINMP7CZLqg",
+     "channel_is_verified": false,
+     "duration_sec": 143,
+     "view_count": 26,
+     "description": "JAZZ TRACK WITH HORNS FOR HORIZONTAL FORMAT GO TO: https://youtu.be/vQKk6Rqu8H0 Karaoke For different keys or ..."
+    }
+   ]
+  },
+  {
+   "query": "You, Me, Cellphones minus one",
+   "results": [
+    {
+     "video_id": "0tVw2xArV0k",
+     "title": "How Cell Phones Impact Our Relationships",
+     "channel": "Simon Sinek",
+     "channel_id": "UCPmfPl-BsCd3wmE8i45LAoA",
+     "channel_is_verified": true,
+     "duration_sec": 126,
+     "view_count": 275615,
+     "description": "Are you making others feel less important than a device? Video from the Banca Mediolanum National Convention, May 2023 + + + ..."
+    },
+    {
+     "video_id": "1lQK33TtYdw",
+     "title": "B I remember me minus one instrumental karaoke",
+     "channel": "minus One. creative 마이너스 1",
+     "channel_id": "UCymBXuEV0YXiFOBgelvb_Pg",
+     "channel_is_verified": false,
+     "duration_sec": 160,
+     "view_count": 156,
+     "description": "Copyright is fully owned by the creator. We only provide for entertainment only. If you remember, just donating for coffee or ..."
+    },
+    {
+     "video_id": "G_LC8oaWV7M",
+     "title": "Pixel 10a Review - Google Goes for the Refresh Minus One Major Disadvantage vs 9a",
+     "channel": "eSIM STUDIOS",
+     "channel_id": "UCGTmOHm1_SL-vqCU2LjKsGA",
+     "channel_is_verified": false,
+     "duration_sec": 415,
+     "view_count": 1064,
+     "description": "pixel10a #pixel #teampixel #googlepixel SUBJECT ⬇️ We discuss the new Google Pixel 10a. ORIGINAL LIVESTREAM ..."
+    },
+    {
+     "video_id": "dY4nKlZWgLY",
+     "title": "ENHYPEN - 10 MONTHS minus one - instrumental - karaoke",
+     "channel": "minus One. creative 마이너스 1",
+     "channel_id": "UCymBXuEV0YXiFOBgelvb_Pg",
+     "channel_is_verified": false,
+     "duration_sec": 194,
+     "view_count": 2208,
+     "description": "Copyright is fully owned by the creator. We only provide for entertainment only. If you remember, just donating for coffee or ..."
+    },
+    {
+     "video_id": "Jiczg8bmu60",
+     "title": "Oh Yahshua minus one",
+     "channel": "KuyaProf07 channel TV",
+     "channel_id": "UCoFNZDIAxSNWT-nB3DU-74A",
+     "channel_is_verified": false,
+     "duration_sec": 291,
+     "view_count": 845,
+     "description": "Oh Yahshua minus one @Oh Yahshua minus one Oh Yahshua @Oh Yahshua oh yahshua @oh yahshua For any concern, ..."
+    },
+    {
+     "video_id": "v_VH5rEQZpg",
+     "title": "🏆 My Most Downloaded Shortcuts of 2026",
+     "channel": "Stephen Robles",
+     "channel_id": "UCpCrcUPVtIvXLDnHnexu-WQ",
+     "channel_is_verified": true,
+     "duration_sec": 1587,
+     "view_count": 28237,
+     "description": "Thanks to Homebase for sponsoring this video! Managing your team shouldn't eat your whole day — Homebase handles ..."
+    },
+    {
+     "video_id": "YQ1SsDbOKkE",
+     "title": "IF IT'S LOVE [ TRAIN ] INSTRUMENTAL | MINUS ONE",
+     "channel": "SYNCTUNADO",
+     "channel_id": "UCyJb_PVHJ1PzA7dcsnH2IZA",
+     "channel_is_verified": false,
+     "duration_sec": 241,
+     "view_count": 66,
+     "description": "While everybody else is getting out of bed I'm usually getting in it I'm not in it to win it And there's a thousand ways you can skin it ..."
+    },
+    {
+     "video_id": "NKDGG83_Mxw",
+     "title": "SYAHLA - MUZZA -MINUS ONE - INSTRUMENTAL - KARAOKE",
+     "channel": "minus One. creative 마이너스 1",
+     "channel_id": "UCymBXuEV0YXiFOBgelvb_Pg",
+     "channel_is_verified": false,
+     "duration_sec": 201,
+     "view_count": 2107,
+     "description": "Copyright is fully owned by the creator. We only provide for entertainment only. If you remember, just donating for coffee or ..."
+    }
+   ]
+  },
+  {
+   "query": "You, Me, Cellphones off vocal",
+   "results": [
+    {
+     "video_id": "TbJiiXdx4kA",
+     "title": "You, Me, Cellphones",
+     "channel": "Husbands - Topic",
+     "channel_id": "UCjTQglIPT_GIC2ra-gaYQMQ",
+     "channel_is_verified": false,
+     "duration_sec": 219,
+     "view_count": 133443,
+     "description": "Provided to YouTube by Pias UK Limited You, Me, Cellphones · Husbands Husbands ℗ 2014 Microphone Recodings Released ..."
+    },
+    {
+     "video_id": "5nR0NolgKPg",
+     "title": "Apple Cancel's Biggest Product In Years | I Am Owner",
+     "channel": "Ryan Shaw - Next",
+     "channel_id": "UCuB1qIzherFRIqFPp84VxSA",
+     "channel_is_verified": false,
+     "duration_sec": 601,
+     "view_count": 11130,
+     "description": "One Apple Store employee told Bloomberg they've seen 1 person ask for a Vision Pro demo in the last 3 months, and some stores ..."
+    },
+    {
+     "video_id": "uxpDa-c-4Mc",
+     "title": "Drake - Hotline Bling",
+     "channel": "Drake",
+     "channel_id": "UCByOQJjav0CUDwxCk-jVNRQ",
+     "channel_is_verified": true,
+     "duration_sec": 296,
+     "view_count": 2174635147,
+     "description": "Hotline Bling (Official Video) Available for download here! http://republicrec.co/DrakeHotlineBling Share/Stream “Hotline Bling” on ..."
+    },
+    {
+     "video_id": "LxxnSDmGUc4",
+     "title": "Drake - Hotline Bling (Lyrics)",
+     "channel": "Lyrics Of The Song",
+     "channel_id": "UClJkk7CVVkhnU4PkyJq8QbA",
+     "channel_is_verified": false,
+     "duration_sec": 223,
+     "view_count": 13814065,
+     "description": "If you love songs in English but still struggle to understand them… this guide is for you. \"The Ultimate Guide to Understanding ..."
+    },
+    {
+     "video_id": "dLzwCfw2BZc",
+     "title": "You Belong with Me - Taylor Swift | Karaoke Version with Lyrics (Instrumental)",
+     "channel": "Mi Balmz Karaoke Tracks",
+     "channel_id": "UCRoAoGqqLuOIWztkcxUiYoA",
+     "channel_is_verified": false,
+     "duration_sec": 239,
+     "view_count": 3579804,
+     "description": "karaoke #karaokeversion #karaokesongs This is my Karaoke cover of You Belong with Me by Taylor Swift. Sing along to \"You ..."
+    },
+    {
+     "video_id": "HHkgnQt10A8",
+     "title": "Your Samsung Can Actually Do THIS?! 7 Amazing One UI 9 0 Tricks",
+     "channel": "The Simple Dad",
+     "channel_id": "UCeajbyaQ3zxwAljDu4ts_uw",
+     "channel_is_verified": false,
+     "duration_sec": 1088,
+     "view_count": 43541,
+     "description": "Your Samsung Galaxy is more powerful than you think! In Episode 3 of my One UI 9.0 series, I'm revealing seven incredible ..."
+    },
+    {
+     "video_id": "wNSfLHAWUKY",
+     "title": "mgk - me or you",
+     "channel": "mgk",
+     "channel_id": "UCUs8sGiP4avNaYNVO22INhQ",
+     "channel_is_verified": true,
+     "duration_sec": 159,
+     "view_count": 815791,
+     "description": "mgk's \"me or you\" from 'Tickets To My Downfall (All Access)' available now - https://mgk.lnk.to/TTMDAllAccess Follow mgk: ..."
+    },
+    {
+     "video_id": "47Fbo4kU2AU",
+     "title": "Soulja Boy Tell'em - Kiss Me Thru The Phone ft. Sammie",
+     "channel": "Soulja Boy",
+     "channel_id": "UCbpqhOEGlI-1lS4GfAeV2vA",
+     "channel_is_verified": true,
+     "duration_sec": 195,
+     "view_count": 422184887,
+     "description": "Official Music Video for Kiss Me Thru The Phone performed by Soulja Boy. Follow Soulja Boy: Instagram: ..."
+    }
+   ]
+  }
+ ]
+}

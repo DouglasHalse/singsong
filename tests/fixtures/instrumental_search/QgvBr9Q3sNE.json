@@ -1,0 +1,887 @@
+{
+ "version": 1,
+ "recorded_at": "2026-12-26",
+ "kind": "testset",
+ "results_per_query": 8,
+ "song": {
+  "video_id": "QgvBr9Q3sNE",
+  "artist": "El Huervo",
+  "title": "Rust",
+  "duration_sec": 298
+ },
+ "expect": {
+  "testset_instrumental_available": false,
+  "review_instrumental_available": false,
+  "verified_candidate": null,
+  "genuine": [],
+  "vocal_upload": [],
+  "wrong": [
+   "Yq9I3Rk8VCk",
+   "nSAHbaYvF9I",
+   "zRNTbNrvohU"
+  ],
+  "never_shortlist": [
+   "Yq9I3Rk8VCk",
+   "zRNTbNrvohU"
+  ],
+  "leaked": [
+   "nSAHbaYvF9I"
+  ],
+  "ranked": [
+   "nSAHbaYvF9I"
+  ],
+  "notes": ""
+ },
+ "queries": [
+  {
+   "query": "El Huervo Rust instrumental",
+   "results": [
+    {
+     "video_id": "_OoSDp3iDcw",
+     "title": "El Huervo - Rust [HQ]",
+     "channel": "Wii Sports",
+     "channel_id": "UC9bphXoVFTBQ7B7vMXxrwfQ",
+     "channel_is_verified": false,
+     "duration_sec": 296,
+     "view_count": 152101,
+     "description": "Video from Hotline Miami 2."
+    },
+    {
+     "video_id": "diXhaEal7dw",
+     "title": "El Huervo - Daisuke - Extended",
+     "channel": "Inari",
+     "channel_id": "UCY5hE2mxTa2dNFqhNHaxK2Q",
+     "channel_is_verified": false,
+     "duration_sec": 3596,
+     "view_count": 205926,
+     "description": "someone did a \"homework edit\" but the audio kinda awful, so I took my time and did that one, it's audible at least, eh though if you ..."
+    },
+    {
+     "video_id": "_n1_cGiHYOM",
+     "title": "El Huervo - Rust (early/original version)",
+     "channel": "Waddingo",
+     "channel_id": "UCtT2Q7YVTMI4Lryx5MrevPg",
+     "channel_is_verified": false,
+     "duration_sec": 243,
+     "view_count": 5864,
+     "description": "Ok, I used the image of the soundtrack compilation. Only because it's the most relative one. This track is NOT part of the ..."
+    },
+    {
+     "video_id": "V8rQ9DpCCtQ",
+     "title": "El Huervo - Rust",
+     "channel": "Locks",
+     "channel_id": "UCOPKHQ87hXAtB1JZtnpmqdQ",
+     "channel_is_verified": false,
+     "duration_sec": 296,
+     "view_count": 110,
+     "description": "Ok."
+    },
+    {
+     "video_id": "o7t3fP8IApc",
+     "title": "El Huervo, Shelby Cinca - Daisuke (Anniversary Remaster) (Hotline Miami Soundtrack) [Lo-Fi]",
+     "channel": "NeoSound",
+     "channel_id": "UCYnQtoc_I-H6VBJhternzog",
+     "channel_is_verified": false,
+     "duration_sec": 162,
+     "view_count": 357,
+     "description": "If you enjoyed this video, please hit the like button! ▷ Subscribe if you want more: https://www.youtube.com/c/NeoSound ..."
+    },
+    {
+     "video_id": "8qMtN6ZFM5A",
+     "title": "El Huervo-Rust REUPLOAD CHECK DESC",
+     "channel": "0TY",
+     "channel_id": "UC99DEaaJVhcyRmpJVlohd7g",
+     "channel_is_verified": false,
+     "duration_sec": 297,
+     "view_count": 1360,
+     "description": "so the original was taken down maybe for the copyright or something but I am not sure yet I couldn't find a version with the crab or ..."
+    },
+    {
+     "video_id": "CE8ew472TAY",
+     "title": "El Huervo - Daisuke (Visual Edit)",
+     "channel": "dotz71000",
+     "channel_id": "UCdhan7GrpBJmm9CoVl4_dyw",
+     "channel_is_verified": false,
+     "duration_sec": 163,
+     "view_count": 1400,
+     "description": "I made some graphics stuff imitating the driving cutscene from Hotline Miami at a friend's request."
+    },
+    {
+     "video_id": "ph8rtxoI5L8",
+     "title": "El Huervo - Daisuke (Adult Swim Bump) (Kino Aesthetics)",
+     "channel": "kino aesthetics / Ice cream eaters",
+     "channel_id": "UCx7NPTjVQdwl6xE4xQ7BByg",
+     "channel_is_verified": false,
+     "duration_sec": 162,
+     "view_count": 143,
+     "description": "instagram:https://www.instagram.com/kino.aesthetics/ filmed by :Anthony Velasquez edited by :Anthony Velasquez KINO ..."
+    }
+   ]
+  },
+  {
+   "query": "\"El Huervo\" \"Rust\" instrumental",
+   "results": [
+    {
+     "video_id": "_OoSDp3iDcw",
+     "title": "El Huervo - Rust [HQ]",
+     "channel": "Wii Sports",
+     "channel_id": "UC9bphXoVFTBQ7B7vMXxrwfQ",
+     "channel_is_verified": false,
+     "duration_sec": 296,
+     "view_count": 152111,
+     "description": "Video from Hotline Miami 2."
+    },
+    {
+     "video_id": "diXhaEal7dw",
+     "title": "El Huervo - Daisuke - Extended",
+     "channel": "Inari",
+     "channel_id": "UCY5hE2mxTa2dNFqhNHaxK2Q",
+     "channel_is_verified": false,
+     "duration_sec": 3596,
+     "view_count": 205926,
+     "description": "someone did a \"homework edit\" but the audio kinda awful, so I took my time and did that one, it's audible at least, eh though if you ..."
+    },
+    {
+     "video_id": "_n1_cGiHYOM",
+     "title": "El Huervo - Rust (early/original version)",
+     "channel": "Waddingo",
+     "channel_id": "UCtT2Q7YVTMI4Lryx5MrevPg",
+     "channel_is_verified": false,
+     "duration_sec": 243,
+     "view_count": 5864,
+     "description": "Ok, I used the image of the soundtrack compilation. Only because it's the most relative one. This track is NOT part of the ..."
+    },
+    {
+     "video_id": "V8rQ9DpCCtQ",
+     "title": "El Huervo - Rust",
+     "channel": "Locks",
+     "channel_id": "UCOPKHQ87hXAtB1JZtnpmqdQ",
+     "channel_is_verified": false,
+     "duration_sec": 296,
+     "view_count": 110,
+     "description": "Ok."
+    },
+    {
+     "video_id": "8qMtN6ZFM5A",
+     "title": "El Huervo-Rust REUPLOAD CHECK DESC",
+     "channel": "0TY",
+     "channel_id": "UC99DEaaJVhcyRmpJVlohd7g",
+     "channel_is_verified": false,
+     "duration_sec": 297,
+     "view_count": 1360,
+     "description": "so the original was taken down maybe for the copyright or something but I am not sure yet I couldn't find a version with the crab or ..."
+    },
+    {
+     "video_id": "o7t3fP8IApc",
+     "title": "El Huervo, Shelby Cinca - Daisuke (Anniversary Remaster) (Hotline Miami Soundtrack) [Lo-Fi]",
+     "channel": "NeoSound",
+     "channel_id": "UCYnQtoc_I-H6VBJhternzog",
+     "channel_is_verified": false,
+     "duration_sec": 162,
+     "view_count": 357,
+     "description": "If you enjoyed this video, please hit the like button! ▷ Subscribe if you want more: https://www.youtube.com/c/NeoSound ..."
+    },
+    {
+     "video_id": "Joni1ECHjqs",
+     "title": "Daisuke - El Huervo - Hotline Miami - 11 Minute Loop",
+     "channel": "Clawf1ng3r",
+     "channel_id": "UCSfY3Vym0D12W8TnIqvWgCw",
+     "channel_is_verified": false,
+     "duration_sec": 702,
+     "view_count": 81442,
+     "description": "do you like hurting other people? this song deserves an 11 minute loop. enjoy. image taken from hqwallbase.com."
+    },
+    {
+     "video_id": "QrWnfNt-XWc",
+     "title": "Hotline Miami 2  Wrong Number Soundtrack  -  Rust",
+     "channel": "No.Klip.",
+     "channel_id": "UCM1gtpTgjf4DJj8tlERCWVw",
+     "channel_is_verified": false,
+     "duration_sec": 298,
+     "view_count": 52,
+     "description": ""
+    }
+   ]
+  },
+  {
+   "query": "El Huervo Rust karaoke",
+   "results": [
+    {
+     "video_id": "aBe5l_mCtGE",
+     "title": "Rust",
+     "channel": "El Huervo - Topic",
+     "channel_id": "UCN65LGsnEKQW1RQWV9O-yLg",
+     "channel_is_verified": false,
+     "duration_sec": 298,
+     "view_count": 4804,
+     "description": "Provided to YouTube by IIP-DDS Rust · El Huervo Vandereer ℗ Swedish Columbia Released on: 2016-03-11 Producer: Niklas ..."
+    },
+    {
+     "video_id": "8lsY3YEAddE",
+     "title": "Rust (Triobelisk Remix)",
+     "channel": "El Huervo - Topic",
+     "channel_id": "UCN65LGsnEKQW1RQWV9O-yLg",
+     "channel_is_verified": false,
+     "duration_sec": 250,
+     "view_count": 824,
+     "description": "Provided to YouTube by IIP-DDS Rust (Triobelisk Remix) · El Huervo Rust ℗ Swedish Columbia Released on: 2015-10-05 ..."
+    },
+    {
+     "video_id": "VAVXe7s_II4",
+     "title": "Rust (El Huervo Version 2)",
+     "channel": "El Huervo - Topic",
+     "channel_id": "UCN65LGsnEKQW1RQWV9O-yLg",
+     "channel_is_verified": false,
+     "duration_sec": 361,
+     "view_count": 10887,
+     "description": "Provided to YouTube by IIP-DDS Rust (El Huervo Version 2) · El Huervo Rust ℗ Swedish Columbia Released on: 2015-10-05 ..."
+    },
+    {
+     "video_id": "i98KQtryt3M",
+     "title": "Rust (D-at-Ka Remix)",
+     "channel": "El Huervo - Topic",
+     "channel_id": "UCN65LGsnEKQW1RQWV9O-yLg",
+     "channel_is_verified": false,
+     "duration_sec": 307,
+     "view_count": 2563,
+     "description": "Provided to YouTube by IIP-DDS Rust (D-at-Ka Remix) · El Huervo Rust ℗ Swedish Columbia Released on: 2015-10-05 ..."
+    },
+    {
+     "video_id": "sERG3M1WZDk",
+     "title": "Ghost",
+     "channel": "El Huervo - Topic",
+     "channel_id": "UCN65LGsnEKQW1RQWV9O-yLg",
+     "channel_is_verified": false,
+     "duration_sec": 216,
+     "view_count": 63170,
+     "description": "Provided to YouTube by IIP-DDS Ghost · El Huervo Rust ℗ Swedish Columbia Released on: 2015-10-05 Mastering Engineer: ..."
+    },
+    {
+     "video_id": "66yfKYmsj7M",
+     "title": "Rest",
+     "channel": "El Huervo - Topic",
+     "channel_id": "UCN65LGsnEKQW1RQWV9O-yLg",
+     "channel_is_verified": false,
+     "duration_sec": 362,
+     "view_count": 13155,
+     "description": "Provided to YouTube by IIP-DDS Rest · El Huervo Do Not Lay Waste To Homes... ℗ Swedish Columbia Released on: 2012-04-17 ..."
+    },
+    {
+     "video_id": "uTcFmFUWgu0",
+     "title": "El Huervo - Rust (Homework Edit) [extended]",
+     "channel": "Homework Mixes",
+     "channel_id": "UCf6EiGcmVF-8RhLnJbJVf6w",
+     "channel_is_verified": false,
+     "duration_sec": 3557,
+     "view_count": 1079002,
+     "description": "Homework Edit of El Huervos Rust, of course copyright of the track goes for him, I only made the mix. Image copyright goes to Rye ..."
+    },
+    {
+     "video_id": "3rtE369elpk",
+     "title": "Kali",
+     "channel": "El Huervo - Topic",
+     "channel_id": "UCN65LGsnEKQW1RQWV9O-yLg",
+     "channel_is_verified": false,
+     "duration_sec": 193,
+     "view_count": 1222,
+     "description": "Provided to YouTube by IIP-DDS Kali · El Huervo · Ratvader Sambandh ℗ El Huervo / Swedish Columbia Released on: ..."
+    }
+   ]
+  },
+  {
+   "query": "El Huervo Rust instrumental version",
+   "results": [
+    {
+     "video_id": "_OoSDp3iDcw",
+     "title": "El Huervo - Rust [HQ]",
+     "channel": "Wii Sports",
+     "channel_id": "UC9bphXoVFTBQ7B7vMXxrwfQ",
+     "channel_is_verified": false,
+     "duration_sec": 296,
+     "view_count": 152111,
+     "description": "Video from Hotline Miami 2."
+    },
+    {
+     "video_id": "_n1_cGiHYOM",
+     "title": "El Huervo - Rust (early/original version)",
+     "channel": "Waddingo",
+     "channel_id": "UCtT2Q7YVTMI4Lryx5MrevPg",
+     "channel_is_verified": false,
+     "duration_sec": 243,
+     "view_count": 5864,
+     "description": "Ok, I used the image of the soundtrack compilation. Only because it's the most relative one. This track is NOT part of the ..."
+    },
+    {
+     "video_id": "V8rQ9DpCCtQ",
+     "title": "El Huervo - Rust",
+     "channel": "Locks",
+     "channel_id": "UCOPKHQ87hXAtB1JZtnpmqdQ",
+     "channel_is_verified": false,
+     "duration_sec": 296,
+     "view_count": 110,
+     "description": "Ok."
+    },
+    {
+     "video_id": "diXhaEal7dw",
+     "title": "El Huervo - Daisuke - Extended",
+     "channel": "Inari",
+     "channel_id": "UCY5hE2mxTa2dNFqhNHaxK2Q",
+     "channel_is_verified": false,
+     "duration_sec": 3596,
+     "view_count": 205926,
+     "description": "someone did a \"homework edit\" but the audio kinda awful, so I took my time and did that one, it's audible at least, eh though if you ..."
+    },
+    {
+     "video_id": "8qMtN6ZFM5A",
+     "title": "El Huervo-Rust REUPLOAD CHECK DESC",
+     "channel": "0TY",
+     "channel_id": "UC99DEaaJVhcyRmpJVlohd7g",
+     "channel_is_verified": false,
+     "duration_sec": 297,
+     "view_count": 1360,
+     "description": "so the original was taken down maybe for the copyright or something but I am not sure yet I couldn't find a version with the crab or ..."
+    },
+    {
+     "video_id": "o7t3fP8IApc",
+     "title": "El Huervo, Shelby Cinca - Daisuke (Anniversary Remaster) (Hotline Miami Soundtrack) [Lo-Fi]",
+     "channel": "NeoSound",
+     "channel_id": "UCYnQtoc_I-H6VBJhternzog",
+     "channel_is_verified": false,
+     "duration_sec": 162,
+     "view_count": 357,
+     "description": "If you enjoyed this video, please hit the like button! ▷ Subscribe if you want more: https://www.youtube.com/c/NeoSound ..."
+    },
+    {
+     "video_id": "ph8rtxoI5L8",
+     "title": "El Huervo - Daisuke (Adult Swim Bump) (Kino Aesthetics)",
+     "channel": "kino aesthetics / Ice cream eaters",
+     "channel_id": "UCx7NPTjVQdwl6xE4xQ7BByg",
+     "channel_is_verified": false,
+     "duration_sec": 162,
+     "view_count": 143,
+     "description": "instagram:https://www.instagram.com/kino.aesthetics/ filmed by :Anthony Velasquez edited by :Anthony Velasquez KINO ..."
+    },
+    {
+     "video_id": "CE8ew472TAY",
+     "title": "El Huervo - Daisuke (Visual Edit)",
+     "channel": "dotz71000",
+     "channel_id": "UCdhan7GrpBJmm9CoVl4_dyw",
+     "channel_is_verified": false,
+     "duration_sec": 163,
+     "view_count": 1400,
+     "description": "I made some graphics stuff imitating the driving cutscene from Hotline Miami at a friend's request."
+    }
+   ]
+  },
+  {
+   "query": "El Huervo Rust minus one",
+   "results": [
+    {
+     "video_id": "diXhaEal7dw",
+     "title": "El Huervo - Daisuke - Extended",
+     "channel": "Inari",
+     "channel_id": "UCY5hE2mxTa2dNFqhNHaxK2Q",
+     "channel_is_verified": false,
+     "duration_sec": 3596,
+     "view_count": 205926,
+     "description": "someone did a \"homework edit\" but the audio kinda awful, so I took my time and did that one, it's audible at least, eh though if you ..."
+    },
+    {
+     "video_id": "sERG3M1WZDk",
+     "title": "Ghost",
+     "channel": "El Huervo - Topic",
+     "channel_id": "UCN65LGsnEKQW1RQWV9O-yLg",
+     "channel_is_verified": false,
+     "duration_sec": 216,
+     "view_count": 63170,
+     "description": "Provided to YouTube by IIP-DDS Ghost · El Huervo Rust ℗ Swedish Columbia Released on: 2015-10-05 Mastering Engineer: ..."
+    },
+    {
+     "video_id": "uTcFmFUWgu0",
+     "title": "El Huervo - Rust (Homework Edit) [extended]",
+     "channel": "Homework Mixes",
+     "channel_id": "UCf6EiGcmVF-8RhLnJbJVf6w",
+     "channel_is_verified": false,
+     "duration_sec": 3557,
+     "view_count": 1079002,
+     "description": "Homework Edit of El Huervos Rust, of course copyright of the track goes for him, I only made the mix. Image copyright goes to Rye ..."
+    },
+    {
+     "video_id": "qErlsb-FYQc",
+     "title": "BELOW, RUSTED GODS",
+     "channel": "Markiplier",
+     "channel_id": "UC7_YxT-KID8kRbqZo7MyscQ",
+     "channel_is_verified": true,
+     "duration_sec": 5759,
+     "view_count": 4186896,
+     "description": "We never learn our lesson about digging down to deep and disturbing ancient gods. But at least this time I'm not the one going ..."
+    },
+    {
+     "video_id": "8wsJhbL8EAE",
+     "title": "A retrospective of After The Flash and The Future of ATF",
+     "channel": "MushreemMan",
+     "channel_id": "UC55e9kWJZ-QfZZsvfF1MeNA",
+     "channel_is_verified": false,
+     "duration_sec": 2845,
+     "view_count": 41959,
+     "description": "Project Bayshore (My ATF project): https://discord.gg/3GQ8pQwCC8 MushreemMan discord server (Mushreem Cave): ..."
+    },
+    {
+     "video_id": "e_QQamQt5x4",
+     "title": "MF DOOM - Books of War (The Lost Chapters) ft. RZA, Jeru The Damaja, Guru, Talib Kweli, DMX",
+     "channel": "ArtOfficial",
+     "channel_id": "UCh_8QE8bm-IYN6wbQpgDfiQ",
+     "channel_is_verified": false,
+     "duration_sec": 353,
+     "view_count": 33821255,
+     "description": "MF DOOM - Books of War (The Lost Chapters) ft. RZA, Jeru The Damaja, Guru, Talib Kweli, DMX mixed by Dash / FREE DL ..."
+    },
+    {
+     "video_id": "UZlE6mgGMag",
+     "title": "FREE FIRE VELOCITY EDIT ⚡ | FREE FIRE MONTAGE BY RUST FF 🔥...",
+     "channel": "RUST FF",
+     "channel_id": "UCp53bJVfYUPGczu6ZFagwug",
+     "channel_is_verified": false,
+     "duration_sec": 16,
+     "view_count": 83,
+     "description": "FREE FIRE VELOCITY EDIT | FREE FIRE VELOCITY MONTAGE BY RUST FF USE HEADPHONES ALL ARE ..."
+    },
+    {
+     "video_id": "uQS7gfFdRtQ",
+     "title": "Did I just catch an admin!?😡 (Rust funny moment) - Comment",
+     "channel": "Snowie",
+     "channel_id": "UCH5PsHiw_qDIcl8SFj-yL7Q",
+     "channel_is_verified": false,
+     "duration_sec": 303,
+     "view_count": 200,
+     "description": "... rust episode 1, rust ep 1 multiplayer, rust exploits, rust embankment, rust ep 1 with friends, rust esp, rust ep 1 solo, rust el huervo ..."
+    }
+   ]
+  },
+  {
+   "query": "Rust instrumental",
+   "results": [
+    {
+     "video_id": "6NKPEeMkwpU",
+     "title": "Black Label Society - Rust (Instrumental)",
+     "channel": "K 4 N 4 D 3",
+     "channel_id": "UC7Nlhkgj1mLZg-tXSIEAFjQ",
+     "channel_is_verified": false,
+     "duration_sec": 370,
+     "view_count": 2345,
+     "description": "if y'all couldn't tell, I'm extracting the instrumentals from all the songs of this album... ok?"
+    },
+    {
+     "video_id": "CfArqtk9ZSc",
+     "title": "Black Label Society - Rust (Karaoke)",
+     "channel": "BellySings Karaoke",
+     "channel_id": "UC5_PyFBICL2fLtp3smad4ig",
+     "channel_is_verified": false,
+     "duration_sec": 369,
+     "view_count": 14926,
+     "description": "Would you kindly Subscribe if you like my videos To see a full list of my tracks https://www.karaokenerds.com/Brand/BellySings/ ..."
+    },
+    {
+     "video_id": "Yq9I3Rk8VCk",
+     "title": "Ben Böhmer - Rust (Instrumental)",
+     "channel": "Mr EP ",
+     "channel_id": "UC9XM2F7TRIz30lxYs9Jr0GA",
+     "channel_is_verified": false,
+     "duration_sec": 276,
+     "view_count": 3093,
+     "description": ""
+    },
+    {
+     "video_id": "Y-6GCZw66yw",
+     "title": "Ambient Rust Music extended loop (90 minutes) | Rust OST, bgm chill music, study music, sleep pvp",
+     "channel": "Relaxing Game Music",
+     "channel_id": "UC4FoEHuaKV5fxFxZ5WQHM7A",
+     "channel_is_verified": false,
+     "duration_sec": 5474,
+     "view_count": 21646,
+     "description": "I loved the Ambient Rust music because I played Rust year ago (it was intense lol). This is my ambient Rust music compilation of ..."
+    },
+    {
+     "video_id": "HeTWakuPJLg",
+     "title": "RUST (Instrumental Version)",
+     "channel": "Release - Topic",
+     "channel_id": "UCoEuUH43raz5y5qBqKZtkuw",
+     "channel_is_verified": false,
+     "duration_sec": 196,
+     "view_count": 24,
+     "description": "Provided to YouTube by Amuseio AB RUST (Instrumental Version) · Hydr0 RUST ℗ Hydr0 Released on: 2023-05-28 Composer: ..."
+    },
+    {
+     "video_id": "zRNTbNrvohU",
+     "title": "Kingdom Of Rust (Instrumental)",
+     "channel": "Doves",
+     "channel_id": "UCqB4_1NyQgdY4acfBsYeI9w",
+     "channel_is_verified": true,
+     "duration_sec": 314,
+     "view_count": 21033,
+     "description": "Provided to YouTube by Universal Music Group Kingdom Of Rust (Instrumental) · Doves Instrumentals Of Rust ℗ 2009 Virgin ..."
+    },
+    {
+     "video_id": "UEUPhB2LFhM",
+     "title": "Carnival of Rust (Instrumental Version)",
+     "channel": "Poets of the Fall (Official)",
+     "channel_id": "UC0hNui8bT7yV0Xb8w8YxjHw",
+     "channel_is_verified": true,
+     "duration_sec": 263,
+     "view_count": 78591,
+     "description": "Provided to YouTube by [Merlin] Playground Music Scandinavia Carnival of Rust (Instrumental Version) · Poets of the Fall ..."
+    },
+    {
+     "video_id": "TEk1G6x00Mk",
+     "title": "Rust (Instrumental)",
+     "channel": "Suburban Bliss",
+     "channel_id": "UCscBWBUvnHhJe45B1aBjweQ",
+     "channel_is_verified": true,
+     "duration_sec": 160,
+     "view_count": 211,
+     "description": "Provided to YouTube by DistroKid Rust (Instrumental) · Suburban Bliss Rust (Instrumental) ℗ 2320498 Records DK Released on: ..."
+    }
+   ]
+  },
+  {
+   "query": "Rust karaoke",
+   "results": [
+    {
+     "video_id": "CfArqtk9ZSc",
+     "title": "Black Label Society - Rust (Karaoke)",
+     "channel": "BellySings Karaoke",
+     "channel_id": "UC5_PyFBICL2fLtp3smad4ig",
+     "channel_is_verified": false,
+     "duration_sec": 369,
+     "view_count": 14926,
+     "description": "Would you kindly Subscribe if you like my videos To see a full list of my tracks https://www.karaokenerds.com/Brand/BellySings/ ..."
+    },
+    {
+     "video_id": "nSAHbaYvF9I",
+     "title": "Rust monolord karaoke",
+     "channel": "KARAdom",
+     "channel_id": "UCJLfLK4eq--cAJG_eXC-Cyg",
+     "channel_is_verified": false,
+     "duration_sec": 339,
+     "view_count": 75,
+     "description": "NO COPYRIGHT INTENDED."
+    },
+    {
+     "video_id": "2a2yKBgEW10",
+     "title": "Ruat - Cung Hlei Lian ( Karaoke )",
+     "channel": "BawiaaKP ( Music )",
+     "channel_id": "UCi1wOgBlt6Tjuz2fds2YM1Q",
+     "channel_is_verified": false,
+     "duration_sec": 207,
+     "view_count": 13441,
+     "description": "Ruat - Cung Hlei Lian ( Karaoke )"
+    },
+    {
+     "video_id": "J-TabMEc9iw",
+     "title": "Rust - Mon Rovîa - Karaoke",
+     "channel": "Endless Karaoke",
+     "channel_id": "UCFMea4if1WfL1GkSAsCzBqQ",
+     "channel_is_verified": false,
+     "duration_sec": 218,
+     "view_count": 560,
+     "description": "Mornin' light Everything's new Lookin' over the covers Still by you Coffee warm on the table With a bowl of fruit Headed out the ..."
+    },
+    {
+     "video_id": "DrtYzB829To",
+     "title": "Joan Baez - Diamonds and Rust (Karaoke)",
+     "channel": "Peareoke",
+     "channel_id": "UCNU7LlZ_nKVaq9Lihj0sAHQ",
+     "channel_is_verified": false,
+     "duration_sec": 287,
+     "view_count": 51064,
+     "description": "Peareoke Karaoke https://karaokenerds.com/Brand/Peareoke Global Karaoke Community https://discord.gg/diveBar."
+    },
+    {
+     "video_id": "bhsehkBQRCk",
+     "title": "Rust - No, Really Karaoke",
+     "channel": "PeytonthereelKaraoke",
+     "channel_id": "UCemddW3L9RJ2dHqYpwMIjmw",
+     "channel_is_verified": false,
+     "duration_sec": 153,
+     "view_count": 115,
+     "description": "4th track from her \"Rust\" album (2007)."
+    },
+    {
+     "video_id": "jdKHXrbSUNc",
+     "title": "Spencer Sanders - Rust (Karaoke)",
+     "channel": "Zipper Karaoke",
+     "channel_id": "UC6-SUoFikrfPHh6bxslCXrA",
+     "channel_is_verified": false,
+     "duration_sec": 304,
+     "view_count": 365,
+     "description": "This is the karaoke version of \"Rust\" by Spencer Sanders. The song is included on his 2026 album \"Almanac Unabridged\"."
+    },
+    {
+     "video_id": "IcpHltpoWWg",
+     "title": "Doves - Kingdom of Rust - Karaoke Instrumental Lyrics - ObsKure",
+     "channel": "ObsKure Karaoke",
+     "channel_id": "UCkXE7x417ME2iudNECaLUFA",
+     "channel_is_verified": false,
+     "duration_sec": 314,
+     "view_count": 2763,
+     "description": "Don't forget to like and subscribe to the channel. It's very important for us. Thank you for your support, Eduardo."
+    }
+   ]
+  },
+  {
+   "query": "Rust backing track",
+   "results": [
+    {
+     "video_id": "ANUJIE6VVK0",
+     "title": "Black Label Society - Rust (Backing Track for Solo)",
+     "channel": "Bodya Tereshchenko",
+     "channel_id": "UCLZqsauigF0E0IupESuQuyQ",
+     "channel_is_verified": false,
+     "duration_sec": 60,
+     "view_count": 79,
+     "description": ""
+    },
+    {
+     "video_id": "6NKPEeMkwpU",
+     "title": "Black Label Society - Rust (Instrumental)",
+     "channel": "K 4 N 4 D 3",
+     "channel_id": "UC7Nlhkgj1mLZg-tXSIEAFjQ",
+     "channel_is_verified": false,
+     "duration_sec": 370,
+     "view_count": 2345,
+     "description": "if y'all couldn't tell, I'm extracting the instrumentals from all the songs of this album... ok?"
+    },
+    {
+     "video_id": "9WSNOviQfOg",
+     "title": "Rust & Sunset 🌅 Dark Bluesy Rock Guitar Backing Track in A Minor | Approx. 70 BPM",
+     "channel": "Chord Crafter",
+     "channel_id": "UC5eIBTa9I4_ATR9j8KuKJXw",
+     "channel_is_verified": false,
+     "duration_sec": 912,
+     "view_count": 1226,
+     "description": "Download every backing track from the channel on Patreon | https://www.patreon.com/cw/ChordCrafter Dark bluesy rock backing ..."
+    },
+    {
+     "video_id": "9WB4Urwlh6M",
+     "title": "(BLS) Zakk Wylde · Rust (E Standard Tuning)",
+     "channel": "Darco Vidà",
+     "channel_id": "UC2998Z3FxevDs9Ub3qnJDZw",
+     "channel_is_verified": false,
+     "duration_sec": 369,
+     "view_count": 1210,
+     "description": "Black Label Society · Rust (E standard tuning: CORRECTED) DISCLAIMER: I hereby declare that I do not own the rights to this ..."
+    },
+    {
+     "video_id": "hDf424V_o2I",
+     "title": "Black Label Society Style Heavy Rock / Metal Guitar Backing Track (Dm - 140bpm)",
+     "channel": "The Music Hut",
+     "channel_id": "UCHQLAUeQfxsveUFNGO7LbLw",
+     "channel_is_verified": false,
+     "duration_sec": 196,
+     "view_count": 21831,
+     "description": "If you enjoyed this track please like, subscribe and hit the notification bell for more backing tracks! If you want to support the ..."
+    },
+    {
+     "video_id": "BKIzvoxA81M",
+     "title": "Black Label Society / Zakk Wylde - Angel Of Mercy (Backing Track)",
+     "channel": "Gaku Guitar Channel",
+     "channel_id": "UCycWMp2PsIzwhEwGan_o2iA",
+     "channel_is_verified": false,
+     "duration_sec": 88,
+     "view_count": 39639,
+     "description": "I made a backing track version of Angel Of Mercy(Guitar Solo). I hope you enjoy. Guitar ： Gaku Bass ： Gaku Drums ： My friend ..."
+    },
+    {
+     "video_id": "vJKEaWe9C0M",
+     "title": "Yussef Dayes - Rust (feat. Tom Misch) (vocals backing track)",
+     "channel": "Vocal Minus Tracks",
+     "channel_id": "UCJBSY_sfnqvkFo8RQN_bMJA",
+     "channel_is_verified": false,
+     "duration_sec": 243,
+     "view_count": 4,
+     "description": "This video features \"Rust (feat. Tom Misch)\" by Yussef Dayes. My sincere appreciation to these musicians. Copyright Notice: All ..."
+    },
+    {
+     "video_id": "XaxdeZVKz7o",
+     "title": "Zakk Wylde Style Backing Track - A Minor",
+     "channel": "Greg Fitch",
+     "channel_id": "UCdTaadlc-uF6-v6VYPDx0GQ",
+     "channel_is_verified": false,
+     "duration_sec": 463,
+     "view_count": 44752,
+     "description": "Zakk Wylde style backing track in A Minor https://www.youtube.com/watch?v=fqp5Jtj9-4I Download this track ..."
+    }
+   ]
+  },
+  {
+   "query": "Rust minus one",
+   "results": [
+    {
+     "video_id": "I6DPJ_Sz0G4",
+     "title": "MINUS ONE · 1,521,876 Files Scanned in 17:56 (Rust · 1,549/sec · 38 GB Duplicates Found)",
+     "channel": "TANGIZE",
+     "channel_id": "UC1AfyTzWA2471GenZgpfsMA",
+     "channel_is_verified": false,
+     "duration_sec": 1230,
+     "view_count": 24,
+     "description": "MINUS ONE scanned 1521876 files in 17 minutes 56 seconds at 1549 files/second. It found 28334 duplicate groups totaling 38.1 ..."
+    },
+    {
+     "video_id": "wiHOjiXNQPo",
+     "title": "MINUS ONE · 1,521,876 Files Scanned in 17:56 (Rust · 1,549/sec · 38 GB Duplicates Found)",
+     "channel": "TANGIZE",
+     "channel_id": "UC1AfyTzWA2471GenZgpfsMA",
+     "channel_is_verified": false,
+     "duration_sec": 1205,
+     "view_count": 29,
+     "description": "MinusOne scanned 1521876 files in 17 minutes 56 seconds at 1549 files/second. Found 28334 duplicate groups totaling 38.1 GB ..."
+    },
+    {
+     "video_id": "5C_HPTJg5ek",
+     "title": "Rust in 100 Seconds",
+     "channel": "Fireship",
+     "channel_id": "UCsBjURrPoezykLs9EqgamOA",
+     "channel_is_verified": true,
+     "duration_sec": 149,
+     "view_count": 2791837,
+     "description": "Rust is a memory-safe compiled programming language for building high-performance systems. It has the simplicity of high-level ..."
+    },
+    {
+     "video_id": "tbUDigPQdAM",
+     "title": "[Minus] One",
+     "channel": "Deviantel",
+     "channel_id": "UCAaf9bwfNwkAldTPVTKnMiA",
+     "channel_is_verified": true,
+     "duration_sec": 222,
+     "view_count": 51,
+     "description": "Provided to YouTube by CDBaby [Minus] One · Deviantel Inhale the Rust ℗ 2013 Deviantel Released on: 2013-09-04 ..."
+    },
+    {
+     "video_id": "-oknXxz__X4",
+     "title": "Godzilla Minus One (2023): Atomic breath scene (No background music)",
+     "channel": "ゴジラ_-0.0",
+     "channel_id": "UCSBoBNbVRFsyF9JZIZ8a8vA",
+     "channel_is_verified": false,
+     "duration_sec": 31,
+     "view_count": 2426247,
+     "description": "I don't own this content all credit goes to: Toho studio and Takashi Yamasaki work."
+    },
+    {
+     "video_id": "pyJUQO3WMi0",
+     "title": "Clean Code in Rust: Error Handling, Replace Error Codes with Result",
+     "channel": "I'll Be Backend",
+     "channel_id": "UCmUsttFhnv7YPd-_ES0MUkw",
+     "channel_is_verified": false,
+     "duration_sec": 329,
+     "view_count": 46,
+     "description": "Replace error codes with Result in Rust: a wallet transfer that returns minus one and minus two learns to return an error enum, ..."
+    },
+    {
+     "video_id": "kktwRBt5IBg",
+     "title": "How to Install Rust on Windows 11 in 2026 (Full Beginner Guide)",
+     "channel": "Devtamin and Alex Corner Cast",
+     "channel_id": "",
+     "channel_is_verified": false,
+     "duration_sec": 259,
+     "view_count": 37576,
+     "description": "Learn how to install the Rust programming language on Windows 11 step-by-step! In this beginner-friendly tutorial, we cover ..."
+    },
+    {
+     "video_id": "LsFv9a0rGZg",
+     "title": "Rust in 2027: From Hello World to Your Own Kernel",
+     "channel": "Zero to Hero Codist",
+     "channel_id": "UCybTq5fIT8d1Flj1pjd3YwQ",
+     "channel_is_verified": false,
+     "duration_sec": 6121,
+     "view_count": 213,
+     "description": "Learn Rust in 100 one-minute lessons, from Hello World to a kernel that boots. Free full course for people who already code in ..."
+    }
+   ]
+  },
+  {
+   "query": "Rust off vocal",
+   "results": [
+    {
+     "video_id": "CfArqtk9ZSc",
+     "title": "Black Label Society - Rust (Karaoke)",
+     "channel": "BellySings Karaoke",
+     "channel_id": "UC5_PyFBICL2fLtp3smad4ig",
+     "channel_is_verified": false,
+     "duration_sec": 369,
+     "view_count": 14926,
+     "description": "Would you kindly Subscribe if you like my videos To see a full list of my tracks https://www.karaokenerds.com/Brand/BellySings/ ..."
+    },
+    {
+     "video_id": "HeTWakuPJLg",
+     "title": "RUST (Instrumental Version)",
+     "channel": "Release - Topic",
+     "channel_id": "UCoEuUH43raz5y5qBqKZtkuw",
+     "channel_is_verified": false,
+     "duration_sec": 196,
+     "view_count": 24,
+     "description": "Provided to YouTube by Amuseio AB RUST (Instrumental Version) · Hydr0 RUST ℗ Hydr0 Released on: 2023-05-28 Composer: ..."
+    },
+    {
+     "video_id": "96g6zIBjlno",
+     "title": "Rust",
+     "channel": "Release - Topic",
+     "channel_id": "UCQqEuoCdraDsLwRquObDuQw",
+     "channel_is_verified": false,
+     "duration_sec": 153,
+     "view_count": 108339,
+     "description": "Provided to YouTube by DistroKid Rust · No, Really Rust ℗ 2811743 Records DK Released on: 2007-09-03 Auto-generated by ..."
+    },
+    {
+     "video_id": "yoUyvBg_pnI",
+     "title": "Joan Beaz - Diamonds & Rust (Instrumental)",
+     "channel": "BarbecueJr",
+     "channel_id": "UCjkSv-08kqOjj8PuIJeyozA",
+     "channel_is_verified": false,
+     "duration_sec": 286,
+     "view_count": 171,
+     "description": "Recorded January 21-24, 1975 - A&M Studios A, B & D. Synthesizers recorded January 28 at Cecil & Margouleff. String & Pedal ..."
+    },
+    {
+     "video_id": "YRKgjSW4NkE",
+     "title": "[FREE] Slipknot Type Beat — \"The Rust Inside\" | Aggressive Nu Metal Instrumental",
+     "channel": "BROWNIE | STUDIO ",
+     "channel_id": "UCKSTgzAhYL_kf1_FPVlXo4w",
+     "channel_is_verified": false,
+     "duration_sec": 254,
+     "view_count": 56790,
+     "description": "SlipknotTypeBeat #NuMetal #MetalInstrumental #BROWNIE #IowaStyle #AggressiveBeat #HeavyMetal #TypeBeat2026 ..."
+    },
+    {
+     "video_id": "DrtYzB829To",
+     "title": "Joan Baez - Diamonds and Rust (Karaoke)",
+     "channel": "Peareoke",
+     "channel_id": "UCNU7LlZ_nKVaq9Lihj0sAHQ",
+     "channel_is_verified": false,
+     "duration_sec": 287,
+     "view_count": 51064,
+     "description": "Peareoke Karaoke https://karaokenerds.com/Brand/Peareoke Global Karaoke Community https://discord.gg/diveBar."
+    },
+    {
+     "video_id": "M-zyArNWD9w",
+     "title": "Poets Of The Fall - Carnival Of Rust [CC] [Karaoke Instrumental]",
+     "channel": "CC Karaoke X",
+     "channel_id": "UCTQHT1Gj_D_Bc7P1REuMoAg",
+     "channel_is_verified": false,
+     "duration_sec": 263,
+     "view_count": 20623,
+     "description": "www.karaokenerds.com."
+    },
+    {
+     "video_id": "VwffCE3lF-8",
+     "title": "Judas Priest - Diamonds And Rust (Metal Version) (Karaoke Version)",
+     "channel": "PARTY TYME KARAOKE CHANNEL",
+     "channel_id": "UCWLqO9ztz16a_Ko4YB9PnFQ",
+     "channel_is_verified": true,
+     "duration_sec": 210,
+     "view_count": 672,
+     "description": "Karaoke sing-along version of 'Diamonds And Rust (Metal Version)' made popular by Judas Priest, produced by Party Tyme ..."
+    }
+   ]
+  }
+ ]
+}

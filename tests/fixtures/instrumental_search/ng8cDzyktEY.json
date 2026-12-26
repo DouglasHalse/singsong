@@ -1,0 +1,879 @@
+{
+ "version": 1,
+ "recorded_at": "2026-12-26",
+ "kind": "hard_case",
+ "results_per_query": 8,
+ "song": {
+  "video_id": "ng8cDzyktEY",
+  "artist": "Grouplove",
+  "title": "Welcome To Your Life",
+  "duration_sec": 245
+ },
+ "expect": {
+  "testset_instrumental_available": null,
+  "review_instrumental_available": false,
+  "verified_candidate": null,
+  "genuine": [],
+  "vocal_upload": [],
+  "wrong": [],
+  "never_shortlist": [
+   "_IFjam3qu-I",
+   "p6mflH0MWt0"
+  ],
+  "leaked": [],
+  "ranked": [],
+  "notes": "Hard case from the 0.1.2 report: Simple Plan 'Welcome To My Life' karaoke (_IFjam3qu-I) and a Tears for Fears 'Everybody Wants to Rule the World' instrumental (p6mflH0MWt0) ranked top in 0.1.2; no genuine Grouplove instrumental exists in the recorded searches."
+ },
+ "queries": [
+  {
+   "query": "Grouplove Welcome To Your Life instrumental",
+   "results": [
+    {
+     "video_id": "DGgI4tSTja4",
+     "title": "GROUPLOVE - Welcome to Your Life /Lyrics/",
+     "channel": "Ahmaris Carpenter",
+     "channel_id": "UCIquqNe2Kbrtl3a4-jdxg8g",
+     "channel_is_verified": false,
+     "duration_sec": 233,
+     "view_count": 19757,
+     "description": "Social Media Sc - rollinsforprez Ig - ahmarisleto Subscribeee! *I do not own anything!*"
+    },
+    {
+     "video_id": "6iCKA-ArJAg",
+     "title": "Grouplove - Welcome To Your Life cover",
+     "channel": "Milo Mishuno",
+     "channel_id": "UCb4r-8tAfq-vQZ4zt9LvDiw",
+     "channel_is_verified": false,
+     "duration_sec": 222,
+     "view_count": 246,
+     "description": "Hope you enjoy!"
+    },
+    {
+     "video_id": "i0j78Luk64U",
+     "title": "Welcome to your life (cover)",
+     "channel": "Kirb.E",
+     "channel_id": "UC2nJoSPRRa4x14q21AjFhyw",
+     "channel_is_verified": false,
+     "duration_sec": 230,
+     "view_count": 207,
+     "description": "My intrumental cover of grouplove's \"Welcome to Your Life\" from their album \"Big mess\""
+    },
+    {
+     "video_id": "IT6f5LTHmBk",
+     "title": "Welcome to Your Life by Grouplove (Lyrics)",
+     "channel": "Jeff Shin",
+     "channel_id": "UCEa0SK0r8nYb7O-G9u8pC-w",
+     "channel_is_verified": false,
+     "duration_sec": 228,
+     "view_count": 630,
+     "description": ""
+    },
+    {
+     "video_id": "p9Da8236kQw",
+     "title": "Grouplove - \"Welcome To Your Life\" - Live in Minneapolis, MN",
+     "channel": "Boinkston",
+     "channel_id": "UCMq0eWRbMAPdsOdEQYKCu2g",
+     "channel_is_verified": false,
+     "duration_sec": 240,
+     "view_count": 60,
+     "description": "The Armory - 5/30/18."
+    },
+    {
+     "video_id": "dlt5HmqMlSo",
+     "title": "Welcome To Your Life GROUPLOVE Music Video contest entry",
+     "channel": "Br👁👁ke",
+     "channel_id": "UCzPxqMfd3xWggflgpFd_eOQ",
+     "channel_is_verified": false,
+     "duration_sec": 229,
+     "view_count": 172,
+     "description": "Music Video Entry for Grouplove's Genero video contest. Thanks to Emiley Fletcher, Jacob Elliott, Sam Jacobson, and Catie Kerr ..."
+    },
+    {
+     "video_id": "wfdtnZUd5e8",
+     "title": "Grouplove - \"Welcome To Your Life\" - Live in Long Beach, CA",
+     "channel": "Boinkston",
+     "channel_id": "UCMq0eWRbMAPdsOdEQYKCu2g",
+     "channel_is_verified": false,
+     "duration_sec": 163,
+     "view_count": 54,
+     "description": "ALT 98.7 Summer Camp - 8/3/19."
+    },
+    {
+     "video_id": "LRKYWmxh4Eg",
+     "title": "Welcome to Your Life (Gigamesh Remix)",
+     "channel": "GROUPLOVE",
+     "channel_id": "UCRaoFQgm9afWeKAfQ2xocSA",
+     "channel_is_verified": true,
+     "duration_sec": 232,
+     "view_count": 24178,
+     "description": "Provided to YouTube by Canvasback/ATL Welcome to Your Life (Gigamesh Remix) · GROUPLOVE Welcome to Your Life Remix ..."
+    }
+   ]
+  },
+  {
+   "query": "\"Grouplove\" \"Welcome To Your Life\" instrumental",
+   "results": [
+    {
+     "video_id": "DGgI4tSTja4",
+     "title": "GROUPLOVE - Welcome to Your Life /Lyrics/",
+     "channel": "Ahmaris Carpenter",
+     "channel_id": "UCIquqNe2Kbrtl3a4-jdxg8g",
+     "channel_is_verified": false,
+     "duration_sec": 233,
+     "view_count": 19757,
+     "description": "Social Media Sc - rollinsforprez Ig - ahmarisleto Subscribeee! *I do not own anything!*"
+    },
+    {
+     "video_id": "p9Da8236kQw",
+     "title": "Grouplove - \"Welcome To Your Life\" - Live in Minneapolis, MN",
+     "channel": "Boinkston",
+     "channel_id": "UCMq0eWRbMAPdsOdEQYKCu2g",
+     "channel_is_verified": false,
+     "duration_sec": 240,
+     "view_count": 60,
+     "description": "The Armory - 5/30/18."
+    },
+    {
+     "video_id": "i0j78Luk64U",
+     "title": "Welcome to your life (cover)",
+     "channel": "Kirb.E",
+     "channel_id": "UC2nJoSPRRa4x14q21AjFhyw",
+     "channel_is_verified": false,
+     "duration_sec": 230,
+     "view_count": 207,
+     "description": "My intrumental cover of grouplove's \"Welcome to Your Life\" from their album \"Big mess\""
+    },
+    {
+     "video_id": "wfdtnZUd5e8",
+     "title": "Grouplove - \"Welcome To Your Life\" - Live in Long Beach, CA",
+     "channel": "Boinkston",
+     "channel_id": "UCMq0eWRbMAPdsOdEQYKCu2g",
+     "channel_is_verified": false,
+     "duration_sec": 163,
+     "view_count": 54,
+     "description": "ALT 98.7 Summer Camp - 8/3/19."
+    },
+    {
+     "video_id": "6iCKA-ArJAg",
+     "title": "Grouplove - Welcome To Your Life cover",
+     "channel": "Milo Mishuno",
+     "channel_id": "UCb4r-8tAfq-vQZ4zt9LvDiw",
+     "channel_is_verified": false,
+     "duration_sec": 222,
+     "view_count": 246,
+     "description": "Hope you enjoy!"
+    },
+    {
+     "video_id": "dlt5HmqMlSo",
+     "title": "Welcome To Your Life GROUPLOVE Music Video contest entry",
+     "channel": "Br👁👁ke",
+     "channel_id": "UCzPxqMfd3xWggflgpFd_eOQ",
+     "channel_is_verified": false,
+     "duration_sec": 229,
+     "view_count": 172,
+     "description": "Music Video Entry for Grouplove's Genero video contest. Thanks to Emiley Fletcher, Jacob Elliott, Sam Jacobson, and Catie Kerr ..."
+    },
+    {
+     "video_id": "IT6f5LTHmBk",
+     "title": "Welcome to Your Life by Grouplove (Lyrics)",
+     "channel": "Jeff Shin",
+     "channel_id": "UCEa0SK0r8nYb7O-G9u8pC-w",
+     "channel_is_verified": false,
+     "duration_sec": 228,
+     "view_count": 630,
+     "description": ""
+    },
+    {
+     "video_id": "sJUWM8BDphE",
+     "title": "Grouplove - Welcome To Your Life live Newark 2017",
+     "channel": "Dylan Yadav",
+     "channel_id": "UCVU_km6gPqLvMMOXNZ9_lPA",
+     "channel_is_verified": false,
+     "duration_sec": 277,
+     "view_count": 115,
+     "description": "Grouplove opening their set with their song 'Welcome To Your Life' live at the Prudential Center in Newark, New Jersey on ..."
+    }
+   ]
+  },
+  {
+   "query": "Grouplove Welcome To Your Life karaoke",
+   "results": [
+    {
+     "video_id": "DGgI4tSTja4",
+     "title": "GROUPLOVE - Welcome to Your Life /Lyrics/",
+     "channel": "Ahmaris Carpenter",
+     "channel_id": "UCIquqNe2Kbrtl3a4-jdxg8g",
+     "channel_is_verified": false,
+     "duration_sec": 233,
+     "view_count": 19757,
+     "description": "Social Media Sc - rollinsforprez Ig - ahmarisleto Subscribeee! *I do not own anything!*"
+    },
+    {
+     "video_id": "ng8cDzyktEY",
+     "title": "Grouplove - Welcome To Your Life [Official Video]",
+     "channel": "GROUPLOVE",
+     "channel_id": "UCRaoFQgm9afWeKAfQ2xocSA",
+     "channel_is_verified": true,
+     "duration_sec": 245,
+     "view_count": 5908320,
+     "description": "New single “Deleter” available now! https://grouplove.lnk.to/DeleterID Pre-order 'Healer', out 3/13: ..."
+    },
+    {
+     "video_id": "Ra9iTXTKNMg",
+     "title": "Grouplove - Welcome to Your Life, Live at KROQ",
+     "channel": "GROUPLOVE",
+     "channel_id": "UCRaoFQgm9afWeKAfQ2xocSA",
+     "channel_is_verified": true,
+     "duration_sec": 252,
+     "view_count": 29225,
+     "description": "Band performs 'Welcome to Your Life' live from the Red Bull Sound Space at KROQ."
+    },
+    {
+     "video_id": "KC2yPwYdpH4",
+     "title": "Welcome to Your Life by Grouplove live @ The Republik Honolulu, Hawaii 2018",
+     "channel": "db_mystic_creations",
+     "channel_id": "UCujLL_I5jtMJJhv0vi8lA1g",
+     "channel_is_verified": false,
+     "duration_sec": 288,
+     "view_count": 45,
+     "description": "Feb 6th 2018 when Grouplove was live at the Republik in Honolulu, Hawaii. Opened up the night with Welcome to Your Life."
+    },
+    {
+     "video_id": "GvtbnDG98To",
+     "title": "Karaoke at Lorreta's",
+     "channel": "tcop36",
+     "channel_id": "UCLOWq9P8VSvInjlK4T5ya-g",
+     "channel_is_verified": false,
+     "duration_sec": 226,
+     "view_count": 34,
+     "description": ""
+    },
+    {
+     "video_id": "ms80LvieuyY",
+     "title": "Karaoke",
+     "channel": "E.D.Wattz",
+     "channel_id": "UCiBNArMSZRVYJ9sEABHRVFA",
+     "channel_is_verified": false,
+     "duration_sec": 213,
+     "view_count": 30,
+     "description": ""
+    },
+    {
+     "video_id": "WKotwuYAa8Y",
+     "title": "Grouplove - Welcome to Your Life Lyrics",
+     "channel": "Fay Delancey",
+     "channel_id": "UCS6oxL3ugLjH2KMvfC486fw",
+     "channel_is_verified": false,
+     "duration_sec": 157,
+     "view_count": 346,
+     "description": "[Lyrics Grouplove - Welcome to Your Life] We're back in business You're such a big mess And I love you Yeah, I love you We're ..."
+    },
+    {
+     "video_id": "sJUWM8BDphE",
+     "title": "Grouplove - Welcome To Your Life live Newark 2017",
+     "channel": "Dylan Yadav",
+     "channel_id": "UCVU_km6gPqLvMMOXNZ9_lPA",
+     "channel_is_verified": false,
+     "duration_sec": 277,
+     "view_count": 115,
+     "description": "Grouplove opening their set with their song 'Welcome To Your Life' live at the Prudential Center in Newark, New Jersey on ..."
+    }
+   ]
+  },
+  {
+   "query": "Grouplove Welcome To Your Life instrumental version",
+   "results": [
+    {
+     "video_id": "DGgI4tSTja4",
+     "title": "GROUPLOVE - Welcome to Your Life /Lyrics/",
+     "channel": "Ahmaris Carpenter",
+     "channel_id": "UCIquqNe2Kbrtl3a4-jdxg8g",
+     "channel_is_verified": false,
+     "duration_sec": 233,
+     "view_count": 19757,
+     "description": "Social Media Sc - rollinsforprez Ig - ahmarisleto Subscribeee! *I do not own anything!*"
+    },
+    {
+     "video_id": "6iCKA-ArJAg",
+     "title": "Grouplove - Welcome To Your Life cover",
+     "channel": "Milo Mishuno",
+     "channel_id": "UCb4r-8tAfq-vQZ4zt9LvDiw",
+     "channel_is_verified": false,
+     "duration_sec": 222,
+     "view_count": 246,
+     "description": "Hope you enjoy!"
+    },
+    {
+     "video_id": "i0j78Luk64U",
+     "title": "Welcome to your life (cover)",
+     "channel": "Kirb.E",
+     "channel_id": "UC2nJoSPRRa4x14q21AjFhyw",
+     "channel_is_verified": false,
+     "duration_sec": 230,
+     "view_count": 207,
+     "description": "My intrumental cover of grouplove's \"Welcome to Your Life\" from their album \"Big mess\""
+    },
+    {
+     "video_id": "HjHhCMc2wYQ",
+     "title": "Welcome to Your Life - Lullaby Versions of Grouplove by Twinkle Twinkle Little Rock Star",
+     "channel": "Twinkle Twinkle Little Rock Star",
+     "channel_id": "UCC_zzpt3LNJ_MbGqKxe9VxQ",
+     "channel_is_verified": true,
+     "duration_sec": 230,
+     "view_count": 2740,
+     "description": "iTunes http://tinyurl.com/juhc8hx Apple Music https://itun.es/us/TT20fb Spotify http://tinyurl.com/z94fzng Amazon ..."
+    },
+    {
+     "video_id": "p9Da8236kQw",
+     "title": "Grouplove - \"Welcome To Your Life\" - Live in Minneapolis, MN",
+     "channel": "Boinkston",
+     "channel_id": "UCMq0eWRbMAPdsOdEQYKCu2g",
+     "channel_is_verified": false,
+     "duration_sec": 240,
+     "view_count": 60,
+     "description": "The Armory - 5/30/18."
+    },
+    {
+     "video_id": "dlt5HmqMlSo",
+     "title": "Welcome To Your Life GROUPLOVE Music Video contest entry",
+     "channel": "Br👁👁ke",
+     "channel_id": "UCzPxqMfd3xWggflgpFd_eOQ",
+     "channel_is_verified": false,
+     "duration_sec": 229,
+     "view_count": 172,
+     "description": "Music Video Entry for Grouplove's Genero video contest. Thanks to Emiley Fletcher, Jacob Elliott, Sam Jacobson, and Catie Kerr ..."
+    },
+    {
+     "video_id": "IT6f5LTHmBk",
+     "title": "Welcome to Your Life by Grouplove (Lyrics)",
+     "channel": "Jeff Shin",
+     "channel_id": "UCEa0SK0r8nYb7O-G9u8pC-w",
+     "channel_is_verified": false,
+     "duration_sec": 228,
+     "view_count": 630,
+     "description": ""
+    },
+    {
+     "video_id": "wfdtnZUd5e8",
+     "title": "Grouplove - \"Welcome To Your Life\" - Live in Long Beach, CA",
+     "channel": "Boinkston",
+     "channel_id": "UCMq0eWRbMAPdsOdEQYKCu2g",
+     "channel_is_verified": false,
+     "duration_sec": 163,
+     "view_count": 54,
+     "description": "ALT 98.7 Summer Camp - 8/3/19."
+    }
+   ]
+  },
+  {
+   "query": "Grouplove Welcome To Your Life minus one",
+   "results": [
+    {
+     "video_id": "QesSj460OVw",
+     "title": "The Fault In Our Stars I Grouplove -- Let Me In -- Live at The Fault In Our Stars Live Stream Event",
+     "channel": "GROUPLOVE",
+     "channel_id": "UCRaoFQgm9afWeKAfQ2xocSA",
+     "channel_is_verified": true,
+     "duration_sec": 235,
+     "view_count": 13252,
+     "description": "'Let Me In' live at The Fault In Our Stars Live Stream Event Spreading Rumours -- Available Now! iTunes: ..."
+    },
+    {
+     "video_id": "ZX2UJRtJiNI",
+     "title": "5 Seconds Of Summer - Teeth (Karaoke Version)",
+     "channel": "Sing King",
+     "channel_id": "UCwTRjvjVge51X-ILJ4i22ew",
+     "channel_is_verified": true,
+     "duration_sec": 215,
+     "view_count": 2861417,
+     "description": "Want to request your favourite songs, share your performances, and meet other singers? Join our Discord community: ..."
+    },
+    {
+     "video_id": "kqot8uyJ3LI",
+     "title": "Grouplove - Deleter [Official Music Video]",
+     "channel": "GROUPLOVE",
+     "channel_id": "UCRaoFQgm9afWeKAfQ2xocSA",
+     "channel_is_verified": true,
+     "duration_sec": 246,
+     "view_count": 1839482,
+     "description": "Download/Stream \"Healer\": https://grouplove.lnk.to/HealerID Subscribe for more official content from Grouplove: ..."
+    },
+    {
+     "video_id": "uGqum1FECHA",
+     "title": "Grouplove - Tongue Tied (Lyrics) \"Take me to your best friend's house roll around this roundabout\"",
+     "channel": "Track Republic",
+     "channel_id": "UCe4iFlG-uj0F9gP-Gw5U-Tg",
+     "channel_is_verified": false,
+     "duration_sec": 249,
+     "view_count": 4711520,
+     "description": "Like, share, subscribe and press (  ) to join the notification squad and stay updated whenever I upload a video! Thanks for ..."
+    },
+    {
+     "video_id": "_VzNSOe7B-I",
+     "title": "Grouplove - Inside Out [Official Music Video]",
+     "channel": "GROUPLOVE",
+     "channel_id": "UCRaoFQgm9afWeKAfQ2xocSA",
+     "channel_is_verified": true,
+     "duration_sec": 209,
+     "view_count": 656085,
+     "description": "Download/Stream 'Healer': https://grouplove.lnk.to/HealerID Wear Orange - https://wearorange.org Director/Cinematography ..."
+    },
+    {
+     "video_id": "M4jv2wsaDJk",
+     "title": "Love Will Be Our Home - THE ASIDORS 2024 COVERS | Christian Worship Songs",
+     "channel": "The AsidorS Home",
+     "channel_id": "UCRgQJ0bmIK5QWSiabN7zFvA",
+     "channel_is_verified": true,
+     "duration_sec": 325,
+     "view_count": 1020235,
+     "description": "Join this channel to get access to perks: https://www.youtube.com/channel/UCRgQJ0bmIK5QWSiabN7zFvA/join Non Stop ..."
+    },
+    {
+     "video_id": "BrE9SOqhBEM",
+     "title": "LOVE WILL BE OUR HOME || LYRICS",
+     "channel": "Musikanna",
+     "channel_id": "UCtFj3XCQrJfb5QrFu0t32bg",
+     "channel_is_verified": false,
+     "duration_sec": 288,
+     "view_count": 899335,
+     "description": "But as for me and my house, we will serve the LORD. Joshua 24:15 v2 May this song reach everyone's heart. *music not mine ..."
+    },
+    {
+     "video_id": "Xh5WP8uLyXs",
+     "title": "GROUPLOVE on the Landor Stage at #BunburyFestival",
+     "channel": "bunburyfestival",
+     "channel_id": "UCg3bb34-HylrQn9GuZJe-3Q",
+     "channel_is_verified": false,
+     "duration_sec": 100,
+     "view_count": 922,
+     "description": "GROUPLOVE at #BunburyFestival on July 14, 2012 in Cincinnati, Ohio on the Landor Stage."
+    }
+   ]
+  },
+  {
+   "query": "Welcome To Your Life instrumental",
+   "results": [
+    {
+     "video_id": "xBS-EGZYLPg",
+     "title": "Welcome To My Life - Simple Plan(instrumental)",
+     "channel": "instrumentals",
+     "channel_id": "UCuhKCXbFVp4ur2nD3bWmwlw",
+     "channel_is_verified": false,
+     "duration_sec": 206,
+     "view_count": 49924,
+     "description": ""
+    },
+    {
+     "video_id": "_IFjam3qu-I",
+     "title": "Simple Plan • Welcome To My Life (CC) 🎤 [Karaoke] [Instrumental Lyrics]",
+     "channel": "CC Karaoke",
+     "channel_id": "UCwXOPyNfdUIhsM4NykfhPFw",
+     "channel_is_verified": true,
+     "duration_sec": 218,
+     "view_count": 467257,
+     "description": "Karaoke Instrumental + CDG Lyrics Authentic backing track Livestreaming Karaoke TV-Guide Discord: ..."
+    },
+    {
+     "video_id": "p6mflH0MWt0",
+     "title": "Tears for Fears - Everybody Wants to Rule the World (Instrumental)",
+     "channel": "Liam Bell",
+     "channel_id": "UCclUntN-8snZRj0E9ieaF1w",
+     "channel_is_verified": false,
+     "duration_sec": 247,
+     "view_count": 374497,
+     "description": "Tears for Fears Everybody Wants to Rule the World Instrumental. I do not own anything in this video. Copyright belongs to Tears ..."
+    },
+    {
+     "video_id": "3n3lUbHfs6k",
+     "title": "\"My Life\" (with hook) | Rap Instrumental | HipHop Freestyle Type Beat",
+     "channel": "Beats With Hooks",
+     "channel_id": "UCa0xgbfY_4hoSSB6BgctR8A",
+     "channel_is_verified": true,
+     "duration_sec": 237,
+     "view_count": 313849,
+     "description": "\"My Life\" (with hook) ⚡ Purchase: https://bsta.rs/ELNP2m Website: https://freekvanworkum.net/ Instagram: ..."
+    },
+    {
+     "video_id": "OBzl83j-8IE",
+     "title": "Tears For Fears -  Everybody Wants To Rule The World (Karaoke Version)",
+     "channel": "Sing King",
+     "channel_id": "UCwTRjvjVge51X-ILJ4i22ew",
+     "channel_is_verified": true,
+     "duration_sec": 267,
+     "view_count": 4704854,
+     "description": "Want to request your favourite songs, share your performances, and meet other singers? Join our Discord community: ..."
+    },
+    {
+     "video_id": "cuW3fdFGDVA",
+     "title": "Avenged Sevenfold - Welcome To The Family (Official Instrumental)",
+     "channel": "SynysterGatesTV",
+     "channel_id": "UC74zmdT1X-W5-37EdlyN2wA",
+     "channel_is_verified": false,
+     "duration_sec": 247,
+     "view_count": 495341,
+     "description": "Lyrics: Hey kid (hey kid) Do I have your attention? I know the way you've been living Life so reckless, tragedy endless Welcome to ..."
+    },
+    {
+     "video_id": "YdbzLIthP5Y",
+     "title": "SBK \"Welcome To My Life\" (GANGSTER TRAP)",
+     "channel": "Shadow Bass King",
+     "channel_id": "UCMcxJdq_AGmdweORkVs63yw",
+     "channel_is_verified": true,
+     "duration_sec": 171,
+     "view_count": 6457289,
+     "description": "SPOTIFY: https://open.spotify.com/intl-pt/artist/11IedudXDuCtZoM2Qxso9x?si=BYwX1yAlQbORCyOwEA0KAA Track Anatomy: ..."
+    },
+    {
+     "video_id": "tObflVCHTsw",
+     "title": "Avenged Sevenfold • Welcome To The Family (CC Karaoke / Instrumental)",
+     "channel": "CC Karaoke",
+     "channel_id": "UCwXOPyNfdUIhsM4NykfhPFw",
+     "channel_is_verified": true,
+     "duration_sec": 252,
+     "view_count": 23571,
+     "description": "Karaoke Instrumental + CDG Lyrics Authentic backing track Karaoke Search Engine: https://www.karaokenerds.com/"
+    }
+   ]
+  },
+  {
+   "query": "Welcome To Your Life karaoke",
+   "results": [
+    {
+     "video_id": "OBzl83j-8IE",
+     "title": "Tears For Fears -  Everybody Wants To Rule The World (Karaoke Version)",
+     "channel": "Sing King",
+     "channel_id": "UCwTRjvjVge51X-ILJ4i22ew",
+     "channel_is_verified": true,
+     "duration_sec": 267,
+     "view_count": 4704854,
+     "description": "Want to request your favourite songs, share your performances, and meet other singers? Join our Discord community: ..."
+    },
+    {
+     "video_id": "_IFjam3qu-I",
+     "title": "Simple Plan • Welcome To My Life (CC) 🎤 [Karaoke] [Instrumental Lyrics]",
+     "channel": "CC Karaoke",
+     "channel_id": "UCwXOPyNfdUIhsM4NykfhPFw",
+     "channel_is_verified": true,
+     "duration_sec": 218,
+     "view_count": 467257,
+     "description": "Karaoke Instrumental + CDG Lyrics Authentic backing track Livestreaming Karaoke TV-Guide Discord: ..."
+    },
+    {
+     "video_id": "oBiOO5r6RAU",
+     "title": "Welcome To My Life - Simple Plan | Karaoke Version | KaraFun",
+     "channel": "KaraFun Karaoke",
+     "channel_id": "UCbqcG1rdt9LMwOJN4PyGTKg",
+     "channel_is_verified": true,
+     "duration_sec": 217,
+     "view_count": 982475,
+     "description": "You wish to organize the best karaoke party? https://app.karafun.com/cKyd/youtube Try KaraFun App, available on all ..."
+    },
+    {
+     "video_id": "Va-EO48j2E4",
+     "title": "WELCOME TO MY LIFE - SIMPLE PLAN (karaoke version)",
+     "channel": "My All Time Karaoke",
+     "channel_id": "UCwU0jKwBA9pDysMi2uewNMw",
+     "channel_is_verified": true,
+     "duration_sec": 211,
+     "view_count": 179025,
+     "description": "Welcome to My All Time Karaoke Channel   COMMENT LIKE SUBSCRIBE and HIT that notification bell for more ..."
+    },
+    {
+     "video_id": "EkJ2NL6xpcc",
+     "title": "My Chemical Romance - Welcome To The Black Parade (Karaoke Version)",
+     "channel": "Sing King",
+     "channel_id": "UCwTRjvjVge51X-ILJ4i22ew",
+     "channel_is_verified": true,
+     "duration_sec": 321,
+     "view_count": 2680744,
+     "description": "Want to request your favourite songs, share your performances, and meet other singers? Join our Discord community: ..."
+    },
+    {
+     "video_id": "FK0vZWztu80",
+     "title": "Bo Burnham - Welcome To The Internet (Karaoke Version)",
+     "channel": "Sing King",
+     "channel_id": "UCwTRjvjVge51X-ILJ4i22ew",
+     "channel_is_verified": true,
+     "duration_sec": 300,
+     "view_count": 1495927,
+     "description": "Want to request your favourite songs, share your performances, and meet other singers? Join our Discord community: ..."
+    },
+    {
+     "video_id": "y3rHoAicOo4",
+     "title": "Bon Jovi - It's My Life (Karaoke Version)",
+     "channel": "Sing King",
+     "channel_id": "UCwTRjvjVge51X-ILJ4i22ew",
+     "channel_is_verified": true,
+     "duration_sec": 250,
+     "view_count": 8244314,
+     "description": "Want to request your favourite songs, share your performances, and meet other singers? Join our Discord community: ..."
+    },
+    {
+     "video_id": "DGgI4tSTja4",
+     "title": "GROUPLOVE - Welcome to Your Life /Lyrics/",
+     "channel": "Ahmaris Carpenter",
+     "channel_id": "UCIquqNe2Kbrtl3a4-jdxg8g",
+     "channel_is_verified": false,
+     "duration_sec": 233,
+     "view_count": 19757,
+     "description": "Social Media Sc - rollinsforprez Ig - ahmarisleto Subscribeee! *I do not own anything!*"
+    }
+   ]
+  },
+  {
+   "query": "Welcome To Your Life backing track",
+   "results": [
+    {
+     "video_id": "xbm7t7EzJtU",
+     "title": "Simple Plan - Welcome to My Life ( No Guitar ) Backing Track",
+     "channel": "Ervan.Efendi",
+     "channel_id": "UCJuDikA3onM3cx3IwkH-tRA",
+     "channel_is_verified": false,
+     "duration_sec": 210,
+     "view_count": 4084,
+     "description": "backingtrack #simpleplan."
+    },
+    {
+     "video_id": "_IFjam3qu-I",
+     "title": "Simple Plan • Welcome To My Life (CC) 🎤 [Karaoke] [Instrumental Lyrics]",
+     "channel": "CC Karaoke",
+     "channel_id": "UCwXOPyNfdUIhsM4NykfhPFw",
+     "channel_is_verified": true,
+     "duration_sec": 218,
+     "view_count": 467257,
+     "description": "Karaoke Instrumental + CDG Lyrics Authentic backing track Livestreaming Karaoke TV-Guide Discord: ..."
+    },
+    {
+     "video_id": "r0U0AlLVqpk",
+     "title": "Simple Plan - Welcome To My Life (Official Video)",
+     "channel": "SimplePlan",
+     "channel_id": "UCKI33Zd-b17rDIcPSv9E_-w",
+     "channel_is_verified": true,
+     "duration_sec": 224,
+     "view_count": 195133278,
+     "description": "The official video for Simple Plan's \"Welcome To My Life\" Catch us on tour in 2024 in Europe & the UK, Brazil and Australia!"
+    },
+    {
+     "video_id": "1FQEN-jZcpY",
+     "title": "Welcome to My Life - Simple Plan | No Bass (Play Along)",
+     "channel": "Bass",
+     "channel_id": "UCldlFTX9zN5RG2MmxTXO2nw",
+     "channel_is_verified": false,
+     "duration_sec": 213,
+     "view_count": 1571,
+     "description": "Audio isolated with www.SplitMySong.com."
+    },
+    {
+     "video_id": "OBzl83j-8IE",
+     "title": "Tears For Fears -  Everybody Wants To Rule The World (Karaoke Version)",
+     "channel": "Sing King",
+     "channel_id": "UCwTRjvjVge51X-ILJ4i22ew",
+     "channel_is_verified": true,
+     "duration_sec": 267,
+     "view_count": 4704854,
+     "description": "Want to request your favourite songs, share your performances, and meet other singers? Join our Discord community: ..."
+    },
+    {
+     "video_id": "A1ID-HdyWVs",
+     "title": "Simple Plan - Welcome To My Life (Drums, Guitar Chords & Lyrics)",
+     "channel": "Tambol ni Louie",
+     "channel_id": "UCHlMYYSDS_Dg3Z2Hxg1bNdQ",
+     "channel_is_verified": false,
+     "duration_sec": 216,
+     "view_count": 2480,
+     "description": "TITLE: Simple Plan - Welcome To My Life Backing Track Drums Only Easy Guitar Chords Lyrics Support My Channel ..."
+    },
+    {
+     "video_id": "Zo4pmKcuKAA",
+     "title": "Welcome To My Life",
+     "channel": "Burning Fire Karaoke - Topic",
+     "channel_id": "UCPEVrccLpRP9FSdJRAskt5g",
+     "channel_is_verified": false,
+     "duration_sec": 207,
+     "view_count": 1569,
+     "description": "Provided to YouTube by Music Video Distributors Inc. Welcome To My Life · Burning Fire Karaoke Simple Plan: Karaoke ..."
+    },
+    {
+     "video_id": "xBS-EGZYLPg",
+     "title": "Welcome To My Life - Simple Plan(instrumental)",
+     "channel": "instrumentals",
+     "channel_id": "UCuhKCXbFVp4ur2nD3bWmwlw",
+     "channel_is_verified": false,
+     "duration_sec": 206,
+     "view_count": 49924,
+     "description": ""
+    }
+   ]
+  },
+  {
+   "query": "Welcome To Your Life minus one",
+   "results": [
+    {
+     "video_id": "_IFjam3qu-I",
+     "title": "Simple Plan • Welcome To My Life (CC) 🎤 [Karaoke] [Instrumental Lyrics]",
+     "channel": "CC Karaoke",
+     "channel_id": "UCwXOPyNfdUIhsM4NykfhPFw",
+     "channel_is_verified": true,
+     "duration_sec": 218,
+     "view_count": 467257,
+     "description": "Karaoke Instrumental + CDG Lyrics Authentic backing track Livestreaming Karaoke TV-Guide Discord: ..."
+    },
+    {
+     "video_id": "nEWwH_GQvwk",
+     "title": "WELCOME TO THE FAMILY | MINUS ONE | ACOUSTIC ACCOMPANIMENT WITH LYRICS | SDA SONGS",
+     "channel": "Hymns Of Faith Ministry",
+     "channel_id": "UCqCSQOZl4lx8GbzKf9xkKNA",
+     "channel_is_verified": false,
+     "duration_sec": 203,
+     "view_count": 133540,
+     "description": "Welcome to the Family Song by Debby Kerner and Ernie Rettino Welcome to the family We're glad that you have come To share ..."
+    },
+    {
+     "video_id": "OBzl83j-8IE",
+     "title": "Tears For Fears -  Everybody Wants To Rule The World (Karaoke Version)",
+     "channel": "Sing King",
+     "channel_id": "UCwTRjvjVge51X-ILJ4i22ew",
+     "channel_is_verified": true,
+     "duration_sec": 267,
+     "view_count": 4704854,
+     "description": "Want to request your favourite songs, share your performances, and meet other singers? Join our Discord community: ..."
+    },
+    {
+     "video_id": "60p9NbUwzpw",
+     "title": "Mananatili | Minus One | Instrumental | Religious Song",
+     "channel": "Faith Hope Agape",
+     "channel_id": "UCgPe3Q70YITYdVz5QKXCqhw",
+     "channel_is_verified": false,
+     "duration_sec": 374,
+     "view_count": 3825,
+     "description": "Welcome to my channel ☺️ Title: Mananatili Songwriter: Reuben Morgan May the Lord God bless you all Feel free to ..."
+    },
+    {
+     "video_id": "A7ftOYzRLcw",
+     "title": "Stephanie Mabey - The Zombie Song (Karaoke Version)",
+     "channel": "Sing King",
+     "channel_id": "UCwTRjvjVge51X-ILJ4i22ew",
+     "channel_is_verified": true,
+     "duration_sec": 194,
+     "view_count": 1420612,
+     "description": "Want to request your favourite songs, share your performances, and meet other singers? Join our Discord community: ..."
+    },
+    {
+     "video_id": "jKeFyFJ13yQ",
+     "title": "Living Hope Karaoke | Minus-One | Instrumental",
+     "channel": "Kristohanong Bisdak Music",
+     "channel_id": "UCyvK9w_dLPmY2obDRsDHoaw",
+     "channel_is_verified": true,
+     "duration_sec": 313,
+     "view_count": 1236714,
+     "description": "This is my take for the karaoke version of the inspiring song by Phil Wickham. All tracks represents my interpretation of the song ..."
+    },
+    {
+     "video_id": "WQkWVBZyWMU",
+     "title": "King Of Kings - Hillsong Worship | Karaoke Minus One (Good Quality)",
+     "channel": "Worship Jamz",
+     "channel_id": "UCzG-DMiY3DUgQbzXjk1XkWg",
+     "channel_is_verified": false,
+     "duration_sec": 294,
+     "view_count": 1378240,
+     "description": "Sing \"King Of Kings\" by Hillsong Worship in lower key - karaoke sing along with lyrics from Worship Jamz. Full instrumental ..."
+    },
+    {
+     "video_id": "KcrXlpg0LKI",
+     "title": "Mananatili (Still) Karaoke | Minus-One | Instrumental",
+     "channel": "Kristohanong Bisdak Music",
+     "channel_id": "UCyvK9w_dLPmY2obDRsDHoaw",
+     "channel_is_verified": true,
+     "duration_sec": 392,
+     "view_count": 2309360,
+     "description": "This is my take for the tagalog karaoke version of the inspiring song by Hillsong Worship. All tracks represents my interpretation of ..."
+    }
+   ]
+  },
+  {
+   "query": "Welcome To Your Life off vocal",
+   "results": [
+    {
+     "video_id": "_IFjam3qu-I",
+     "title": "Simple Plan • Welcome To My Life (CC) 🎤 [Karaoke] [Instrumental Lyrics]",
+     "channel": "CC Karaoke",
+     "channel_id": "UCwXOPyNfdUIhsM4NykfhPFw",
+     "channel_is_verified": true,
+     "duration_sec": 218,
+     "view_count": 467257,
+     "description": "Karaoke Instrumental + CDG Lyrics Authentic backing track Livestreaming Karaoke TV-Guide Discord: ..."
+    },
+    {
+     "video_id": "YdbzLIthP5Y",
+     "title": "SBK \"Welcome To My Life\" (GANGSTER TRAP)",
+     "channel": "Shadow Bass King",
+     "channel_id": "UCMcxJdq_AGmdweORkVs63yw",
+     "channel_is_verified": true,
+     "duration_sec": 171,
+     "view_count": 6457289,
+     "description": "SPOTIFY: https://open.spotify.com/intl-pt/artist/11IedudXDuCtZoM2Qxso9x?si=BYwX1yAlQbORCyOwEA0KAA Track Anatomy: ..."
+    },
+    {
+     "video_id": "OBzl83j-8IE",
+     "title": "Tears For Fears -  Everybody Wants To Rule The World (Karaoke Version)",
+     "channel": "Sing King",
+     "channel_id": "UCwTRjvjVge51X-ILJ4i22ew",
+     "channel_is_verified": true,
+     "duration_sec": 267,
+     "view_count": 4704854,
+     "description": "Want to request your favourite songs, share your performances, and meet other singers? Join our Discord community: ..."
+    },
+    {
+     "video_id": "wwl8tHDdwhg",
+     "title": "Grouplove - 'Welcome To Your Life' (live for Like A Version)",
+     "channel": "triple j",
+     "channel_id": "UCd2KNtfphz8HvYzM4pwtHmg",
+     "channel_is_verified": true,
+     "duration_sec": 309,
+     "view_count": 171303,
+     "description": "Grouplove hit up the triple j Like A Version studio to perform their single 'Welcome To Your Life'. Subscribe | http://bit.ly/2FYj5jC ..."
+    },
+    {
+     "video_id": "hBQvjtXR4qA",
+     "title": "Welcome to my life-lyrics(Full song)",
+     "channel": "SALZKI",
+     "channel_id": "UCkrsgrvmNVKNEQSzgKMZ6wg",
+     "channel_is_verified": false,
+     "duration_sec": 203,
+     "view_count": 15522326,
+     "description": "Full music simple plan welcome to my life lyrics,rock,song Artist : Simple Plan I love you."
+    },
+    {
+     "video_id": "r0U0AlLVqpk",
+     "title": "Simple Plan - Welcome To My Life (Official Video)",
+     "channel": "SimplePlan",
+     "channel_id": "UCKI33Zd-b17rDIcPSv9E_-w",
+     "channel_is_verified": true,
+     "duration_sec": 224,
+     "view_count": 195133278,
+     "description": "The official video for Simple Plan's \"Welcome To My Life\" Catch us on tour in 2024 in Europe & the UK, Brazil and Australia!"
+    },
+    {
+     "video_id": "MDTA6Okxw6I",
+     "title": "Requiem for an American Dream | Full Hell's Kitchen: The American Dream (Season 22) Marathon",
+     "channel": "Hell's Kitchen",
+     "channel_id": "UCt1fxPc6KaOeMxdhtUcEEEA",
+     "channel_is_verified": true,
+     "duration_sec": 38560,
+     "view_count": 7957,
+     "description": "Enjoy all of season 22, all in one video SHOP Hell's Kitchen Hybrid Cookware brings performance cooking to your kitchen."
+    },
+    {
+     "video_id": "aoVtLhhPtSc",
+     "title": "Tangled - When Will My Life Begin (Karaoke Version)",
+     "channel": "Sing King",
+     "channel_id": "UCwTRjvjVge51X-ILJ4i22ew",
+     "channel_is_verified": true,
+     "duration_sec": 166,
+     "view_count": 19249119,
+     "description": "Want to request your favourite songs, share your performances, and meet other singers? Join our Discord community: ..."
+    }
+   ]
+  }
+ ]
+}

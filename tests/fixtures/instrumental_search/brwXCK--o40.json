@@ -1,0 +1,866 @@
+{
+ "version": 1,
+ "recorded_at": "2026-12-26",
+ "kind": "testset",
+ "results_per_query": 8,
+ "song": {
+  "video_id": "brwXCK--o40",
+  "artist": "Brock Berrigan",
+  "title": "Four Walls and an Amplifier",
+  "duration_sec": 134
+ },
+ "expect": {
+  "testset_instrumental_available": false,
+  "review_instrumental_available": false,
+  "verified_candidate": null,
+  "genuine": [],
+  "vocal_upload": [],
+  "wrong": [],
+  "never_shortlist": [],
+  "leaked": [],
+  "ranked": [],
+  "notes": ""
+ },
+ "queries": [
+  {
+   "query": "Brock Berrigan Four Walls and an Amplifier instrumental",
+   "results": [
+    {
+     "video_id": "QOXmPA44Klk",
+     "title": "Brock Berrigan - Four Walls and an Amplifier",
+     "channel": "Brock Berrigan",
+     "channel_id": "UCh8VSpjnrFrfpjIeI4jaxBw",
+     "channel_is_verified": true,
+     "duration_sec": 140,
+     "view_count": 421402,
+     "description": "Can follow me here Spotify - https://play.spotify.com/artist/39sPWwRyNp4NNMyWzN7I0o Itunes ..."
+    },
+    {
+     "video_id": "H5QeUHxw_7o",
+     "title": "Brock Berrigan - Four Walls and an Amplifier [Full Album]",
+     "channel": "Brock Berrigan",
+     "channel_id": "UCh8VSpjnrFrfpjIeI4jaxBw",
+     "channel_is_verified": true,
+     "duration_sec": 2705,
+     "view_count": 60595,
+     "description": "\"Four Walls and an Amplifier\" (released January 10th, 2014) can be streamed or downloaded here ..."
+    },
+    {
+     "video_id": "d1ZeRy7rtOU",
+     "title": "Brock Berrigan - Four Walls and an Amplifier",
+     "channel": "Laman Colemont",
+     "channel_id": "UCGfl2UUDj3ZISHMd4mvVhKA",
+     "channel_is_verified": false,
+     "duration_sec": 136,
+     "view_count": 1141889,
+     "description": "Four Walls and an Amplifier - 2014 http://brockberrigan.bandcamp.com/album/four-walls-and-an-amplifier Brock Berrigan ..."
+    },
+    {
+     "video_id": "YL6oxB53zng",
+     "title": "Brock Berrigan - Four Walls & An Amplifier (Extended)",
+     "channel": "After Midnight Beats ",
+     "channel_id": "UCVMKw12xd-GiPbfwmA5Lfgw",
+     "channel_is_verified": false,
+     "duration_sec": 931,
+     "view_count": 15711,
+     "description": "Brock Berrigan's \"Four Walls & An Amplifier\" beat extended Artist: Brock Berrigan Song: Four Walls & An Amplifer Album: Four ..."
+    },
+    {
+     "video_id": "bnG7u5e7qs8",
+     "title": "Making a beat with Brock Berrigan",
+     "channel": "Brock Berrigan",
+     "channel_id": "UCh8VSpjnrFrfpjIeI4jaxBw",
+     "channel_is_verified": true,
+     "duration_sec": 25,
+     "view_count": 13727,
+     "description": "A look into how I make most of the music. https://soundcloud.com/brockberrigan https://www.facebook.com/brock.berrigan ..."
+    },
+    {
+     "video_id": "V7M4GwIEgjU",
+     "title": "Brock Berrigan   Four walls and an Amplifier Concentration Repeat",
+     "channel": "Concentration Repeats",
+     "channel_id": "UCP93emCrFNmR5HV-mjizklQ",
+     "channel_is_verified": false,
+     "duration_sec": 902,
+     "view_count": 1074,
+     "description": "A infinite loop to help keep you focused Right click then Loop. The goal with these tracks is to not know when it restarts so ..."
+    },
+    {
+     "video_id": "jVIQNSXKo_s",
+     "title": "Brock Berrigan - Four Walls And An Amplifier ( 2014 )",
+     "channel": "Jm Leta",
+     "channel_id": "UCLOJt6Q1fXxTWTu9WJsV2rA",
+     "channel_is_verified": false,
+     "duration_sec": 133,
+     "view_count": 62,
+     "description": "Brock Berrigan is a prolific music producer and multi-instrumentalist originally from New Jersey, currently based in southern Utah."
+    },
+    {
+     "video_id": "0RGUd0E6-Qk",
+     "title": "Four Walls and an Amplifier - Brock Berrigan",
+     "channel": "BIGLAWRES",
+     "channel_id": "UCRmpgPrykkfC92AnL-Ljs6A",
+     "channel_is_verified": false,
+     "duration_sec": 134,
+     "view_count": 194,
+     "description": "Welcome to BIGLAWRES, home for the best in Chill Hip Hop and lofi hip hop beats. Music that can help you be active, but also to ..."
+    }
+   ]
+  },
+  {
+   "query": "\"Brock Berrigan\" \"Four Walls and an Amplifier\" instrumental",
+   "results": [
+    {
+     "video_id": "QOXmPA44Klk",
+     "title": "Brock Berrigan - Four Walls and an Amplifier",
+     "channel": "Brock Berrigan",
+     "channel_id": "UCh8VSpjnrFrfpjIeI4jaxBw",
+     "channel_is_verified": true,
+     "duration_sec": 140,
+     "view_count": 421402,
+     "description": "Can follow me here Spotify - https://play.spotify.com/artist/39sPWwRyNp4NNMyWzN7I0o Itunes ..."
+    },
+    {
+     "video_id": "H5QeUHxw_7o",
+     "title": "Brock Berrigan - Four Walls and an Amplifier [Full Album]",
+     "channel": "Brock Berrigan",
+     "channel_id": "UCh8VSpjnrFrfpjIeI4jaxBw",
+     "channel_is_verified": true,
+     "duration_sec": 2705,
+     "view_count": 60595,
+     "description": "\"Four Walls and an Amplifier\" (released January 10th, 2014) can be streamed or downloaded here ..."
+    },
+    {
+     "video_id": "d1ZeRy7rtOU",
+     "title": "Brock Berrigan - Four Walls and an Amplifier",
+     "channel": "Laman Colemont",
+     "channel_id": "UCGfl2UUDj3ZISHMd4mvVhKA",
+     "channel_is_verified": false,
+     "duration_sec": 136,
+     "view_count": 1141889,
+     "description": "Four Walls and an Amplifier - 2014 http://brockberrigan.bandcamp.com/album/four-walls-and-an-amplifier Brock Berrigan ..."
+    },
+    {
+     "video_id": "jVIQNSXKo_s",
+     "title": "Brock Berrigan - Four Walls And An Amplifier ( 2014 )",
+     "channel": "Jm Leta",
+     "channel_id": "UCLOJt6Q1fXxTWTu9WJsV2rA",
+     "channel_is_verified": false,
+     "duration_sec": 133,
+     "view_count": 62,
+     "description": "Brock Berrigan is a prolific music producer and multi-instrumentalist originally from New Jersey, currently based in southern Utah."
+    },
+    {
+     "video_id": "YL6oxB53zng",
+     "title": "Brock Berrigan - Four Walls & An Amplifier (Extended)",
+     "channel": "After Midnight Beats ",
+     "channel_id": "UCVMKw12xd-GiPbfwmA5Lfgw",
+     "channel_is_verified": false,
+     "duration_sec": 931,
+     "view_count": 15711,
+     "description": "Brock Berrigan's \"Four Walls & An Amplifier\" beat extended Artist: Brock Berrigan Song: Four Walls & An Amplifer Album: Four ..."
+    },
+    {
+     "video_id": "0RGUd0E6-Qk",
+     "title": "Four Walls and an Amplifier - Brock Berrigan",
+     "channel": "BIGLAWRES",
+     "channel_id": "UCRmpgPrykkfC92AnL-Ljs6A",
+     "channel_is_verified": false,
+     "duration_sec": 134,
+     "view_count": 194,
+     "description": "Welcome to BIGLAWRES, home for the best in Chill Hip Hop and lofi hip hop beats. Music that can help you be active, but also to ..."
+    },
+    {
+     "video_id": "3nqUHxR2M1U",
+     "title": "Brock Berrigan - Four Walls and an Amplifier",
+     "channel": "Little Tunes Vibes",
+     "channel_id": "UCldihBABmEBX0eTZfLcKMyw",
+     "channel_is_verified": false,
+     "duration_sec": 137,
+     "view_count": 599,
+     "description": "Support and Follow ♔Brock Berrigan♔ ▷ Soundcloud: https://soundcloud.com/brockberrigan ♔Subscribe for more ..."
+    },
+    {
+     "video_id": "V7M4GwIEgjU",
+     "title": "Brock Berrigan   Four walls and an Amplifier Concentration Repeat",
+     "channel": "Concentration Repeats",
+     "channel_id": "UCP93emCrFNmR5HV-mjizklQ",
+     "channel_is_verified": false,
+     "duration_sec": 902,
+     "view_count": 1074,
+     "description": "A infinite loop to help keep you focused Right click then Loop. The goal with these tracks is to not know when it restarts so ..."
+    }
+   ]
+  },
+  {
+   "query": "Brock Berrigan Four Walls and an Amplifier karaoke",
+   "results": [
+    {
+     "video_id": "brwXCK--o40",
+     "title": "Four Walls and an Amplifier",
+     "channel": "Brock Berrigan",
+     "channel_id": "UCh8VSpjnrFrfpjIeI4jaxBw",
+     "channel_is_verified": true,
+     "duration_sec": 134,
+     "view_count": 1044220,
+     "description": "Provided to YouTube by TuneCore Four Walls and an Amplifier · Brock Berrigan Four Walls and an Amplifier ℗ 2014 Brock ..."
+    },
+    {
+     "video_id": "7MczT5mg6ag",
+     "title": "MACHETERO 773 X 4 NUDILLOS X PUTAVIDA X BROCK BERRIGAN instrumental",
+     "channel": "MusicRumbayCalle",
+     "channel_id": "UCq6xZsPgOnxPSSFg5EtuGCA",
+     "channel_is_verified": false,
+     "duration_sec": 139,
+     "view_count": 1433,
+     "description": "BROCK EL GALLO EN LA PROOOOOOO..."
+    },
+    {
+     "video_id": "oD0iWBG_aBk",
+     "title": "【夜にしっぽり聞きたいBGM】Brock Berrigan - So In Love",
+     "channel": "楓 KAEDE Music Channel",
+     "channel_id": "UCzAY2wud_VUC3SX4VNEMyzw",
+     "channel_is_verified": false,
+     "duration_sec": 122,
+     "view_count": 35,
+     "description": "しっぽりBGM Brock Berrigan - So In Love."
+    },
+    {
+     "video_id": "e6_BYoqkoWI",
+     "title": "Brock Berrigan | White Christmas [FREE DOWNLOAD]",
+     "channel": "MelodicFocus Music",
+     "channel_id": "UCuXh6DIW2n8fVKr_Nlag29A",
+     "channel_is_verified": false,
+     "duration_sec": 188,
+     "view_count": 168,
+     "description": "Happy belated Christmas! In celebration of the new year, please visit out blog and check out our top albums of 2016: ..."
+    },
+    {
+     "video_id": "kNZQNZ-i21Y",
+     "title": "Allen Poe - Live From The Pub prod. Brock Berrigan",
+     "channel": "Hip Hop Fanatic",
+     "channel_id": "UC1C5UshYYsne-c9sfwBYkkw",
+     "channel_is_verified": false,
+     "duration_sec": 183,
+     "view_count": 142,
+     "description": "I DO NOT OWN THE COPYRIGHTS! Allen Poe - Live From The Pub Album: Pocket Full of Ohms Track no. 9 – released 2014 ..."
+    },
+    {
+     "video_id": "9YB_KRJDs-k",
+     "title": "She Wears My Ring ( Solomon King ) Jukebox Jammies #95 with Carlton Braganza",
+     "channel": "carlton braganza",
+     "channel_id": "UCjZE8CgZon_y-Pw4xLhSfmg",
+     "channel_is_verified": false,
+     "duration_sec": 202,
+     "view_count": 676,
+     "description": "JUKEBOX JAMMIES #95 The Distance Socialising Hour with Carlton Braganza Every night 930pm IST Jukebox Jammies is ..."
+    },
+    {
+     "video_id": "azEcDclzkpE",
+     "title": "Amplifier song",
+     "channel": "Akash rajput boy",
+     "channel_id": "UCWdcqnBm5_uwn9gKFjaB0Sw",
+     "channel_is_verified": false,
+     "duration_sec": 16,
+     "view_count": 7,
+     "description": ""
+    },
+    {
+     "video_id": "1q7l3N0mGDc",
+     "title": "\"Black Hole\" by She & Him at the 2010 Treasure Island Music Festival",
+     "channel": "theowlmag",
+     "channel_id": "UC-xc8XcagTTRp7Y0k56Tw4w",
+     "channel_is_verified": false,
+     "duration_sec": 66,
+     "view_count": 48428,
+     "description": "\"Black Hole\" by She & Him at the 2010 Treasure Island Music Festival."
+    }
+   ]
+  },
+  {
+   "query": "Brock Berrigan Four Walls and an Amplifier instrumental version",
+   "results": [
+    {
+     "video_id": "QOXmPA44Klk",
+     "title": "Brock Berrigan - Four Walls and an Amplifier",
+     "channel": "Brock Berrigan",
+     "channel_id": "UCh8VSpjnrFrfpjIeI4jaxBw",
+     "channel_is_verified": true,
+     "duration_sec": 140,
+     "view_count": 421402,
+     "description": "Can follow me here Spotify - https://play.spotify.com/artist/39sPWwRyNp4NNMyWzN7I0o Itunes ..."
+    },
+    {
+     "video_id": "H5QeUHxw_7o",
+     "title": "Brock Berrigan - Four Walls and an Amplifier [Full Album]",
+     "channel": "Brock Berrigan",
+     "channel_id": "UCh8VSpjnrFrfpjIeI4jaxBw",
+     "channel_is_verified": true,
+     "duration_sec": 2705,
+     "view_count": 60595,
+     "description": "\"Four Walls and an Amplifier\" (released January 10th, 2014) can be streamed or downloaded here ..."
+    },
+    {
+     "video_id": "d1ZeRy7rtOU",
+     "title": "Brock Berrigan - Four Walls and an Amplifier",
+     "channel": "Laman Colemont",
+     "channel_id": "UCGfl2UUDj3ZISHMd4mvVhKA",
+     "channel_is_verified": false,
+     "duration_sec": 136,
+     "view_count": 1141889,
+     "description": "Four Walls and an Amplifier - 2014 http://brockberrigan.bandcamp.com/album/four-walls-and-an-amplifier Brock Berrigan ..."
+    },
+    {
+     "video_id": "jVIQNSXKo_s",
+     "title": "Brock Berrigan - Four Walls And An Amplifier ( 2014 )",
+     "channel": "Jm Leta",
+     "channel_id": "UCLOJt6Q1fXxTWTu9WJsV2rA",
+     "channel_is_verified": false,
+     "duration_sec": 133,
+     "view_count": 62,
+     "description": "Brock Berrigan is a prolific music producer and multi-instrumentalist originally from New Jersey, currently based in southern Utah."
+    },
+    {
+     "video_id": "YL6oxB53zng",
+     "title": "Brock Berrigan - Four Walls & An Amplifier (Extended)",
+     "channel": "After Midnight Beats ",
+     "channel_id": "UCVMKw12xd-GiPbfwmA5Lfgw",
+     "channel_is_verified": false,
+     "duration_sec": 931,
+     "view_count": 15711,
+     "description": "Brock Berrigan's \"Four Walls & An Amplifier\" beat extended Artist: Brock Berrigan Song: Four Walls & An Amplifer Album: Four ..."
+    },
+    {
+     "video_id": "-Qk9VEp9SgA",
+     "title": "Brock Berrigan- four walls and an amplifier (lyrics)",
+     "channel": "DopeAss LYRICS",
+     "channel_id": "UCzVjRh4sj-78mmbFwYdG2_A",
+     "channel_is_verified": false,
+     "duration_sec": 134,
+     "view_count": 10982,
+     "description": "I DO NOT OWN THIS SONG go and check out BROCK BERRIGANS soundcloud at http://soundcloud.com/brockberrigan ..."
+    },
+    {
+     "video_id": "3nqUHxR2M1U",
+     "title": "Brock Berrigan - Four Walls and an Amplifier",
+     "channel": "Little Tunes Vibes",
+     "channel_id": "UCldihBABmEBX0eTZfLcKMyw",
+     "channel_is_verified": false,
+     "duration_sec": 137,
+     "view_count": 599,
+     "description": "Support and Follow ♔Brock Berrigan♔ ▷ Soundcloud: https://soundcloud.com/brockberrigan ♔Subscribe for more ..."
+    },
+    {
+     "video_id": "Fkg3zw0JGFI",
+     "title": "Brock Berrigan - Four Walls and an Amplifier",
+     "channel": "Limonadier",
+     "channel_id": "UCQAKNDn41dF5Avplr1l7M-A",
+     "channel_is_verified": false,
+     "duration_sec": 134,
+     "view_count": 73124,
+     "description": "About Brock Berrigan: https://soundcloud.com/brockberrigan https://www.facebook.com/pages/Brock-Berrigan/209779009032348 ..."
+    }
+   ]
+  },
+  {
+   "query": "Brock Berrigan Four Walls and an Amplifier minus one",
+   "results": [
+    {
+     "video_id": "M_QjIRgZojs",
+     "title": "Brock Berrigan - The Good Times",
+     "channel": "jamutka32",
+     "channel_id": "UCK6TR0sQo4hW5XSBmEXp-ww",
+     "channel_is_verified": false,
+     "duration_sec": 137,
+     "view_count": 180937,
+     "description": "Brock Berrigan - Four Walls and an Amplifier (2014) Brand new release from Brock Berrigan."
+    },
+    {
+     "video_id": "GP1Be0KXRIg",
+     "title": "Brock Berrigan feat. Elemint - Modern Man",
+     "channel": "101Licious",
+     "channel_id": "UC-RNuqVv_SQyImB-Sqiemwg",
+     "channel_is_verified": false,
+     "duration_sec": 127,
+     "view_count": 3733,
+     "description": "Album: Thought Factory http://thoughtfactory.bandcamp.com."
+    },
+    {
+     "video_id": "sZv1nRL1SCk",
+     "title": "Brock Berrigan - Negative Nancy has a Shotgun",
+     "channel": "WilliamsBirne1",
+     "channel_id": "UCof4cKBNk4I8kNOfUZ8iNUQ",
+     "channel_is_verified": false,
+     "duration_sec": 105,
+     "view_count": 37342,
+     "description": "2011 Beat Tape / nyc at its best sach ich ma photo by robert deitmaring."
+    },
+    {
+     "video_id": "wMm4o_37ZU8",
+     "title": "I need a coffee [Prod. Brock Berrigan] - Velask",
+     "channel": "VdeVelask",
+     "channel_id": "UCGE_9LjSwLaU0T8iJ4Gcz6w",
+     "channel_is_verified": false,
+     "duration_sec": 81,
+     "view_count": 143,
+     "description": "Tema del trabajo Human things. Puedes descargatelo aqui http://www.megaupload.com/?d=SQOIJO9Z ..."
+    },
+    {
+     "video_id": "ZJm9whNC9d4",
+     "title": "SNOWFLAKES INSIDE A CLOUD!!",
+     "channel": "Kevin W. Mully",
+     "channel_id": "UCFHR8KyJPUuProjCCsX_5tA",
+     "channel_is_verified": false,
+     "duration_sec": 88,
+     "view_count": 387,
+     "description": "I launched another Youtube Channel so I'm able to share my perspectives and personal creativity in one place. Enjoy Demo Reel: ..."
+    },
+    {
+     "video_id": "KgWcQRAo0oY",
+     "title": "ben p.3gp",
+     "channel": "TheRogerbrian",
+     "channel_id": "UC1W7EclM_CHK4s57KViL8AQ",
+     "channel_is_verified": false,
+     "duration_sec": 240,
+     "view_count": 657,
+     "description": "ben p - red situation- wack records.com."
+    },
+    {
+     "video_id": "eWWRiAbZjfE",
+     "title": "My Kabukicho Love Hotel Experience [Shinjuku, Japan]",
+     "channel": "TheJapanGuy",
+     "channel_id": "UCDSDKPiXPj84vewm71hq6zA",
+     "channel_is_verified": false,
+     "duration_sec": 750,
+     "view_count": 24844,
+     "description": "Love Hotel - Kabukicho,Tokyo - The Japanese Love Hotel Experience Ever spent the night in a Tokyo Love Hotel? Today let's do ..."
+    }
+   ]
+  },
+  {
+   "query": "Four Walls and an Amplifier instrumental",
+   "results": [
+    {
+     "video_id": "QOXmPA44Klk",
+     "title": "Brock Berrigan - Four Walls and an Amplifier",
+     "channel": "Brock Berrigan",
+     "channel_id": "UCh8VSpjnrFrfpjIeI4jaxBw",
+     "channel_is_verified": true,
+     "duration_sec": 140,
+     "view_count": 421402,
+     "description": "Can follow me here Spotify - https://play.spotify.com/artist/39sPWwRyNp4NNMyWzN7I0o Itunes ..."
+    },
+    {
+     "video_id": "i8N6p2AkHHc",
+     "title": "Four Walls and an Amplifier",
+     "channel": "Nu Jazz Instrumental - Topic",
+     "channel_id": "UCwe27B67eFx_BPSG-Weiw_Q",
+     "channel_is_verified": false,
+     "duration_sec": 204,
+     "view_count": 31,
+     "description": "Provided to YouTube by Independent Digital Four Walls and an Amplifier · Nu Jazz Instrumental · Nu Jazz Instrumental Nu Jazz ..."
+    },
+    {
+     "video_id": "H5QeUHxw_7o",
+     "title": "Brock Berrigan - Four Walls and an Amplifier [Full Album]",
+     "channel": "Brock Berrigan",
+     "channel_id": "UCh8VSpjnrFrfpjIeI4jaxBw",
+     "channel_is_verified": true,
+     "duration_sec": 2705,
+     "view_count": 60595,
+     "description": "\"Four Walls and an Amplifier\" (released January 10th, 2014) can be streamed or downloaded here ..."
+    },
+    {
+     "video_id": "YL6oxB53zng",
+     "title": "Brock Berrigan - Four Walls & An Amplifier (Extended)",
+     "channel": "After Midnight Beats ",
+     "channel_id": "UCVMKw12xd-GiPbfwmA5Lfgw",
+     "channel_is_verified": false,
+     "duration_sec": 931,
+     "view_count": 15711,
+     "description": "Brock Berrigan's \"Four Walls & An Amplifier\" beat extended Artist: Brock Berrigan Song: Four Walls & An Amplifer Album: Four ..."
+    },
+    {
+     "video_id": "V7M4GwIEgjU",
+     "title": "Brock Berrigan   Four walls and an Amplifier Concentration Repeat",
+     "channel": "Concentration Repeats",
+     "channel_id": "UCP93emCrFNmR5HV-mjizklQ",
+     "channel_is_verified": false,
+     "duration_sec": 902,
+     "view_count": 1074,
+     "description": "A infinite loop to help keep you focused Right click then Loop. The goal with these tracks is to not know when it restarts so ..."
+    },
+    {
+     "video_id": "d1ZeRy7rtOU",
+     "title": "Brock Berrigan - Four Walls and an Amplifier",
+     "channel": "Laman Colemont",
+     "channel_id": "UCGfl2UUDj3ZISHMd4mvVhKA",
+     "channel_is_verified": false,
+     "duration_sec": 136,
+     "view_count": 1141889,
+     "description": "Four Walls and an Amplifier - 2014 http://brockberrigan.bandcamp.com/album/four-walls-and-an-amplifier Brock Berrigan ..."
+    },
+    {
+     "video_id": "jVIQNSXKo_s",
+     "title": "Brock Berrigan - Four Walls And An Amplifier ( 2014 )",
+     "channel": "Jm Leta",
+     "channel_id": "UCLOJt6Q1fXxTWTu9WJsV2rA",
+     "channel_is_verified": false,
+     "duration_sec": 133,
+     "view_count": 62,
+     "description": "Brock Berrigan is a prolific music producer and multi-instrumentalist originally from New Jersey, currently based in southern Utah."
+    },
+    {
+     "video_id": "DuQzovgopio",
+     "title": "Four Walls and an Amplifier",
+     "channel": "Instrumental Jazz and Chill - Topic",
+     "channel_id": "UCbLdwMP3M7SACVFQ1fx48tg",
+     "channel_is_verified": false,
+     "duration_sec": 254,
+     "view_count": 96,
+     "description": "Provided to YouTube by Independent Digital Four Walls and an Amplifier · Instrumental Jazz and Chill · Instrumental Jazz and ..."
+    }
+   ]
+  },
+  {
+   "query": "Four Walls and an Amplifier karaoke",
+   "results": [
+    {
+     "video_id": "brwXCK--o40",
+     "title": "Four Walls and an Amplifier",
+     "channel": "Brock Berrigan",
+     "channel_id": "UCh8VSpjnrFrfpjIeI4jaxBw",
+     "channel_is_verified": true,
+     "duration_sec": 134,
+     "view_count": 1044220,
+     "description": "Provided to YouTube by TuneCore Four Walls and an Amplifier · Brock Berrigan Four Walls and an Amplifier ℗ 2014 Brock ..."
+    },
+    {
+     "video_id": "iJs2l2hxAVI",
+     "title": "Four Walls. Bing Crosby Sings The Great Country Hits LP Record from 1965.",
+     "channel": "Greg's Gramophones Phonograph Vinyl Records 78rpm",
+     "channel_id": "UCP5FIsbaOdvg5yU8wh5SO6A",
+     "channel_is_verified": false,
+     "duration_sec": 220,
+     "view_count": 264,
+     "description": "Vintage Hi-Fi McDonald Model 600 BSR Stacker Turntable from 1969. JVC A-E5 Amplifier."
+    },
+    {
+     "video_id": "G2ZEVTu8JEQ",
+     "title": "Staind -  4 Walls (Tormented) (HD)",
+     "channel": "Silver Knight",
+     "channel_id": "UCYOhbqg-_2Db0_q27CxhSDQ",
+     "channel_is_verified": false,
+     "duration_sec": 329,
+     "view_count": 280008,
+     "description": "This is one of my favourite songs by Staind. 4 Walls by Staind in the album Tormented. --------------------------- The thoughts from my ..."
+    },
+    {
+     "video_id": "KkJ2RztcrhU",
+     "title": "How to Build a Karaoke Setup That Doesn't Suck!",
+     "channel": "Linus Tech Tips",
+     "channel_id": "UCXuqSBlHAE6Xw-yeJA0Tunw",
+     "channel_is_verified": true,
+     "duration_sec": 849,
+     "view_count": 1410874,
+     "description": "Embrace your daily life adventure with Vessi! Visit http://vessi.com/LinusTechTips for an automatic 15% off your first purchase at ..."
+    },
+    {
+     "video_id": "n14KE4rgDXY",
+     "title": "Receivers vs Amplifiers! Everything you need to know!",
+     "channel": "Jonah Matthes",
+     "channel_id": "UC6n-mFd0Akf357E47qZV_tA",
+     "channel_is_verified": false,
+     "duration_sec": 303,
+     "view_count": 1532535,
+     "description": "I hope this video helps you understand what the difference is between amplifiers and receivers! SUBSCRIBE to the Channel: ..."
+    },
+    {
+     "video_id": "ic-fKKB1ivU",
+     "title": "TV visualizer amplifier for keyboard - circuit bent from vintage karaoke machine",
+     "channel": "stevegallery",
+     "channel_id": "UCsmLbJ5r5Vcvx0z2a-dBkJw",
+     "channel_is_verified": false,
+     "duration_sec": 63,
+     "view_count": 203,
+     "description": "https://www.etsy.com/listing/1718971623/tv-visualizer-amplifier-for-keyboard This is a a former karaoke machine, from 2003."
+    },
+    {
+     "video_id": "gVcZQGTMYHk",
+     "title": "Top 5 Best Wall Amplifier",
+     "channel": "Sekandar Review",
+     "channel_id": "UCv_EaLI1uXinAGiBNYieZ8w",
+     "channel_is_verified": false,
+     "duration_sec": 290,
+     "view_count": 121,
+     "description": "Top 5 Best Wall Amplifier Buy this product please click this links: Smart Home Wall Amplifier Android 11 System 8ohm 4 Inch Tuya ..."
+    },
+    {
+     "video_id": "4PkcfQtibmU",
+     "title": "Foo Fighters. Walk.",
+     "channel": "Foo Fighters",
+     "channel_id": "UCi2KNss4Yx73NG0JARSFe0A",
+     "channel_is_verified": true,
+     "duration_sec": 359,
+     "view_count": 141756170,
+     "description": "Buy Wasting Light here http://bit.ly/ftbVXi Tickets for rock shows here http://www.foofighters.com/us/tour."
+    }
+   ]
+  },
+  {
+   "query": "Four Walls and an Amplifier backing track",
+   "results": [
+    {
+     "video_id": "H5QeUHxw_7o",
+     "title": "Brock Berrigan - Four Walls and an Amplifier [Full Album]",
+     "channel": "Brock Berrigan",
+     "channel_id": "UCh8VSpjnrFrfpjIeI4jaxBw",
+     "channel_is_verified": true,
+     "duration_sec": 2705,
+     "view_count": 60595,
+     "description": "\"Four Walls and an Amplifier\" (released January 10th, 2014) can be streamed or downloaded here ..."
+    },
+    {
+     "video_id": "d1ZeRy7rtOU",
+     "title": "Brock Berrigan - Four Walls and an Amplifier",
+     "channel": "Laman Colemont",
+     "channel_id": "UCGfl2UUDj3ZISHMd4mvVhKA",
+     "channel_is_verified": false,
+     "duration_sec": 136,
+     "view_count": 1141889,
+     "description": "Four Walls and an Amplifier - 2014 http://brockberrigan.bandcamp.com/album/four-walls-and-an-amplifier Brock Berrigan ..."
+    },
+    {
+     "video_id": "8bEC5lL27LI",
+     "title": "Brock Berrigan - Four Walls And An Amplifier",
+     "channel": "Sound Recipe",
+     "channel_id": "UCouIkp0EgTlUTRFlruMWESg",
+     "channel_is_verified": false,
+     "duration_sec": 136,
+     "view_count": 115,
+     "description": ""
+    },
+    {
+     "video_id": "jVIQNSXKo_s",
+     "title": "Brock Berrigan - Four Walls And An Amplifier ( 2014 )",
+     "channel": "Jm Leta",
+     "channel_id": "UCLOJt6Q1fXxTWTu9WJsV2rA",
+     "channel_is_verified": false,
+     "duration_sec": 133,
+     "view_count": 62,
+     "description": "Brock Berrigan is a prolific music producer and multi-instrumentalist originally from New Jersey, currently based in southern Utah."
+    },
+    {
+     "video_id": "V7M4GwIEgjU",
+     "title": "Brock Berrigan   Four walls and an Amplifier Concentration Repeat",
+     "channel": "Concentration Repeats",
+     "channel_id": "UCP93emCrFNmR5HV-mjizklQ",
+     "channel_is_verified": false,
+     "duration_sec": 902,
+     "view_count": 1074,
+     "description": "... here: https://forms.gle/CniN6kD3YKQ61um77 SONG ARTIST INFO: ================ Title: Four walls and an Amplifier Artist: ..."
+    },
+    {
+     "video_id": "H089NCEcJBo",
+     "title": "Four Walls and an Amplifier - Brock Berrigan",
+     "channel": "TOE TAG RADIO",
+     "channel_id": "UCHqx0Ag3DPsMiH73v5ia2hg",
+     "channel_is_verified": false,
+     "duration_sec": 135,
+     "view_count": 197,
+     "description": "I don't make any money from this!!!!!!! If you like the track, support the artist by buying his or her music. Please copyright owners ..."
+    },
+    {
+     "video_id": "Ene6A4Xd4u8",
+     "title": "Brock Berrigan - Four Walls and an Amplifier",
+     "channel": "Olaf NERDUS",
+     "channel_id": "UCd8XTYgJYTchry_gnNMVXkg",
+     "channel_is_verified": false,
+     "duration_sec": 135,
+     "view_count": 320,
+     "description": "Stay tuned ( ͡° ͜ʖ ͡°)"
+    },
+    {
+     "video_id": "zx483RTJx-A",
+     "title": "Four Walls And An Amplifier",
+     "channel": "Molly Knepper",
+     "channel_id": "UC60MYP2qv_sfZSPvVE9u-oQ",
+     "channel_is_verified": false,
+     "duration_sec": 126,
+     "view_count": 788,
+     "description": "Four Walls And An Amplifier - Brock Berrigan."
+    }
+   ]
+  },
+  {
+   "query": "Four Walls and an Amplifier minus one",
+   "results": [
+    {
+     "video_id": "H5QeUHxw_7o",
+     "title": "Brock Berrigan - Four Walls and an Amplifier [Full Album]",
+     "channel": "Brock Berrigan",
+     "channel_id": "UCh8VSpjnrFrfpjIeI4jaxBw",
+     "channel_is_verified": true,
+     "duration_sec": 2705,
+     "view_count": 60595,
+     "description": "Clockwork 4:19 4. Four Walls and an Amplifier 6:32 5. Reading Rambo 9:05 6. A Strange Predicament 10:26 7. Double Down ..."
+    },
+    {
+     "video_id": "M_QjIRgZojs",
+     "title": "Brock Berrigan - The Good Times",
+     "channel": "jamutka32",
+     "channel_id": "UCK6TR0sQo4hW5XSBmEXp-ww",
+     "channel_is_verified": false,
+     "duration_sec": 137,
+     "view_count": 180937,
+     "description": "... Amplifier (2014) Brand new release from Brock Berrigan. http://brockberrigan.bandcamp.com/album/four-walls-and-an-amplifier ..."
+    },
+    {
+     "video_id": "OdIf523hgEQ",
+     "title": "Wiring speakers to a 4 channel amp with aftermarket radio ",
+     "channel": "JPtheinstallguy",
+     "channel_id": "UCq4mwYaPEgryMxuIRCv1tTw",
+     "channel_is_verified": false,
+     "duration_sec": 496,
+     "view_count": 146584,
+     "description": "wiring speakers to a 4 channel amp with having aftermarket radio This is a car audio how to tutorial that willshow you how to wire/ ..."
+    },
+    {
+     "video_id": "ynJC_A0dui0",
+     "title": "5 BIG Tube Amp Mistakes That Can Kill Your Amp!",
+     "channel": "Scott OBrien Guitar",
+     "channel_id": "UCyMJuYEl9eMrrcX3VyyZ_eg",
+     "channel_is_verified": false,
+     "duration_sec": 485,
+     "view_count": 275524,
+     "description": "Don't make these big tube amp mistakes! Beginner Electric Guitar Course: ..."
+    },
+    {
+     "video_id": "6481sAoyRpk",
+     "title": "Bi-Wiring & Bi-Amping Explained | What is it? How do you do it? Is it worth it? Let's talk about it!",
+     "channel": "Audio Advice",
+     "channel_id": "UCzVy1DW9NFp4c910hMd_jIw",
+     "channel_is_verified": true,
+     "duration_sec": 438,
+     "view_count": 489623,
+     "description": "Check out our detailed written article https://audioadvice.io/biwirebiampexplained Subscribe!"
+    },
+    {
+     "video_id": "qzK0IoQ2OJ0",
+     "title": "Kicker KEY200.4 - Compact Smart 4-Channel Amplifier",
+     "channel": "Quality Mobile Video",
+     "channel_id": "UCFsel5Wa76ucyypAmCNyIRw",
+     "channel_is_verified": false,
+     "duration_sec": 340,
+     "view_count": 91947,
+     "description": "Kicker KEY200.4 Purchase from Amazon (Paid Link): https://amzn.to/3l96pYJ ..."
+    },
+    {
+     "video_id": "bltwyRWV04k",
+     "title": "The MOST POWERFUL Four Channel Car Audio Amplifier Currently Available?",
+     "channel": "Williston Audio Labs",
+     "channel_id": "UCGW-qPM8-xJE4-uSLA5BAGQ",
+     "channel_is_verified": true,
+     "duration_sec": 865,
+     "view_count": 157044,
+     "description": "AmpDyno #amplifier #down4sound Down4Sound JP10.4 Amplifier Rated to deliver: 1000x4 at 4 ohms 1300x4 at 2 ohms or ..."
+    },
+    {
+     "video_id": "O0f6sumI_SE",
+     "title": "Joe Bonamassa’s trick to get the best amplifier sound (works on any guitar amp)",
+     "channel": "Gibson Gear Guide",
+     "channel_id": "UClXiXnYCoAGlKIlV9fYB2aw",
+     "channel_is_verified": false,
+     "duration_sec": 209,
+     "view_count": 578110,
+     "description": "Joe Bonamassa shows you how to dial in an amplifier and what he listens to when he wants to hit that “little hump” that is the ..."
+    }
+   ]
+  },
+  {
+   "query": "Four Walls and an Amplifier off vocal",
+   "results": [
+    {
+     "video_id": "QOXmPA44Klk",
+     "title": "Brock Berrigan - Four Walls and an Amplifier",
+     "channel": "Brock Berrigan",
+     "channel_id": "UCh8VSpjnrFrfpjIeI4jaxBw",
+     "channel_is_verified": true,
+     "duration_sec": 140,
+     "view_count": 421402,
+     "description": "Can follow me here Spotify - https://play.spotify.com/artist/39sPWwRyNp4NNMyWzN7I0o Itunes ..."
+    },
+    {
+     "video_id": "H5QeUHxw_7o",
+     "title": "Brock Berrigan - Four Walls and an Amplifier [Full Album]",
+     "channel": "Brock Berrigan",
+     "channel_id": "UCh8VSpjnrFrfpjIeI4jaxBw",
+     "channel_is_verified": true,
+     "duration_sec": 2705,
+     "view_count": 60595,
+     "description": "Clockwork 4:19 4. Four Walls and an Amplifier 6:32 5. Reading Rambo 9:05 6. A Strange Predicament 10:26 7. Double Down ..."
+    },
+    {
+     "video_id": "d1ZeRy7rtOU",
+     "title": "Brock Berrigan - Four Walls and an Amplifier",
+     "channel": "Laman Colemont",
+     "channel_id": "UCGfl2UUDj3ZISHMd4mvVhKA",
+     "channel_is_verified": false,
+     "duration_sec": 136,
+     "view_count": 1141889,
+     "description": "Four Walls and an Amplifier - 2014 http://brockberrigan.bandcamp.com/album/four-walls-and-an-amplifier Brock Berrigan ..."
+    },
+    {
+     "video_id": "YL6oxB53zng",
+     "title": "Brock Berrigan - Four Walls & An Amplifier (Extended)",
+     "channel": "After Midnight Beats ",
+     "channel_id": "UCVMKw12xd-GiPbfwmA5Lfgw",
+     "channel_is_verified": false,
+     "duration_sec": 931,
+     "view_count": 15711,
+     "description": "Brock Berrigan's \"Four Walls & An Amplifier\" beat extended Artist: Brock Berrigan Song: Four Walls & An Amplifer Album: Four ..."
+    },
+    {
+     "video_id": "jVIQNSXKo_s",
+     "title": "Brock Berrigan - Four Walls And An Amplifier ( 2014 )",
+     "channel": "Jm Leta",
+     "channel_id": "UCLOJt6Q1fXxTWTu9WJsV2rA",
+     "channel_is_verified": false,
+     "duration_sec": 133,
+     "view_count": 62,
+     "description": "Brock Berrigan is a prolific music producer and multi-instrumentalist originally from New Jersey, currently based in southern Utah."
+    },
+    {
+     "video_id": "V7M4GwIEgjU",
+     "title": "Brock Berrigan   Four walls and an Amplifier Concentration Repeat",
+     "channel": "Concentration Repeats",
+     "channel_id": "UCP93emCrFNmR5HV-mjizklQ",
+     "channel_is_verified": false,
+     "duration_sec": 902,
+     "view_count": 1074,
+     "description": "... here: https://forms.gle/CniN6kD3YKQ61um77 SONG ARTIST INFO: ================ Title: Four walls and an Amplifier Artist: ..."
+    },
+    {
+     "video_id": "-Qk9VEp9SgA",
+     "title": "Brock Berrigan- four walls and an amplifier (lyrics)",
+     "channel": "DopeAss LYRICS",
+     "channel_id": "UCzVjRh4sj-78mmbFwYdG2_A",
+     "channel_is_verified": false,
+     "duration_sec": 134,
+     "view_count": 10982,
+     "description": "I DO NOT OWN THIS SONG go and check out BROCK BERRIGANS soundcloud at http://soundcloud.com/brockberrigan ..."
+    },
+    {
+     "video_id": "3nqUHxR2M1U",
+     "title": "Brock Berrigan - Four Walls and an Amplifier",
+     "channel": "Little Tunes Vibes",
+     "channel_id": "UCldihBABmEBX0eTZfLcKMyw",
+     "channel_is_verified": false,
+     "duration_sec": 137,
+     "view_count": 599,
+     "description": "Support and Follow ♔Brock Berrigan♔ ▷ Soundcloud: https://soundcloud.com/brockberrigan ♔Subscribe for more ..."
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,884 @@
+{
+ "version": 1,
+ "recorded_at": "2026-12-26",
+ "kind": "testset",
+ "results_per_query": 8,
+ "song": {
+  "video_id": "-2WkWWi0C6E",
+  "artist": "B. Reith",
+  "title": "Old School",
+  "duration_sec": 187
+ },
+ "expect": {
+  "testset_instrumental_available": true,
+  "review_instrumental_available": true,
+  "verified_candidate": "-ONs12auOuo",
+  "genuine": [
+   "-ONs12auOuo"
+  ],
+  "vocal_upload": [],
+  "wrong": [
+   "rCNdbWVfdYE"
+  ],
+  "never_shortlist": [
+   "rCNdbWVfdYE"
+  ],
+  "leaked": [],
+  "ranked": [
+   "-ONs12auOuo"
+  ],
+  "notes": ""
+ },
+ "queries": [
+  {
+   "query": "B. Reith Old School instrumental",
+   "results": [
+    {
+     "video_id": "-ONs12auOuo",
+     "title": "Rare Karaoke - Old School - B. Reith",
+     "channel": "Mark Connor",
+     "channel_id": "UCj0DlG-MDJ-gEHOsS3gxEhQ",
+     "channel_is_verified": false,
+     "duration_sec": 187,
+     "view_count": 205,
+     "description": ""
+    },
+    {
+     "video_id": "EGrJIAVtkqc",
+     "title": "B. Reith Unplugged - Old School Acoustic Performance [REMASTERED]",
+     "channel": "The Mad Modder",
+     "channel_id": "UC5BGw9-VHDH13ExcQzQ8mfw",
+     "channel_is_verified": false,
+     "duration_sec": 251,
+     "view_count": 46,
+     "description": "From the 2009 \"Now Is Not Forever\""
+    },
+    {
+     "video_id": "bjPFE-20ODg",
+     "title": "Old School by B. Reith ( audio )",
+     "channel": "Mariah Steward",
+     "channel_id": "UC9GSX3scx5y6XZ0jAyfy_4A",
+     "channel_is_verified": false,
+     "duration_sec": 187,
+     "view_count": 1248,
+     "description": "Created using Video Star: http://VideoStarApp.com/FREE."
+    },
+    {
+     "video_id": "rdCa4Rcherc",
+     "title": "Old School (With Lyrics) - B. Reith.flv",
+     "channel": "Angel Haylock",
+     "channel_id": "UCiafU9TZ6Guc1wMyOUhZVKQ",
+     "channel_is_verified": false,
+     "duration_sec": 188,
+     "view_count": 1776,
+     "description": "I don't own any of this."
+    },
+    {
+     "video_id": "IQtSCsAy-7Y",
+     "title": "B.Reith Photo Shoot (\"Old School\"-music)",
+     "channel": "s2rtv",
+     "channel_id": "UCdwVqff6YdhEXizBW_UWrIg",
+     "channel_is_verified": false,
+     "duration_sec": 187,
+     "view_count": 3240,
+     "description": "Check out B.Reith's latest photoshoot with photographer, Jason Wallis in Birmingham, AL. For more photography information, log ..."
+    },
+    {
+     "video_id": "RKdHBORVzIU",
+     "title": "B.Reith - \"Awestruck\" - Bass Cover",
+     "channel": "dwhitebass",
+     "channel_id": "UCy9IbW2lBdsHkUa-OoS-XTA",
+     "channel_is_verified": false,
+     "duration_sec": 224,
+     "view_count": 733,
+     "description": "This is a tune I have loved with all of my heart for many a year. Watch me stumble through it."
+    },
+    {
+     "video_id": "h4pFuHcgWMM",
+     "title": "B. Reith - Old School - Creation NE 2010",
+     "channel": "RockermomMSM",
+     "channel_id": "UC8zb9B4XVaD3G8AzjjCwXlQ",
+     "channel_is_verified": false,
+     "duration_sec": 191,
+     "view_count": 335,
+     "description": "B.Reith singing Old School at Creation NE in PA on 7/2/10."
+    },
+    {
+     "video_id": "IwATL9XVa2g",
+     "title": "Mess Beat",
+     "channel": "AmaseBeats",
+     "channel_id": "UCNe0s88nkCZkVaGQoPibcCw",
+     "channel_is_verified": false,
+     "duration_sec": 198,
+     "view_count": 225,
+     "description": "Sampling the song \"Mess\" by B.Reith."
+    }
+   ]
+  },
+  {
+   "query": "\"B. Reith\" \"Old School\" instrumental",
+   "results": [
+    {
+     "video_id": "-ONs12auOuo",
+     "title": "Rare Karaoke - Old School - B. Reith",
+     "channel": "Mark Connor",
+     "channel_id": "UCj0DlG-MDJ-gEHOsS3gxEhQ",
+     "channel_is_verified": false,
+     "duration_sec": 187,
+     "view_count": 205,
+     "description": ""
+    },
+    {
+     "video_id": "EGrJIAVtkqc",
+     "title": "B. Reith Unplugged - Old School Acoustic Performance [REMASTERED]",
+     "channel": "The Mad Modder",
+     "channel_id": "UC5BGw9-VHDH13ExcQzQ8mfw",
+     "channel_is_verified": false,
+     "duration_sec": 251,
+     "view_count": 46,
+     "description": "From the 2009 \"Now Is Not Forever\""
+    },
+    {
+     "video_id": "bjPFE-20ODg",
+     "title": "Old School by B. Reith ( audio )",
+     "channel": "Mariah Steward",
+     "channel_id": "UC9GSX3scx5y6XZ0jAyfy_4A",
+     "channel_is_verified": false,
+     "duration_sec": 187,
+     "view_count": 1248,
+     "description": "Created using Video Star: http://VideoStarApp.com/FREE."
+    },
+    {
+     "video_id": "IQtSCsAy-7Y",
+     "title": "B.Reith Photo Shoot (\"Old School\"-music)",
+     "channel": "s2rtv",
+     "channel_id": "UCdwVqff6YdhEXizBW_UWrIg",
+     "channel_is_verified": false,
+     "duration_sec": 187,
+     "view_count": 3240,
+     "description": "Check out B.Reith's latest photoshoot with photographer, Jason Wallis in Birmingham, AL. For more photography information, log ..."
+    },
+    {
+     "video_id": "rdCa4Rcherc",
+     "title": "Old School (With Lyrics) - B. Reith.flv",
+     "channel": "Angel Haylock",
+     "channel_id": "UCiafU9TZ6Guc1wMyOUhZVKQ",
+     "channel_is_verified": false,
+     "duration_sec": 188,
+     "view_count": 1776,
+     "description": "I don't own any of this."
+    },
+    {
+     "video_id": "RKdHBORVzIU",
+     "title": "B.Reith - \"Awestruck\" - Bass Cover",
+     "channel": "dwhitebass",
+     "channel_id": "UCy9IbW2lBdsHkUa-OoS-XTA",
+     "channel_is_verified": false,
+     "duration_sec": 224,
+     "view_count": 733,
+     "description": "This is a tune I have loved with all of my heart for many a year. Watch me stumble through it."
+    },
+    {
+     "video_id": "h4pFuHcgWMM",
+     "title": "B. Reith - Old School - Creation NE 2010",
+     "channel": "RockermomMSM",
+     "channel_id": "UC8zb9B4XVaD3G8AzjjCwXlQ",
+     "channel_is_verified": false,
+     "duration_sec": 191,
+     "view_count": 335,
+     "description": "B.Reith singing Old School at Creation NE in PA on 7/2/10."
+    },
+    {
+     "video_id": "IwATL9XVa2g",
+     "title": "Mess Beat",
+     "channel": "AmaseBeats",
+     "channel_id": "UCNe0s88nkCZkVaGQoPibcCw",
+     "channel_is_verified": false,
+     "duration_sec": 198,
+     "view_count": 225,
+     "description": "Sampling the song \"Mess\" by B.Reith."
+    }
+   ]
+  },
+  {
+   "query": "B. Reith Old School karaoke",
+   "results": [
+    {
+     "video_id": "-ONs12auOuo",
+     "title": "Rare Karaoke - Old School - B. Reith",
+     "channel": "Mark Connor",
+     "channel_id": "UCj0DlG-MDJ-gEHOsS3gxEhQ",
+     "channel_is_verified": false,
+     "duration_sec": 187,
+     "view_count": 205,
+     "description": ""
+    },
+    {
+     "video_id": "4qNIOWPsWWc",
+     "title": "Old School - B. Reith Lyric Video",
+     "channel": "Ninja4TrainingFilms",
+     "channel_id": "UC1gyCYupbgPz1ZVO_uDnxjA",
+     "channel_is_verified": false,
+     "duration_sec": 189,
+     "view_count": 281,
+     "description": "Hello, while posting this video I am not intending to infringe on the copyrights of the original owner. All videos are created for ..."
+    },
+    {
+     "video_id": "EGrJIAVtkqc",
+     "title": "B. Reith Unplugged - Old School Acoustic Performance [REMASTERED]",
+     "channel": "The Mad Modder",
+     "channel_id": "UC5BGw9-VHDH13ExcQzQ8mfw",
+     "channel_is_verified": false,
+     "duration_sec": 251,
+     "view_count": 46,
+     "description": "From the 2009 \"Now Is Not Forever\""
+    },
+    {
+     "video_id": "rdCa4Rcherc",
+     "title": "Old School (With Lyrics) - B. Reith.flv",
+     "channel": "Angel Haylock",
+     "channel_id": "UCiafU9TZ6Guc1wMyOUhZVKQ",
+     "channel_is_verified": false,
+     "duration_sec": 188,
+     "view_count": 1776,
+     "description": "I don't own any of this."
+    },
+    {
+     "video_id": "bjPFE-20ODg",
+     "title": "Old School by B. Reith ( audio )",
+     "channel": "Mariah Steward",
+     "channel_id": "UC9GSX3scx5y6XZ0jAyfy_4A",
+     "channel_is_verified": false,
+     "duration_sec": 187,
+     "view_count": 1248,
+     "description": "Created using Video Star: http://VideoStarApp.com/FREE."
+    },
+    {
+     "video_id": "IQtSCsAy-7Y",
+     "title": "B.Reith Photo Shoot (\"Old School\"-music)",
+     "channel": "s2rtv",
+     "channel_id": "UCdwVqff6YdhEXizBW_UWrIg",
+     "channel_is_verified": false,
+     "duration_sec": 187,
+     "view_count": 3240,
+     "description": "Check out B.Reith's latest photoshoot with photographer, Jason Wallis in Birmingham, AL. For more photography information, log ..."
+    },
+    {
+     "video_id": "h4pFuHcgWMM",
+     "title": "B. Reith - Old School - Creation NE 2010",
+     "channel": "RockermomMSM",
+     "channel_id": "UC8zb9B4XVaD3G8AzjjCwXlQ",
+     "channel_is_verified": false,
+     "duration_sec": 191,
+     "view_count": 335,
+     "description": "B.Reith singing Old School at Creation NE in PA on 7/2/10."
+    },
+    {
+     "video_id": "IwATL9XVa2g",
+     "title": "Mess Beat",
+     "channel": "AmaseBeats",
+     "channel_id": "UCNe0s88nkCZkVaGQoPibcCw",
+     "channel_is_verified": false,
+     "duration_sec": 198,
+     "view_count": 225,
+     "description": "Sampling the song \"Mess\" by B.Reith."
+    }
+   ]
+  },
+  {
+   "query": "B. Reith Old School instrumental version",
+   "results": [
+    {
+     "video_id": "-ONs12auOuo",
+     "title": "Rare Karaoke - Old School - B. Reith",
+     "channel": "Mark Connor",
+     "channel_id": "UCj0DlG-MDJ-gEHOsS3gxEhQ",
+     "channel_is_verified": false,
+     "duration_sec": 187,
+     "view_count": 205,
+     "description": ""
+    },
+    {
+     "video_id": "EGrJIAVtkqc",
+     "title": "B. Reith Unplugged - Old School Acoustic Performance [REMASTERED]",
+     "channel": "The Mad Modder",
+     "channel_id": "UC5BGw9-VHDH13ExcQzQ8mfw",
+     "channel_is_verified": false,
+     "duration_sec": 251,
+     "view_count": 46,
+     "description": "From the 2009 \"Now Is Not Forever\""
+    },
+    {
+     "video_id": "bjPFE-20ODg",
+     "title": "Old School by B. Reith ( audio )",
+     "channel": "Mariah Steward",
+     "channel_id": "UC9GSX3scx5y6XZ0jAyfy_4A",
+     "channel_is_verified": false,
+     "duration_sec": 187,
+     "view_count": 1248,
+     "description": "Created using Video Star: http://VideoStarApp.com/FREE."
+    },
+    {
+     "video_id": "rdCa4Rcherc",
+     "title": "Old School (With Lyrics) - B. Reith.flv",
+     "channel": "Angel Haylock",
+     "channel_id": "UCiafU9TZ6Guc1wMyOUhZVKQ",
+     "channel_is_verified": false,
+     "duration_sec": 188,
+     "view_count": 1776,
+     "description": "I don't own any of this."
+    },
+    {
+     "video_id": "RKdHBORVzIU",
+     "title": "B.Reith - \"Awestruck\" - Bass Cover",
+     "channel": "dwhitebass",
+     "channel_id": "UCy9IbW2lBdsHkUa-OoS-XTA",
+     "channel_is_verified": false,
+     "duration_sec": 224,
+     "view_count": 733,
+     "description": "This is a tune I have loved with all of my heart for many a year. Watch me stumble through it."
+    },
+    {
+     "video_id": "IQtSCsAy-7Y",
+     "title": "B.Reith Photo Shoot (\"Old School\"-music)",
+     "channel": "s2rtv",
+     "channel_id": "UCdwVqff6YdhEXizBW_UWrIg",
+     "channel_is_verified": false,
+     "duration_sec": 187,
+     "view_count": 3240,
+     "description": "Check out B.Reith's latest photoshoot with photographer, Jason Wallis in Birmingham, AL. For more photography information, log ..."
+    },
+    {
+     "video_id": "h4pFuHcgWMM",
+     "title": "B. Reith - Old School - Creation NE 2010",
+     "channel": "RockermomMSM",
+     "channel_id": "UC8zb9B4XVaD3G8AzjjCwXlQ",
+     "channel_is_verified": false,
+     "duration_sec": 191,
+     "view_count": 335,
+     "description": "B.Reith singing Old School at Creation NE in PA on 7/2/10."
+    },
+    {
+     "video_id": "7K2FE9WGbj8",
+     "title": "Melody's Escape Old School by B Reith Perfect Chain",
+     "channel": "Adam Parent",
+     "channel_id": "UCVJiRqTRNWJjQNAVzoXsBGg",
+     "channel_is_verified": false,
+     "duration_sec": 200,
+     "view_count": 20,
+     "description": "Achieved 1/5/17."
+    }
+   ]
+  },
+  {
+   "query": "B. Reith Old School minus one",
+   "results": [
+    {
+     "video_id": "jwQ9IBMOmY8",
+     "title": "Behind the Scenes and Outtakes from Epic Night Out",
+     "channel": "Five Minus One ",
+     "channel_id": "UCeIskf0FbaZkYjo4PW8EiFA",
+     "channel_is_verified": false,
+     "duration_sec": 467,
+     "view_count": 380,
+     "description": "Epic Night Out was such a blast that we had to share the extra footage and outtakes. It was one of the better skits we edited ..."
+    },
+    {
+     "video_id": "GdwRUPrVMmU",
+     "title": "Bright Eyes - Art Garfunkel (KARAOKE VERSION)",
+     "channel": "Pinoy Videoke Tambayan",
+     "channel_id": "UCj8MrQPTFj08bCg_G0WLFVg",
+     "channel_is_verified": false,
+     "duration_sec": 240,
+     "view_count": 584805,
+     "description": "KaraokeHits #KaraokeCovers #KaraokeVersions \"Bright Eyes\" is a song written by Mike Batt and performed by Art Garfunkel."
+    },
+    {
+     "video_id": "j1Dfconv0IM",
+     "title": "[FREE] \"Nectar\" (Dark Type Beat) | Hard Boom Bap Rap Beat 2026 Freestyle Rap Instrumental",
+     "channel": "AnswerInc",
+     "channel_id": "UCyZG58I6oY_HPNgugo0FLeQ",
+     "channel_is_verified": true,
+     "duration_sec": 202,
+     "view_count": 37290,
+     "description": "Purchase (Untagged): https://bsta.rs/Hmouaf Promo | Buy 1, get 1 free ▷Let's Hit those 1M Subscribe Here ..."
+    },
+    {
+     "video_id": "krLrzlxy1jM",
+     "title": "The RSC's production of Matilda The Musical perform 'When I Grow Up'! | Semi-Finals | BGT 2026",
+     "channel": "Britain's Got Talent",
+     "channel_id": "UCUtZaxDF3hD5VK4xRYFBePQ",
+     "channel_is_verified": true,
+     "duration_sec": 280,
+     "view_count": 5626300,
+     "description": "The kids are on the loose! They're back for more. Yes, the Royal Shakespeare Company production of Matilda The Musical ..."
+    },
+    {
+     "video_id": "m0EBs6uRgtw",
+     "title": "Righteous Brothers -- Unchained Melody (Live, 1965) (Picture and Sound Restored)",
+     "channel": "rbvo",
+     "channel_id": "UCLiXeGmonKdNK7LVwVrpmHQ",
+     "channel_is_verified": false,
+     "duration_sec": 322,
+     "view_count": 84225278,
+     "description": "Visit my reaction channel! Search \"Radio Reactive One.\" Bobby Hatfield of the Righteous Brothers performs his classic hit, ..."
+    },
+    {
+     "video_id": "5Bnth5PeS8Y",
+     "title": "Creed - One Last Breath (Karaoke Version)",
+     "channel": "Sing King",
+     "channel_id": "UCwTRjvjVge51X-ILJ4i22ew",
+     "channel_is_verified": true,
+     "duration_sec": 259,
+     "view_count": 2922753,
+     "description": "Want to request your favourite songs, share your performances, and meet other singers? Join our Discord community: ..."
+    },
+    {
+     "video_id": "YoOQKS3CQ50",
+     "title": "Theory Hazit - Intro - The Rock Is Steady EP (2011)",
+     "channel": "PointBlank076",
+     "channel_id": "UCnMNl2lzCDNCTi2GHJnUXeg",
+     "channel_is_verified": false,
+     "duration_sec": 21,
+     "view_count": 316,
+     "description": ""
+    },
+    {
+     "video_id": "4PjoSPTtjv8",
+     "title": "Right Where You Belong - Julie Anne San Jose (Karaoke)",
+     "channel": "KaraokeyTV",
+     "channel_id": "UCNbFgUCJj2Ls6LVzBbL8fqA",
+     "channel_is_verified": false,
+     "duration_sec": 224,
+     "view_count": 6410433,
+     "description": "karaokeversion #karaoke #karaokesongs Right Where You Belong - Julie Anne San Jose (Karaoke) This is a ..."
+    }
+   ]
+  },
+  {
+   "query": "Old School instrumental",
+   "results": [
+    {
+     "video_id": "vshq_Xur6-E",
+     "title": "Freestyle  Old School | Freestyle Beat \"STREET\" (Prod. Tecnics Beatz)",
+     "channel": "TECNICS BEATZ",
+     "channel_id": "UClnt5s6-UJ-5yXsCyfHBulA",
+     "channel_is_verified": false,
+     "duration_sec": 195,
+     "view_count": 9695765,
+     "description": "Purchase Link: https://soundclick.com/share.cfm?id=14928435 -------------------------- Momento de los hashtags: Freestyle rap, beat, ..."
+    },
+    {
+     "video_id": "9N9x4rM5J0U",
+     "title": "[FREE] 90s OldSchool Boom Bap Dark Hip Hop Instrumental Beat  - No Rules",
+     "channel": "Clintyn beatz ",
+     "channel_id": "UClaR0_fUBjhwnNpsV6sm2_w",
+     "channel_is_verified": false,
+     "duration_sec": 231,
+     "view_count": 7960342,
+     "description": "[FREE] 90s OldSchool Boom Bap Dark Hip Hop Instrumental Beat - No Rules Enter the 90s: Free Boom Bap Hip Hop Instrumental ..."
+    },
+    {
+     "video_id": "HXXY25T6gZ0",
+     "title": "1 Hour of Rare Smooth 90's Hip Hop Instrumentals / Oldschool Chill Beats Mix",
+     "channel": "Vei Beats",
+     "channel_id": "UClA4K41vKZZEiSFdycBinGA",
+     "channel_is_verified": true,
+     "duration_sec": 3585,
+     "view_count": 823768,
+     "description": "Get ready for 1 Hour of Rare Smooth 90's Hip Hop Instrumentals in this Oldschool Chill Beats mix. Perfect for studying, working out ..."
+    },
+    {
+     "video_id": "JJUl4XkX4-M",
+     "title": "Old School Boom Bap Instrumentals | Golden Era Beats 45",
+     "channel": "reserved",
+     "channel_id": "UCI9M9r6QNOW2nggjBNfQIrQ",
+     "channel_is_verified": false,
+     "duration_sec": 3740,
+     "view_count": 202099,
+     "description": "Free Download / Lease : https://mvdpanda-beats.pages.dev for lease / exclusive contact me ..."
+    },
+    {
+     "video_id": "bgltQFhrL40",
+     "title": "5 Hours of Rare 90's Boom Bap & Oldschool Hip Hop Instrumentals / 2024 Boom Bap Beats Compilation",
+     "channel": "Vei Beats",
+     "channel_id": "UClA4K41vKZZEiSFdycBinGA",
+     "channel_is_verified": true,
+     "duration_sec": 18119,
+     "view_count": 25698,
+     "description": "Get ready for 5 Hours of Rare 90's Boom Bap & Oldschool Hip Hop Instrumentals in this Boom Bap Beats Compilation. Perfect for ..."
+    },
+    {
+     "video_id": "rCNdbWVfdYE",
+     "title": "\"Shottas\" 90s OLD SCHOOL BOOM BAP BEAT HIP HOP INSTRUMENTAL",
+     "channel": "VintageMan Beats",
+     "channel_id": "UCtSFjq5JDop8IJzC3ea1DRw",
+     "channel_is_verified": true,
+     "duration_sec": 204,
+     "view_count": 17376568,
+     "description": "FINALLY \"Shottas Pt.2\" https://youtu.be/1lEp-nre5T0 This beat is already available to purchase fam! Buy/Lease: ..."
+    },
+    {
+     "video_id": "6SaVf0sTZYk",
+     "title": "[FREE] Old School Beat | Boom Bap Type Beat | \"BRIDGE\" Freestyle Rap Instrumental 2026 | Doz Beats",
+     "channel": "Doz Beats",
+     "channel_id": "UCGna_Mes3y7zePDnVjC4Hfw",
+     "channel_is_verified": true,
+     "duration_sec": 150,
+     "view_count": 9613,
+     "description": "[FREE] Old School Beat | Boom Bap Type Beat | \"BRIDGE\" Freestyle Rap Instrumental 2026 | Doz Beats ○   Purchase : Soon ."
+    },
+    {
+     "video_id": "9LGnNDdjXRk",
+     "title": "Hip Hop Instrumental Beats Mix | 90 Min Chill Hop Playlist | Live OMA Covers",
+     "channel": "OMA ",
+     "channel_id": "UCgtSzqR7D0-BgEFcfhrmWVA",
+     "channel_is_verified": true,
+     "duration_sec": 5441,
+     "view_count": 2852209,
+     "description": "90s Hip Hop Instrumental Beats Mix | Chill Hop Playlist | Live OMA Covers Subscribe to OMA's channel: https://bit.ly/4aYdPXv ..."
+    }
+   ]
+  },
+  {
+   "query": "Old School karaoke",
+   "results": [
+    {
+     "video_id": "cKRmRYad318",
+     "title": "Earth, Wind & Fire - September (Karaoke Version)",
+     "channel": "Sing King",
+     "channel_id": "UCwTRjvjVge51X-ILJ4i22ew",
+     "channel_is_verified": true,
+     "duration_sec": 244,
+     "view_count": 2501228,
+     "description": "Want to request your favourite songs, share your performances, and meet other singers? Join our Discord community: ..."
+    },
+    {
+     "video_id": "tAEek8nO11c",
+     "title": "Frank Sinatra - My Way (Karaoke Version)",
+     "channel": "Sing King",
+     "channel_id": "UCwTRjvjVge51X-ILJ4i22ew",
+     "channel_is_verified": true,
+     "duration_sec": 293,
+     "view_count": 37227053,
+     "description": "Want to request your favourite songs, share your performances, and meet other singers? Join our Discord community: ..."
+    },
+    {
+     "video_id": "OU3699R53rs",
+     "title": "Ben E. King - Stand By Me (Karaoke Version)",
+     "channel": "Sing King",
+     "channel_id": "UCwTRjvjVge51X-ILJ4i22ew",
+     "channel_is_verified": true,
+     "duration_sec": 204,
+     "view_count": 19932504,
+     "description": "Want to request your favourite songs, share your performances, and meet other singers? Join our Discord community: ..."
+    },
+    {
+     "video_id": "WBdGMtZ8vf8",
+     "title": "Put Your Head on My Shoulder - Paul Anka (Karaoke Songs With Lyrics - Original Key)",
+     "channel": "Musisi Karaoke",
+     "channel_id": "UCJw1qyMF4m3ZIBWdhogkcsw",
+     "channel_is_verified": true,
+     "duration_sec": 169,
+     "view_count": 1728259,
+     "description": "Put Your Head on My Shoulder Paul Anka Karaoke Songs With Lyrics in Original Key Karaoke Version Instrumental Put Your ..."
+    },
+    {
+     "video_id": "7aNW9hRKYA8",
+     "title": "John Denver - Take Me Home, Country Roads (Karaoke Version)",
+     "channel": "Sing King and Sing King Country",
+     "channel_id": "",
+     "channel_is_verified": false,
+     "duration_sec": 218,
+     "view_count": 27762535,
+     "description": "Want to request your favourite songs, share your performances, and meet other singers? Join our Discord community: ..."
+    },
+    {
+     "video_id": "x-ufoMYaVYE",
+     "title": "Stevie Wonder - I Just Called To Say I Love You (Karaoke Version)",
+     "channel": "Sing King",
+     "channel_id": "UCwTRjvjVge51X-ILJ4i22ew",
+     "channel_is_verified": true,
+     "duration_sec": 294,
+     "view_count": 15756741,
+     "description": "Want to request your favourite songs, share your performances, and meet other singers? Join our Discord community: ..."
+    },
+    {
+     "video_id": "nkaOdoxNTB0",
+     "title": "Louis Armstrong - What A Wonderful World (Karaoke Version)",
+     "channel": "Sing King",
+     "channel_id": "UCwTRjvjVge51X-ILJ4i22ew",
+     "channel_is_verified": true,
+     "duration_sec": 163,
+     "view_count": 13131987,
+     "description": "Want to request your favourite songs, share your performances, and meet other singers? Join our Discord community: ..."
+    },
+    {
+     "video_id": "s8CszZUic4w",
+     "title": "Lionel Richie - Stuck On You (Karaoke Version)",
+     "channel": "Sing King",
+     "channel_id": "UCwTRjvjVge51X-ILJ4i22ew",
+     "channel_is_verified": true,
+     "duration_sec": 207,
+     "view_count": 33691977,
+     "description": "Want to request your favourite songs, share your performances, and meet other singers? Join our Discord community: ..."
+    }
+   ]
+  },
+  {
+   "query": "Old School backing track",
+   "results": [
+    {
+     "video_id": "eic1POkG27Y",
+     "title": "Old Love Jam in A Minor | Eric Clapton Style Guitar Backing Track",
+     "channel": "Now YOU Shred Backing Tracks",
+     "channel_id": "UCB5UyVmGFCOMkVjB6Z2Zq0A",
+     "channel_is_verified": true,
+     "duration_sec": 447,
+     "view_count": 255535,
+     "description": "Live chords & scales on Alpha Jams (current version): https://alphajams.com/play/644/ex-girlfriends New version here: ..."
+    },
+    {
+     "video_id": "wJf9Zr7ali8",
+     "title": "Old School Hip Hop Backing Track (A minor)",
+     "channel": "Cloud Nine Backing Tracks",
+     "channel_id": "UCzcVTAqASs4HvIg_-R6iq6w",
+     "channel_is_verified": false,
+     "duration_sec": 623,
+     "view_count": 76668,
+     "description": "Chord Progression: Fmaj7 — Em7 — Am7 — C/G Fmaj7 — Em7 — Am7 — Gm7 - C7."
+    },
+    {
+     "video_id": "24MDlAZnBjk",
+     "title": "Old School Blues Shuffle Guitar Backing Track Jam in E major",
+     "channel": "AUsher Jam Tracks",
+     "channel_id": "UCwqlAoeBVOQnMUv1bDk2gfw",
+     "channel_is_verified": false,
+     "duration_sec": 536,
+     "view_count": 76012,
+     "description": "Classic Old School 12 bar blues shuffle in the key of E major at 109bpm. Enjoy jamming! Join this channel to get access to perks: ..."
+    },
+    {
+     "video_id": "WTy2-eBqOAc",
+     "title": "Old School Heavy Metal Backing Track in Em",
+     "channel": "Dopez Tracks",
+     "channel_id": "UC3ldfE0OgtRepd2jyaPOD_g",
+     "channel_is_verified": false,
+     "duration_sec": 449,
+     "view_count": 884301,
+     "description": "Enjoy this track! Any comments and feedback are much appreciated! To purchase a copy of this track please visit: ..."
+    },
+    {
+     "video_id": "UGCxrt7Gcb4",
+     "title": "Minor Swing (160 bpm) (Old Style) - Gypsy jazz Backing track / Jazz manouche",
+     "channel": "Guitare Improvisation",
+     "channel_id": "UC1-BjQoTDrJA4UI1tgGEsIQ",
+     "channel_is_verified": true,
+     "duration_sec": 309,
+     "view_count": 2274283,
+     "description": "Lesson on Minor Swing (in French, 93 minutes!) : http://www.guitare-improvisation.com/video_mineur-swing.php\n\nThis Backing ..."
+    },
+    {
+     "video_id": "Athkfd0U-Z0",
+     "title": "Good Old Days Guitar Backing Track Jam in C",
+     "channel": "Elevated Jam Tracks",
+     "channel_id": "UCqAZJmEC2-C9roOB4vgzROA",
+     "channel_is_verified": true,
+     "duration_sec": 594,
+     "view_count": 69346,
+     "description": "Get Tabs on Patreon | http://bit.ly/tabspatreon Download the music | https://elevatedjamtracks.bandcamp.com Elevated ..."
+    },
+    {
+     "video_id": "4ipKcK0WWws",
+     "title": "[Backing Track] E Minor Blues Ballad - \"I'd Rather Go Blind\" Style - Vol. 040",
+     "channel": "Guitar Jams Together | Guitar Backing Tracks",
+     "channel_id": "UCEd4Qeb2z_kzIwDFMY_F6Eg",
+     "channel_is_verified": false,
+     "duration_sec": 417,
+     "view_count": 424144,
+     "description": "Download this exact track (WAV + MP3): https://guitarjamstogether.gumroad.com/l/etta Download the High-Quality WAV Master ..."
+    },
+    {
+     "video_id": "cc1gTsGyj10",
+     "title": "Classic Santana Style Latin Rock Backing Track in A Minor | 112 BPM Jam",
+     "channel": "Guitar Jams Together | Guitar Backing Tracks",
+     "channel_id": "UCEd4Qeb2z_kzIwDFMY_F6Eg",
+     "channel_is_verified": false,
+     "duration_sec": 391,
+     "view_count": 681239,
+     "description": "Download this exact track (WAV + MP3): https://guitarjamstogether.gumroad.com/l/classic-santana-am Get your groove on with the ..."
+    }
+   ]
+  },
+  {
+   "query": "Old School minus one",
+   "results": [
+    {
+     "video_id": "Yhvov9s_cK8",
+     "title": "X Minus One - Classic Sci-Fi Marathon (Remastered) | Old Time Radio For Sleep and Relaxation",
+     "channel": "Old Time Radio Detective",
+     "channel_id": "UCYEvRRpJF07uJVpW8xB6oGw",
+     "channel_is_verified": false,
+     "duration_sec": 39291,
+     "view_count": 15293,
+     "description": "Step into the Golden Age of Science Fiction Radio with my non-stop livestream of X Minus One episodes, exclusively on Old Time ..."
+    },
+    {
+     "video_id": "VURraFUZQcE",
+     "title": "X MINUS ONE SCIFI OLD TIME RADIO SHOWS / THE BEST OF",
+     "channel": "The Late Late Horror Show",
+     "channel_id": "UC25J6ueIa1L2NTqbbAeGN7A",
+     "channel_is_verified": false,
+     "duration_sec": 37512,
+     "view_count": 82492,
+     "description": "X MINUS ONE SCIFI OLD TIME RADIO SHOWS / THE BEST OF #OTR #OLDTIMERADIO #SCIFI NEW PUBLIC DISCORD FOR ..."
+    },
+    {
+     "video_id": "r7DqccP1Q_4",
+     "title": "GODZILLA MINUS ONE Official Trailer",
+     "channel": "GODZILLA OFFICIAL by TOHO",
+     "channel_id": "UCBuRIFDuaSY9dDr0p_qTlHw",
+     "channel_is_verified": false,
+     "duration_sec": 89,
+     "view_count": 12301315,
+     "description": "GODZILLA MINUS ONE In postwar Japan, a new terror rises; Godzilla. Will the devastated people be able to survive... let alone ..."
+    },
+    {
+     "video_id": "BjYUaabTRt0",
+     "title": "X Minus One: Classic Sci-Fi Nightmare | OTR.",
+     "channel": "B Trang",
+     "channel_id": "UCFQA2bITRxfe65dXF0MUFYQ",
+     "channel_is_verified": false,
+     "duration_sec": 7325,
+     "view_count": 3117,
+     "description": "Step back into the golden age of science fiction with a chilling, mind-bending broadcast of \"X Minus One\" — \"A Classic Sci-Fi ..."
+    },
+    {
+     "video_id": "uDJ2MJ6F0Jo",
+     "title": "MINUS ONE BAND — JAM (Party Mix) 🔥",
+     "channel": "DJ (DADDY)JAMJAM29",
+     "channel_id": "UCSbivo4sXr1YOXNDhYBp4XQ",
+     "channel_is_verified": false,
+     "duration_sec": 221,
+     "view_count": 44,
+     "description": "STATIA ON THE ROAD! MINUS ONE BAND — JAM (Party Mix) Sint Eustatius — The Golden Rock! The float is rolling, the ..."
+    },
+    {
+     "video_id": "biPdsrL7QVI",
+     "title": "10 Hours of X Minus One | 25 Classic Sci-Fi Radio Adventures | Remastered & No Mid-Show Ads",
+     "channel": "American Radio Rewind",
+     "channel_id": "UCfyaUrwkIhr9-onr4igMpjg",
+     "channel_is_verified": false,
+     "duration_sec": 37959,
+     "view_count": 24196,
+     "description": "Travel to the future with this 10-hour marathon of X Minus One, one of the greatest science fiction radio series ever produced."
+    },
+    {
+     "video_id": "YGZubZ24JQM",
+     "title": "X Minus One: Don't Listen To This Audio After Midnight | OTR.",
+     "channel": "B Trang",
+     "channel_id": "UCFQA2bITRxfe65dXF0MUFYQ",
+     "channel_is_verified": false,
+     "duration_sec": 7498,
+     "view_count": 1809,
+     "description": "Step back into the golden age of science fiction and suspense with a chilling broadcast of \"X Minus One\" — \"Don't Listen To This ..."
+    },
+    {
+     "video_id": "YXl8zJ_jhEc",
+     "title": "GODZILLA MINUS ONE - Godzilla 70th Anniversary Re-Release Trailer",
+     "channel": "GODZILLA OFFICIAL by TOHO",
+     "channel_id": "UCBuRIFDuaSY9dDr0p_qTlHw",
+     "channel_is_verified": false,
+     "duration_sec": 70,
+     "view_count": 319889,
+     "description": "Godzilla Minus One returns to theatres starting November 1, featuring in-theater exclusive VFX behind the scenes and Q&A with ..."
+    }
+   ]
+  },
+  {
+   "query": "Old School off vocal",
+   "results": [
+    {
+     "video_id": "iWfVLIlWkFE",
+     "title": "17-Year-Old Survived an American High School Shooting?! | The Voice Journey #36 [4K]",
+     "channel": "The Voice Global",
+     "channel_id": "UCJYtYkiGldqX6Ne938j-k2g",
+     "channel_is_verified": true,
+     "duration_sec": 1522,
+     "view_count": 8692,
+     "description": "17-year-old Canberra student Xanthe Campbell turned to music as an emotional outlet after surviving a frightening high school ..."
+    },
+    {
+     "video_id": "NL6wCwfwKL4",
+     "title": "2000's OLD SCHOOL R&B MIX (USHER, MARIAH CAREY, BEYONCÉ) by @waliadxb",
+     "channel": "kdence. live and Walia",
+     "channel_id": "",
+     "channel_is_verified": false,
+     "duration_sec": 3650,
+     "view_count": 26837,
+     "description": "A collection of old school R&B classics, feel-good anthems and nostalgic throwbacks. From the smooth sounds of Usher and ..."
+    },
+    {
+     "video_id": "ZiweIbQTMe4",
+     "title": "❄️ Winter Vintage Jazz ☕ Male Vocal BGM for Relaxation & Work | No Mid-Roll Ads",
+     "channel": "OdelierJazz",
+     "channel_id": "UC9GH_u9QBS-flrfQQdT6EJg",
+     "channel_is_verified": true,
+     "duration_sec": 10480,
+     "view_count": 627962,
+     "description": "On a snowy winter street, gentle jazz melodies drift between warmly lit shops and the footsteps of passersby. ☕ A quick trip out for ..."
+    },
+    {
+     "video_id": "u_072m3oWT0",
+     "title": "Frankie Valli - Can't Take My Eyes Off You (Karaoke Version)",
+     "channel": "Sing King",
+     "channel_id": "UCwTRjvjVge51X-ILJ4i22ew",
+     "channel_is_verified": true,
+     "duration_sec": 240,
+     "view_count": 11306697,
+     "description": "Want to request your favourite songs, share your performances, and meet other singers? Join our Discord community: ..."
+    },
+    {
+     "video_id": "83ZFZPhxskc",
+     "title": "Survivor - Eye Of The Tiger (Karaoke Version)",
+     "channel": "Sing King",
+     "channel_id": "UCwTRjvjVge51X-ILJ4i22ew",
+     "channel_is_verified": true,
+     "duration_sec": 258,
+     "view_count": 6620489,
+     "description": "Want to request your favourite songs, share your performances, and meet other singers? Join our Discord community: ..."
+    },
+    {
+     "video_id": "Mb-oVVctwyc",
+     "title": "No Vocal Liquid Drum and Bass Extended Mix #1",
+     "channel": "U:Fourier UK",
+     "channel_id": "UCbRoBl6vkk4I_ExCOl7Os6w",
+     "channel_is_verified": false,
+     "duration_sec": 23584,
+     "view_count": 707918,
+     "description": "U:Fourier Liquid Spotify Playlist U:Fourier's Top Spotify Liquid Playlist (250 songs): https://6noogf.s.gy/oXaJQ2 All U:Fourier's ..."
+    },
+    {
+     "video_id": "zIjPoj8a4Ko",
+     "title": "Best of Vocal Trance Mix HD",
+     "channel": "SirArd “Realm of Trance” O",
+     "channel_id": "UCim3Uq5whd0KC39B_7ZqXAQ",
+     "channel_is_verified": false,
+     "duration_sec": 4031,
+     "view_count": 20973898,
+     "description": "I've gathered here some of my old and recent favorite vocal trance tracks. I mixed these 22 recordings with one purpose only, ..."
+    },
+    {
+     "video_id": "QTxhoJ7rWD8",
+     "title": "Tamia - Officially Missing You (Karaoke Version)",
+     "channel": "Sing King",
+     "channel_id": "UCwTRjvjVge51X-ILJ4i22ew",
+     "channel_is_verified": true,
+     "duration_sec": 250,
+     "view_count": 3907371,
+     "description": "Want to request your favourite songs, share your performances, and meet other singers? Join our Discord community: ..."
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,903 @@
+{
+ "version": 1,
+ "recorded_at": "2026-12-26",
+ "kind": "testset",
+ "results_per_query": 8,
+ "song": {
+  "video_id": "crI88tZxKO0",
+  "artist": "Beck",
+  "title": "Colors",
+  "duration_sec": 262
+ },
+ "expect": {
+  "testset_instrumental_available": true,
+  "review_instrumental_available": true,
+  "verified_candidate": "B_HiOjx9Ymk",
+  "genuine": [
+   "B_HiOjx9Ymk",
+   "bwRMTphAqr8"
+  ],
+  "vocal_upload": [],
+  "wrong": [
+   "-sCEfhaLYwY",
+   "507LS823OGU",
+   "G6vrYEk8CSk",
+   "gWVI5as34wU",
+   "iqjNTv4gAAg",
+   "jZEfyP54sx0",
+   "lZ_ZfdPKfZs",
+   "tK2wkbZwPhU"
+  ],
+  "never_shortlist": [
+   "-sCEfhaLYwY",
+   "507LS823OGU",
+   "gWVI5as34wU",
+   "iqjNTv4gAAg",
+   "jZEfyP54sx0",
+   "lZ_ZfdPKfZs"
+  ],
+  "leaked": [
+   "G6vrYEk8CSk",
+   "tK2wkbZwPhU"
+  ],
+  "ranked": [
+   "B_HiOjx9Ymk",
+   "bwRMTphAqr8",
+   "G6vrYEk8CSk",
+   "tK2wkbZwPhU"
+  ],
+  "notes": ""
+ },
+ "queries": [
+  {
+   "query": "Beck Colors instrumental",
+   "results": [
+    {
+     "video_id": "B_HiOjx9Ymk",
+     "title": "Beck - Colors (Official Instrumental)",
+     "channel": "Cringe Lord",
+     "channel_id": "UC-nmBOX0Ki4YDFyEKjpTM_A",
+     "channel_is_verified": false,
+     "duration_sec": 259,
+     "view_count": 15907,
+     "description": "Download: https://drive.google.com/open?id=1gy3vgaU0BjL4C48CSAdc_8S8Tg1vEGpN."
+    },
+    {
+     "video_id": "WRCA_Fo0rWA",
+     "title": "Beck - Colors",
+     "channel": "Beck",
+     "channel_id": "UCqFji0pQ0tIH7b_50KAgqLg",
+     "channel_is_verified": true,
+     "duration_sec": 264,
+     "view_count": 7288595,
+     "description": "Music video by Beck performing Colors.© 2018 Fonograf Records, under exclusive license to UMG Recordings, Inc."
+    },
+    {
+     "video_id": "hBRb6eFGG5Q",
+     "title": "Beck - Colors (SuperFun Arr.)",
+     "channel": "SuperFun",
+     "channel_id": "UCEaTTF3Ngm4DjVOr3iW4-qQ",
+     "channel_is_verified": false,
+     "duration_sec": 257,
+     "view_count": 63,
+     "description": ""
+    },
+    {
+     "video_id": "74c6GgS7LU8",
+     "title": "[ Beck ] - Colors",
+     "channel": "Mimito's Music",
+     "channel_id": "UCt70uqoGwxhBNcRFfZxZ0-Q",
+     "channel_is_verified": false,
+     "duration_sec": 262,
+     "view_count": 84,
+     "description": "Hello peeps! Music: Beck's new album 'Colors' available now: http://beck.to/colors Get 'Colors' Deluxe Edition Vinyl and Shop ..."
+    },
+    {
+     "video_id": "XRVmsIqee34",
+     "title": "Beck - Dreams (with backing voices) - Karaoke - Instrumental & Lyrics (T2K0336)",
+     "channel": "tricky2k",
+     "channel_id": "UCvtwHRMBHTy71cCkJhVL_mw",
+     "channel_is_verified": false,
+     "duration_sec": 322,
+     "view_count": 560,
+     "description": "Like it? Hit it Love it? Feel free to tip https://ko-fi.com/tricky2k For requests or comissions, see my channel's \"About\" tab ..."
+    },
+    {
+     "video_id": "pI4uPs5dLRs",
+     "title": "Beck - Colors ALBUM REVIEW",
+     "channel": "theneedledrop",
+     "channel_id": "UCt7fwAhXDy3oNFTAzF2o8Pw",
+     "channel_is_verified": true,
+     "duration_sec": 376,
+     "view_count": 201546,
+     "description": "Listen: https://www.youtube.com/watch?v=pyCkhPTU13w Beck's latest album explores the bland limits of unoriginal, sanitized, ..."
+    },
+    {
+     "video_id": "SCxlcG52XgU",
+     "title": "Colors Machine - Wintergatan & Beck | RaveDJ",
+     "channel": "Brian E.",
+     "channel_id": "UCDXqDbEDa9FVoSaOOqX9Lzw",
+     "channel_is_verified": false,
+     "duration_sec": 137,
+     "view_count": 32,
+     "description": "Made on RaveDJ at https://rave.dj/ikasCYAuR87uGA Make your own Mix or Mashup at https://rave.dj Support RaveDJ on Patreon!"
+    },
+    {
+     "video_id": "W7yauOmf-k0",
+     "title": "Beck - It's All in Your Mind (Karaoke Instrumental)",
+     "channel": "WillyTheWereclown",
+     "channel_id": "UCzrnnfqu8dI0BdsKDITgBeg",
+     "channel_is_verified": false,
+     "duration_sec": 186,
+     "view_count": 539,
+     "description": "FL Studio - AI removal - Aegisub - VLC."
+    }
+   ]
+  },
+  {
+   "query": "\"Beck\" \"Colors\" instrumental",
+   "results": [
+    {
+     "video_id": "B_HiOjx9Ymk",
+     "title": "Beck - Colors (Official Instrumental)",
+     "channel": "Cringe Lord",
+     "channel_id": "UC-nmBOX0Ki4YDFyEKjpTM_A",
+     "channel_is_verified": false,
+     "duration_sec": 259,
+     "view_count": 15907,
+     "description": "Download: https://drive.google.com/open?id=1gy3vgaU0BjL4C48CSAdc_8S8Tg1vEGpN."
+    },
+    {
+     "video_id": "WRCA_Fo0rWA",
+     "title": "Beck - Colors",
+     "channel": "Beck",
+     "channel_id": "UCqFji0pQ0tIH7b_50KAgqLg",
+     "channel_is_verified": true,
+     "duration_sec": 264,
+     "view_count": 7288595,
+     "description": "Music video by Beck performing Colors.© 2018 Fonograf Records, under exclusive license to UMG Recordings, Inc."
+    },
+    {
+     "video_id": "74c6GgS7LU8",
+     "title": "[ Beck ] - Colors",
+     "channel": "Mimito's Music",
+     "channel_id": "UCt70uqoGwxhBNcRFfZxZ0-Q",
+     "channel_is_verified": false,
+     "duration_sec": 262,
+     "view_count": 84,
+     "description": "Hello peeps! Music: Beck's new album 'Colors' available now: http://beck.to/colors Get 'Colors' Deluxe Edition Vinyl and Shop ..."
+    },
+    {
+     "video_id": "X3rO_dt3zqY",
+     "title": "Beck - Colors (No Drums)",
+     "channel": "CF-166.",
+     "channel_id": "UC_LRsl5_9O80Yz13syVjUXw",
+     "channel_is_verified": false,
+     "duration_sec": 259,
+     "view_count": 315,
+     "description": "i dint make this song, this is if you want to drum to this amazing song/"
+    },
+    {
+     "video_id": "ABv2SI1unGo",
+     "title": "Beck - Colors - Guitar Cover",
+     "channel": "Stef Gorin Guitar",
+     "channel_id": "UCLidTuDkhRwC7ILqRxoIQfg",
+     "channel_is_verified": false,
+     "duration_sec": 256,
+     "view_count": 591,
+     "description": "Song for Riley who has a big day ahead of him tomorrow so he requested this song for me to play for him to watch when he wakes ..."
+    },
+    {
+     "video_id": "VzlAISayfY8",
+     "title": "Beck - Dear Life (Lyrics with Instrumentals)",
+     "channel": "i Lyrics",
+     "channel_id": "UCL8m8K2YnjXUpgK3trR4XKw",
+     "channel_is_verified": false,
+     "duration_sec": 234,
+     "view_count": 6439,
+     "description": "Beck - Dear Life Ver. KARAOKE(Lyrics with Instrumentals)"
+    },
+    {
+     "video_id": "hBRb6eFGG5Q",
+     "title": "Beck - Colors (SuperFun Arr.)",
+     "channel": "SuperFun",
+     "channel_id": "UCEaTTF3Ngm4DjVOr3iW4-qQ",
+     "channel_is_verified": false,
+     "duration_sec": 257,
+     "view_count": 63,
+     "description": ""
+    },
+    {
+     "video_id": "fh7sx1ysaxM",
+     "title": "Beck - Colors (Halftone Down)",
+     "channel": "VMS PRO //MUSIC",
+     "channel_id": "UCp0anrcrwQo_A6qp-sch61w",
+     "channel_is_verified": false,
+     "duration_sec": 260,
+     "view_count": 119,
+     "description": "Thanks for watching, hope you enjoyed the song! Leave suggestions in comments, contribute with us! Song Details; Title: Colors ..."
+    }
+   ]
+  },
+  {
+   "query": "Beck Colors karaoke",
+   "results": [
+    {
+     "video_id": "bwRMTphAqr8",
+     "title": "Beck Colors Karaoke",
+     "channel": "Variety Karaoke",
+     "channel_id": "UCIinLShLIH_DJJ2S0d2xuDw",
+     "channel_is_verified": false,
+     "duration_sec": 264,
+     "view_count": 69,
+     "description": "Made with Croonify (croonify.com) Colors by Beck from the album Colors (2017) Karaoke Version."
+    },
+    {
+     "video_id": "B_HiOjx9Ymk",
+     "title": "Beck - Colors (Official Instrumental)",
+     "channel": "Cringe Lord",
+     "channel_id": "UC-nmBOX0Ki4YDFyEKjpTM_A",
+     "channel_is_verified": false,
+     "duration_sec": 259,
+     "view_count": 15907,
+     "description": "Download: https://drive.google.com/open?id=1gy3vgaU0BjL4C48CSAdc_8S8Tg1vEGpN."
+    },
+    {
+     "video_id": "WRCA_Fo0rWA",
+     "title": "Beck - Colors",
+     "channel": "Beck",
+     "channel_id": "UCqFji0pQ0tIH7b_50KAgqLg",
+     "channel_is_verified": true,
+     "duration_sec": 264,
+     "view_count": 7288595,
+     "description": "Music video by Beck performing Colors.© 2018 Fonograf Records, under exclusive license to UMG Recordings, Inc."
+    },
+    {
+     "video_id": "V4nsnjk1v3M",
+     "title": "Beck • Beercan | Karaoke • Instrumental • Lyrics",
+     "channel": "Karaoke From Space",
+     "channel_id": "UCKUIYa1B9l---wfV1olvwYg",
+     "channel_is_verified": false,
+     "duration_sec": 242,
+     "view_count": 3794,
+     "description": "Karaoke version of Beercan from Beck! Enjoy! Background movie from Home movie: 000407_Buffalo: 1930s teens (1930s) Lyrics: ..."
+    },
+    {
+     "video_id": "TUctH-lFVuA",
+     "title": "Beck - Up All Night (Live on The Tonight Show)",
+     "channel": "Beck",
+     "channel_id": "UCqFji0pQ0tIH7b_50KAgqLg",
+     "channel_is_verified": true,
+     "duration_sec": 212,
+     "view_count": 194602,
+     "description": "Beck's new album 'Colors' available now: http://beck.to/colors Get 'Colors' Deluxe Edition Vinyl and Shop Merch: ..."
+    },
+    {
+     "video_id": "W7yauOmf-k0",
+     "title": "Beck - It's All in Your Mind (Karaoke Instrumental)",
+     "channel": "WillyTheWereclown",
+     "channel_id": "UCzrnnfqu8dI0BdsKDITgBeg",
+     "channel_is_verified": false,
+     "duration_sec": 186,
+     "view_count": 539,
+     "description": "FL Studio - AI removal - Aegisub - VLC."
+    },
+    {
+     "video_id": "e6w2qcrdb_c",
+     "title": "Beck - Ramona - Karaoke (original song)",
+     "channel": "Beatslowly",
+     "channel_id": "UCHatXPRQVnZWnTuRgRDDYMA",
+     "channel_is_verified": false,
+     "duration_sec": 264,
+     "view_count": 1070,
+     "description": ""
+    },
+    {
+     "video_id": "XRVmsIqee34",
+     "title": "Beck - Dreams (with backing voices) - Karaoke - Instrumental & Lyrics (T2K0336)",
+     "channel": "tricky2k",
+     "channel_id": "UCvtwHRMBHTy71cCkJhVL_mw",
+     "channel_is_verified": false,
+     "duration_sec": 322,
+     "view_count": 560,
+     "description": "Like it? Hit it Love it? Feel free to tip https://ko-fi.com/tricky2k For requests or comissions, see my channel's \"About\" tab ..."
+    }
+   ]
+  },
+  {
+   "query": "Beck Colors instrumental version",
+   "results": [
+    {
+     "video_id": "B_HiOjx9Ymk",
+     "title": "Beck - Colors (Official Instrumental)",
+     "channel": "Cringe Lord",
+     "channel_id": "UC-nmBOX0Ki4YDFyEKjpTM_A",
+     "channel_is_verified": false,
+     "duration_sec": 259,
+     "view_count": 15907,
+     "description": "Download: https://drive.google.com/open?id=1gy3vgaU0BjL4C48CSAdc_8S8Tg1vEGpN."
+    },
+    {
+     "video_id": "WRCA_Fo0rWA",
+     "title": "Beck - Colors",
+     "channel": "Beck",
+     "channel_id": "UCqFji0pQ0tIH7b_50KAgqLg",
+     "channel_is_verified": true,
+     "duration_sec": 264,
+     "view_count": 7288595,
+     "description": "Music video by Beck performing Colors.© 2018 Fonograf Records, under exclusive license to UMG Recordings, Inc."
+    },
+    {
+     "video_id": "74c6GgS7LU8",
+     "title": "[ Beck ] - Colors",
+     "channel": "Mimito's Music",
+     "channel_id": "UCt70uqoGwxhBNcRFfZxZ0-Q",
+     "channel_is_verified": false,
+     "duration_sec": 262,
+     "view_count": 84,
+     "description": "Hello peeps! Music: Beck's new album 'Colors' available now: http://beck.to/colors Get 'Colors' Deluxe Edition Vinyl and Shop ..."
+    },
+    {
+     "video_id": "hBRb6eFGG5Q",
+     "title": "Beck - Colors (SuperFun Arr.)",
+     "channel": "SuperFun",
+     "channel_id": "UCEaTTF3Ngm4DjVOr3iW4-qQ",
+     "channel_is_verified": false,
+     "duration_sec": 257,
+     "view_count": 63,
+     "description": ""
+    },
+    {
+     "video_id": "XRVmsIqee34",
+     "title": "Beck - Dreams (with backing voices) - Karaoke - Instrumental & Lyrics (T2K0336)",
+     "channel": "tricky2k",
+     "channel_id": "UCvtwHRMBHTy71cCkJhVL_mw",
+     "channel_is_verified": false,
+     "duration_sec": 322,
+     "view_count": 560,
+     "description": "Like it? Hit it Love it? Feel free to tip https://ko-fi.com/tricky2k For requests or comissions, see my channel's \"About\" tab ..."
+    },
+    {
+     "video_id": "VWiSdHLo0Gk",
+     "title": "Beck - Colors - Logic X Remake",
+     "channel": "Ares Progressive Metal",
+     "channel_id": "UCAOjv2fc-ZMXjgSamsaeDPA",
+     "channel_is_verified": false,
+     "duration_sec": 261,
+     "view_count": 193,
+     "description": "Logic X Remake by Doofybass..."
+    },
+    {
+     "video_id": "xyabafcQCCU",
+     "title": "beck - colors",
+     "channel": "Ramos",
+     "channel_id": "UCBuCjSvGy825_dTu7XPDHLA",
+     "channel_is_verified": false,
+     "duration_sec": 264,
+     "view_count": 80,
+     "description": ""
+    },
+    {
+     "video_id": "fh7sx1ysaxM",
+     "title": "Beck - Colors (Halftone Down)",
+     "channel": "VMS PRO //MUSIC",
+     "channel_id": "UCp0anrcrwQo_A6qp-sch61w",
+     "channel_is_verified": false,
+     "duration_sec": 260,
+     "view_count": 119,
+     "description": "Thanks for watching, hope you enjoyed the song! Leave suggestions in comments, contribute with us! Song Details; Title: Colors ..."
+    }
+   ]
+  },
+  {
+   "query": "Beck Colors minus one",
+   "results": [
+    {
+     "video_id": "X3rO_dt3zqY",
+     "title": "Beck - Colors (No Drums)",
+     "channel": "CF-166.",
+     "channel_id": "UC_LRsl5_9O80Yz13syVjUXw",
+     "channel_is_verified": false,
+     "duration_sec": 259,
+     "view_count": 315,
+     "description": "i dint make this song, this is if you want to drum to this amazing song/"
+    },
+    {
+     "video_id": "IjFeGYAT-5E",
+     "title": "I Want It That Way - Backstreet Boys | Karaoke Version | KaraFun",
+     "channel": "KaraFun Karaoke",
+     "channel_id": "UCbqcG1rdt9LMwOJN4PyGTKg",
+     "channel_is_verified": true,
+     "duration_sec": 221,
+     "view_count": 1664594,
+     "description": "You wish to organize the best karaoke party? https://app.karafun.com/cKyd/youtube Try KaraFun App, available on all ..."
+    },
+    {
+     "video_id": "tU4ee9uQxAE",
+     "title": "FIRST TIME - ROBIN BECK (KARAOKE VERSION)",
+     "channel": "Clean Audio",
+     "channel_id": "UCh7Or5kEc7XGqVUspaYlHDA",
+     "channel_is_verified": false,
+     "duration_sec": 211,
+     "view_count": 164091,
+     "description": "Published on February 13, 2021 Karaoke/Instrumental version of \"First time\". Popularized by: Robin Beck More of your ..."
+    },
+    {
+     "video_id": "okG2DpgY74g",
+     "title": "Robin Beck - First Time (Karaoke Version)",
+     "channel": "PARTY TYME KARAOKE CHANNEL",
+     "channel_id": "UCWLqO9ztz16a_Ko4YB9PnFQ",
+     "channel_is_verified": true,
+     "duration_sec": 220,
+     "view_count": 5434,
+     "description": "Karaoke sing-along version of 'First Time' made popular by Robin Beck, produced by Party Tyme Karaoke. Do you want to view ..."
+    },
+    {
+     "video_id": "NxilU56kPu0",
+     "title": "Backstreet Boys - I Want It That Way (Karaoke Version)",
+     "channel": "Sing King",
+     "channel_id": "UCwTRjvjVge51X-ILJ4i22ew",
+     "channel_is_verified": true,
+     "duration_sec": 252,
+     "view_count": 32315496,
+     "description": "Want to request your favourite songs, share your performances, and meet other singers? Join our Discord community: ..."
+    },
+    {
+     "video_id": "zVay-RfNGv8",
+     "title": "Beck - Beercan",
+     "channel": "Beck",
+     "channel_id": "UCqFji0pQ0tIH7b_50KAgqLg",
+     "channel_is_verified": true,
+     "duration_sec": 238,
+     "view_count": 4708762,
+     "description": "Official Music Video for Beercan performed by Beck. Follow Beck: Instagram: https://www.instagram.com/Beck Twitter: ..."
+    },
+    {
+     "video_id": "7Hrkmqyjkd0",
+     "title": "Meet Me Back in '58 | Nostalgic Doo-Wop Romance 1950s 🎵 | Jukebox BR",
+     "channel": "JUKEBOX BR",
+     "channel_id": "UCquFuLWz-DQJieTLGXDG56w",
+     "channel_is_verified": false,
+     "duration_sec": 260,
+     "view_count": 344469,
+     "description": "Doo-Wop Romance | Meet Me Back in '58 A song for the ones who never forgot — the drive-in lights, the jukebox on Main Street, ..."
+    },
+    {
+     "video_id": "c1X3Lg7RVkk",
+     "title": "The Killers - Mr. Brightside (Karaoke Version)",
+     "channel": "Sing King",
+     "channel_id": "UCwTRjvjVge51X-ILJ4i22ew",
+     "channel_is_verified": true,
+     "duration_sec": 235,
+     "view_count": 5800680,
+     "description": "Want to request your favourite songs, share your performances, and meet other singers? Join our Discord community: ..."
+    }
+   ]
+  },
+  {
+   "query": "Colors instrumental",
+   "results": [
+    {
+     "video_id": "-sCEfhaLYwY",
+     "title": "Halsey - Colors (Official Instrumental)",
+     "channel": "Instrumanic",
+     "channel_id": "UC6MQK5ng3I2Ta11BmW-dcLQ",
+     "channel_is_verified": false,
+     "duration_sec": 250,
+     "view_count": 700380,
+     "description": "Your little brother never tells you but he loves you so You said your mother only smiled on her TV show You're only happy when ..."
+    },
+    {
+     "video_id": "iqjNTv4gAAg",
+     "title": "FLOW - COLORS (Instrumental)",
+     "channel": "Silens | Filtered Instrumental",
+     "channel_id": "UCU7apZy56GCipyES4rFjb9g",
+     "channel_is_verified": false,
+     "duration_sec": 221,
+     "view_count": 59366,
+     "description": "Filtered / Vocal Removed / Official version."
+    },
+    {
+     "video_id": "hdZnt65x3X8",
+     "title": "Colors (Vocalless Mix)",
+     "channel": "FLOW Official YouTube Channel",
+     "channel_id": "UCLakaKEelmUdqQISLjwIRmg",
+     "channel_is_verified": true,
+     "duration_sec": 221,
+     "view_count": 127479,
+     "description": "Provided to YouTube by Sony Music Labels Inc. Colors (Vocalless Mix) · FLOW COLORS ℗ 2006 Ki/oon Music Released on: ..."
+    },
+    {
+     "video_id": "507LS823OGU",
+     "title": "Ice T  -  Colors  (instrumental)",
+     "channel": "The OldSkool Collective",
+     "channel_id": "UCmBgBwwsvFpKMVAKVpRrpPQ",
+     "channel_is_verified": false,
+     "duration_sec": 266,
+     "view_count": 4883,
+     "description": "1988."
+    },
+    {
+     "video_id": "lZ_ZfdPKfZs",
+     "title": "Black Pumas - Colors (instrumental)",
+     "channel": "Halligen1972",
+     "channel_id": "UC89FHAqs9gjbNhWbZ1B1WCQ",
+     "channel_is_verified": false,
+     "duration_sec": 245,
+     "view_count": 29309,
+     "description": "Taken from the Album \"Black Pumas\" (2019). This song is also played in the movie \"We have a ghost\"."
+    },
+    {
+     "video_id": "gWVI5as34wU",
+     "title": "Jason Derulo - Colors (Karaoke Version)",
+     "channel": "Sing King",
+     "channel_id": "UCwTRjvjVge51X-ILJ4i22ew",
+     "channel_is_verified": true,
+     "duration_sec": 229,
+     "view_count": 274707,
+     "description": "Want to request your favourite songs, share your performances, and meet other singers? Join our Discord community: ..."
+    },
+    {
+     "video_id": "1CRLWRyh_p0",
+     "title": "J Dilla & Talib Kweli - Colors of You (Instrumental) (Extended)",
+     "channel": "After Midnight Beats ",
+     "channel_id": "UCVMKw12xd-GiPbfwmA5Lfgw",
+     "channel_is_verified": false,
+     "duration_sec": 1271,
+     "view_count": 173069,
+     "description": "J Dilla's \"Colors of You\" beat extended."
+    },
+    {
+     "video_id": "wjQq0nSGS28",
+     "title": "Abstract Liquid! 12 Hours 4K Satisfaying Video! Relaxing Music / Screensaver for Meditation. Fluids",
+     "channel": "Relaxation Time - 4K Amazing Relaxing Screensavers",
+     "channel_id": "UCMiW-YAIlZwVXp3Ip_akE_Q",
+     "channel_is_verified": false,
+     "duration_sec": 42249,
+     "view_count": 11175205,
+     "description": "Lava Lamps Relaxing Video! - https://youtu.be/aXYd6Jaaews Amazing Abstract Liquid!"
+    }
+   ]
+  },
+  {
+   "query": "Colors karaoke",
+   "results": [
+    {
+     "video_id": "pYlFRLTwC8w",
+     "title": "Halsey - Colors (Karaoke Version)",
+     "channel": "Sing King",
+     "channel_id": "UCwTRjvjVge51X-ILJ4i22ew",
+     "channel_is_verified": true,
+     "duration_sec": 284,
+     "view_count": 1408916,
+     "description": "Want to request your favourite songs, share your performances, and meet other singers? Join our Discord community: ..."
+    },
+    {
+     "video_id": "gWVI5as34wU",
+     "title": "Jason Derulo - Colors (Karaoke Version)",
+     "channel": "Sing King",
+     "channel_id": "UCwTRjvjVge51X-ILJ4i22ew",
+     "channel_is_verified": true,
+     "duration_sec": 229,
+     "view_count": 274716,
+     "description": "Want to request your favourite songs, share your performances, and meet other singers? Join our Discord community: ..."
+    },
+    {
+     "video_id": "jZEfyP54sx0",
+     "title": "Colors - Black Pumas karaoke (with backing vocals)",
+     "channel": "Francisco Barrera",
+     "channel_id": "UC4ye3Fp-kLuxXeacTcveRog",
+     "channel_is_verified": false,
+     "duration_sec": 248,
+     "view_count": 356696,
+     "description": "I don't own this song. It is an original creation by Black Pumas."
+    },
+    {
+     "video_id": "ER7NE3XW4AE",
+     "title": "Black Pumas - Colors (Karaoke)",
+     "channel": "CAL Good Vibes",
+     "channel_id": "UCF4f_R_oy7Y_m5zdoeB9_1A",
+     "channel_is_verified": false,
+     "duration_sec": 254,
+     "view_count": 24448,
+     "description": "Colors by Black Pumas."
+    },
+    {
+     "video_id": "RGNn9DWfa3A",
+     "title": "Halsey - Colors - Karaoke Version from karaking Karaoke",
+     "channel": "KaraKing Karaoke ",
+     "channel_id": "UCzsMH-WdDWlpIopMuRKyfqg",
+     "channel_is_verified": false,
+     "duration_sec": 265,
+     "view_count": 5233,
+     "description": "Download this karaoke track: https://gum.new/gum/cmn79dbo3000q04kz7m3qes2t Nuova Base Karaoke: “Colors” di Halsey ..."
+    },
+    {
+     "video_id": "DA7ntEl1c4s",
+     "title": "COLORS – flow (Romaji Karaoke with guide)",
+     "channel": "KARAOKE UtaCchaO",
+     "channel_id": "UChTtssL_18nTaObYPhH8nAw",
+     "channel_is_verified": false,
+     "duration_sec": 219,
+     "view_count": 108995,
+     "description": "【Japanese title】COLORS - flow 【Animation Program】Code Geass: Lelouch of Rebellion 【Songwriter】TAKESHI ..."
+    },
+    {
+     "video_id": "G6vrYEk8CSk",
+     "title": "Colors Karaoke - Black Pumas Instrumental Lower Higher Female Original Key",
+     "channel": "Karaoke All Keys",
+     "channel_id": "UCi-2SWwS0zvyO8tzp3JAC8w",
+     "channel_is_verified": true,
+     "duration_sec": 255,
+     "view_count": 124300,
+     "description": "PLEASE, READ THIS CAREFULLY TO AVOID MISUNDERSTANDING! I think I deserve some coffee if you like this karaoke ..."
+    },
+    {
+     "video_id": "HCNvVpid4qY",
+     "title": "Colorful - The Verve Pipe | Karaoke Version | KaraFun",
+     "channel": "KaraFun Karaoke",
+     "channel_id": "UCbqcG1rdt9LMwOJN4PyGTKg",
+     "channel_is_verified": true,
+     "duration_sec": 273,
+     "view_count": 101388,
+     "description": "You wish to organize the best karaoke party? https://app.karafun.com/cKyd/youtube Try KaraFun App, available on all ..."
+    }
+   ]
+  },
+  {
+   "query": "Colors backing track",
+   "results": [
+    {
+     "video_id": "cSF7prsdhn0",
+     "title": "Colors by Black Pumas | Backing Track",
+     "channel": "KOG Music",
+     "channel_id": "UC-XxZuhP1vhHoGvDSmo3Q4w",
+     "channel_is_verified": false,
+     "duration_sec": 583,
+     "view_count": 51980,
+     "description": "Here's a backing track or instrumental version of the song Colors by Black Pumas. You can use the F# natural minor scale ..."
+    },
+    {
+     "video_id": "vpZbWXoxWjI",
+     "title": "Black Pumas - Colors | Guitar Solo Backing Track",
+     "channel": "Riff Lair",
+     "channel_id": "UCsVNrYZDad_qv_h6Vi44Kig",
+     "channel_is_verified": false,
+     "duration_sec": 67,
+     "view_count": 28546,
+     "description": "Guitar Solo backing track for Black Pumas - Colors #blackpumas #backingtrack #blackpumascolors   Tip Jar ..."
+    },
+    {
+     "video_id": "G2ZzfSRGOfU",
+     "title": "Guitar Backing Track: Black Pumas - Colors",
+     "channel": "Vinicius Canova Pires",
+     "channel_id": "UCWFDAdXI59kyw2nywX9ioRA",
+     "channel_is_verified": false,
+     "duration_sec": 391,
+     "view_count": 18165,
+     "description": ""
+    },
+    {
+     "video_id": "C9DwzVrC-R8",
+     "title": "Black Pumas - Colors (guitar backing track)",
+     "channel": "Guitar Minus Tracks",
+     "channel_id": "UC2bYqm4ctyvZPRzapqHy9lg",
+     "channel_is_verified": false,
+     "duration_sec": 247,
+     "view_count": 690,
+     "description": "This video features \"Colors\" by Black Pumas. My sincere appreciation to these musicians. Copyright Notice: All rights to the music ..."
+    },
+    {
+     "video_id": "jZEfyP54sx0",
+     "title": "Colors - Black Pumas karaoke (with backing vocals)",
+     "channel": "Francisco Barrera",
+     "channel_id": "UC4ye3Fp-kLuxXeacTcveRog",
+     "channel_is_verified": false,
+     "duration_sec": 248,
+     "view_count": 356696,
+     "description": "I don't own this song. It is an original creation by Black Pumas."
+    },
+    {
+     "video_id": "tK2wkbZwPhU",
+     "title": "Colors Backing Track",
+     "channel": "Backing Tracks",
+     "channel_id": "UCAoXD_MtoEYRaadhjGhDO6g",
+     "channel_is_verified": false,
+     "duration_sec": 283,
+     "view_count": 1208,
+     "description": "The alternate mix of \"Colors\" composed by Eric Burton Frederic and performed by Black Pumas. This track was included on the ..."
+    },
+    {
+     "video_id": "HnWF59mantA",
+     "title": "Colors - Black Pumas (Guitar Acoustic Instrumental)",
+     "channel": "Sam Backing Tracks",
+     "channel_id": "UC6Wd5dqbxx-7fREMd-yI96Q",
+     "channel_is_verified": true,
+     "duration_sec": 253,
+     "view_count": 97977,
+     "description": "Acoustic guitar karaoke with lyrics for Colors by Black Pumas Subscribe for more: https://bit.ly/2ZrTloH IMPORTANT: credit ..."
+    },
+    {
+     "video_id": "0G383538qzQ",
+     "title": "Black Pumas - Colors (Official Live Session)",
+     "channel": "Black Pumas",
+     "channel_id": "UCRDsZrz6ihdlxUDeUei4g6w",
+     "channel_is_verified": true,
+     "duration_sec": 407,
+     "view_count": 314889927,
+     "description": "This live version of \"Colors\" is available on the Deluxe Edition of the self titled Black Pumas debut album. The Deluxe Edition ..."
+    }
+   ]
+  },
+  {
+   "query": "Colors minus one",
+   "results": [
+    {
+     "video_id": "pYlFRLTwC8w",
+     "title": "Halsey - Colors (Karaoke Version)",
+     "channel": "Sing King",
+     "channel_id": "UCwTRjvjVge51X-ILJ4i22ew",
+     "channel_is_verified": true,
+     "duration_sec": 284,
+     "view_count": 1408916,
+     "description": "Want to request your favourite songs, share your performances, and meet other singers? Join our Discord community: ..."
+    },
+    {
+     "video_id": "qXvamEOgUWQ",
+     "title": "Godzilla Minus One: Godzilla's Heat Ray - Original vs Minus Color Comparison",
+     "channel": "Migolitow",
+     "channel_id": "UCU3-AusQ-Otr9hVYu8K9Ktg",
+     "channel_is_verified": false,
+     "duration_sec": 42,
+     "view_count": 288522,
+     "description": "I DO NOT OWN ANYTHING IN THE VIDEO, ALL RIGHTS BELONG TO TOHO."
+    },
+    {
+     "video_id": "kHUtaiKtTsk",
+     "title": "TRUE COLORS - Justin Timberlake + Anna Kendrick (KARAOKE VERSION)",
+     "channel": "CoversPH",
+     "channel_id": "UCaPwSXblS8F0owlKHGc6huw",
+     "channel_is_verified": true,
+     "duration_sec": 267,
+     "view_count": 4893738,
+     "description": "Thank you so much for always supporting CoversPH! *** FOLLOW CoversPH on SPOTIFY: ..."
+    },
+    {
+     "video_id": "IJPqa8hAHhk",
+     "title": "Godzilla Minus One Atomic breath scene but with different colors",
+     "channel": "SpinoKL",
+     "channel_id": "UCjhUw6hfIBySV0rpZpyvhtQ",
+     "channel_is_verified": false,
+     "duration_sec": 111,
+     "view_count": 1105884,
+     "description": "Video clips by Toho, I only edited them affilate : https://amzn.to/3SD7ee9."
+    },
+    {
+     "video_id": "g4nR1BI_33Y",
+     "title": "GODZILLA MINUS ONE/MINUS COLOR Official Trailer",
+     "channel": "GODZILLA OFFICIAL by TOHO",
+     "channel_id": "UCBuRIFDuaSY9dDr0p_qTlHw",
+     "channel_is_verified": false,
+     "duration_sec": 35,
+     "view_count": 765646,
+     "description": "Survive and fight in black and white. Experience Godzilla Minus One in the new limited release, Godzilla Minus One/Minus Color."
+    },
+    {
+     "video_id": "YqvOiGrFnmI",
+     "title": "Godzilla Minus One Atomic Breath, But with different colors and Rainbow Mode",
+     "channel": "EVILBLOX ",
+     "channel_id": "UCHfb-dIX5CUOaCuYeGWOfyg",
+     "channel_is_verified": false,
+     "duration_sec": 82,
+     "view_count": 1618894,
+     "description": "thank you so much for 250 subs i am so happy and you guys likes this color type videos so i changed the one of best atomic ..."
+    },
+    {
+     "video_id": "XbWoyfA44qA",
+     "title": "GODZILLA MINUS ZERO/MINUS COLOR | Official Trailer",
+     "channel": "GODZILLA OFFICIAL by TOHO and GKIDS Films",
+     "channel_id": "",
+     "channel_is_verified": false,
+     "duration_sec": 51,
+     "view_count": 4136062,
+     "description": "Horror descends in black & white. #GodzillaMinusZero GODZILLA MINUS ZERO/MINUS COLOR VFX, Written, and Directed by ..."
+    },
+    {
+     "video_id": "PeExZiCAAWw",
+     "title": "Godzilla Minus One Atomic Beam Minus Color Ver. Vs Normal - Kaiju Arisen Update",
+     "channel": "Game by Halil",
+     "channel_id": "UC99wGYsfLetRYaK5tJjYmlw",
+     "channel_is_verified": true,
+     "duration_sec": 118,
+     "view_count": 142507,
+     "description": "hi fans of kaijus as you know kaiju arisen added godzilla minus one atomic breath and skin of minus color and i wanted compare ..."
+    }
+   ]
+  },
+  {
+   "query": "Colors off vocal",
+   "results": [
+    {
+     "video_id": "iqjNTv4gAAg",
+     "title": "FLOW - COLORS (Instrumental)",
+     "channel": "Silens | Filtered Instrumental",
+     "channel_id": "UCU7apZy56GCipyES4rFjb9g",
+     "channel_is_verified": false,
+     "duration_sec": 221,
+     "view_count": 59366,
+     "description": "Filtered / Vocal Removed / Official version."
+    },
+    {
+     "video_id": "N7xJVY-_4lQ",
+     "title": "VOCAL COLORS Walkthrough | Native Instruments",
+     "channel": "Native Instruments",
+     "channel_id": "UCwjiBFz7LuxYvmIRw5kChFA",
+     "channel_is_verified": true,
+     "duration_sec": 629,
+     "view_count": 179800,
+     "description": "VOCAL COLORS creator Uli Baronowsky goes deeper into the instrument and its recording process, and illustrates how ..."
+    },
+    {
+     "video_id": "EEO-xtu8YAA",
+     "title": "colors / offvocal / 原キー",
+     "channel": "みそ",
+     "channel_id": "UCp3t7Id7DN3M73zylhKhB5g",
+     "channel_is_verified": false,
+     "duration_sec": 228,
+     "view_count": 65,
+     "description": ""
+    },
+    {
+     "video_id": "GFtCjpUQu3M",
+     "title": "【ガイドなし】COLORS / FLOW - アニメ「コードギアス 反逆のルルーシュ」OP【カラオケ】",
+     "channel": "カラオケ歌っちゃ王",
+     "channel_id": "UC1tk9F5-MGXEq4LWnjmrtpA",
+     "channel_is_verified": true,
+     "duration_sec": 219,
+     "view_count": 4220,
+     "description": "作詞：KOHSHI、KEIGO / 作曲：TAKE / 編曲：FLOW、蔦谷好位置 2006年11月8日リリース MBS・TBS アニメ「コードギアス ..."
+    },
+    {
+     "video_id": "s-dewxguWMI",
+     "title": "Colors of the Wind - Pocahontas (1995 film) | Karaoke Version | KaraFun",
+     "channel": "KaraFun Karaoke",
+     "channel_id": "UCbqcG1rdt9LMwOJN4PyGTKg",
+     "channel_is_verified": true,
+     "duration_sec": 214,
+     "view_count": 985154,
+     "description": "You wish to organize the best karaoke party? https://app.karafun.com/cKyd/youtube Try KaraFun App, available on all ..."
+    },
+    {
+     "video_id": "p0eJQFhEOHw",
+     "title": "Tamia - So Into You | A COLORS SHOW",
+     "channel": "COLORS and realtamiaworld",
+     "channel_id": "",
+     "channel_is_verified": false,
+     "duration_sec": 178,
+     "view_count": 402837,
+     "description": "When you know, you know. Canadian R&B icon Tamia brings her signature warmth to 'So Into You', the beloved R&B classic from ..."
+    },
+    {
+     "video_id": "f4k5uMnph3k",
+     "title": "【東方Vocal】【Eng Sub】【38beets】 Brilliant Colors",
+     "channel": "Tewifying",
+     "channel_id": "UCJXLJItr-Df2kEzjw9zK9Zw",
+     "channel_is_verified": false,
+     "duration_sec": 338,
+     "view_count": 436511,
+     "description": "Title: Brilliant Colors 原曲 / Original: 東方紅魔郷 ～ the Embodiment of Scarlet Devil 魔法少女達の百年祭 The Centennial Festival ..."
+    },
+    {
+     "video_id": "b21bsXeKVXc",
+     "title": "JHS Colour Box Demo on Vocals + Keys | CME Gear Demo | Nick Bays",
+     "channel": "Chicago Music Exchange",
+     "channel_id": "UCI5tGbwiVHy4BsZUXcSWvwQ",
+     "channel_is_verified": true,
+     "duration_sec": 206,
+     "view_count": 118315,
+     "description": "Nick Bays sings through the JHS Colour Box to display it's versatility when used as a vocal pre-amp and when applied to keys."
+    }
+   ]
+  }
+ ]
+}

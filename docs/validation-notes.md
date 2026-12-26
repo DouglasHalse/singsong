@@ -177,3 +177,90 @@ V10 (real TV/YouTube embed and Cast, unchanged from T18). No defects remained op
 card; the two script-side failures during acceptance (`e2e_prep_check.py` ordering being
 re-ranked by the pipeline itself, and the second cache-hit run reusing a store that already
 contained the song) were fixed in the scratch script before the recorded runs.
+
+
+## Song-identity matching and candidate discovery — card T20 validation (2026-12-26)
+
+Host: Windows 11 development PC (`DouglasGamingPc`, 16 logical CPUs, no GPU used); Python 3.12.13
+venv. Base: `origin/main` `cc08842` (v0.1.6); version files stay at 0.1.6, `PREP_VERSION` 7 → 8.
+Python-only change (no Rust or JS files touched), so `cargo check --locked` / `npm run build` were
+not run. No TV, YouTube embed or Cast hardware was used.
+
+### Recorded fixtures and metric table
+
+`tests/fixtures/instrumental_search/` holds recorded YouTube flat-search metadata (video id, title,
+channel, channel id, verified flag, duration, view count, first 200 description characters; no audio
+or lyrics) for the 37 testset songs plus the two hard cases (Grouplove "Welcome To Your Life" 245 s,
+Caesars "Jerk It Out" 188 s): 39 song files + `manifest.json`. Each song was searched with the ten
+`build_queries()` templates (8 results each) on 2026-12-26 from this PC; 39 × 10 = 390 searches took
+87 s in the recorder (3 threads). A live replay of the ten queries for "Jerk It Out" through
+`YouTubeGateway.search` took 6.1 s (0.50–0.72 s per query, 37 unique candidates, 19 ranked, top six
+identical to the fixture). `PrepManager` runs the queries sequentially under a 45 s search budget
+with a 15 s per-query timeout and stops when the budget is exhausted (`tests/test_prep.py` covers
+the budget stop and a timed-out query being skipped while the next query still runs).
+
+Labels were reviewed by hand (`expect.genuine` = right-song instrumental/karaoke of the requested
+version; `expect.vocal_upload` = right title but sung vocals in captions/audio; `expect.wrong` =
+another song, artist, arrangement or partial stem). Baseline = the 0.1.6 matcher (`origin/main`:
+four queries × 6 results, old hint/duration/title-substring scoring) re-run over the same recorded
+results (first 6 results of the four old queries). New = this card. Shortlist = top six candidates
+(`PrepManager` keeps `max(2 * max_attempts, 5)` = 6).
+
+| Metric (39 recordings) | Baseline | New |
+|---|---:|---:|
+| Verified/positive candidate in shortlist | 12/12 | 12/12 |
+| Songs whose shortlist holds only genuine right-song candidates | 18/39 | 26/39 |
+| Testset positives with a clean shortlist (11 songs) | 4/11 | 7/11 |
+| Testset negatives with a clean shortlist (26 songs) | 13/26 | 18/26 |
+| Negatives incl. "Welcome To Your Life" with a clean shortlist (27) | 14/27 | 19/27 |
+| Negatives with an empty shortlist (27) | 14/27 | 18/27 |
+| Wrong/vocal candidates in the shortlist (all songs) | 45 | 23 |
+| Genuine candidates in the shortlist (all songs) | 48 | 54 |
+| Wrong/vocal candidates admitted at any rank | 58 | 32 |
+| Candidates ranked in total | 121 | 115 |
+
+Hard cases:
+
+- **"Welcome To Your Life"** (245 s): no genuine Grouplove instrumental exists in the recorded
+  results. Both 0.1.2 false positives are rejected: CC Karaoke `_IFjam3qu-I` "Simple Plan • Welcome
+  To My Life …" (`title_missing:your` and the foreign credit "Simple Plan"), and `p6mflH0MWt0`
+  Tears for Fears "Everybody Wants to Rule the World (Instrumental)" (`title_missing:welcome,your,life`).
+- **"Jerk It Out"** (188 s): six genuine instrumentals rank ahead of the stems (`6P83Ignwdck` first,
+  `jt2xsFVXkmE` second); `MKYEYKYWRaM` (bass backing), `ZW_47TT_q-k` (drumless), `UZPc5NeN5mQ`
+  (guitar tuition backing) and `PvmQF0WdHsk` ("Instrumental Edit") are rejected outright. The vocal
+  upload `XOB0r6n_rEg` still ranks 4th because it carries the artist and title in its title; like
+  the karaoke-with-guide-vocals uploads (`EeELkNrQr-A`, `cg10FeEYSSQ`) it is left to the T19 caption
+  and audio gates.
+- **"From Nowhere (Baardsen Remix)"**: the old matcher rejected every title containing "remix". The
+  new version handling finds five Baardsen Remix instrumentals/karaoke (Love Music ×2, Metal
+  Instrumentals, Empty Orchestra Karaoke, Sam); all five pass the caption prefilter
+  (`YouTubeGateway.has_sung_vocals` → False) but were not re-transcribed with the Whisper gate. The
+  testset row keeps its old `instrumental_available: false` review; the fixture records the new
+  review separately (`review_instrumental_available: true`).
+
+Known leaks that remain (visible metadata cannot separate these from the right song): Retrograde —
+`XgdVBZeEGQ8` "Retrograde WeanNaomi 3022 karaoke" (wrong song, 5th); Beck "Colors" —
+`G6vrYEk8CSk` "Colors Karaoke - Black Pumas Instrumental …" (wrong artist, 3rd) and `tK2wkbZwPhU`
+generic "Colors Backing Track" (4th); Stephen "Crossfire" — `tbzAJtJPn2s` "Brandon Flowers Crossfire
+Instrumental Original" (5th) and `syO72sch23s` "Crossfire Kebangkitan Karaoke No Vocal" (6th);
+generic one-word titles ("Glow", "Rust", "Underwater", "Lyla", "Ghosts", "Nova Scotia") still admit
+unrelated songs with the same word; the alias "Tupac" for 2Pac is rejected as a foreign credit in
+`kh1R19QpP9o` (genuine remake). All of these end up in the unverified path: T18 keeps the original
+video playing unless alignment and the T19 audio vocal check pass.
+
+### Acceptance rows
+
+| # | Check | Result | Evidence / handover |
+|---:|---|---|---|
+| W1 | Offline suites | **Verified** | `uv run pytest -q` → `314 passed, 50 deselected` (231 on `cc08842` before this card); `node --test tests/web/*.test.mjs` → `tests 51, pass 51, fail 0`; `uv run python scripts/check-version.py 0.1.6` → `Version files match 0.1.6`; `uv run python scripts/release-notes.py 0.1.6` renders the 0.1.6 notes. New/changed tests: `tests/test_instrumental.py` (29 total, 19 new: query expansion/quoting, credit normalization, Unicode/apostrophe folding, meaningful parentheticals, remix requests and added-version conflicts, neutral `(Original Mix)`/`(Instrumental Mix)`, partial stems/tribute/slowed rejections, foreign credit vs collaborator vs reversed title, anonymous karaoke acceptance, Topic/VEVO channel rejection and karaoke-Topic exception, description `Artist:` field conflict, verified-channel conflict, misspelling tolerance, empty/missing metadata, explain reasons), `tests/test_instrumental_search.py` (57: manifest/testset coverage, label consistency, 39 golden ranked lists, 13 verified-candidate top-6 checks, Welcome/Jerk/From Nowhere hard-case tests, metric-vs-manifest check), `tests/test_prep.py` (3 new: 10 queries at 8 results, budget stop after one slow query, timed-out query skipped and next query still used), `tests/test_youtube.py` (2 new: identity metadata → `SearchResult`, defaults when absent), `tests/test_quality.py` (`PREP_VERSION == 8`). |
+| W2 | Recorded search fixtures | **Verified** | 39 files + `manifest.json` (1.4 MB) under `tests/fixtures/instrumental_search/`: 37 testset songs + `ng8cDzyktEY` ("Welcome To Your Life") + `w869Avr_fXI` ("Jerk It Out"); ten queries per song, ≤8 results each, 390 searches in 87 s; `manifest.json` stores the query templates, the song→file map, group counts (11 positives / 26 negatives / 2 hard cases) and baseline/new metrics. Every label id is asserted to exist in the recorded results, labels are disjoint, `expect.ranked` (golden order) equals what `rank_instrumentals()` produces from the recording, and `never_shortlist` ids are disjoint from it. |
+| W3 | Metric table | **Verified** | Baseline vs new computed from the same recorded results (table above); `tests/test_instrumental_search.py::test_fixture_metrics_match_recorded_baseline_and_new` recomputes the new column from the fixtures and asserts it equals `manifest.json`, plus the recorded improvements (top-6 wrong 45→23, negative clean shortlist 14→19, wrong leaked at any rank 58→32, testset positive clean shortlist 4→11). |
+| W4 | Identity/version rules offline | **Verified** | See W1 unit list. Every rejection path has a reason string (`reject_term:<term>`, `no_hint`, `duration_outlier`, `title_missing:<tokens>`, `version_conflict:<keywords>`, `artist_credit:<name>`, `artist_channel:<owner>`, `description_artist:<name>`, `verified_channel:<channel>`). |
+| W5 | Candidate discovery bounds and latency | **Verified** | Ten `build_queries()` templates (5 when the artist is empty), 8 results requested per query (`tests/test_prep.py`), 45 s `search_budget_sec` with 15 s per-query timeout (`asyncio.wait_for` around the to-thread search; failures/timeouts are logged and skipped); live replay for "Jerk It Out" took 6.1 s for 10 queries (37 unique candidates, 19 ranked). `YouTubeGateway._entry_to_result` carries `channel_id`, `channel_is_verified` and the first 200 description characters from the existing flat search entry (no extra network calls). |
+| W6 | Remix handling and expanded recall | **Verified** | "From Nowhere (Baardsen Remix)" fixture: five genuine remix instrumentals/karaoke found (baseline 0) and all five caption-clean via `has_sung_vocals`; "Flame (Roosevelt Remix)" still finds none (no remix instrumental exists in its recorded results); unit tests cover remix request match, remix-of-remix mismatch, added-remix rejection on a plain song and the neutral `(Instrumental Mix)` block. |
+| W7 | Linux build and live network reruns | **Unverified — handed to Douglas / CI** | No Linux run in this card (Python-only change; `scripts/build-sidecar.sh` and the PyInstaller spec are untouched). The `-m live` testset checks were not re-run this session; the payloads they search for were recorded live on 2026-12-26 into the fixtures instead. |
+| W8 | Whisper verification of the From Nowhere candidates and real TV/Cast playback | **Unverified — handed to Douglas** | The five Baardsen Remix candidates passed the caption prefilter only; the T19 audio check runs at prep time. Real YouTube embed/TV/Cast behaviour is unchanged from T18/T19. |
+
+Handed to Douglas for card T20: W7 (Linux build, `-m live` testset rerun) and W8 (Whisper check of
+the five From Nowhere candidates, real TV/Cast playback, unchanged). No defects remained open during
+this card.

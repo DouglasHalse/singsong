@@ -1,0 +1,882 @@
+{
+ "version": 1,
+ "recorded_at": "2026-12-26",
+ "kind": "testset",
+ "results_per_query": 8,
+ "song": {
+  "video_id": "EPygSTt_USE",
+  "artist": "Magic Man",
+  "title": "Nova Scotia",
+  "duration_sec": 256
+ },
+ "expect": {
+  "testset_instrumental_available": false,
+  "review_instrumental_available": false,
+  "verified_candidate": null,
+  "genuine": [],
+  "vocal_upload": [],
+  "wrong": [
+   "6kvPT9l_zYk"
+  ],
+  "never_shortlist": [],
+  "leaked": [
+   "6kvPT9l_zYk"
+  ],
+  "ranked": [
+   "6kvPT9l_zYk"
+  ],
+  "notes": ""
+ },
+ "queries": [
+  {
+   "query": "Magic Man Nova Scotia instrumental",
+   "results": [
+    {
+     "video_id": "EPygSTt_USE",
+     "title": "Nova Scotia",
+     "channel": "Magic Man",
+     "channel_id": "UCqxkGjCQ8zgJ4DnHvQgdVHA",
+     "channel_is_verified": true,
+     "duration_sec": 256,
+     "view_count": 35101,
+     "description": "Provided to YouTube by Neon Gold Nova Scotia · Magic Man You Are Here ℗ 2013 Columbia Records, a Division of Sony Music ..."
+    },
+    {
+     "video_id": "KU_GOhjnwPQ",
+     "title": "Magic Man- Layers (Lyrics)",
+     "channel": "Miguel Valencia Melendez",
+     "channel_id": "UCnpxlXvgcug3TWJe_SnruDA",
+     "channel_is_verified": false,
+     "duration_sec": 176,
+     "view_count": 489,
+     "description": "\"Layers\" from the album \"Real Life Color\" released on January 25, 2010."
+    },
+    {
+     "video_id": "6-dzhaV9_dc",
+     "title": "MetroPerforms! 'Magic Man'",
+     "channel": "WTOP News",
+     "channel_id": "UCIFD9TMCLBXvJJMe2OpCtCA",
+     "channel_is_verified": false,
+     "duration_sec": 42,
+     "view_count": 265,
+     "description": "At the Tuesday, June 4 MetroPerforms! auditions this woman sang a rendition of the band Heart's classic hit \"Magic Man\""
+    },
+    {
+     "video_id": "Rtq8J_QKweU",
+     "title": "Magic Man: From Karaoke Cover Band to Now",
+     "channel": "103.1 iHeartAustin",
+     "channel_id": "UCZ11J8Taglk170pcxM4Do6A",
+     "channel_is_verified": false,
+     "duration_sec": 321,
+     "view_count": 304,
+     "description": "Magic Man stopped by 103.1 iHeartAustin to chat about how they met and forming Magic Man at an organic farm in the South of ..."
+    },
+    {
+     "video_id": "tWcMYcdIJ3E",
+     "title": "Modified Motion & Faction - Magic Man (Remix)",
+     "channel": "djjackherer1",
+     "channel_id": "UC8BJBV4zIkWEjrTx_zMFuiw",
+     "channel_is_verified": false,
+     "duration_sec": 111,
+     "view_count": 89,
+     "description": "remix for magic man comp - uploaded via http://www.mp32u.net/"
+    },
+    {
+     "video_id": "Y6zO7LPYU48",
+     "title": "Nova Scotia's Lonely",
+     "channel": "Release - Topic",
+     "channel_id": "UCChR5Dfy0oRpW0Gz5RnCOTg",
+     "channel_is_verified": false,
+     "duration_sec": 201,
+     "view_count": 650,
+     "description": "Provided to YouTube by TuneCore Nova Scotia's Lonely · The Critchleys Nova Scotia's Lonely ℗ 2023 The Critchleys Released ..."
+    },
+    {
+     "video_id": "Ti9awVe6308",
+     "title": "Magic man",
+     "channel": "BIG PARK TV",
+     "channel_id": "UC19qFDBxE7mYNKiUjcEIiAg",
+     "channel_is_verified": false,
+     "duration_sec": 31,
+     "view_count": 10,
+     "description": "The king of Ghana rap."
+    },
+    {
+     "video_id": "bQR2DfuDkmw",
+     "title": "Waves -Magic Man lyrics",
+     "channel": "Macy X",
+     "channel_id": "UCjJpf8Zmx0fqdTZXmsKEfuw",
+     "channel_is_verified": false,
+     "duration_sec": 222,
+     "view_count": 149,
+     "description": ""
+    }
+   ]
+  },
+  {
+   "query": "\"Magic Man\" \"Nova Scotia\" instrumental",
+   "results": [
+    {
+     "video_id": "EPygSTt_USE",
+     "title": "Nova Scotia",
+     "channel": "Magic Man",
+     "channel_id": "UCqxkGjCQ8zgJ4DnHvQgdVHA",
+     "channel_is_verified": true,
+     "duration_sec": 256,
+     "view_count": 35101,
+     "description": "Provided to YouTube by Neon Gold Nova Scotia · Magic Man You Are Here ℗ 2013 Columbia Records, a Division of Sony Music ..."
+    },
+    {
+     "video_id": "Rtq8J_QKweU",
+     "title": "Magic Man: From Karaoke Cover Band to Now",
+     "channel": "103.1 iHeartAustin",
+     "channel_id": "UCZ11J8Taglk170pcxM4Do6A",
+     "channel_is_verified": false,
+     "duration_sec": 321,
+     "view_count": 304,
+     "description": "Magic Man stopped by 103.1 iHeartAustin to chat about how they met and forming Magic Man at an organic farm in the South of ..."
+    },
+    {
+     "video_id": "6-dzhaV9_dc",
+     "title": "MetroPerforms! 'Magic Man'",
+     "channel": "WTOP News",
+     "channel_id": "UCIFD9TMCLBXvJJMe2OpCtCA",
+     "channel_is_verified": false,
+     "duration_sec": 42,
+     "view_count": 265,
+     "description": "At the Tuesday, June 4 MetroPerforms! auditions this woman sang a rendition of the band Heart's classic hit \"Magic Man\""
+    },
+    {
+     "video_id": "Y6zO7LPYU48",
+     "title": "Nova Scotia's Lonely",
+     "channel": "Release - Topic",
+     "channel_id": "UCChR5Dfy0oRpW0Gz5RnCOTg",
+     "channel_is_verified": false,
+     "duration_sec": 201,
+     "view_count": 650,
+     "description": "Provided to YouTube by TuneCore Nova Scotia's Lonely · The Critchleys Nova Scotia's Lonely ℗ 2023 The Critchleys Released ..."
+    },
+    {
+     "video_id": "oOTr2haf-K4",
+     "title": "Magic Man Lyrics",
+     "channel": "knk2691",
+     "channel_id": "UCFm4XKYv8AF-ny3wcWzrP4A",
+     "channel_is_verified": false,
+     "duration_sec": 345,
+     "view_count": 9841,
+     "description": "http://kevinandkathy.com Cold, late night so long agowhen I was not so strong you knowA pretty man came to meI never seen ..."
+    },
+    {
+     "video_id": "KU_GOhjnwPQ",
+     "title": "Magic Man- Layers (Lyrics)",
+     "channel": "Miguel Valencia Melendez",
+     "channel_id": "UCnpxlXvgcug3TWJe_SnruDA",
+     "channel_is_verified": false,
+     "duration_sec": 176,
+     "view_count": 489,
+     "description": "\"Layers\" from the album \"Real Life Color\" released on January 25, 2010."
+    },
+    {
+     "video_id": "bQR2DfuDkmw",
+     "title": "Waves -Magic Man lyrics",
+     "channel": "Macy X",
+     "channel_id": "UCjJpf8Zmx0fqdTZXmsKEfuw",
+     "channel_is_verified": false,
+     "duration_sec": 222,
+     "view_count": 149,
+     "description": ""
+    },
+    {
+     "video_id": "tWcMYcdIJ3E",
+     "title": "Modified Motion & Faction - Magic Man (Remix)",
+     "channel": "djjackherer1",
+     "channel_id": "UC8BJBV4zIkWEjrTx_zMFuiw",
+     "channel_is_verified": false,
+     "duration_sec": 111,
+     "view_count": 89,
+     "description": "remix for magic man comp - uploaded via http://www.mp32u.net/"
+    }
+   ]
+  },
+  {
+   "query": "Magic Man Nova Scotia karaoke",
+   "results": [
+    {
+     "video_id": "xfsSKRF9Jeo",
+     "title": "Magic Man - Nova Scotia - Daytrotter Session",
+     "channel": "daytrotter",
+     "channel_id": "UCNCIPlHNNqEHw3Ac1CqEZEg",
+     "channel_is_verified": false,
+     "duration_sec": 271,
+     "view_count": 247,
+     "description": "Recorded 11/11/2013 - Room 17 (Brooklyn, NY) Wolfgang's Music members can stream and download full Daytrotter sessions."
+    },
+    {
+     "video_id": "GcMv-Jqg_P0",
+     "title": "Magic Man - Nova Scotia",
+     "channel": "Ryan Poole",
+     "channel_id": "UCqp4Tgdte6pSYxplvEklJ8Q",
+     "channel_is_verified": false,
+     "duration_sec": 320,
+     "view_count": 212,
+     "description": "Magic Man preforms \"Nova Scotia\" at the Cove in Depew, NY for 107.7 Alternative Buffalo's Big Game Bash. Shot by Ted Sullivan ..."
+    },
+    {
+     "video_id": "Rtq8J_QKweU",
+     "title": "Magic Man: From Karaoke Cover Band to Now",
+     "channel": "103.1 iHeartAustin",
+     "channel_id": "UCZ11J8Taglk170pcxM4Do6A",
+     "channel_is_verified": false,
+     "duration_sec": 321,
+     "view_count": 304,
+     "description": "Magic Man stopped by 103.1 iHeartAustin to chat about how they met and forming Magic Man at an organic farm in the South of ..."
+    },
+    {
+     "video_id": "GBOSnHkFPkM",
+     "title": "Magic Man - Out of Mind (Official Video)",
+     "channel": "Magic Man",
+     "channel_id": "UCqxkGjCQ8zgJ4DnHvQgdVHA",
+     "channel_is_verified": true,
+     "duration_sec": 213,
+     "view_count": 840610,
+     "description": "From the album 'Before The Waves'. Download on iTunes: http://smarturl.it/BeforeTheWaves Music video by Magic Man ..."
+    },
+    {
+     "video_id": "bQR2DfuDkmw",
+     "title": "Waves -Magic Man lyrics",
+     "channel": "Macy X",
+     "channel_id": "UCjJpf8Zmx0fqdTZXmsKEfuw",
+     "channel_is_verified": false,
+     "duration_sec": 222,
+     "view_count": 149,
+     "description": ""
+    },
+    {
+     "video_id": "qZTmES1zKf8",
+     "title": "Magic Man performs \"Paris\" at SXSW 2014",
+     "channel": "vapormusicgroup",
+     "channel_id": "UCbomOocOP9rp-pxjB0p-g6Q",
+     "channel_is_verified": false,
+     "duration_sec": 227,
+     "view_count": 174,
+     "description": "Magic Man performs their single Paris at Empire Garage at South by Southwest 2014."
+    },
+    {
+     "video_id": "SQamWXR6Pfo",
+     "title": "\"Waves\" - Magic Man live Nashville",
+     "channel": "smchughetc",
+     "channel_id": "UChdd-a-WXGS8qH9fyPRtr-g",
+     "channel_is_verified": false,
+     "duration_sec": 41,
+     "view_count": 206,
+     "description": "A clip of Magic Man performing their song, \"Waves,\" at Exit/In in Nashville, TN."
+    },
+    {
+     "video_id": "yBfHON0Oq7c",
+     "title": "Magic Man-\"Waves\" (Live)",
+     "channel": "Sophie Hsu",
+     "channel_id": "UCjBIeqLzzWb-CKpYSb5cpAQ",
+     "channel_is_verified": false,
+     "duration_sec": 61,
+     "view_count": 549,
+     "description": "This is only the beginning* Neon Gold Records 5-Year Anniversary Party|December 18, 2013|New York City Sophie Hsu, ..."
+    }
+   ]
+  },
+  {
+   "query": "Magic Man Nova Scotia instrumental version",
+   "results": [
+    {
+     "video_id": "EPygSTt_USE",
+     "title": "Nova Scotia",
+     "channel": "Magic Man",
+     "channel_id": "UCqxkGjCQ8zgJ4DnHvQgdVHA",
+     "channel_is_verified": true,
+     "duration_sec": 256,
+     "view_count": 35101,
+     "description": "Provided to YouTube by Neon Gold Nova Scotia · Magic Man You Are Here ℗ 2013 Columbia Records, a Division of Sony Music ..."
+    },
+    {
+     "video_id": "xfsSKRF9Jeo",
+     "title": "Magic Man - Nova Scotia - Daytrotter Session",
+     "channel": "daytrotter",
+     "channel_id": "UCNCIPlHNNqEHw3Ac1CqEZEg",
+     "channel_is_verified": false,
+     "duration_sec": 271,
+     "view_count": 247,
+     "description": "Recorded 11/11/2013 - Room 17 (Brooklyn, NY) Wolfgang's Music members can stream and download full Daytrotter sessions."
+    },
+    {
+     "video_id": "GcMv-Jqg_P0",
+     "title": "Magic Man - Nova Scotia",
+     "channel": "Ryan Poole",
+     "channel_id": "UCqp4Tgdte6pSYxplvEklJ8Q",
+     "channel_is_verified": false,
+     "duration_sec": 320,
+     "view_count": 212,
+     "description": "Magic Man preforms \"Nova Scotia\" at the Cove in Depew, NY for 107.7 Alternative Buffalo's Big Game Bash. Shot by Ted Sullivan ..."
+    },
+    {
+     "video_id": "KU_GOhjnwPQ",
+     "title": "Magic Man- Layers (Lyrics)",
+     "channel": "Miguel Valencia Melendez",
+     "channel_id": "UCnpxlXvgcug3TWJe_SnruDA",
+     "channel_is_verified": false,
+     "duration_sec": 176,
+     "view_count": 489,
+     "description": "\"Layers\" from the album \"Real Life Color\" released on January 25, 2010."
+    },
+    {
+     "video_id": "Rtq8J_QKweU",
+     "title": "Magic Man: From Karaoke Cover Band to Now",
+     "channel": "103.1 iHeartAustin",
+     "channel_id": "UCZ11J8Taglk170pcxM4Do6A",
+     "channel_is_verified": false,
+     "duration_sec": 321,
+     "view_count": 304,
+     "description": "Magic Man stopped by 103.1 iHeartAustin to chat about how they met and forming Magic Man at an organic farm in the South of ..."
+    },
+    {
+     "video_id": "0-Xdd5-BWb8",
+     "title": "Magic Man - Tapes NEW UNRELEASED SONG",
+     "channel": "Kittykatgirl500",
+     "channel_id": "UCxRLHGTD5g9QMtDTEEg9vNA",
+     "channel_is_verified": false,
+     "duration_sec": 73,
+     "view_count": 136,
+     "description": "Magic Man Live @ The Met 1/31/14."
+    },
+    {
+     "video_id": "Rhkq2ciXHgo",
+     "title": "Magic Man @ Brooklyn Night Bazaar (Jan 4th, 2014)",
+     "channel": "Brooklyn Night Bazaar",
+     "channel_id": "UCcvwZ8BF6jmfavpaSFF2MfQ",
+     "channel_is_verified": false,
+     "duration_sec": 246,
+     "view_count": 289,
+     "description": "artist website // http://magicmanmusic.com more info // http://bkbazaar.com http://facebook.com/bkbazaar ..."
+    },
+    {
+     "video_id": "tWcMYcdIJ3E",
+     "title": "Modified Motion & Faction - Magic Man (Remix)",
+     "channel": "djjackherer1",
+     "channel_id": "UC8BJBV4zIkWEjrTx_zMFuiw",
+     "channel_is_verified": false,
+     "duration_sec": 111,
+     "view_count": 89,
+     "description": "remix for magic man comp - uploaded via http://www.mp32u.net/"
+    }
+   ]
+  },
+  {
+   "query": "Magic Man Nova Scotia minus one",
+   "results": [
+    {
+     "video_id": "R6LfQXC0LoM",
+     "title": "Rainstorm Strikes the Yurt",
+     "channel": "jay legere",
+     "channel_id": "UCim-gz2ySw_LzOQBI999WeQ",
+     "channel_is_verified": true,
+     "duration_sec": 1979,
+     "view_count": 201106,
+     "description": "A rainstorm strikes the yurt in Nova Scotia, Canada. It's coming down hard, but the Yurts Canada yurt is warm and toasty with the ..."
+    },
+    {
+     "video_id": "7aNW9hRKYA8",
+     "title": "John Denver - Take Me Home, Country Roads (Karaoke Version)",
+     "channel": "Sing King and Sing King Country",
+     "channel_id": "",
+     "channel_is_verified": false,
+     "duration_sec": 218,
+     "view_count": 27762444,
+     "description": "Want to request your favourite songs, share your performances, and meet other singers? Join our Discord community: ..."
+    },
+    {
+     "video_id": "kPnN4IE_a98",
+     "title": "GENER8ION feat. Yung Lean Perform \"STORM\" | 2026 VMAs",
+     "channel": "MTV and 3 more",
+     "channel_id": "",
+     "channel_is_verified": false,
+     "duration_sec": 205,
+     "view_count": 21798962,
+     "description": "Yung Lean and GENER8ION made their explosive US television debut at the 2026 MTV Video Music Awards, recreating the viral ..."
+    },
+    {
+     "video_id": "Nc7nXvfudSM",
+     "title": "I Tried to Have a Serious Conversation With Matan Even",
+     "channel": "Jack Neel",
+     "channel_id": "UCFRCiFkWWJN2rO6dsKU9-1A",
+     "channel_is_verified": true,
+     "duration_sec": 8311,
+     "view_count": 1055692,
+     "description": "Try QUO for free PLUS get 20% off your first 6 months: https://quo.com/jack Patreon: https://jackneel.com/patreon Matan Even ..."
+    },
+    {
+     "video_id": "XG2_dU3rrlw",
+     "title": "Miracle Bell - Tidal Wave",
+     "channel": "MiracleBellOfficial",
+     "channel_id": "UCZlPENai_6D9rXd-TG-8EBg",
+     "channel_is_verified": false,
+     "duration_sec": 29,
+     "view_count": 888,
+     "description": ""
+    },
+    {
+     "video_id": "USmN2UetrzY",
+     "title": "My First Pokemon Nuzlocke",
+     "channel": "TheOdd1sOut",
+     "channel_id": "UCo8bcnLyZH8tBIH9V1mLgqQ",
+     "channel_is_verified": true,
+     "duration_sec": 1381,
+     "view_count": 10983007,
+     "description": "Maybe the real Pokemon were the Nuzlockes we made along the way. Website ➤ https://www.theodd1sout.com/ STORYBOARDS ..."
+    },
+    {
+     "video_id": "y4cQ7njD8Ac",
+     "title": "\"Universal Heart, Universal Mind\" Meditation – Dr Joe Dispenza and Mei-lan Live in Dallas",
+     "channel": "Dr Joe Dispenza",
+     "channel_id": "UCSTTPGPS-lm0YVb4DMJ3lTA",
+     "channel_is_verified": true,
+     "duration_sec": 1006,
+     "view_count": 1073242,
+     "description": "Introducing “Universal Heart, Universal Mind” – a short, 15-minute guided meditation designed to help you create heart and brain ..."
+    },
+    {
+     "video_id": "A-VxxDIVkm4",
+     "title": "One man stand out aboove the crowd",
+     "channel": "peoplestandup.ca",
+     "channel_id": "UCwPJ3hQOloq_qWNcWOQ_Nyw",
+     "channel_is_verified": false,
+     "duration_sec": 414,
+     "view_count": 163,
+     "description": "http://www.peoplestandup.ca The hacked tweet that sank Wall Street It took less than 140 characters to wipe out almost $140 ..."
+    }
+   ]
+  },
+  {
+   "query": "Nova Scotia instrumental",
+   "results": [
+    {
+     "video_id": "CjS8jdRJIN4",
+     "title": "Canada Ambient - Farewell to Nova Scotia (Civilization 6 OST)",
+     "channel": "Peaches Lamb",
+     "channel_id": "UCRTbCl7kKWChVd5nX9abvoA",
+     "channel_is_verified": false,
+     "duration_sec": 136,
+     "view_count": 215264,
+     "description": "A secondary cultural theme for Canada. All credit goes to Geoff Knorr, Roland Rizzo, Phil Boucher, and all the musicians who ..."
+    },
+    {
+     "video_id": "6kvPT9l_zYk",
+     "title": "Unnoficial Anthem of NOVA SCOTIA - instrumental [World of Anthems] ",
+     "channel": "WORLD of ANTHEMS",
+     "channel_id": "UCryp8p_K7poDVkDTTVJk6GQ",
+     "channel_is_verified": false,
+     "duration_sec": 280,
+     "view_count": 149,
+     "description": "I am not receiving any payment from YouTube on this channel. To subscribe go to https://youtube.com/c/WORLDofANTHEMS and ..."
+    },
+    {
+     "video_id": "n6Df8oqhV6E",
+     "title": "Nova Scotia | Ambient Scenes From Canada - Nature ASMR - with Music",
+     "channel": "hingybingy",
+     "channel_id": "UCUkfRO_ypyvVQwDwR9vWGHA",
+     "channel_is_verified": false,
+     "duration_sec": 4563,
+     "view_count": 2814,
+     "description": "Over an hour of ambient scenes from all around the province of Nova Scotia, Canada. Music free version here: ..."
+    },
+    {
+     "video_id": "3IaX1iU0wZc",
+     "title": "Newfoundland Kitchen Group - Farewell to Nova Scotia (Instrumental)",
+     "channel": "Daniel Celano",
+     "channel_id": "UC4FKApwZhCvSE4vDVzSVLIA",
+     "channel_is_verified": false,
+     "duration_sec": 202,
+     "view_count": 482,
+     "description": "Created on X-minus. Happy Canada Day, everyone."
+    },
+    {
+     "video_id": "MkLgGSG7PF8",
+     "title": "Knacker's Yard - Farewell To Nova Scotia (The New West Session)",
+     "channel": "Knackers Yard",
+     "channel_id": "UCSBTDCl452jYmaFCpJ3Ay7A",
+     "channel_is_verified": false,
+     "duration_sec": 203,
+     "view_count": 84454,
+     "description": "Knacker's Yard performing the East Coast classic \"The Nova Scotia Song\" or \"Farewell to Nova Scotia,\" as collected by Folklorist ..."
+    },
+    {
+     "video_id": "6boYg50-pdM",
+     "title": "\"Tracing Spaces\" - Hirtle's Beach, Nova Scotia (instrumental)",
+     "channel": "TheBrilliantEye",
+     "channel_id": "UClTrK3mKMPHBh3rThqcJGWg",
+     "channel_is_verified": false,
+     "duration_sec": 173,
+     "view_count": 50,
+     "description": "A great day of Big Beach Blasting! So also a great day for a wee iPhone vid creation and a new wee ditty to accompany it. :)"
+    },
+    {
+     "video_id": "dzrBg_ZvnWA",
+     "title": "Farewell to Nova Scotia instrumental",
+     "channel": "GilbertBabin",
+     "channel_id": "UC_YLvJ69NF9Npc06cUsgcdA",
+     "channel_is_verified": false,
+     "duration_sec": 193,
+     "view_count": 1617,
+     "description": "I like to make up instrumentals based on lyric based songs."
+    },
+    {
+     "video_id": "n80DIP2AbL0",
+     "title": "Rogers & Allan - Farewell to Nova Scotia (Instrumental)",
+     "channel": "Daniel Celano",
+     "channel_id": "UC4FKApwZhCvSE4vDVzSVLIA",
+     "channel_is_verified": false,
+     "duration_sec": 161,
+     "view_count": 202,
+     "description": "Happy Canada Day, everyone. I created this instrumental on Mvsep."
+    }
+   ]
+  },
+  {
+   "query": "Nova Scotia karaoke",
+   "results": [
+    {
+     "video_id": "nvnOYcVjaig",
+     "title": "stompin' tom -  Farewell To Nova Scotia - clay wood karaoke",
+     "channel": "tim hurdle  (Clay Wood)",
+     "channel_id": "UCqzd2D9i8ejFWT3LoizzcBg",
+     "channel_is_verified": false,
+     "duration_sec": 223,
+     "view_count": 516,
+     "description": "I hope you enjoy my karaoke versions. Now that I have medical conditions that do not allow me to go back to work, I am asking, ..."
+    },
+    {
+     "video_id": "T1FVPZ6cd0c",
+     "title": "Irish Rovers -  Farewell To Nova Scotia - clay wood karaoke",
+     "channel": "tim hurdle  (Clay Wood)",
+     "channel_id": "UCqzd2D9i8ejFWT3LoizzcBg",
+     "channel_is_verified": false,
+     "duration_sec": 186,
+     "view_count": 1832,
+     "description": "I hope you enjoy my karaoke versions. Now that I have medical conditions that do not allow me to go back to work, I am asking, ..."
+    },
+    {
+     "video_id": "7G2uqkhtG68",
+     "title": "Rita MacNeil -  SHE'S CALLED NOVA SCOTIA  - clay wood karaoke",
+     "channel": "tim hurdle  (Clay Wood)",
+     "channel_id": "UCqzd2D9i8ejFWT3LoizzcBg",
+     "channel_is_verified": false,
+     "duration_sec": 276,
+     "view_count": 1007,
+     "description": "I hope you enjoy my karaoke versions. Now that I have medical conditions that do not allow me to go back to work, I am asking, ..."
+    },
+    {
+     "video_id": "HnXft-MOAGc",
+     "title": "The High Kings - Farewell to Nova Scotia (karaoke)(by request)",
+     "channel": "Custom Karaoke 🎤 by Chad Couger ",
+     "channel_id": "UCKd6iwgN7aMjiUP1WJDeeww",
+     "channel_is_verified": false,
+     "duration_sec": 161,
+     "view_count": 771,
+     "description": "Farewell to Nova Scotia I don't own any right to the song."
+    },
+    {
+     "video_id": "7ecA-SvKD60",
+     "title": "The Real McKenzies - Farewell To Nova Scotia (karaoke)(by request)",
+     "channel": "Custom Karaoke 🎤 by Chad Couger ",
+     "channel_id": "UCKd6iwgN7aMjiUP1WJDeeww",
+     "channel_is_verified": false,
+     "duration_sec": 130,
+     "view_count": 284,
+     "description": "Farewell To Nova Scotia I don't own any right to the song."
+    },
+    {
+     "video_id": "YL_JxF4jHSE",
+     "title": "Short Notice – Hey, How've Ya' Been (Karaoke) | Nova Scotia Rock",
+     "channel": "McCardy Media",
+     "channel_id": "UCyk2vPMESAdgvIKjx8HacxQ",
+     "channel_is_verified": false,
+     "duration_sec": 215,
+     "view_count": 108,
+     "description": "Sing along to “Hey, How've Ya' Been” by Short Notice! This karaoke/instrumental version gives you the chance to put your own ..."
+    },
+    {
+     "video_id": "57FLDsm9NNg",
+     "title": "McGinty   Sonny's Dream KARAOKE VR WOBV CANADIAN NOVA SCOTIA GROUP",
+     "channel": "Cyborg Backing Tracks & Karaoke Producers",
+     "channel_id": "UCBCGYLA4kuRuwfY6icd-JxQ",
+     "channel_is_verified": false,
+     "duration_sec": 176,
+     "view_count": 777,
+     "description": "Join this channel to get access to perks: https://www.youtube.com/channel/UCBCGYLA4kuRuwfY6icd-JxQ/join."
+    },
+    {
+     "video_id": "4wKIVp_45_U",
+     "title": "Nova Scotia Lullaby",
+     "channel": "TheLullabys",
+     "channel_id": "UCYios000KtBJY9uQR9mg45w",
+     "channel_is_verified": false,
+     "duration_sec": 180,
+     "view_count": 34879,
+     "description": "From the book Nova Scotia Lullaby by P.L. McCarron and Joy Steuerwald. Music by Keith Andrews. Video by Jonah Peveril."
+    }
+   ]
+  },
+  {
+   "query": "Nova Scotia backing track",
+   "results": [
+    {
+     "video_id": "9JWbgTKiuqU",
+     "title": "Nova Scotia Backing Track",
+     "channel": "Tone Deaf Poet - Topic",
+     "channel_id": "UChWRSUr_jRJTLHBK03FdltQ",
+     "channel_is_verified": false,
+     "duration_sec": 314,
+     "view_count": 2,
+     "description": "Provided to YouTube by DistroKid Nova Scotia Backing Track · Tone Deaf Poet · Tone Deaf Poet · Tone Deaf Poet Nova Scotia ..."
+    },
+    {
+     "video_id": "jTbjNl9Ym_w",
+     "title": "Farewell to Nova Scotia, play along",
+     "channel": "Easy_Sheet Music_Play_Along",
+     "channel_id": "UCkna45ODyIfmNDMawnu5lSw",
+     "channel_is_verified": false,
+     "duration_sec": 176,
+     "view_count": 1703,
+     "description": "Farewell to Nova Scotia, play along Lyric, chords, sheet music , Chromatic Harmonica tabs."
+    },
+    {
+     "video_id": "n7J-fNdknS4",
+     "title": "Farewell to Nova Scotia, a Canadian Folk song arr. Michael Connor || RCM Classical Guitar Level 1",
+     "channel": "Stephen Demaer",
+     "channel_id": "UCo_bznYmnmotOSWDXhwytbA",
+     "channel_is_verified": false,
+     "duration_sec": 40,
+     "view_count": 1078,
+     "description": "For more information and lessons please go to: www.stephendemaermusic.com."
+    },
+    {
+     "video_id": "XoEAdHcMzME",
+     "title": "My Nova Scotia Home",
+     "channel": "Easy_Sheet Music_Play_Along",
+     "channel_id": "UCkna45ODyIfmNDMawnu5lSw",
+     "channel_is_verified": false,
+     "duration_sec": 114,
+     "view_count": 896,
+     "description": "My Nova Scotia Home by Hank Snow lyrics, chords, sheet music, chromatic harmonica tabs."
+    },
+    {
+     "video_id": "n6Df8oqhV6E",
+     "title": "Nova Scotia | Ambient Scenes From Canada - Nature ASMR - with Music",
+     "channel": "hingybingy",
+     "channel_id": "UCUkfRO_ypyvVQwDwR9vWGHA",
+     "channel_is_verified": false,
+     "duration_sec": 4563,
+     "view_count": 2814,
+     "description": "Over an hour of ambient scenes from all around the province of Nova Scotia, Canada. Music free version here: ..."
+    },
+    {
+     "video_id": "OQgyOgvBdFQ",
+     "title": "Elbows Up - Original by Joe Schumacher",
+     "channel": "joeschu7794",
+     "channel_id": "UCoHw0Sl7MeUKSAj5CkLwJWw",
+     "channel_is_verified": false,
+     "duration_sec": 183,
+     "view_count": 176,
+     "description": "Elbows Up is an original of mine. I had the backing track created for some time now. I did not have a title for the tune until I ate ..."
+    },
+    {
+     "video_id": "oFzkh9d_SRg",
+     "title": "Nova Scotia",
+     "channel": "John Train - Topic",
+     "channel_id": "UCzUJO4bhI-6M1GBokNE7H5w",
+     "channel_is_verified": false,
+     "duration_sec": 228,
+     "view_count": 75,
+     "description": "Provided to YouTube by CDBaby Nova Scotia · John Train Looks Like Up ℗ 2001 Record Cellar/Jonathan Houlon Released on: ..."
+    },
+    {
+     "video_id": "Ujh8o0EMPPs",
+     "title": "The High Kings - Farewell to Nova Scotia",
+     "channel": "The High Kings",
+     "channel_id": "UCPsLzNVCZnwKNr9iMN_dW1A",
+     "channel_is_verified": true,
+     "duration_sec": 160,
+     "view_count": 501895,
+     "description": ""
+    }
+   ]
+  },
+  {
+   "query": "Nova Scotia minus one",
+   "results": [
+    {
+     "video_id": "BI2buXkuwzI",
+     "title": "Why Is Godzilla Minus One Not Playing At My Movie Theatre In Nova Scotia?",
+     "channel": "Irritator",
+     "channel_id": "UCXHtycT7jMPI1nAKwzlBxAg",
+     "channel_is_verified": false,
+     "duration_sec": 31,
+     "view_count": 62,
+     "description": ""
+    },
+    {
+     "video_id": "YZZ_R1bvnpg",
+     "title": "Why Nova Scotia Was Left Behind",
+     "channel": "Geography By Geoff",
+     "channel_id": "UC7-Z34pbJ0ZAOJRmUCEz0Cg",
+     "channel_is_verified": true,
+     "duration_sec": 1087,
+     "view_count": 707911,
+     "description": "Download Yesim: https://yesim.onelink.me/nUzY/84s636po 15% off your Yesim eSIM card for travel with promo code: GEOFF ..."
+    },
+    {
+     "video_id": "ME1bfubY8t4",
+     "title": "Nova Scotia - 5 Reasons to STAY AWAY!",
+     "channel": "Greg Pierce",
+     "channel_id": "UCYSJEwHqRDj3CBBfG0bYvSQ",
+     "channel_is_verified": false,
+     "duration_sec": 212,
+     "view_count": 124533,
+     "description": "Are you thinking of visiting, studying in, or moving to Nova Scotia? Look no further! In this video, we will give you 5 compelling ..."
+    },
+    {
+     "video_id": "E9y8NHCzvJk",
+     "title": "Halifax, Nova Scotia - The Kind Of Place I Would Move To IN A HEARTBEAT!!!",
+     "channel": "SteveMarsh",
+     "channel_id": "UCBhQuxcHU3aydk_zTXcbdTg",
+     "channel_is_verified": true,
+     "duration_sec": 3164,
+     "view_count": 711698,
+     "description": "I had about 24 hours in Halifax and made the most of it! Why not join me (minus the 50000 steps)? Enjoy the video... Filmed on ..."
+    },
+    {
+     "video_id": "xtXYoRGCqUU",
+     "title": "NEW Tesla Superchargers- New Minus, Nova Scotia (2022-08) 🇨🇦",
+     "channel": "Nick P",
+     "channel_id": "UCmnD4rKFP0anmTYseg-3A_g",
+     "channel_is_verified": false,
+     "duration_sec": 229,
+     "view_count": 374,
+     "description": "Road trip with The Electric Vehicle Association of Atlantic Canada (EVAAC). We started at the Enfield Superchargers, made a few ..."
+    },
+    {
+     "video_id": "8ptKQLGJFfo",
+     "title": "The 2026 TRUTH About Living in Halifax, Nova Scotia | PROS & CONS",
+     "channel": "Andrew Stephens",
+     "channel_id": "UCJaoYhzbmYaCLGpIDz7CgVw",
+     "channel_is_verified": false,
+     "duration_sec": 718,
+     "view_count": 45160,
+     "description": "UPDATED 2026 Pros & Cons of Living in Halifax, Nova Scotia Book a call/meeting with Andrew ..."
+    },
+    {
+     "video_id": "PNtOcxxaY00",
+     "title": "8 Canadian Towns With the Mildest Winters and Homes Under $400,000",
+     "channel": "Maple Hometowns",
+     "channel_id": "UCziigxlj-bCyI8aQtc1UzLg",
+     "channel_is_verified": false,
+     "duration_sec": 748,
+     "view_count": 78,
+     "description": "Yarmouth, Nova Scotia averages a January high of one degree, milder than Ottawa, Winnipeg, or most Atlantic towns, with homes ..."
+    },
+    {
+     "video_id": "qqJnvvk8rl0",
+     "title": "🌦️ HALIFAX WEATHER — with Kristen Quill | Thursday, December 3",
+     "channel": "HFX-HalifaxFX",
+     "channel_id": "UCXBpvO1n3G42SIOn584cqfQ",
+     "channel_is_verified": false,
+     "duration_sec": 40,
+     "view_count": 2,
+     "description": "Good morning, Halifax! Kristen Quill has your Thursday forecast: mostly cloudy, starting at minus one this morning and climbing to ..."
+    }
+   ]
+  },
+  {
+   "query": "Nova Scotia off vocal",
+   "results": [
+    {
+     "video_id": "CjS8jdRJIN4",
+     "title": "Canada Ambient - Farewell to Nova Scotia (Civilization 6 OST)",
+     "channel": "Peaches Lamb",
+     "channel_id": "UCRTbCl7kKWChVd5nX9abvoA",
+     "channel_is_verified": false,
+     "duration_sec": 136,
+     "view_count": 215264,
+     "description": "A secondary cultural theme for Canada. All credit goes to Geoff Knorr, Roland Rizzo, Phil Boucher, and all the musicians who ..."
+    },
+    {
+     "video_id": "R6zSNzQTDOc",
+     "title": "\"Farewell to Nova Scotia\" - Nova Scotian Folk Song [+Lyrics]",
+     "channel": "Actovania",
+     "channel_id": "UCq7EqQYk-HqpZiuQrsur6qw",
+     "channel_is_verified": false,
+     "duration_sec": 181,
+     "view_count": 81585,
+     "description": "Farewell to Nova Scotia was originally written sometime during the first world war, and evolved from the the 1791 Scottish folk ..."
+    },
+    {
+     "video_id": "Ujh8o0EMPPs",
+     "title": "The High Kings - Farewell to Nova Scotia",
+     "channel": "The High Kings",
+     "channel_id": "UCPsLzNVCZnwKNr9iMN_dW1A",
+     "channel_is_verified": true,
+     "duration_sec": 160,
+     "view_count": 501895,
+     "description": ""
+    },
+    {
+     "video_id": "EPygSTt_USE",
+     "title": "Nova Scotia",
+     "channel": "Magic Man",
+     "channel_id": "UCqxkGjCQ8zgJ4DnHvQgdVHA",
+     "channel_is_verified": true,
+     "duration_sec": 256,
+     "view_count": 35101,
+     "description": "Provided to YouTube by Neon Gold Nova Scotia · Magic Man You Are Here ℗ 2013 Columbia Records, a Division of Sony Music ..."
+    },
+    {
+     "video_id": "6o096e_RiI0",
+     "title": "My Nova Scotia Home (Remastered)",
+     "channel": "Hank Snow - Topic",
+     "channel_id": "UCxys7T_R9iuWxhRxM9oQlGw",
+     "channel_is_verified": false,
+     "duration_sec": 150,
+     "view_count": 154477,
+     "description": "Provided to YouTube by Buddha Records My Nova Scotia Home (Remastered) · Hank Snow RCA Country Legends: Hank Snow ..."
+    },
+    {
+     "video_id": "yLrsjaPRMMo",
+     "title": "3 Days at Off-Grid Cabin in the Nova Scotia Wilderness",
+     "channel": "Northern Scavenger",
+     "channel_id": "UCXiOT--R-IJgCbUJ1gKEhJQ",
+     "channel_is_verified": false,
+     "duration_sec": 2275,
+     "view_count": 150848,
+     "description": "Merch - https://www.northernscavenger.com/ How to Support - https://buymeacoffee.com/northscavenger Instagram ..."
+    },
+    {
+     "video_id": "NUSVp6g96BI",
+     "title": "5 Days Alone in Nova Scotia's Autumn Wilderness",
+     "channel": "Northern Scavenger",
+     "channel_id": "UCXiOT--R-IJgCbUJ1gKEhJQ",
+     "channel_is_verified": false,
+     "duration_sec": 3884,
+     "view_count": 246665,
+     "description": "Protect your skin with Canadian-made skin and body care inspired by the rugged Atlantic coast! Use code NORTHERN25 for 25% ..."
+    },
+    {
+     "video_id": "pjC1MUyR3iw",
+     "title": "Classified - Super Nova Scotian (Official Music Video)",
+     "channel": "classifiedmusic",
+     "channel_id": "UC11s0NO8BIezjBjNCZAQZUQ",
+     "channel_is_verified": true,
+     "duration_sec": 255,
+     "view_count": 702130,
+     "description": "Directed by Mike Boyd. Taken from the new album 'Tomorrow Could Be The Day Things Change' OUT NOW: ..."
+    }
+   ]
+  }
+ ]
+}

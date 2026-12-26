@@ -1,0 +1,917 @@
+{
+ "version": 1,
+ "recorded_at": "2026-12-26",
+ "kind": "testset",
+ "results_per_query": 8,
+ "song": {
+  "video_id": "UCcGuJzewCo",
+  "artist": "Grouplove",
+  "title": "Tongue Tied",
+  "duration_sec": 219
+ },
+ "expect": {
+  "testset_instrumental_available": true,
+  "review_instrumental_available": true,
+  "verified_candidate": "Sz8Xq8FR4dQ",
+  "genuine": [
+   "1HMa3GMmHSI",
+   "4NrDkbNxYbo",
+   "9GiJhzTLe1Q",
+   "D8cLhcvGHRc",
+   "NkgRzBDuWSM",
+   "RlgEqWFqFYc",
+   "Sz8Xq8FR4dQ",
+   "VtIOmrAf4WI",
+   "X4sb5HnRkjQ",
+   "qe4vUdX5n1Q",
+   "uQQntp2Jam8"
+  ],
+  "vocal_upload": [
+   "5lYSaaY0rac"
+  ],
+  "wrong": [
+   "XqbPfHDNZiU",
+   "ca5R7iHhTp0",
+   "kIql5X--W30",
+   "urYdAZOolDM",
+   "xYjjEfDSnZA"
+  ],
+  "never_shortlist": [
+   "XqbPfHDNZiU",
+   "ca5R7iHhTp0",
+   "kIql5X--W30",
+   "urYdAZOolDM",
+   "xYjjEfDSnZA"
+  ],
+  "leaked": [
+   "5lYSaaY0rac"
+  ],
+  "ranked": [
+   "Sz8Xq8FR4dQ",
+   "X4sb5HnRkjQ",
+   "D8cLhcvGHRc",
+   "9GiJhzTLe1Q",
+   "4NrDkbNxYbo",
+   "5lYSaaY0rac",
+   "VtIOmrAf4WI",
+   "1HMa3GMmHSI",
+   "qe4vUdX5n1Q",
+   "NkgRzBDuWSM",
+   "uQQntp2Jam8",
+   "RlgEqWFqFYc"
+  ],
+  "notes": ""
+ },
+ "queries": [
+  {
+   "query": "Grouplove Tongue Tied instrumental",
+   "results": [
+    {
+     "video_id": "Sz8Xq8FR4dQ",
+     "title": "Grouplove - Tongue Tied (Mastered Instrumental)",
+     "channel": "Absolute Instrumentals",
+     "channel_id": "UCodi-qpOBZb04OYaWWtZAdQ",
+     "channel_is_verified": false,
+     "duration_sec": 219,
+     "view_count": 152345,
+     "description": "I do not own this;Label: Canvasback, Atlantic Artist: Grouplove Song: Tongue Tied PRODUCER: Ryan Rabin Year: 2011."
+    },
+    {
+     "video_id": "X4sb5HnRkjQ",
+     "title": "Grouplove - Tongue Tied (True Instrumental)",
+     "channel": "Aryanne_v2",
+     "channel_id": "UC9vRDeakWCywbTZMFXLlByA",
+     "channel_is_verified": false,
+     "duration_sec": 222,
+     "view_count": 19135,
+     "description": "Instrumental of Tongue Tied by Grouplove made with stems."
+    },
+    {
+     "video_id": "VtIOmrAf4WI",
+     "title": "Tongue Tied (Instrumental Version)",
+     "channel": "lucastheradioman",
+     "channel_id": "UCVcDdMezgx-HIT6Kmu-dMNg",
+     "channel_is_verified": false,
+     "duration_sec": 224,
+     "view_count": 96095,
+     "description": "All credit goes to GroupLove for making this song. Thanks for watching! -lucastheradioman."
+    },
+    {
+     "video_id": "1x1wjGKHjBI",
+     "title": "Grouplove - Tongue Tied [OFFICIAL VIDEO]",
+     "channel": "GROUPLOVE",
+     "channel_id": "UCRaoFQgm9afWeKAfQ2xocSA",
+     "channel_is_verified": true,
+     "duration_sec": 255,
+     "view_count": 45327339,
+     "description": "New single “Deleter” available now! https://grouplove.lnk.to/DeleterID Pre-order 'Healer', out 3/13: ..."
+    },
+    {
+     "video_id": "D8cLhcvGHRc",
+     "title": "Tongue Tied (in the Style of Grouplove) (Instrumental Version)",
+     "channel": "The Karaoke Studio - Topic",
+     "channel_id": "UCF7iXk0_ApSFEwIgTjaR5Lw",
+     "channel_is_verified": false,
+     "duration_sec": 221,
+     "view_count": 3722,
+     "description": "Provided to YouTube by CDBaby Tongue Tied (in the Style of Grouplove) (Instrumental Version) · The Karaoke Studio Karaoke ..."
+    },
+    {
+     "video_id": "9GiJhzTLe1Q",
+     "title": "Grouplove - Tongue Tied (Instrumental)",
+     "channel": "Doblevu",
+     "channel_id": "UCSbcEqUbmbJGRbu-gTTiV7w",
+     "channel_is_verified": false,
+     "duration_sec": 217,
+     "view_count": 3864,
+     "description": "Creator: Grouplove Instrumental Remake I made from Garageband. Feel free to follow my insta @mac_music_ Lyrics: Take me to ..."
+    },
+    {
+     "video_id": "Fot9VQGVxAk",
+     "title": "Grouplove - Tongue Tied (HQ)",
+     "channel": "N B",
+     "channel_id": "UCdQFh53HIYrtYvw4ImBUcjg",
+     "channel_is_verified": false,
+     "duration_sec": 219,
+     "view_count": 2999906,
+     "description": "Track 2- Tongue Tied, (Apple IPod TV-Add) Album: Never Trust A Happpy Song Artist: Grouplove I DO NOT OWN THE RIGHTS ..."
+    },
+    {
+     "video_id": "brRqJx5kBxE",
+     "title": "Tongue Tied - Grouplove ( Instrumental Slowed )",
+     "channel": "Caț",
+     "channel_id": "UC932SP7iC5tP4JTE6amlkeA",
+     "channel_is_verified": false,
+     "duration_sec": 239,
+     "view_count": 738,
+     "description": ""
+    }
+   ]
+  },
+  {
+   "query": "\"Grouplove\" \"Tongue Tied\" instrumental",
+   "results": [
+    {
+     "video_id": "Sz8Xq8FR4dQ",
+     "title": "Grouplove - Tongue Tied (Mastered Instrumental)",
+     "channel": "Absolute Instrumentals",
+     "channel_id": "UCodi-qpOBZb04OYaWWtZAdQ",
+     "channel_is_verified": false,
+     "duration_sec": 219,
+     "view_count": 152345,
+     "description": "I do not own this;Label: Canvasback, Atlantic Artist: Grouplove Song: Tongue Tied PRODUCER: Ryan Rabin Year: 2011."
+    },
+    {
+     "video_id": "X4sb5HnRkjQ",
+     "title": "Grouplove - Tongue Tied (True Instrumental)",
+     "channel": "Aryanne_v2",
+     "channel_id": "UC9vRDeakWCywbTZMFXLlByA",
+     "channel_is_verified": false,
+     "duration_sec": 222,
+     "view_count": 19135,
+     "description": "Instrumental of Tongue Tied by Grouplove made with stems."
+    },
+    {
+     "video_id": "1x1wjGKHjBI",
+     "title": "Grouplove - Tongue Tied [OFFICIAL VIDEO]",
+     "channel": "GROUPLOVE",
+     "channel_id": "UCRaoFQgm9afWeKAfQ2xocSA",
+     "channel_is_verified": true,
+     "duration_sec": 255,
+     "view_count": 45327339,
+     "description": "New single “Deleter” available now! https://grouplove.lnk.to/DeleterID Pre-order 'Healer', out 3/13: ..."
+    },
+    {
+     "video_id": "9GiJhzTLe1Q",
+     "title": "Grouplove - Tongue Tied (Instrumental)",
+     "channel": "Doblevu",
+     "channel_id": "UCSbcEqUbmbJGRbu-gTTiV7w",
+     "channel_is_verified": false,
+     "duration_sec": 217,
+     "view_count": 3864,
+     "description": "Creator: Grouplove Instrumental Remake I made from Garageband. Feel free to follow my insta @mac_music_ Lyrics: Take me to ..."
+    },
+    {
+     "video_id": "D8cLhcvGHRc",
+     "title": "Tongue Tied (in the Style of Grouplove) (Instrumental Version)",
+     "channel": "The Karaoke Studio - Topic",
+     "channel_id": "UCF7iXk0_ApSFEwIgTjaR5Lw",
+     "channel_is_verified": false,
+     "duration_sec": 221,
+     "view_count": 3722,
+     "description": "Provided to YouTube by CDBaby Tongue Tied (in the Style of Grouplove) (Instrumental Version) · The Karaoke Studio Karaoke ..."
+    },
+    {
+     "video_id": "VtIOmrAf4WI",
+     "title": "Tongue Tied (Instrumental Version)",
+     "channel": "lucastheradioman",
+     "channel_id": "UCVcDdMezgx-HIT6Kmu-dMNg",
+     "channel_is_verified": false,
+     "duration_sec": 224,
+     "view_count": 96095,
+     "description": "All credit goes to GroupLove for making this song. Thanks for watching! -lucastheradioman."
+    },
+    {
+     "video_id": "Fot9VQGVxAk",
+     "title": "Grouplove - Tongue Tied (HQ)",
+     "channel": "N B",
+     "channel_id": "UCdQFh53HIYrtYvw4ImBUcjg",
+     "channel_is_verified": false,
+     "duration_sec": 219,
+     "view_count": 2999906,
+     "description": "Track 2- Tongue Tied, (Apple IPod TV-Add) Album: Never Trust A Happpy Song Artist: Grouplove I DO NOT OWN THE RIGHTS ..."
+    },
+    {
+     "video_id": "1NAWghuxGtw",
+     "title": "GROUPLOVE - Tongue Tied \"Take Me To Your Best Friend's House\" | Lyrics",
+     "channel": "Sunset Sounds",
+     "channel_id": "UCGbXUsekysMseheRJOtXzAA",
+     "channel_is_verified": false,
+     "duration_sec": 219,
+     "view_count": 2051005,
+     "description": "Subscribe And Watch Today's Hottest Pop Lyric Videos Daily Only On Sunset Sounds! Stream GROUPLOVE - Tongue Tied: ..."
+    }
+   ]
+  },
+  {
+   "query": "Grouplove Tongue Tied karaoke",
+   "results": [
+    {
+     "video_id": "uQQntp2Jam8",
+     "title": "Grouplove - Tongue Tied (Karaoke Version)",
+     "channel": "Sing King",
+     "channel_id": "UCwTRjvjVge51X-ILJ4i22ew",
+     "channel_is_verified": true,
+     "duration_sec": 239,
+     "view_count": 151801,
+     "description": "Want to request your favourite songs, share your performances, and meet other singers? Join our Discord community: ..."
+    },
+    {
+     "video_id": "qe4vUdX5n1Q",
+     "title": "Grouplove  - Tongue Tied (karaoke)",
+     "channel": "Lemmy Caution Karaoke",
+     "channel_id": "UCg0i5aSL_2rhf4iztlLmLUQ",
+     "channel_is_verified": false,
+     "duration_sec": 228,
+     "view_count": 3212,
+     "description": "Support my Patreon and help me make karaoke videos https://www.patreon.com/user?u=5058513."
+    },
+    {
+     "video_id": "RlgEqWFqFYc",
+     "title": "Grouplove - Tongue Tied (Karaoke Version)",
+     "channel": "PARTY TYME KARAOKE CHANNEL",
+     "channel_id": "UCWLqO9ztz16a_Ko4YB9PnFQ",
+     "channel_is_verified": true,
+     "duration_sec": 236,
+     "view_count": 1205,
+     "description": "Karaoke sing-along version of 'Tongue Tied' made popular by Grouplove, produced by Party Tyme Karaoke. Do you want to view ..."
+    },
+    {
+     "video_id": "1HMa3GMmHSI",
+     "title": "Tongue Tied - Grouplove | Karaoke Version | KaraFun",
+     "channel": "KaraFun Karaoke",
+     "channel_id": "UCbqcG1rdt9LMwOJN4PyGTKg",
+     "channel_is_verified": true,
+     "duration_sec": 226,
+     "view_count": 1903,
+     "description": "You wish to organize the best karaoke party? https://app.karafun.com/cKyd/youtube Try KaraFun App, available on all ..."
+    },
+    {
+     "video_id": "ca5R7iHhTp0",
+     "title": "Tongue Tied FABER DRIVE Karaoke",
+     "channel": "Tenshikun Karaoke",
+     "channel_id": "UCxwnbv35iuG5iXKfyTF6pBA",
+     "channel_is_verified": false,
+     "duration_sec": 205,
+     "view_count": 95155,
+     "description": "Song: Tongue Tied Artist: Faber Drive Official Video: https://youtu.be/WMnLqb_EPv0 Cover By: Tenshikun Karaoke Disclaimer!"
+    },
+    {
+     "video_id": "D8cLhcvGHRc",
+     "title": "Tongue Tied (in the Style of Grouplove) (Instrumental Version)",
+     "channel": "The Karaoke Studio - Topic",
+     "channel_id": "UCF7iXk0_ApSFEwIgTjaR5Lw",
+     "channel_is_verified": false,
+     "duration_sec": 221,
+     "view_count": 3722,
+     "description": "Provided to YouTube by CDBaby Tongue Tied (in the Style of Grouplove) (Instrumental Version) · The Karaoke Studio Karaoke ..."
+    },
+    {
+     "video_id": "uGqum1FECHA",
+     "title": "Grouplove - Tongue Tied (Lyrics) \"Take me to your best friend's house roll around this roundabout\"",
+     "channel": "Track Republic",
+     "channel_id": "UCe4iFlG-uj0F9gP-Gw5U-Tg",
+     "channel_is_verified": false,
+     "duration_sec": 249,
+     "view_count": 4711520,
+     "description": "Like, share, subscribe and press (  ) to join the notification squad and stay updated whenever I upload a video! Thanks for ..."
+    },
+    {
+     "video_id": "1x1wjGKHjBI",
+     "title": "Grouplove - Tongue Tied [OFFICIAL VIDEO]",
+     "channel": "GROUPLOVE",
+     "channel_id": "UCRaoFQgm9afWeKAfQ2xocSA",
+     "channel_is_verified": true,
+     "duration_sec": 255,
+     "view_count": 45327339,
+     "description": "New single “Deleter” available now! https://grouplove.lnk.to/DeleterID Pre-order 'Healer', out 3/13: ..."
+    }
+   ]
+  },
+  {
+   "query": "Grouplove Tongue Tied instrumental version",
+   "results": [
+    {
+     "video_id": "Sz8Xq8FR4dQ",
+     "title": "Grouplove - Tongue Tied (Mastered Instrumental)",
+     "channel": "Absolute Instrumentals",
+     "channel_id": "UCodi-qpOBZb04OYaWWtZAdQ",
+     "channel_is_verified": false,
+     "duration_sec": 219,
+     "view_count": 152345,
+     "description": "I do not own this;Label: Canvasback, Atlantic Artist: Grouplove Song: Tongue Tied PRODUCER: Ryan Rabin Year: 2011."
+    },
+    {
+     "video_id": "brRqJx5kBxE",
+     "title": "Tongue Tied - Grouplove ( Instrumental Slowed )",
+     "channel": "Caț",
+     "channel_id": "UC932SP7iC5tP4JTE6amlkeA",
+     "channel_is_verified": false,
+     "duration_sec": 239,
+     "view_count": 738,
+     "description": ""
+    },
+    {
+     "video_id": "NkgRzBDuWSM",
+     "title": "Tongue Tied (Origionally Performed by Group Love) (Karaoke Version)",
+     "channel": "Hit Masters - Topic",
+     "channel_id": "UCSOiHkVPeXWKuO3pXgvhkbw",
+     "channel_is_verified": false,
+     "duration_sec": 218,
+     "view_count": 497,
+     "description": "Provided to YouTube by Virgin Music Group Tongue Tied (Origionally Performed by Group Love) (Karaoke Version) · Hit Masters ..."
+    },
+    {
+     "video_id": "VtIOmrAf4WI",
+     "title": "Tongue Tied (Instrumental Version)",
+     "channel": "lucastheradioman",
+     "channel_id": "UCVcDdMezgx-HIT6Kmu-dMNg",
+     "channel_is_verified": false,
+     "duration_sec": 224,
+     "view_count": 96095,
+     "description": "All credit goes to GroupLove for making this song. Thanks for watching! -lucastheradioman."
+    },
+    {
+     "video_id": "4NrDkbNxYbo",
+     "title": "Tongue Tied (in the Style of Grouplove) (Karaoke Version)",
+     "channel": "The Karaoke Studio - Topic",
+     "channel_id": "UCF7iXk0_ApSFEwIgTjaR5Lw",
+     "channel_is_verified": false,
+     "duration_sec": 221,
+     "view_count": 1866,
+     "description": "Provided to YouTube by CDBaby Tongue Tied (in the Style of Grouplove) (Karaoke Version) · The Karaoke Studio Karaoke Pop ..."
+    },
+    {
+     "video_id": "D8cLhcvGHRc",
+     "title": "Tongue Tied (in the Style of Grouplove) (Instrumental Version)",
+     "channel": "The Karaoke Studio - Topic",
+     "channel_id": "UCF7iXk0_ApSFEwIgTjaR5Lw",
+     "channel_is_verified": false,
+     "duration_sec": 221,
+     "view_count": 3722,
+     "description": "Provided to YouTube by CDBaby Tongue Tied (in the Style of Grouplove) (Instrumental Version) · The Karaoke Studio Karaoke ..."
+    },
+    {
+     "video_id": "X4sb5HnRkjQ",
+     "title": "Grouplove - Tongue Tied (True Instrumental)",
+     "channel": "Aryanne_v2",
+     "channel_id": "UC9vRDeakWCywbTZMFXLlByA",
+     "channel_is_verified": false,
+     "duration_sec": 222,
+     "view_count": 19135,
+     "description": "Instrumental of Tongue Tied by Grouplove made with stems."
+    },
+    {
+     "video_id": "5lYSaaY0rac",
+     "title": "Grouplove - Tongue Tied (instrumental backing track)",
+     "channel": "Instrumental Pattern Minus",
+     "channel_id": "UCaswzLev2T20sbzJinUrlvA",
+     "channel_is_verified": false,
+     "duration_sec": 221,
+     "view_count": 34,
+     "description": "This video features \"Tongue Tied\" by Grouplove. My sincere appreciation to these musicians. Copyright Notice: All rights to the ..."
+    }
+   ]
+  },
+  {
+   "query": "Grouplove Tongue Tied minus one",
+   "results": [
+    {
+     "video_id": "uQQntp2Jam8",
+     "title": "Grouplove - Tongue Tied (Karaoke Version)",
+     "channel": "Sing King",
+     "channel_id": "UCwTRjvjVge51X-ILJ4i22ew",
+     "channel_is_verified": true,
+     "duration_sec": 239,
+     "view_count": 151801,
+     "description": "Want to request your favourite songs, share your performances, and meet other singers? Join our Discord community: ..."
+    },
+    {
+     "video_id": "1x1wjGKHjBI",
+     "title": "Grouplove - Tongue Tied [OFFICIAL VIDEO]",
+     "channel": "GROUPLOVE",
+     "channel_id": "UCRaoFQgm9afWeKAfQ2xocSA",
+     "channel_is_verified": true,
+     "duration_sec": 255,
+     "view_count": 45327339,
+     "description": "New single “Deleter” available now! https://grouplove.lnk.to/DeleterID Pre-order 'Healer', out 3/13: ..."
+    },
+    {
+     "video_id": "Fot9VQGVxAk",
+     "title": "Grouplove - Tongue Tied (HQ)",
+     "channel": "N B",
+     "channel_id": "UCdQFh53HIYrtYvw4ImBUcjg",
+     "channel_is_verified": false,
+     "duration_sec": 219,
+     "view_count": 2999906,
+     "description": "Track 2- Tongue Tied, (Apple IPod TV-Add) Album: Never Trust A Happpy Song Artist: Grouplove I DO NOT OWN THE RIGHTS ..."
+    },
+    {
+     "video_id": "1NAWghuxGtw",
+     "title": "GROUPLOVE - Tongue Tied \"Take Me To Your Best Friend's House\" | Lyrics",
+     "channel": "Sunset Sounds",
+     "channel_id": "UCGbXUsekysMseheRJOtXzAA",
+     "channel_is_verified": false,
+     "duration_sec": 219,
+     "view_count": 2051005,
+     "description": "Stream GROUPLOVE - Tongue Tied: https://open.spotify.com/track/0GO8y8jQk1PkHzS31d699N?si=5efe73bb5a44464c Listen To ..."
+    },
+    {
+     "video_id": "7ihKrdG2vJY",
+     "title": "GROUPLOVE - Tongue Tied (Lyrics)",
+     "channel": "Latin City",
+     "channel_id": "UCMhlipBOCB760EFv2MzGDJg",
+     "channel_is_verified": true,
+     "duration_sec": 219,
+     "view_count": 86991,
+     "description": "GROUPLOVE - Tongue Tied Stream / Download \"Tongue Tied\": https://music.youtube.com/watch?v=1x1wjGKHjBI Tongue Tied ..."
+    },
+    {
+     "video_id": "bXXBHnSfB5M",
+     "title": "Grouplove - Tongue Tied (Remix) feat. Piwa",
+     "channel": "GROUPLOVE",
+     "channel_id": "UCRaoFQgm9afWeKAfQ2xocSA",
+     "channel_is_verified": true,
+     "duration_sec": 221,
+     "view_count": 349306,
+     "description": "Download/Stream 'Tongue Tied (Remix) feat. Piwa' https://grouplove.lnk.to/TongueTiedRemixID Subscribe for more official ..."
+    },
+    {
+     "video_id": "IolPi-xS-WQ",
+     "title": "grouplove - tongue tied (tradução/legendado) | as vantagens de ser invisível",
+     "channel": "aquele outro ser",
+     "channel_id": "UC10PLpQo89Pfmq-gl0MkurA",
+     "channel_is_verified": false,
+     "duration_sec": 269,
+     "view_count": 31499,
+     "description": "Musica: Tongue Tied - Grouplove Filme: As Vantagens De Ser Invisível • Assista em 1080p” • Gostou do vídeo? Se inscreva no ..."
+    },
+    {
+     "video_id": "ca5R7iHhTp0",
+     "title": "Tongue Tied FABER DRIVE Karaoke",
+     "channel": "Tenshikun Karaoke",
+     "channel_id": "UCxwnbv35iuG5iXKfyTF6pBA",
+     "channel_is_verified": false,
+     "duration_sec": 205,
+     "view_count": 95155,
+     "description": "Song: Tongue Tied Artist: Faber Drive Official Video: https://youtu.be/WMnLqb_EPv0 Cover By: Tenshikun Karaoke Disclaimer!"
+    }
+   ]
+  },
+  {
+   "query": "Tongue Tied instrumental",
+   "results": [
+    {
+     "video_id": "D8cLhcvGHRc",
+     "title": "Tongue Tied (in the Style of Grouplove) (Instrumental Version)",
+     "channel": "The Karaoke Studio - Topic",
+     "channel_id": "UCF7iXk0_ApSFEwIgTjaR5Lw",
+     "channel_is_verified": false,
+     "duration_sec": 221,
+     "view_count": 3722,
+     "description": "Provided to YouTube by CDBaby Tongue Tied (in the Style of Grouplove) (Instrumental Version) · The Karaoke Studio Karaoke ..."
+    },
+    {
+     "video_id": "XqbPfHDNZiU",
+     "title": "Red Dwarf - Tongue Tied (Instrumental)",
+     "channel": "Daniel Celano",
+     "channel_id": "UC4FKApwZhCvSE4vDVzSVLIA",
+     "channel_is_verified": false,
+     "duration_sec": 205,
+     "view_count": 315,
+     "description": "Happy 1st Day of Spring, everyone. I made this instrumental on MVSEP as a stereo remix."
+    },
+    {
+     "video_id": "kIql5X--W30",
+     "title": "Faber Drive - Tongue Tied (HQ Instrumental)",
+     "channel": "Fattyshank Instrumentals",
+     "channel_id": "UCcPPS-twZknsGCxqEuB0Zhw",
+     "channel_is_verified": false,
+     "duration_sec": 211,
+     "view_count": 236,
+     "description": "from Seven Second Surgery (2007)"
+    },
+    {
+     "video_id": "VtIOmrAf4WI",
+     "title": "Tongue Tied (Instrumental Version)",
+     "channel": "lucastheradioman",
+     "channel_id": "UCVcDdMezgx-HIT6Kmu-dMNg",
+     "channel_is_verified": false,
+     "duration_sec": 224,
+     "view_count": 96095,
+     "description": "All credit goes to GroupLove for making this song. Thanks for watching! -lucastheradioman."
+    },
+    {
+     "video_id": "brRqJx5kBxE",
+     "title": "Tongue Tied - Grouplove ( Instrumental Slowed )",
+     "channel": "Caț",
+     "channel_id": "UC932SP7iC5tP4JTE6amlkeA",
+     "channel_is_verified": false,
+     "duration_sec": 239,
+     "view_count": 738,
+     "description": ""
+    },
+    {
+     "video_id": "X4sb5HnRkjQ",
+     "title": "Grouplove - Tongue Tied (True Instrumental)",
+     "channel": "Aryanne_v2",
+     "channel_id": "UC9vRDeakWCywbTZMFXLlByA",
+     "channel_is_verified": false,
+     "duration_sec": 222,
+     "view_count": 19135,
+     "description": "Instrumental of Tongue Tied by Grouplove made with stems."
+    },
+    {
+     "video_id": "9GiJhzTLe1Q",
+     "title": "Grouplove - Tongue Tied (Instrumental)",
+     "channel": "Doblevu",
+     "channel_id": "UCSbcEqUbmbJGRbu-gTTiV7w",
+     "channel_is_verified": false,
+     "duration_sec": 217,
+     "view_count": 3864,
+     "description": "Creator: Grouplove Instrumental Remake I made from Garageband. Feel free to follow my insta @mac_music_ Lyrics: Take me to ..."
+    },
+    {
+     "video_id": "iUXWWZN6eqI",
+     "title": "Shura - Tongue Tied (Instrumental)",
+     "channel": "Maurício Tineu",
+     "channel_id": "UC8z2R0lL5KEHPbb4iQ23Vpg",
+     "channel_is_verified": false,
+     "duration_sec": 235,
+     "view_count": 196,
+     "description": ""
+    }
+   ]
+  },
+  {
+   "query": "Tongue Tied karaoke",
+   "results": [
+    {
+     "video_id": "uQQntp2Jam8",
+     "title": "Grouplove - Tongue Tied (Karaoke Version)",
+     "channel": "Sing King",
+     "channel_id": "UCwTRjvjVge51X-ILJ4i22ew",
+     "channel_is_verified": true,
+     "duration_sec": 239,
+     "view_count": 151801,
+     "description": "Want to request your favourite songs, share your performances, and meet other singers? Join our Discord community: ..."
+    },
+    {
+     "video_id": "ca5R7iHhTp0",
+     "title": "Tongue Tied FABER DRIVE Karaoke",
+     "channel": "Tenshikun Karaoke",
+     "channel_id": "UCxwnbv35iuG5iXKfyTF6pBA",
+     "channel_is_verified": false,
+     "duration_sec": 205,
+     "view_count": 95155,
+     "description": "Song: Tongue Tied Artist: Faber Drive Official Video: https://youtu.be/WMnLqb_EPv0 Cover By: Tenshikun Karaoke Disclaimer!"
+    },
+    {
+     "video_id": "RlgEqWFqFYc",
+     "title": "Grouplove - Tongue Tied (Karaoke Version)",
+     "channel": "PARTY TYME KARAOKE CHANNEL",
+     "channel_id": "UCWLqO9ztz16a_Ko4YB9PnFQ",
+     "channel_is_verified": true,
+     "duration_sec": 236,
+     "view_count": 1205,
+     "description": "Karaoke sing-along version of 'Tongue Tied' made popular by Grouplove, produced by Party Tyme Karaoke. Do you want to view ..."
+    },
+    {
+     "video_id": "1HMa3GMmHSI",
+     "title": "Tongue Tied - Grouplove | Karaoke Version | KaraFun",
+     "channel": "KaraFun Karaoke",
+     "channel_id": "UCbqcG1rdt9LMwOJN4PyGTKg",
+     "channel_is_verified": true,
+     "duration_sec": 226,
+     "view_count": 1903,
+     "description": "You wish to organize the best karaoke party? https://app.karafun.com/cKyd/youtube Try KaraFun App, available on all ..."
+    },
+    {
+     "video_id": "qe4vUdX5n1Q",
+     "title": "Grouplove  - Tongue Tied (karaoke)",
+     "channel": "Lemmy Caution Karaoke",
+     "channel_id": "UCg0i5aSL_2rhf4iztlLmLUQ",
+     "channel_is_verified": false,
+     "duration_sec": 228,
+     "view_count": 3212,
+     "description": "Support my Patreon and help me make karaoke videos https://www.patreon.com/user?u=5058513."
+    },
+    {
+     "video_id": "xYjjEfDSnZA",
+     "title": "Marshmello x YUNGBLUD x blackbear - Tongue Tied (Karaoke Version)",
+     "channel": "Sing King",
+     "channel_id": "UCwTRjvjVge51X-ILJ4i22ew",
+     "channel_is_verified": true,
+     "duration_sec": 210,
+     "view_count": 26058,
+     "description": "Want to request your favourite songs, share your performances, and meet other singers? Join our Discord community: ..."
+    },
+    {
+     "video_id": "OkuBbo6NNtw",
+     "title": "Faber Drive - Tongue Tied (Psl Karaoke)",
+     "channel": "Personal Karaoke",
+     "channel_id": "UCrKM2YIouBybAts5CnxA-NA",
+     "channel_is_verified": false,
+     "duration_sec": 218,
+     "view_count": 125865,
+     "description": "COPYRIGHT DISCLAIMER: The music played in this video is copyrighted material belonging to its rightful owners, and no part is ..."
+    },
+    {
+     "video_id": "dQXClg2f3Eg",
+     "title": "Faber Drive - Tongue Tied | KARAOKE",
+     "channel": "The Mixed Genre",
+     "channel_id": "UC8AE6HaqZNrheX6FTE08P4g",
+     "channel_is_verified": false,
+     "duration_sec": 226,
+     "view_count": 4715,
+     "description": "Join this channel to get access to perks: https://www.youtube.com/channel/UC8AE6HaqZNrheX6FTE08P4g/join This video is a ..."
+    }
+   ]
+  },
+  {
+   "query": "Tongue Tied backing track",
+   "results": [
+    {
+     "video_id": "uQQntp2Jam8",
+     "title": "Grouplove - Tongue Tied (Karaoke Version)",
+     "channel": "Sing King",
+     "channel_id": "UCwTRjvjVge51X-ILJ4i22ew",
+     "channel_is_verified": true,
+     "duration_sec": 239,
+     "view_count": 151801,
+     "description": "Want to request your favourite songs, share your performances, and meet other singers? Join our Discord community: ..."
+    },
+    {
+     "video_id": "vbFNyf9uxJs",
+     "title": "Grouplove - Tongue Tied (guitar backing track)",
+     "channel": "Guitar Meridian Minus Tracks",
+     "channel_id": "UCUwPQ_sLEQIB-wSHf7LITMA",
+     "channel_is_verified": false,
+     "duration_sec": 222,
+     "view_count": 54,
+     "description": "This video features \"Tongue Tied\" by Grouplove. My sincere appreciation to these musicians. Copyright Notice: All rights to the ..."
+    },
+    {
+     "video_id": "x-rfHICGVn4",
+     "title": "Free Throw - Tongue Tied (guitar backing track)",
+     "channel": "Guitar Skyline Minus",
+     "channel_id": "UCsLdDIsCOalrRqq8gA6ZZzQ",
+     "channel_is_verified": false,
+     "duration_sec": 166,
+     "view_count": 115,
+     "description": "This video features \"Tongue Tied\" by Free Throw. My sincere appreciation to these musicians. Copyright Notice: All rights to the ..."
+    },
+    {
+     "video_id": "urYdAZOolDM",
+     "title": "Tongue Tied - AleXa (Karaoke)",
+     "channel": "EuroLyrics",
+     "channel_id": "UCa48WD4xe0AzPgS9RRyNhcQ",
+     "channel_is_verified": false,
+     "duration_sec": 197,
+     "view_count": 824,
+     "description": "A karaoke video for ''Tongue Tied'' by Alexa which participated in Melodifestivalen 2026 from Sweden."
+    },
+    {
+     "video_id": "xYjjEfDSnZA",
+     "title": "Marshmello x YUNGBLUD x blackbear - Tongue Tied (Karaoke Version)",
+     "channel": "Sing King",
+     "channel_id": "UCwTRjvjVge51X-ILJ4i22ew",
+     "channel_is_verified": true,
+     "duration_sec": 210,
+     "view_count": 26058,
+     "description": "Want to request your favourite songs, share your performances, and meet other singers? Join our Discord community: ..."
+    },
+    {
+     "video_id": "VkOmWLYBn9g",
+     "title": "Tongue Tied - Free Throw (Karaoke)",
+     "channel": "Ary",
+     "channel_id": "UCJIgTPJVbGph2PICJ2Mda7A",
+     "channel_is_verified": false,
+     "duration_sec": 160,
+     "view_count": 3309,
+     "description": ""
+    },
+    {
+     "video_id": "7nOrCK8n_RI",
+     "title": "Tongue Tied",
+     "channel": "Free Throw",
+     "channel_id": "UCxgRds-V3IQRAtLeAh2D_yQ",
+     "channel_is_verified": true,
+     "duration_sec": 163,
+     "view_count": 1680816,
+     "description": "Provided to YouTube by IIP-DDS Tongue Tied · Free Throw Those Days Are Gone ℗ Two Spot Records and Many Hats ..."
+    },
+    {
+     "video_id": "qEJiLmQtiL4",
+     "title": "Tongue Tied - Marshmello, YUNGBLUD, blackbear - Karaoke by SoMusique",
+     "channel": "SoMusique",
+     "channel_id": "UCRxSKjtuN0_1kRF-hq-UyJw",
+     "channel_is_verified": false,
+     "duration_sec": 203,
+     "view_count": 22935,
+     "description": "Karaoke instrumental of \"Tongue Tied - Marshmello, YUNGBLUD, blackbear\" by SoMusique *For song requests please read the ..."
+    }
+   ]
+  },
+  {
+   "query": "Tongue Tied minus one",
+   "results": [
+    {
+     "video_id": "ca5R7iHhTp0",
+     "title": "Tongue Tied FABER DRIVE Karaoke",
+     "channel": "Tenshikun Karaoke",
+     "channel_id": "UCxwnbv35iuG5iXKfyTF6pBA",
+     "channel_is_verified": false,
+     "duration_sec": 205,
+     "view_count": 95155,
+     "description": "Song: Tongue Tied Artist: Faber Drive Official Video: https://youtu.be/WMnLqb_EPv0 Cover By: Tenshikun Karaoke Disclaimer!"
+    },
+    {
+     "video_id": "uQQntp2Jam8",
+     "title": "Grouplove - Tongue Tied (Karaoke Version)",
+     "channel": "Sing King",
+     "channel_id": "UCwTRjvjVge51X-ILJ4i22ew",
+     "channel_is_verified": true,
+     "duration_sec": 239,
+     "view_count": 151801,
+     "description": "Want to request your favourite songs, share your performances, and meet other singers? Join our Discord community: ..."
+    },
+    {
+     "video_id": "OkuBbo6NNtw",
+     "title": "Faber Drive - Tongue Tied (Psl Karaoke)",
+     "channel": "Personal Karaoke",
+     "channel_id": "UCrKM2YIouBybAts5CnxA-NA",
+     "channel_is_verified": false,
+     "duration_sec": 218,
+     "view_count": 125865,
+     "description": "COPYRIGHT DISCLAIMER: The music played in this video is copyrighted material belonging to its rightful owners, and no part is ..."
+    },
+    {
+     "video_id": "xYjjEfDSnZA",
+     "title": "Marshmello x YUNGBLUD x blackbear - Tongue Tied (Karaoke Version)",
+     "channel": "Sing King",
+     "channel_id": "UCwTRjvjVge51X-ILJ4i22ew",
+     "channel_is_verified": true,
+     "duration_sec": 210,
+     "view_count": 26058,
+     "description": "Want to request your favourite songs, share your performances, and meet other singers? Join our Discord community: ..."
+    },
+    {
+     "video_id": "eXTZ7AQsJQg",
+     "title": "Tongue Tied -- Faber Drive [ Instrumental Karaoke ]",
+     "channel": "Mike Karaoke",
+     "channel_id": "UCnUKwCh3tqueZKuFj0p3thQ",
+     "channel_is_verified": false,
+     "duration_sec": 211,
+     "view_count": 8571,
+     "description": "Instrumental Karaoke Artist: Faber Drive Album: Seven Second Surgery."
+    },
+    {
+     "video_id": "dQXClg2f3Eg",
+     "title": "Faber Drive - Tongue Tied | KARAOKE",
+     "channel": "The Mixed Genre",
+     "channel_id": "UC8AE6HaqZNrheX6FTE08P4g",
+     "channel_is_verified": false,
+     "duration_sec": 226,
+     "view_count": 4715,
+     "description": "Join this channel to get access to perks: https://www.youtube.com/channel/UC8AE6HaqZNrheX6FTE08P4g/join This video is a ..."
+    },
+    {
+     "video_id": "xM4qgp8vuiI",
+     "title": "Tongue-Tied Minus One",
+     "channel": "Moonstar88",
+     "channel_id": "UCO2xuuZmGsBPGhT_pvgdABw",
+     "channel_is_verified": true,
+     "duration_sec": 217,
+     "view_count": 322,
+     "description": "Provided to YouTube by ALPHA MUSIC CORPORATION (Philippines) Tongue-Tied Minus One · Moonstar88 Press To Play Minus ..."
+    },
+    {
+     "video_id": "VvaeUmdQZZY",
+     "title": "The Cat Danny (John Jules, With BGV) - Tongue Tied (Red Dwarf VR Karaoke)",
+     "channel": "Black Lodge Karaoke",
+     "channel_id": "UC181zGIJlszHBFA9Tymg7TA",
+     "channel_is_verified": false,
+     "duration_sec": 225,
+     "view_count": 2344,
+     "description": "Lead vocals removed, but backup vocals retained for solo performance Fan made custom karaoke track, vocals removed for your ..."
+    }
+   ]
+  },
+  {
+   "query": "Tongue Tied off vocal",
+   "results": [
+    {
+     "video_id": "uQQntp2Jam8",
+     "title": "Grouplove - Tongue Tied (Karaoke Version)",
+     "channel": "Sing King",
+     "channel_id": "UCwTRjvjVge51X-ILJ4i22ew",
+     "channel_is_verified": true,
+     "duration_sec": 239,
+     "view_count": 151801,
+     "description": "Want to request your favourite songs, share your performances, and meet other singers? Join our Discord community: ..."
+    },
+    {
+     "video_id": "Sz8Xq8FR4dQ",
+     "title": "Grouplove - Tongue Tied (Mastered Instrumental)",
+     "channel": "Absolute Instrumentals",
+     "channel_id": "UCodi-qpOBZb04OYaWWtZAdQ",
+     "channel_is_verified": false,
+     "duration_sec": 219,
+     "view_count": 152345,
+     "description": "I do not own this;Label: Canvasback, Atlantic Artist: Grouplove Song: Tongue Tied PRODUCER: Ryan Rabin Year: 2011."
+    },
+    {
+     "video_id": "ca5R7iHhTp0",
+     "title": "Tongue Tied FABER DRIVE Karaoke",
+     "channel": "Tenshikun Karaoke",
+     "channel_id": "UCxwnbv35iuG5iXKfyTF6pBA",
+     "channel_is_verified": false,
+     "duration_sec": 205,
+     "view_count": 95155,
+     "description": "Song: Tongue Tied Artist: Faber Drive Official Video: https://youtu.be/WMnLqb_EPv0 Cover By: Tenshikun Karaoke Disclaimer!"
+    },
+    {
+     "video_id": "X4sb5HnRkjQ",
+     "title": "Grouplove - Tongue Tied (True Instrumental)",
+     "channel": "Aryanne_v2",
+     "channel_id": "UC9vRDeakWCywbTZMFXLlByA",
+     "channel_is_verified": false,
+     "duration_sec": 222,
+     "view_count": 19135,
+     "description": "Instrumental of Tongue Tied by Grouplove made with stems."
+    },
+    {
+     "video_id": "9X5p8KjN4jQ",
+     "title": "Free Throw (Session #2) - \"Tongue Tied\" Live at Little Elephant (3/3)",
+     "channel": "Little Elephant",
+     "channel_id": "UCz5RHlX7cGeayKn4FU6u7tA",
+     "channel_is_verified": false,
+     "duration_sec": 204,
+     "view_count": 281771,
+     "description": "Watch Free Throw play \"Tongue Tied\" live here at Little Elephant in Toledo, OH! Check out Free Throw here: ..."
+    },
+    {
+     "video_id": "D8cLhcvGHRc",
+     "title": "Tongue Tied (in the Style of Grouplove) (Instrumental Version)",
+     "channel": "The Karaoke Studio - Topic",
+     "channel_id": "UCF7iXk0_ApSFEwIgTjaR5Lw",
+     "channel_is_verified": false,
+     "duration_sec": 221,
+     "view_count": 3722,
+     "description": "Provided to YouTube by CDBaby Tongue Tied (in the Style of Grouplove) (Instrumental Version) · The Karaoke Studio Karaoke ..."
+    },
+    {
+     "video_id": "XLJxh2hd2Zw",
+     "title": "Red Dwarf - Tongue  Tied [karaoke]",
+     "channel": "JLD",
+     "channel_id": "UCLE_DMNT6M-4BOPthywVSUw",
+     "channel_is_verified": false,
+     "duration_sec": 223,
+     "view_count": 25,
+     "description": ""
+    },
+    {
+     "video_id": "urYdAZOolDM",
+     "title": "Tongue Tied - AleXa (Karaoke)",
+     "channel": "EuroLyrics",
+     "channel_id": "UCa48WD4xe0AzPgS9RRyNhcQ",
+     "channel_is_verified": false,
+     "duration_sec": 197,
+     "view_count": 824,
+     "description": "A karaoke video for ''Tongue Tied'' by Alexa which participated in Melodifestivalen 2026 from Sweden."
+    }
+   ]
+  }
+ ]
+}

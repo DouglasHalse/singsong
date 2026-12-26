@@ -1,0 +1,888 @@
+{
+ "version": 1,
+ "recorded_at": "2026-12-26",
+ "kind": "testset",
+ "results_per_query": 8,
+ "song": {
+  "video_id": "wbYq7_Qj26E",
+  "artist": "Essáy",
+  "title": "Lyla",
+  "duration_sec": 327
+ },
+ "expect": {
+  "testset_instrumental_available": false,
+  "review_instrumental_available": false,
+  "verified_candidate": null,
+  "genuine": [],
+  "vocal_upload": [],
+  "wrong": [
+   "0DLX85tIqBI",
+   "QlzWOcvBayo",
+   "gbsC0jsB7VE"
+  ],
+  "never_shortlist": [
+   "0DLX85tIqBI"
+  ],
+  "leaked": [
+   "QlzWOcvBayo",
+   "gbsC0jsB7VE"
+  ],
+  "ranked": [
+   "QlzWOcvBayo",
+   "gbsC0jsB7VE"
+  ],
+  "notes": ""
+ },
+ "queries": [
+  {
+   "query": "Essáy Lyla instrumental",
+   "results": [
+    {
+     "video_id": "coBJD1Cr3JI",
+     "title": "|Chillout Music 82| Essáy - Lyla",
+     "channel": "Peter Pan",
+     "channel_id": "UCV_NOlqbmmxwIr1QUEIPSOw",
+     "channel_is_verified": false,
+     "duration_sec": 326,
+     "view_count": 290,
+     "description": "LOVE 4 ART ♢ I want to show you my selection of chillout music and art in general. You can find unknown artists from all around ..."
+    },
+    {
+     "video_id": "C6nYIC1Eg00",
+     "title": "Essáy & CoMa - Deceptive (Free DL)",
+     "channel": "mmmbeats",
+     "channel_id": "UCGbCaGEPgRS0B9nNkxWZq0Q",
+     "channel_is_verified": false,
+     "duration_sec": 376,
+     "view_count": 2685,
+     "description": "they always deliver http://soundcloud.com/essayessay# http://soundcloud.com/dirtyoysterpearl# Please follow me on facebook for ..."
+    },
+    {
+     "video_id": "_VkXoY1ONBI",
+     "title": "Essáy & Stumbleine - Rhiannon 🔥( music free copyright )🎶",
+     "channel": "MFC nocopyright",
+     "channel_id": "UCo-MigoXgg1ovK7h4fX6Jug",
+     "channel_is_verified": false,
+     "duration_sec": 198,
+     "view_count": 44,
+     "description": "musicfreecopyright (MFC) Track: Essáy & Stumbleine - Rhiannon para mas musica https://www.youtube.com/channel/UCo-M... if ..."
+    },
+    {
+     "video_id": "cwSeyEzjvkY",
+     "title": "Essáy - Ocarina (D/R/U/G/S Remix)",
+     "channel": "CascineLabel",
+     "channel_id": "UCr9CvdRtGFbGqHZ4FljdSPQ",
+     "channel_is_verified": false,
+     "duration_sec": 410,
+     "view_count": 642,
+     "description": ""
+    },
+    {
+     "video_id": "AckgWF4ZygE",
+     "title": "Essáy - State Of Mind (Rizik Rework)",
+     "channel": "Nowhere Near",
+     "channel_id": "UCGI4EpHvIe4KCaXLMGsn0Dw",
+     "channel_is_verified": false,
+     "duration_sec": 265,
+     "view_count": 392,
+     "description": "'The first time I heard Essáy's gorgeous \"State of Mind\", I was instantly transported to somewhere infinite. I felt compelled to churn ..."
+    },
+    {
+     "video_id": "CIzZ_DzP-3k",
+     "title": "Essáy - Ocarina (D/R/U/G/S Remix) (Official)",
+     "channel": "Glyph Recordings",
+     "channel_id": "UCbO7mK6-Py-noiCS6U1SXWg",
+     "channel_is_verified": false,
+     "duration_sec": 410,
+     "view_count": 232,
+     "description": ""
+    },
+    {
+     "video_id": "WUcEVz0DEhU",
+     "title": "Essáy - Colours Of Liz",
+     "channel": "17tumba",
+     "channel_id": "UCWxdUZnLLj8v_1R5XpZj1-w",
+     "channel_is_verified": true,
+     "duration_sec": 427,
+     "view_count": 7836,
+     "description": "Unwordly music from Essáy! Essáy - Colours Of Liz Follow Essáy: https://soundcloud.com/essayessay ..."
+    },
+    {
+     "video_id": "E3nVhcP58ug",
+     "title": "Essáy - Ocarina (The Field Remix) (Official)",
+     "channel": "Glyph Recordings",
+     "channel_id": "UCbO7mK6-Py-noiCS6U1SXWg",
+     "channel_is_verified": false,
+     "duration_sec": 554,
+     "view_count": 4006,
+     "description": "The Field drops his stunning remix of Ocarina. Purchase this exclusively on Beatport through Glyph and Cascine."
+    }
+   ]
+  },
+  {
+   "query": "\"Essáy\" \"Lyla\" instrumental",
+   "results": [
+    {
+     "video_id": "coBJD1Cr3JI",
+     "title": "|Chillout Music 82| Essáy - Lyla",
+     "channel": "Peter Pan",
+     "channel_id": "UCV_NOlqbmmxwIr1QUEIPSOw",
+     "channel_is_verified": false,
+     "duration_sec": 326,
+     "view_count": 290,
+     "description": "LOVE 4 ART ♢ I want to show you my selection of chillout music and art in general. You can find unknown artists from all around ..."
+    },
+    {
+     "video_id": "cwSeyEzjvkY",
+     "title": "Essáy - Ocarina (D/R/U/G/S Remix)",
+     "channel": "CascineLabel",
+     "channel_id": "UCr9CvdRtGFbGqHZ4FljdSPQ",
+     "channel_is_verified": false,
+     "duration_sec": 410,
+     "view_count": 642,
+     "description": ""
+    },
+    {
+     "video_id": "C6nYIC1Eg00",
+     "title": "Essáy & CoMa - Deceptive (Free DL)",
+     "channel": "mmmbeats",
+     "channel_id": "UCGbCaGEPgRS0B9nNkxWZq0Q",
+     "channel_is_verified": false,
+     "duration_sec": 376,
+     "view_count": 2685,
+     "description": "they always deliver http://soundcloud.com/essayessay# http://soundcloud.com/dirtyoysterpearl# Please follow me on facebook for ..."
+    },
+    {
+     "video_id": "_VkXoY1ONBI",
+     "title": "Essáy & Stumbleine - Rhiannon 🔥( music free copyright )🎶",
+     "channel": "MFC nocopyright",
+     "channel_id": "UCo-MigoXgg1ovK7h4fX6Jug",
+     "channel_is_verified": false,
+     "duration_sec": 198,
+     "view_count": 44,
+     "description": "musicfreecopyright (MFC) Track: Essáy & Stumbleine - Rhiannon para mas musica https://www.youtube.com/channel/UCo-M... if ..."
+    },
+    {
+     "video_id": "WUcEVz0DEhU",
+     "title": "Essáy - Colours Of Liz",
+     "channel": "17tumba",
+     "channel_id": "UCWxdUZnLLj8v_1R5XpZj1-w",
+     "channel_is_verified": true,
+     "duration_sec": 427,
+     "view_count": 7836,
+     "description": "Unwordly music from Essáy! Essáy - Colours Of Liz Follow Essáy: https://soundcloud.com/essayessay ..."
+    },
+    {
+     "video_id": "CIzZ_DzP-3k",
+     "title": "Essáy - Ocarina (D/R/U/G/S Remix) (Official)",
+     "channel": "Glyph Recordings",
+     "channel_id": "UCbO7mK6-Py-noiCS6U1SXWg",
+     "channel_is_verified": false,
+     "duration_sec": 410,
+     "view_count": 232,
+     "description": ""
+    },
+    {
+     "video_id": "AckgWF4ZygE",
+     "title": "Essáy - State Of Mind (Rizik Rework)",
+     "channel": "Nowhere Near",
+     "channel_id": "UCGI4EpHvIe4KCaXLMGsn0Dw",
+     "channel_is_verified": false,
+     "duration_sec": 265,
+     "view_count": 392,
+     "description": "'The first time I heard Essáy's gorgeous \"State of Mind\", I was instantly transported to somewhere infinite. I felt compelled to churn ..."
+    },
+    {
+     "video_id": "aVZqyQ2c7KU",
+     "title": "Essáy  CoMa - Deceptive (Original Mix)",
+     "channel": "My Museum",
+     "channel_id": "UC9jeYtv6IiPxlCRUyVBmMBA",
+     "channel_is_verified": false,
+     "duration_sec": 360,
+     "view_count": 613,
+     "description": "Music is where you can really transport yourself to another universe This beautiful song can help you! Facebook: ..."
+    }
+   ]
+  },
+  {
+   "query": "Essáy Lyla karaoke",
+   "results": [
+    {
+     "video_id": "idRREHyhyso",
+     "title": "Bonnie Tyler - It's a Heartache (Karaoke Version)",
+     "channel": "Sing King and Sing King Country",
+     "channel_id": "",
+     "channel_is_verified": false,
+     "duration_sec": 237,
+     "view_count": 3826321,
+     "description": "Want to request your favourite songs, share your performances, and meet other singers? Join our Discord community: ..."
+    },
+    {
+     "video_id": "t1OUAB39QEw",
+     "title": "Laila majnuvin nattile karaoke with lyrics",
+     "channel": "Taalboys Vision - Karaoke",
+     "channel_id": "UCLfaScFYMYLNZ9fjgj0k7Ww",
+     "channel_is_verified": true,
+     "duration_sec": 369,
+     "view_count": 508770,
+     "description": "പുതിയ കരോക്കെ ലഭിക്കുവാൻ ഈ ചാനൽ സബ്ക്രൈബ് ചെയ്യുക ."
+    },
+    {
+     "video_id": "fhPiocDew9Y",
+     "title": "Essáy - Lyla (Spezial Video HD/HQ 320 kBit/s)",
+     "channel": "XCraimX",
+     "channel_id": "UCrW-YIfFVuoYwhbvLoIrFng",
+     "channel_is_verified": false,
+     "duration_sec": 322,
+     "view_count": 1791,
+     "description": ""
+    },
+    {
+     "video_id": "6x7Mupv41HA",
+     "title": "Lyla band cover encie kagett chobain 🚴🏼‍♀️🌺",
+     "channel": "Gebastian Essay chobain channel",
+     "channel_id": "UCyN8brswWSnuFShuONN_9uQ",
+     "channel_is_verified": false,
+     "duration_sec": 292,
+     "view_count": 19,
+     "description": "I published a song on StarMaker, check out my singing now! starmaker https://go.onelink.me/2172530114?pid=share."
+    },
+    {
+     "video_id": "1IOdYt7fQtA",
+     "title": "rizkysyahputra /magic. lyla band",
+     "channel": "Rizky ESSAY",
+     "channel_id": "UCluEauLoEa4LEJXa9yKYRcg",
+     "channel_is_verified": false,
+     "duration_sec": 475,
+     "view_count": 294,
+     "description": ""
+    },
+    {
+     "video_id": "3gZEe1t4f_o",
+     "title": "Lyla",
+     "channel": "Big Red Machine",
+     "channel_id": "UCMW4q3vPbz75nZzrT9zAltQ",
+     "channel_is_verified": true,
+     "duration_sec": 311,
+     "view_count": 86012,
+     "description": "Provided to YouTube by BWSCD Inc Lyla · Big Red Machine Big Red Machine ℗ 2018 Jagjaguwar Released on: 2018-08-31 ..."
+    },
+    {
+     "video_id": "V32-Q__hYw0",
+     "title": "Essay & Thought Tempo - Old Times",
+     "channel": "AmbientPlanet",
+     "channel_id": "UCXZTVxEyfp-AH4CVH-NUOrA",
+     "channel_is_verified": false,
+     "duration_sec": 243,
+     "view_count": 3130,
+     "description": "picture link: http://www.wallpaper4me.com/images/wallpapers/rainydanbo-534366.jpeg."
+    },
+    {
+     "video_id": "ODidAgdL40Y",
+     "title": "KASHMIR chords -Jimmy Page, Jack White, & Edge",
+     "channel": "djlightbolt",
+     "channel_id": "UCCpaW5d7zdJME-ptI_77KSA",
+     "channel_is_verified": false,
+     "duration_sec": 229,
+     "view_count": 28334271,
+     "description": "Jimmy Page (lead guitarist for classic rock legends Led Zeppelin), talks with Jack White (guitarist for the White Stripes), & the Edge ..."
+    }
+   ]
+  },
+  {
+   "query": "Essáy Lyla instrumental version",
+   "results": [
+    {
+     "video_id": "coBJD1Cr3JI",
+     "title": "|Chillout Music 82| Essáy - Lyla",
+     "channel": "Peter Pan",
+     "channel_id": "UCV_NOlqbmmxwIr1QUEIPSOw",
+     "channel_is_verified": false,
+     "duration_sec": 326,
+     "view_count": 290,
+     "description": "LOVE 4 ART ♢ I want to show you my selection of chillout music and art in general. You can find unknown artists from all around ..."
+    },
+    {
+     "video_id": "fhPiocDew9Y",
+     "title": "Essáy - Lyla (Spezial Video HD/HQ 320 kBit/s)",
+     "channel": "XCraimX",
+     "channel_id": "UCrW-YIfFVuoYwhbvLoIrFng",
+     "channel_is_verified": false,
+     "duration_sec": 322,
+     "view_count": 1791,
+     "description": ""
+    },
+    {
+     "video_id": "XtFsW_d96E4",
+     "title": "Essay - State Of Mind [Stellar Premier]",
+     "channel": "The Melody",
+     "channel_id": "UCeTexHnAoFQj3VkLgWLbcrg",
+     "channel_is_verified": false,
+     "duration_sec": 272,
+     "view_count": 760,
+     "description": "Sharing the unheard talent of Artists around the world. ✦ Stellar Music: https://youtube.com/themelodycloud See the Artists: ..."
+    },
+    {
+     "video_id": "3xzySqYNKkA",
+     "title": "Alf Leila We Leila  Umm Kulthum الف ليلة وليله  ام كلثوم",
+     "channel": " George Wassouf جورج وسوف",
+     "channel_id": "UC1mUPSh-uzvwJj4VRmrk2pQ",
+     "channel_is_verified": false,
+     "duration_sec": 2492,
+     "view_count": 1575321,
+     "description": "https://www.youtube.com/watch?v=Psh8QgjUCvE&t=3037s https://www.youtube.com/watch?v=6HYmIWCHtak&t=9s ..."
+    },
+    {
+     "video_id": "95I5VaR7GeU",
+     "title": "Laila Main Laila | Raees | Shah Rukh Khan | Sunny Leone | Pawni Pandey | Ram Sampath",
+     "channel": "Zee Music Company",
+     "channel_id": "UCFFbwnve3yF62-tVXkTyHqg",
+     "channel_is_verified": true,
+     "duration_sec": 161,
+     "view_count": 1062918518,
+     "description": "Sunny Leone's Smoking Hot Performance with Shah Rukh Khan - here is the biggest item song \"Laila Main Laila \" SRK's highest ..."
+    },
+    {
+     "video_id": "cwSeyEzjvkY",
+     "title": "Essáy - Ocarina (D/R/U/G/S Remix)",
+     "channel": "CascineLabel",
+     "channel_id": "UCr9CvdRtGFbGqHZ4FljdSPQ",
+     "channel_is_verified": false,
+     "duration_sec": 410,
+     "view_count": 642,
+     "description": ""
+    },
+    {
+     "video_id": "pfPvgAtgTNM",
+     "title": "Mashrou' Leila: NPR Music Tiny Desk Concert",
+     "channel": "NPR Music",
+     "channel_id": "UC4eYXhJI4-7wSWc8UNRwD4A",
+     "channel_is_verified": true,
+     "duration_sec": 673,
+     "view_count": 985617,
+     "description": "June 24, 2016 by ANASTASIA TSIOULCAS • When we invited the band Mashrou' Leila to come play at the Tiny Desk, we couldn't ..."
+    },
+    {
+     "video_id": "6HqHdBlQEe8",
+     "title": "Mashrou' Leila  - Fasateen ( Official Music Video ) | مشروع ليلى - فساتين",
+     "channel": "Mashrou' Leila",
+     "channel_id": "UCLD6mXESNzxX7EsTDHlGedQ",
+     "channel_is_verified": true,
+     "duration_sec": 229,
+     "view_count": 13518053,
+     "description": "لتنزيل \"فساتين\" من iTunes: http://apple.co/2fSojkI للاستماع لأغنية \"فساتين\" على Apple Music: http://apple.co/2ekJSsS Fasateen ..."
+    }
+   ]
+  },
+  {
+   "query": "Essáy Lyla minus one",
+   "results": [
+    {
+     "video_id": "NJZ5YNrXMpE",
+     "title": "drowning in entertainment: the age of distraction",
+     "channel": "oliSUNvia",
+     "channel_id": "UCVHxJghKAB_kA_5LMM8MD3w",
+     "channel_is_verified": true,
+     "duration_sec": 2006,
+     "view_count": 3570929,
+     "description": "in our visual-audio society, our main method of communication are images and videos. this has greatly affected our attention span ..."
+    },
+    {
+     "video_id": "wtigIuakdgU",
+     "title": "What Is Godzilla, Actually?",
+     "channel": "Just One More Thing",
+     "channel_id": "UCtu6CSE-BvaZUUGqW4tuEJA",
+     "channel_is_verified": true,
+     "duration_sec": 1764,
+     "view_count": 586178,
+     "description": "From the original 1954 Gojira to Godzilla Minus One, this video essay explores the history of Godzilla and how a Japanese ..."
+    },
+    {
+     "video_id": "yle3Wytf_LE",
+     "title": "The 4 Rules Band 9 Students Use In EVERY Essay",
+     "channel": "IELTS Advantage",
+     "channel_id": "UCXg7gy4XmPZEGr4kumPNGyQ",
+     "channel_is_verified": true,
+     "duration_sec": 872,
+     "view_count": 985341,
+     "description": "VIP COURSE DISCOUNT 10% Off VIP Course- https://bit.ly/4s7TreK. FREE IELTS WRITING TASK 2 COURSE IELTS ..."
+    },
+    {
+     "video_id": "d6sUfXz84ig",
+     "title": "Why everyone is (still) Big Mad about Harry Potter",
+     "channel": "Lindsay Ellis",
+     "channel_id": "UCG1h-Wqjtwz7uUANw6gazRw",
+     "channel_is_verified": true,
+     "duration_sec": 7073,
+     "view_count": 2496800,
+     "description": "I made a video for the Harry Potter fan in your life and/or your mom. Use my Henson Shaving link and 100 free razors can be ..."
+    },
+    {
+     "video_id": "o0FiG7c6m48",
+     "title": "Sympathy for the Monster",
+     "channel": "Curious Archive",
+     "channel_id": "UCweDKPSF65wRw5VHFUJYiow",
+     "channel_is_verified": true,
+     "duration_sec": 1503,
+     "view_count": 2691034,
+     "description": "Monsters are tragic beings. They are born too tall, too strong, too heavy… They are not evil by choice. That is their tragedy."
+    },
+    {
+     "video_id": "mM-j6xI2rsk",
+     "title": "On the state of mathematics and AI",
+     "channel": "Joseph Newton",
+     "channel_id": "UClwQgrO1lCQ73VtzQT9Yy7w",
+     "channel_is_verified": false,
+     "duration_sec": 6972,
+     "view_count": 324638,
+     "description": "I am really exhausted. Also hi, enjoy the face reveal! Many thanks to my fellows in mathematics and exposition for contributing ..."
+    },
+    {
+     "video_id": "DlqF1Otkrkc",
+     "title": "AP English Rhetorical Analysis Essay Overview",
+     "channel": "Marco Learning",
+     "channel_id": "UCyL-f1YVZiuPTAtVomDCIUw",
+     "channel_is_verified": false,
+     "duration_sec": 150,
+     "view_count": 247996,
+     "description": "Download your free study guide pack for AP English Language here: https://marcolearning.com/free-study-guides In this video, ..."
+    },
+    {
+     "video_id": "zjPRAM0WDgw",
+     "title": "I Tested Every Cruise Line to Find the Least Evil",
+     "channel": "Lindsay Ellis",
+     "channel_id": "UCG1h-Wqjtwz7uUANw6gazRw",
+     "channel_is_verified": true,
+     "duration_sec": 8441,
+     "view_count": 5932441,
+     "description": "Watch ad-free on Nebula, plus get access to my exclusive videos that will never be on YouTube here: https://nebula.tv/lindsayellis ..."
+    }
+   ]
+  },
+  {
+   "query": "Lyla instrumental",
+   "results": [
+    {
+     "video_id": "faWSVfCijE0",
+     "title": "Derek & The Dominos    -  Layla (Instrumental)",
+     "channel": "InstrumentalChannel92",
+     "channel_id": "UCWpcIW6N0MtiTOJNAgYWE6A",
+     "channel_is_verified": false,
+     "duration_sec": 359,
+     "view_count": 161225,
+     "description": "Track Number: 1/14 Release Year: 1970 Genre: Rock."
+    },
+    {
+     "video_id": "0DLX85tIqBI",
+     "title": "Oasis • Lyla (CC Karaoke / Instrumental) [UVR]",
+     "channel": "CC Karaoke",
+     "channel_id": "UCwXOPyNfdUIhsM4NykfhPFw",
+     "channel_is_verified": true,
+     "duration_sec": 313,
+     "view_count": 2923,
+     "description": "Karaoke Instrumental + CDG Lyrics Authentic backing track Karaoke Search Engine: https://www.karaokenerds.com/"
+    },
+    {
+     "video_id": "gbsC0jsB7VE",
+     "title": "Lyla (Originally Performed By Oasis) (Karaoke Version)",
+     "channel": "A* Karaoke - Topic",
+     "channel_id": "UCLqEPa18ayQdu_qezZpu5-Q",
+     "channel_is_verified": false,
+     "duration_sec": 315,
+     "view_count": 1224,
+     "description": "Provided to YouTube by The Orchard Enterprises Lyla (Originally Performed By Oasis) (Karaoke Version) · A* Karaoke Karaoke ..."
+    },
+    {
+     "video_id": "QlzWOcvBayo",
+     "title": "Oasis INSTRUMENTAL \"LYLA\" Official album version",
+     "channel": "Oasisf1",
+     "channel_id": "UCP-Z9-7UrUrMGuH3MSqa0pQ",
+     "channel_is_verified": false,
+     "duration_sec": 316,
+     "view_count": 25069,
+     "description": "Check my channel for more oasis official instrumentals."
+    },
+    {
+     "video_id": "Xn2iBcHgeok",
+     "title": "Eric Clapton's - Layla - Instrumental version",
+     "channel": "Mick Allen",
+     "channel_id": "UCBwZZzIiDKNv3cLUC4gZWPw",
+     "channel_is_verified": false,
+     "duration_sec": 436,
+     "view_count": 439196,
+     "description": "Instrumental version of Derek and the Dominoes 'Layla' from an album called 'Guitar Moods'. Guitarist unknown!"
+    },
+    {
+     "video_id": "X_stku-INiI",
+     "title": "Oasis-Lyla (intrumental)",
+     "channel": "silversunlight220",
+     "channel_id": "UCXMBfborjWwJYeqikXDPe9Q",
+     "channel_is_verified": false,
+     "duration_sec": 315,
+     "view_count": 22691,
+     "description": "Instrumental/ karaoke version of Oasis' 2005 hit Lyla off of their album \"Don't Believe the Truth.\""
+    },
+    {
+     "video_id": "N87LMxHAezs",
+     "title": "Lyla - Magic | Karaoke - Lirik - Instrumental",
+     "channel": "SyncMusics",
+     "channel_id": "UCyFO7f7v1HsT8usFANyygiw",
+     "channel_is_verified": false,
+     "duration_sec": 232,
+     "view_count": 2740,
+     "description": "Karaoke & Instrumental – Lyla - Magic Dipersembahkan oleh SyncMusics. Nikmati versi tanpa vokal untuk bernyanyi, cover, atau ..."
+    },
+    {
+     "video_id": "Ky1Rnf2OVqs",
+     "title": "Lyla (Instrumental)",
+     "channel": "UK-90 - Topic",
+     "channel_id": "UCrQ2jydSHHl0gfjCg1asuaw",
+     "channel_is_verified": false,
+     "duration_sec": 299,
+     "view_count": 179,
+     "description": "Provided to YouTube by The Orchard Enterprises Lyla (Instrumental) · UK-90 Britpop and 90's Classics - Backing Track Explosion, ..."
+    }
+   ]
+  },
+  {
+   "query": "Lyla karaoke",
+   "results": [
+    {
+     "video_id": "L0Qd1lkOigI",
+     "title": "Layla (live Unplugged) - Eric Clapton | Karaoke Version | KaraFun",
+     "channel": "KaraFun Karaoke",
+     "channel_id": "UCbqcG1rdt9LMwOJN4PyGTKg",
+     "channel_is_verified": true,
+     "duration_sec": 272,
+     "view_count": 1008359,
+     "description": "You wish to organize the best karaoke party? https://app.karafun.com/cKyd/youtube Try KaraFun App, available on all ..."
+    },
+    {
+     "video_id": "0DLX85tIqBI",
+     "title": "Oasis • Lyla (CC Karaoke / Instrumental) [UVR]",
+     "channel": "CC Karaoke",
+     "channel_id": "UCwXOPyNfdUIhsM4NykfhPFw",
+     "channel_is_verified": true,
+     "duration_sec": 313,
+     "view_count": 2923,
+     "description": "Karaoke Instrumental + CDG Lyrics Authentic backing track Karaoke Search Engine: https://www.karaokenerds.com/"
+    },
+    {
+     "video_id": "gInxWWfgJfc",
+     "title": "Laila Karaoke with Lyrics (Without Voice) - ලයිලා",
+     "channel": "sinduma thamai",
+     "channel_id": "UCEmxWFAHJxo0qpRfxCDvVUA",
+     "channel_is_verified": true,
+     "duration_sec": 254,
+     "view_count": 1272605,
+     "description": "අපිව සම්බන්ධ කරගන්න - වට්ස්අප් අංකය +94 70 751 1750 ..Unmatched 100% Karaoke."
+    },
+    {
+     "video_id": "KQdyx9as_qY",
+     "title": "Eric Clapton - Layla - Karaoke Version from Zoom Karaoke",
+     "channel": "Zoom Karaoke Official",
+     "channel_id": "UCrk8mp-ugqtAbjif6JARjlw",
+     "channel_is_verified": true,
+     "duration_sec": 272,
+     "view_count": 85776,
+     "description": "This karaoke version has been produced by Zoom Karaoke and the recording rights are owned and controlled by Zoom ..."
+    },
+    {
+     "video_id": "Zff8cNL0dWk",
+     "title": "Lyla - Jantung Hati (Karaoke)",
+     "channel": "KaraDIVA",
+     "channel_id": "UC9fKsKYxJ3N6y0PyD8ejrjQ",
+     "channel_is_verified": false,
+     "duration_sec": 203,
+     "view_count": 206824,
+     "description": "Judul Lagu : Jantung Hati (Karaoke) Penyanyi : Lyla Official Music Video: https://www.youtube.com/watch?v=pPcmPJtOn1M ..."
+    },
+    {
+     "video_id": "yhW8LdncGyU",
+     "title": "Lyla - Mantan Kekasih (Karaoke)",
+     "channel": "KaraDIVA",
+     "channel_id": "UC9fKsKYxJ3N6y0PyD8ejrjQ",
+     "channel_is_verified": false,
+     "duration_sec": 250,
+     "view_count": 218276,
+     "description": "Judul Lagu : Mantan Kekasih (Karaoke) Penyanyi : Lyla Official Music Video: https://www.youtube.com/watch?v=sie0vxuMYys ..."
+    },
+    {
+     "video_id": "gshAs77GBTA",
+     "title": "Dan Lagi - Lyla (KARAOKE VERSION)",
+     "channel": "Karaoke Music",
+     "channel_id": "UCkQsPtsNg9H9YcKyMvh0wVg",
+     "channel_is_verified": false,
+     "duration_sec": 257,
+     "view_count": 1017825,
+     "description": "Lirik : Dan Lagi Dan lagi terjadi peristiwa terperih Yang selalu kau beri Seakan tak berarti untuk kesekian kalinya Ku tak bisa ..."
+    },
+    {
+     "video_id": "XvanuCxp2Q0",
+     "title": "Lyla - Oasis (KARAOKE)",
+     "channel": "MrEntertainerKaraoke",
+     "channel_id": "UC8saA2uSz4hIUAo31Y5cM2w",
+     "channel_is_verified": false,
+     "duration_sec": 275,
+     "view_count": 1025,
+     "description": "Lyla - Oasis (KARAOKE) Premium Karaoke Versions with lyrics from Mr Entertainer! Made by real musicians using real ..."
+    }
+   ]
+  },
+  {
+   "query": "Lyla backing track",
+   "results": [
+    {
+     "video_id": "AnJVLKysNNM",
+     "title": "Layla | Guitar Backing Track | Solo Section | Eric Clapton | Unplugged",
+     "channel": "Kaven Girouard",
+     "channel_id": "UCwPYj8u5GMrsYrLpo0-_vrg",
+     "channel_is_verified": false,
+     "duration_sec": 186,
+     "view_count": 236127,
+     "description": "98 bpm || Original Key (Dm) ➤ Solo Transcription || https://youtu.be/PjHWw5mF750 Feel free to LIKE and SUBSCRIBE! Thanks!"
+    },
+    {
+     "video_id": "FoXi4S_BM1I",
+     "title": "Layla - Guitar Backing Track with Vocals",
+     "channel": "Si Jones Guitar",
+     "channel_id": "UC5lDmvgzN5e66B-F80J8rJw",
+     "channel_is_verified": false,
+     "duration_sec": 438,
+     "view_count": 574429,
+     "description": "Layla - Guitar Backing Track with Vocals."
+    },
+    {
+     "video_id": "JTMTQH15q40",
+     "title": "Slow Layla Jam in D Minor | Eric Clapton Style Guitar Backing Track",
+     "channel": "Now YOU Shred Backing Tracks",
+     "channel_id": "UCB5UyVmGFCOMkVjB6Z2Zq0A",
+     "channel_is_verified": true,
+     "duration_sec": 649,
+     "view_count": 358625,
+     "description": "Slow Layla guitar backing track in D minor at 97 BPM, blending the acoustic and electric versions of the first-half chord ..."
+    },
+    {
+     "video_id": "LYxmdlUjgA4",
+     "title": "Layla Acoustic » Backing Track » Eric Clapton",
+     "channel": "Jeff Williams Guitar",
+     "channel_id": "UCarummpOi_dQHXVLbuOkvcA",
+     "channel_is_verified": false,
+     "duration_sec": 523,
+     "view_count": 107133,
+     "description": "Play along with the best quality, full-version backing track for the unplugged version of Layla by Eric Clapton! Jam out on your ..."
+    },
+    {
+     "video_id": "R6kVZqRBk8g",
+     "title": "Eric Clapton - Layla (Backing Track Solo)",
+     "channel": "Ralf Light Produções",
+     "channel_id": "UC6a91BR7cmJNrMmFgMqewLA",
+     "channel_is_verified": false,
+     "duration_sec": 83,
+     "view_count": 64359,
+     "description": "Eric Clapton - Layça (Backing Track Solo)"
+    },
+    {
+     "video_id": "o8BEjSq4cvA",
+     "title": "Layla  improvisatin part : Derek and The Dominos style: Duane's Slide Guitar practice backing groove",
+     "channel": "The Garage Session Project",
+     "channel_id": "UCmxgxYZIuAdP3Wp4r3BknZQ",
+     "channel_is_verified": false,
+     "duration_sec": 310,
+     "view_count": 19638,
+     "description": "duane #layla #backing This sound source is a solo practice track of \"Layla\" by Derek and the Dominos, in which Duane Allman ..."
+    },
+    {
+     "video_id": "3pByfwmwSEo",
+     "title": "Eric Clapton - Layla - Full Backing Track (Acoustic/Unplugged)",
+     "channel": "Guitar.Studio",
+     "channel_id": "UC_-Rzvw_OZNuLVWDbHR9orw",
+     "channel_is_verified": false,
+     "duration_sec": 729,
+     "view_count": 22457,
+     "description": "Practice or jam along to this backing track for guitar. This is just the soloing section. Check out this video for the full form backing ..."
+    },
+    {
+     "video_id": "K7bvqutDmIY",
+     "title": "Eric Clapton - Layla (Live Version) - Backing Track",
+     "channel": "Andrew Squeezed Floyd",
+     "channel_id": "UCDn3q1UmtQkSLaOJFYhiWAw",
+     "channel_is_verified": false,
+     "duration_sec": 228,
+     "view_count": 15827,
+     "description": "Backing Track for all the guitar lover to play home and enjoy the music. Thank you so much for your support!!"
+    }
+   ]
+  },
+  {
+   "query": "Lyla minus one",
+   "results": [
+    {
+     "video_id": "DoJffI2Vxds",
+     "title": "Lyla - Bernafas Tanpamu | Karaoke - Lirik - Instrumental",
+     "channel": "SyncMusics",
+     "channel_id": "UCyFO7f7v1HsT8usFANyygiw",
+     "channel_is_verified": false,
+     "duration_sec": 230,
+     "view_count": 10883,
+     "description": "Karaoke & Instrumental – Lyla - Bernafas Tanpamu Dipersembahkan oleh SyncMusics. Nikmati versi tanpa vokal untuk bernyanyi ..."
+    },
+    {
+     "video_id": "XxD8fTAXgTQ",
+     "title": "Hanggang Ngayon – Lyla (Minus One Karaoke Version) | TJ Martinez | Keynote Manila",
+     "channel": "TJ Martinez",
+     "channel_id": "UCaG9K0-DU4irmaCwo9JSvbA",
+     "channel_is_verified": false,
+     "duration_sec": 277,
+     "view_count": 1571,
+     "description": "Here's my cover of Hanggang Ngayon by Lyla, performed using a minus one karaoke instrumental. A powerful and emotional ..."
+    },
+    {
+     "video_id": "MhOjYO7R-Qw",
+     "title": "Lyla - Magic (Karaoke)",
+     "channel": "KaraDIVA",
+     "channel_id": "UC9fKsKYxJ3N6y0PyD8ejrjQ",
+     "channel_is_verified": false,
+     "duration_sec": 239,
+     "view_count": 154164,
+     "description": "Judul Lagu : Magic (Karaoke) Penyanyi : Lyla Official Music Video: https://www.youtube.com/watch?v=PAROyMIvNFM ..."
+    },
+    {
+     "video_id": "HPSbZV2dtfc",
+     "title": "Lyla - Jantung Hati (Karaoke - Minus One)",
+     "channel": "Ian ramadhanpnca 2",
+     "channel_id": "UC6f0zc5hxgK0a5TS34A713w",
+     "channel_is_verified": false,
+     "duration_sec": 190,
+     "view_count": 71,
+     "description": "Taken From Album: Yang Tak Terlupakan (2008)"
+    },
+    {
+     "video_id": "r8bI-4u4S7k",
+     "title": "Lyla - Percayakan (Karaoke - Minus One)",
+     "channel": "Ian ramadhanpnca 2",
+     "channel_id": "UC6f0zc5hxgK0a5TS34A713w",
+     "channel_is_verified": false,
+     "duration_sec": 204,
+     "view_count": 19,
+     "description": "Taken From Album: Yang Tak Terlupakan (2008)"
+    },
+    {
+     "video_id": "ReE22_sOaLU",
+     "title": "Lyla X Ghea - Janji (Karaoke Easy Lirik HQ tanpa Vokal)",
+     "channel": "TeddyLariso Channel",
+     "channel_id": "UCF5uCdPE5BlD9v9Dc1y8J4Q",
+     "channel_is_verified": false,
+     "duration_sec": 266,
+     "view_count": 1098,
+     "description": "... di Instagram : https://www.instagram.com/teddylariso/ Untuk yang membutuhkan aransemen lagu & minus one bisa DM juga ke ..."
+    },
+    {
+     "video_id": "v5CttAmRsfE",
+     "title": "Lyla - Mantan Kekasih (Dahsyat RCTI 2008) (Karaoke - Minus One)",
+     "channel": "Ian ramadhanpnca 2",
+     "channel_id": "UC6f0zc5hxgK0a5TS34A713w",
+     "channel_is_verified": false,
+     "duration_sec": 240,
+     "view_count": 23,
+     "description": "Taken From Album: Yang Tak Terlupakan (2008)"
+    },
+    {
+     "video_id": "gshAs77GBTA",
+     "title": "Dan Lagi - Lyla (KARAOKE VERSION)",
+     "channel": "Karaoke Music",
+     "channel_id": "UCkQsPtsNg9H9YcKyMvh0wVg",
+     "channel_is_verified": false,
+     "duration_sec": 257,
+     "view_count": 1017825,
+     "description": "Lirik : Dan Lagi Dan lagi terjadi peristiwa terperih Yang selalu kau beri Seakan tak berarti untuk kesekian kalinya Ku tak bisa ..."
+    }
+   ]
+  },
+  {
+   "query": "Lyla off vocal",
+   "results": [
+    {
+     "video_id": "0DLX85tIqBI",
+     "title": "Oasis • Lyla (CC Karaoke / Instrumental) [UVR]",
+     "channel": "CC Karaoke",
+     "channel_id": "UCwXOPyNfdUIhsM4NykfhPFw",
+     "channel_is_verified": true,
+     "duration_sec": 313,
+     "view_count": 2923,
+     "description": "Karaoke Instrumental + CDG Lyrics Authentic backing track Karaoke Search Engine: https://www.karaokenerds.com/"
+    },
+    {
+     "video_id": "L0Qd1lkOigI",
+     "title": "Layla (live Unplugged) - Eric Clapton | Karaoke Version | KaraFun",
+     "channel": "KaraFun Karaoke",
+     "channel_id": "UCbqcG1rdt9LMwOJN4PyGTKg",
+     "channel_is_verified": true,
+     "duration_sec": 272,
+     "view_count": 1008359,
+     "description": "You wish to organize the best karaoke party? https://app.karafun.com/cKyd/youtube Try KaraFun App, available on all ..."
+    },
+    {
+     "video_id": "gbsC0jsB7VE",
+     "title": "Lyla (Originally Performed By Oasis) (Karaoke Version)",
+     "channel": "A* Karaoke - Topic",
+     "channel_id": "UCLqEPa18ayQdu_qezZpu5-Q",
+     "channel_is_verified": false,
+     "duration_sec": 315,
+     "view_count": 1224,
+     "description": "Provided to YouTube by The Orchard Enterprises Lyla (Originally Performed By Oasis) (Karaoke Version) · A* Karaoke Karaoke ..."
+    },
+    {
+     "video_id": "KQdyx9as_qY",
+     "title": "Eric Clapton - Layla - Karaoke Version from Zoom Karaoke",
+     "channel": "Zoom Karaoke Official",
+     "channel_id": "UCrk8mp-ugqtAbjif6JARjlw",
+     "channel_is_verified": true,
+     "duration_sec": 272,
+     "view_count": 85776,
+     "description": "This karaoke version has been produced by Zoom Karaoke and the recording rights are owned and controlled by Zoom ..."
+    },
+    {
+     "video_id": "Zff8cNL0dWk",
+     "title": "Lyla - Jantung Hati (Karaoke)",
+     "channel": "KaraDIVA",
+     "channel_id": "UC9fKsKYxJ3N6y0PyD8ejrjQ",
+     "channel_is_verified": false,
+     "duration_sec": 203,
+     "view_count": 206824,
+     "description": "Judul Lagu : Jantung Hati (Karaoke) Penyanyi : Lyla Official Music Video: https://www.youtube.com/watch?v=pPcmPJtOn1M ..."
+    },
+    {
+     "video_id": "WbY_18sTFbA",
+     "title": "DJ Robin & Schürze • Layla • Karaoke",
+     "channel": "Lugn",
+     "channel_id": "UCS4Q7GGXKdZW9uZ6YySe34Q",
+     "channel_is_verified": true,
+     "duration_sec": 200,
+     "view_count": 150113,
+     "description": "Unterstütze den Kanal für mehr Karaoke-Videos! Kostenlos abonnieren: https://goo.gl/KON5pC Auf Instagram folgen: ..."
+    },
+    {
+     "video_id": "yhW8LdncGyU",
+     "title": "Lyla - Mantan Kekasih (Karaoke)",
+     "channel": "KaraDIVA",
+     "channel_id": "UC9fKsKYxJ3N6y0PyD8ejrjQ",
+     "channel_is_verified": false,
+     "duration_sec": 250,
+     "view_count": 218276,
+     "description": "Judul Lagu : Mantan Kekasih (Karaoke) Penyanyi : Lyla Official Music Video: https://www.youtube.com/watch?v=sie0vxuMYys ..."
+    },
+    {
+     "video_id": "faWSVfCijE0",
+     "title": "Derek & The Dominos    -  Layla (Instrumental)",
+     "channel": "InstrumentalChannel92",
+     "channel_id": "UCWpcIW6N0MtiTOJNAgYWE6A",
+     "channel_is_verified": false,
+     "duration_sec": 359,
+     "view_count": 161225,
+     "description": "Track Number: 1/14 Release Year: 1970 Genre: Rock."
+    }
+   ]
+  }
+ ]
+}

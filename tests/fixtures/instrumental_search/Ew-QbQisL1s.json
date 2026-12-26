@@ -1,0 +1,876 @@
+{
+ "version": 1,
+ "recorded_at": "2026-12-26",
+ "kind": "testset",
+ "results_per_query": 8,
+ "song": {
+  "video_id": "Ew-QbQisL1s",
+  "artist": "Sundara Karma",
+  "title": "Flame (Roosevelt Remix)",
+  "duration_sec": 263
+ },
+ "expect": {
+  "testset_instrumental_available": false,
+  "review_instrumental_available": false,
+  "verified_candidate": null,
+  "genuine": [],
+  "vocal_upload": [],
+  "wrong": [],
+  "never_shortlist": [],
+  "leaked": [],
+  "ranked": [],
+  "notes": ""
+ },
+ "queries": [
+  {
+   "query": "Sundara Karma Flame (Roosevelt Remix) instrumental",
+   "results": [
+    {
+     "video_id": "vddTMB8vOt8",
+     "title": "Sundara Karma - Flame (Official Video)",
+     "channel": "Sundara Karma",
+     "channel_id": "UCrtA6GG5r3jT2F9k4N6FxaQ",
+     "channel_is_verified": true,
+     "duration_sec": 228,
+     "view_count": 1050089,
+     "description": "Get Flame - http://smarturl.it/flameit Out Now! Get the album 'Youth is Only Ever Fun in Retrospect' - http://smarturl.it/yioefirit ..."
+    },
+    {
+     "video_id": "wkpzmRJR_xo",
+     "title": "Sundara Karma -  Flame (Lyrics)",
+     "channel": "angymtn",
+     "channel_id": "UCPb8GgnN94AFnsthGCevzig",
+     "channel_is_verified": false,
+     "duration_sec": 228,
+     "view_count": 25079,
+     "description": "This is my first video, I hope you like it! I don't own this song, all rights reserved to their respective owners. Follow Sundara Karma: ..."
+    },
+    {
+     "video_id": "STM5MoiYZ74",
+     "title": "\"Flame\" Sundara Karma (Cover)",
+     "channel": "Sam Kae",
+     "channel_id": "UCnlQ_XZtlcTud9Ebc7yDOPw",
+     "channel_is_verified": false,
+     "duration_sec": 204,
+     "view_count": 6926,
+     "description": "Acoustic cover of \"Flame\" by Sundara Karma I apologize for looking down awkwardly i needed chords/lyrics for a quick cover!"
+    },
+    {
+     "video_id": "sqhgN_Nk0Rk",
+     "title": "Sundara Karma - Hustle",
+     "channel": "Rare Songs",
+     "channel_id": "UCBw9EPiXOf7MT3bqeFs5ITg",
+     "channel_is_verified": false,
+     "duration_sec": 229,
+     "view_count": 680,
+     "description": ""
+    },
+    {
+     "video_id": "fd-yZSepc9c",
+     "title": "Sundara Karma - Indigo Puff",
+     "channel": "WyrforaOfficial",
+     "channel_id": "UCDRZS4OTIW66rukRbViXCjw",
+     "channel_is_verified": false,
+     "duration_sec": 231,
+     "view_count": 149,
+     "description": "WyrforaOfficial | The best place to chill Our Facebook page: https://www.facebook.com/pages/Wyrfora-Official/262515000569312 ..."
+    },
+    {
+     "video_id": "w-BGmPM_7dk",
+     "title": "Freddie Joustra - She Said Sundara Karma smooth cover",
+     "channel": "Freddie Joustra",
+     "channel_id": "UCm8qgc-thsZDhlrvZB6rqAw",
+     "channel_is_verified": false,
+     "duration_sec": 195,
+     "view_count": 365,
+     "description": "This is my smooth jazz cover of Sundara Karma's 'She Said', please like, comment, and subscribe."
+    },
+    {
+     "video_id": "9Mc7bXDX-NE",
+     "title": "teddy roosevelt remix",
+     "channel": "22Jackattack",
+     "channel_id": "UCeP5sLCV2SUijC0LYrqVezg",
+     "channel_is_verified": false,
+     "duration_sec": 271,
+     "view_count": 145,
+     "description": ""
+    },
+    {
+     "video_id": "T8VbFe1dVRk",
+     "title": "New flame remix verse",
+     "channel": "luanamarienaki",
+     "channel_id": "UCPA2dM-HZGmfyvpAkzdgLjw",
+     "channel_is_verified": false,
+     "duration_sec": 69,
+     "view_count": 67,
+     "description": ""
+    }
+   ]
+  },
+  {
+   "query": "\"Sundara Karma\" \"Flame (Roosevelt Remix)\" instrumental",
+   "results": [
+    {
+     "video_id": "vddTMB8vOt8",
+     "title": "Sundara Karma - Flame (Official Video)",
+     "channel": "Sundara Karma",
+     "channel_id": "UCrtA6GG5r3jT2F9k4N6FxaQ",
+     "channel_is_verified": true,
+     "duration_sec": 228,
+     "view_count": 1050089,
+     "description": "Get Flame - http://smarturl.it/flameit Out Now! Get the album 'Youth is Only Ever Fun in Retrospect' - http://smarturl.it/yioefirit ..."
+    },
+    {
+     "video_id": "wkpzmRJR_xo",
+     "title": "Sundara Karma -  Flame (Lyrics)",
+     "channel": "angymtn",
+     "channel_id": "UCPb8GgnN94AFnsthGCevzig",
+     "channel_is_verified": false,
+     "duration_sec": 228,
+     "view_count": 25079,
+     "description": "This is my first video, I hope you like it! I don't own this song, all rights reserved to their respective owners. Follow Sundara Karma: ..."
+    },
+    {
+     "video_id": "sqhgN_Nk0Rk",
+     "title": "Sundara Karma - Hustle",
+     "channel": "Rare Songs",
+     "channel_id": "UCBw9EPiXOf7MT3bqeFs5ITg",
+     "channel_is_verified": false,
+     "duration_sec": 229,
+     "view_count": 680,
+     "description": ""
+    },
+    {
+     "video_id": "fd-yZSepc9c",
+     "title": "Sundara Karma - Indigo Puff",
+     "channel": "WyrforaOfficial",
+     "channel_id": "UCDRZS4OTIW66rukRbViXCjw",
+     "channel_is_verified": false,
+     "duration_sec": 231,
+     "view_count": 149,
+     "description": "WyrforaOfficial | The best place to chill Our Facebook page: https://www.facebook.com/pages/Wyrfora-Official/262515000569312 ..."
+    },
+    {
+     "video_id": "w-BGmPM_7dk",
+     "title": "Freddie Joustra - She Said Sundara Karma smooth cover",
+     "channel": "Freddie Joustra",
+     "channel_id": "UCm8qgc-thsZDhlrvZB6rqAw",
+     "channel_is_verified": false,
+     "duration_sec": 195,
+     "view_count": 365,
+     "description": "This is my smooth jazz cover of Sundara Karma's 'She Said', please like, comment, and subscribe."
+    },
+    {
+     "video_id": "T8VbFe1dVRk",
+     "title": "New flame remix verse",
+     "channel": "luanamarienaki",
+     "channel_id": "UCPA2dM-HZGmfyvpAkzdgLjw",
+     "channel_is_verified": false,
+     "duration_sec": 69,
+     "view_count": 67,
+     "description": ""
+    },
+    {
+     "video_id": "9Mc7bXDX-NE",
+     "title": "teddy roosevelt remix",
+     "channel": "22Jackattack",
+     "channel_id": "UCeP5sLCV2SUijC0LYrqVezg",
+     "channel_is_verified": false,
+     "duration_sec": 271,
+     "view_count": 145,
+     "description": ""
+    },
+    {
+     "video_id": "s_A3RWBAh-0",
+     "title": "Holding Your Flame.",
+     "channel": "Assholee p.p",
+     "channel_id": "UCCvDSSxFcclCBq0kMxRhvfg",
+     "channel_is_verified": false,
+     "duration_sec": 57,
+     "view_count": 203,
+     "description": "тёмные ангелы*"
+    }
+   ]
+  },
+  {
+   "query": "Sundara Karma Flame (Roosevelt Remix) karaoke",
+   "results": [
+    {
+     "video_id": "wkpzmRJR_xo",
+     "title": "Sundara Karma -  Flame (Lyrics)",
+     "channel": "angymtn",
+     "channel_id": "UCPb8GgnN94AFnsthGCevzig",
+     "channel_is_verified": false,
+     "duration_sec": 228,
+     "view_count": 25079,
+     "description": "This is my first video, I hope you like it! I don't own this song, all rights reserved to their respective owners. Follow Sundara Karma: ..."
+    },
+    {
+     "video_id": "aRORIKvOR4Y",
+     "title": "Sundara Karma - She Said (Official Video)",
+     "channel": "Sundara Karma",
+     "channel_id": "UCrtA6GG5r3jT2F9k4N6FxaQ",
+     "channel_is_verified": true,
+     "duration_sec": 228,
+     "view_count": 1973171,
+     "description": "Out Now! Get the album 'Youth is Only Ever Fun in Retrospect' - http://smarturl.it/yioefirit Order signed and unsigned vinyls, CDs, ..."
+    },
+    {
+     "video_id": "sqhgN_Nk0Rk",
+     "title": "Sundara Karma - Hustle",
+     "channel": "Rare Songs",
+     "channel_id": "UCBw9EPiXOf7MT3bqeFs5ITg",
+     "channel_is_verified": false,
+     "duration_sec": 229,
+     "view_count": 680,
+     "description": ""
+    },
+    {
+     "video_id": "fd-yZSepc9c",
+     "title": "Sundara Karma - Indigo Puff",
+     "channel": "WyrforaOfficial",
+     "channel_id": "UCDRZS4OTIW66rukRbViXCjw",
+     "channel_is_verified": false,
+     "duration_sec": 231,
+     "view_count": 149,
+     "description": "WyrforaOfficial | The best place to chill Our Facebook page: https://www.facebook.com/pages/Wyrfora-Official/262515000569312 ..."
+    },
+    {
+     "video_id": "YaeWOPFmzBs",
+     "title": "Show your flame 🔥🔥🔥",
+     "channel": "Flicker Gaming",
+     "channel_id": "UCIEwdaxv7fTgu_I9UtwYBGg",
+     "channel_is_verified": false,
+     "duration_sec": 188,
+     "view_count": 117,
+     "description": "My channel :https://www.youtube.com/channel/UCIEwdaxv7fTgu_I9UtwYBGg Copyright issues contact me: ..."
+    },
+    {
+     "video_id": "s_A3RWBAh-0",
+     "title": "Holding Your Flame.",
+     "channel": "Assholee p.p",
+     "channel_id": "UCCvDSSxFcclCBq0kMxRhvfg",
+     "channel_is_verified": false,
+     "duration_sec": 57,
+     "view_count": 203,
+     "description": "тёмные ангелы*"
+    },
+    {
+     "video_id": "kHyr36Zrbeg",
+     "title": "Trip to Malaysia 2015 GoPro 3 Black",
+     "channel": "Vít Pecha",
+     "channel_id": "UCmwyimL7qAljDMHE4IyTSbQ",
+     "channel_is_verified": false,
+     "duration_sec": 555,
+     "view_count": 535,
+     "description": "Tracklist: Sundara Karma - Flame (Roosevelt Remix) Thoda Sa Pyar Hua Hai (From 'Maine Dil Tujhko Diya') - Udit Narayan ..."
+    },
+    {
+     "video_id": "tymmKw1eguo",
+     "title": "Ariana And The Rose - Love You Lately (Roosevelt Remix)",
+     "channel": "Nu Disco",
+     "channel_id": "UCT-in_Hmr172PbBj_2jr9oQ",
+     "channel_is_verified": false,
+     "duration_sec": 284,
+     "view_count": 824,
+     "description": "nu disco - condition of soul. ⭐️ Picture by: https://www.pexels.com/ru-ru/photo/13947143/ Contact: nudiscotv@gmail.com Nu ..."
+    }
+   ]
+  },
+  {
+   "query": "Sundara Karma Flame (Roosevelt Remix) instrumental version",
+   "results": [
+    {
+     "video_id": "vddTMB8vOt8",
+     "title": "Sundara Karma - Flame (Official Video)",
+     "channel": "Sundara Karma",
+     "channel_id": "UCrtA6GG5r3jT2F9k4N6FxaQ",
+     "channel_is_verified": true,
+     "duration_sec": 228,
+     "view_count": 1050089,
+     "description": "Get Flame - http://smarturl.it/flameit Out Now! Get the album 'Youth is Only Ever Fun in Retrospect' - http://smarturl.it/yioefirit ..."
+    },
+    {
+     "video_id": "wkpzmRJR_xo",
+     "title": "Sundara Karma -  Flame (Lyrics)",
+     "channel": "angymtn",
+     "channel_id": "UCPb8GgnN94AFnsthGCevzig",
+     "channel_is_verified": false,
+     "duration_sec": 228,
+     "view_count": 25079,
+     "description": "This is my first video, I hope you like it! I don't own this song, all rights reserved to their respective owners. Follow Sundara Karma: ..."
+    },
+    {
+     "video_id": "STM5MoiYZ74",
+     "title": "\"Flame\" Sundara Karma (Cover)",
+     "channel": "Sam Kae",
+     "channel_id": "UCnlQ_XZtlcTud9Ebc7yDOPw",
+     "channel_is_verified": false,
+     "duration_sec": 204,
+     "view_count": 6926,
+     "description": "Acoustic cover of \"Flame\" by Sundara Karma I apologize for looking down awkwardly i needed chords/lyrics for a quick cover!"
+    },
+    {
+     "video_id": "sqhgN_Nk0Rk",
+     "title": "Sundara Karma - Hustle",
+     "channel": "Rare Songs",
+     "channel_id": "UCBw9EPiXOf7MT3bqeFs5ITg",
+     "channel_is_verified": false,
+     "duration_sec": 229,
+     "view_count": 680,
+     "description": ""
+    },
+    {
+     "video_id": "fd-yZSepc9c",
+     "title": "Sundara Karma - Indigo Puff",
+     "channel": "WyrforaOfficial",
+     "channel_id": "UCDRZS4OTIW66rukRbViXCjw",
+     "channel_is_verified": false,
+     "duration_sec": 231,
+     "view_count": 149,
+     "description": "WyrforaOfficial | The best place to chill Our Facebook page: https://www.facebook.com/pages/Wyrfora-Official/262515000569312 ..."
+    },
+    {
+     "video_id": "w-BGmPM_7dk",
+     "title": "Freddie Joustra - She Said Sundara Karma smooth cover",
+     "channel": "Freddie Joustra",
+     "channel_id": "UCm8qgc-thsZDhlrvZB6rqAw",
+     "channel_is_verified": false,
+     "duration_sec": 195,
+     "view_count": 365,
+     "description": "This is my smooth jazz cover of Sundara Karma's 'She Said', please like, comment, and subscribe."
+    },
+    {
+     "video_id": "9Mc7bXDX-NE",
+     "title": "teddy roosevelt remix",
+     "channel": "22Jackattack",
+     "channel_id": "UCeP5sLCV2SUijC0LYrqVezg",
+     "channel_is_verified": false,
+     "duration_sec": 271,
+     "view_count": 145,
+     "description": ""
+    },
+    {
+     "video_id": "T8VbFe1dVRk",
+     "title": "New flame remix verse",
+     "channel": "luanamarienaki",
+     "channel_id": "UCPA2dM-HZGmfyvpAkzdgLjw",
+     "channel_is_verified": false,
+     "duration_sec": 69,
+     "view_count": 67,
+     "description": ""
+    }
+   ]
+  },
+  {
+   "query": "Sundara Karma Flame (Roosevelt Remix) minus one",
+   "results": [
+    {
+     "video_id": "X5iyXHNy1_Y",
+     "title": "Sundara Karma - Flame (Original Video)",
+     "channel": "Sundara Karma",
+     "channel_id": "UCrtA6GG5r3jT2F9k4N6FxaQ",
+     "channel_is_verified": true,
+     "duration_sec": 229,
+     "view_count": 896902,
+     "description": "Facebook: https://www.facebook.com/SundaraKarma?fref=ts Twitter: https://twitter.com/sundarakarma iTunes: ..."
+    },
+    {
+     "video_id": "wkpzmRJR_xo",
+     "title": "Sundara Karma -  Flame (Lyrics)",
+     "channel": "angymtn",
+     "channel_id": "UCPb8GgnN94AFnsthGCevzig",
+     "channel_is_verified": false,
+     "duration_sec": 228,
+     "view_count": 25079,
+     "description": "This is my first video, I hope you like it! I don't own this song, all rights reserved to their respective owners. Follow Sundara Karma: ..."
+    },
+    {
+     "video_id": "aRORIKvOR4Y",
+     "title": "Sundara Karma - She Said (Official Video)",
+     "channel": "Sundara Karma",
+     "channel_id": "UCrtA6GG5r3jT2F9k4N6FxaQ",
+     "channel_is_verified": true,
+     "duration_sec": 228,
+     "view_count": 1973171,
+     "description": "Out Now! Get the album 'Youth is Only Ever Fun in Retrospect' - http://smarturl.it/yioefirit Order signed and unsigned vinyls, CDs, ..."
+    },
+    {
+     "video_id": "X1E8OsdoeaM",
+     "title": "Vivienne (Henry Krinkle Remix)",
+     "channel": "Sundara Karma",
+     "channel_id": "UCrtA6GG5r3jT2F9k4N6FxaQ",
+     "channel_is_verified": true,
+     "duration_sec": 303,
+     "view_count": 773,
+     "description": "Provided to YouTube by RCA Records Label Vivienne (Henry Krinkle Remix) · Sundara Karma Vivienne ℗ 2015 Sony Music ..."
+    },
+    {
+     "video_id": "XqIxMEcUPWY",
+     "title": "He Flame Remix",
+     "channel": "Ces Indie, Singer, Songwriter",
+     "channel_id": "UCG2oF1Ec35p-n1fYHtozrJQ",
+     "channel_is_verified": true,
+     "duration_sec": 229,
+     "view_count": 208,
+     "description": "Provided to YouTube by CDBaby He Flame Remix · Ces Indie Let's Get It ℗ 2017 Ces, Ces Music Released on: 2017-02-01 ..."
+    },
+    {
+     "video_id": "7jE5lwyVTcw",
+     "title": "Gelavant feat Mary Jean Smith World Of Dream s Remix BY DJ-KIA VS CHRIF IN THE MIX THEVOICE",
+     "channel": "DJ-KIA DK",
+     "channel_id": "UCCnrtXwVU-EVMxPdpF5mywQ",
+     "channel_is_verified": false,
+     "duration_sec": 286,
+     "view_count": 188,
+     "description": ""
+    },
+    {
+     "video_id": "LRzS5upASYU",
+     "title": "Shiva Nataraja",
+     "channel": "victoria Paz",
+     "channel_id": "UC7RnBMm1dmPeDQrO4gMp5XQ",
+     "channel_is_verified": false,
+     "duration_sec": 788,
+     "view_count": 166044,
+     "description": "Nataraaja Nataraaja Narthana Sundara Nataraaja Shivaraaja Shivaraaja Shivakaami Priya Shivaraaja Chidambaresha ..."
+    },
+    {
+     "video_id": "H72_mNzC95E",
+     "title": "You Back (Leo Roosevelt Remix)",
+     "channel": "Knightblock - Topic",
+     "channel_id": "UCmf3NGFgS_my2jAdD2xa5TQ",
+     "channel_is_verified": false,
+     "duration_sec": 206,
+     "view_count": 43,
+     "description": "Provided to YouTube by 40oz Cult You Back (Leo Roosevelt Remix) · KnightBlock · Anomon You Back Remixes ℗ 2020 40oz Cult ..."
+    }
+   ]
+  },
+  {
+   "query": "Flame (Roosevelt Remix) instrumental",
+   "results": [
+    {
+     "video_id": "vddTMB8vOt8",
+     "title": "Sundara Karma - Flame (Official Video)",
+     "channel": "Sundara Karma",
+     "channel_id": "UCrtA6GG5r3jT2F9k4N6FxaQ",
+     "channel_is_verified": true,
+     "duration_sec": 228,
+     "view_count": 1050089,
+     "description": "Get Flame - http://smarturl.it/flameit Out Now! Get the album 'Youth is Only Ever Fun in Retrospect' - http://smarturl.it/yioefirit ..."
+    },
+    {
+     "video_id": "vpCuAziedYU",
+     "title": "[INSTRUMENTAL REMIX] Teddy Roosevelt vs Winston Churchill - ERB Season 5.",
+     "channel": "TJ's Music Stash",
+     "channel_id": "UC1-XQGU9MiQHwyda5dKRiUQ",
+     "channel_is_verified": false,
+     "duration_sec": 190,
+     "view_count": 244258,
+     "description": ""
+    },
+    {
+     "video_id": "8AiBUAFLJH8",
+     "title": "[ Instrumental ] Theodore Roosevelt vs Winston Churchhill. Epic Rap Battles of History. Season 5",
+     "channel": "Kevin Madrigal",
+     "channel_id": "UC0Ha-EIq9XU9cwqw6XjWrCg",
+     "channel_is_verified": false,
+     "duration_sec": 202,
+     "view_count": 6883,
+     "description": "SOLD* Haunted House // Hollywood Legend Productions ..."
+    },
+    {
+     "video_id": "qcDRyMgw1c8",
+     "title": "[FREE] Dark Trap Type Beat \"PLASMA\" (Prod By. ROOSEVELT)",
+     "channel": "SARA",
+     "channel_id": "UCfI7ANwNZLDltWZgzUWgI3w",
+     "channel_is_verified": false,
+     "duration_sec": 141,
+     "view_count": 315,
+     "description": "Dark Trap Type Beat \"PLASMA\" (Prod By. ROOSEVELT) You must purchase the license for the commercial use and also for the ..."
+    },
+    {
+     "video_id": "GN75XxxCAL8",
+     "title": "Roosevelt Stewart - Redeemed (Instrumental Lyrics)",
+     "channel": "InstrumentalScape",
+     "channel_id": "UC0aBDgQw3V-MXh0a3cTESeA",
+     "channel_is_verified": false,
+     "duration_sec": 225,
+     "view_count": 2636,
+     "description": "christian #gospelinstrumental #christianmusic #gospelmusic Credits to @RooseveltStewart."
+    },
+    {
+     "video_id": "ko8V_tQeJoU",
+     "title": "[FREE] Trap Metal Type Beat \"ZERO\" (Prod By. ROOSEVELT)",
+     "channel": "SARA",
+     "channel_id": "UCfI7ANwNZLDltWZgzUWgI3w",
+     "channel_is_verified": false,
+     "duration_sec": 167,
+     "view_count": 1963,
+     "description": "Trap Metal Type Beat \"ZERO\" (Prod By. ROOSEVELT) Purchase the license for the commercial use and also for the removed tag."
+    },
+    {
+     "video_id": "GWMne6WLvEw",
+     "title": "[Instrumental] Cannons - Talk Talk",
+     "channel": "Black Green Music ®",
+     "channel_id": "UCJOH-B75C8d55UsFu5jyskg",
+     "channel_is_verified": false,
+     "duration_sec": 216,
+     "view_count": 8744,
+     "description": "Instrumental #Cannons #TalkTalk."
+    },
+    {
+     "video_id": "PtG8FMCurFA",
+     "title": "[FREE] Dark Trap Type Beat \"HOLLOW\" (Prod By. ROOSEVELT)",
+     "channel": "SARA",
+     "channel_id": "UCfI7ANwNZLDltWZgzUWgI3w",
+     "channel_is_verified": false,
+     "duration_sec": 175,
+     "view_count": 318,
+     "description": "Dark Trap Type Beat \"HOLLOW\" (Prod By. ROOSEVELT) Purchase the license for the commercial use and also for the removed ..."
+    }
+   ]
+  },
+  {
+   "query": "Flame (Roosevelt Remix) karaoke",
+   "results": [
+    {
+     "video_id": "O6SrbWFr8Kw",
+     "title": "TAO🎤SAMPAGUITA🎤BLUES ROCK🎤KARAOKE VERSION",
+     "channel": "YouTrend 2.0",
+     "channel_id": "UCwpSXIrUlKokeGdRHPfVBPQ",
+     "channel_is_verified": false,
+     "duration_sec": 292,
+     "view_count": 373549,
+     "description": "Title: TAO Original Artist: SAMPAGUITA HQ KARAOKE Want karaoke tracks that sound modern, clean, and new flavor than ..."
+    },
+    {
+     "video_id": "xf5rgfur4gw",
+     "title": "Alan Walker - Faded (Karaoke Version)",
+     "channel": "Sing King",
+     "channel_id": "UCwTRjvjVge51X-ILJ4i22ew",
+     "channel_is_verified": true,
+     "duration_sec": 218,
+     "view_count": 37576959,
+     "description": "Want to request your favourite songs, share your performances, and meet other singers? Join our Discord community: ..."
+    },
+    {
+     "video_id": "srLoAl1mhFw",
+     "title": "Neil Diamond  - Sweet Caroline (Karaoke Version)",
+     "channel": "Sing King",
+     "channel_id": "UCwTRjvjVge51X-ILJ4i22ew",
+     "channel_is_verified": true,
+     "duration_sec": 241,
+     "view_count": 12747273,
+     "description": "Want to request your favourite songs, share your performances, and meet other singers? Join our Discord community: ..."
+    },
+    {
+     "video_id": "hikzbv4pKp8",
+     "title": "Hozier - Too Sweet (Karaoke Version)",
+     "channel": "Sing King",
+     "channel_id": "UCwTRjvjVge51X-ILJ4i22ew",
+     "channel_is_verified": true,
+     "duration_sec": 265,
+     "view_count": 2538417,
+     "description": "Want to request your favourite songs, share your performances, and meet other singers? Join our Discord community: ..."
+    },
+    {
+     "video_id": "Mwg7wBEkREk",
+     "title": "Touch Of Heaven - Hillsong Worship | Piano Karaoke [Higher Key of A]",
+     "channel": "Pure Worship Piano",
+     "channel_id": "UCqD8pWTPtPhx2NlXEVqxpxw",
+     "channel_is_verified": false,
+     "duration_sec": 385,
+     "view_count": 385747,
+     "description": "Download this track: https://pureworshippiano.com/products/touch-of-heaven-hillsong-worship 4 Keys | WAV Files | Instant ..."
+    },
+    {
+     "video_id": "rlz_BWGan5s",
+     "title": "Queen - My Fairy King (2024 Mix) (Karaoke)",
+     "channel": "Karaoke All Legacy Stars",
+     "channel_id": "UCUn7pEdq54tQvw2yZb26QQQ",
+     "channel_is_verified": false,
+     "duration_sec": 257,
+     "view_count": 488,
+     "description": "My Fairy King Queen In the land where horses born with eagle wings And honey bees have lost their stings There's singing ..."
+    },
+    {
+     "video_id": "nRjFavXA8pE",
+     "title": "Village People - YMCA (Karaoke Version)",
+     "channel": "Sing King",
+     "channel_id": "UCwTRjvjVge51X-ILJ4i22ew",
+     "channel_is_verified": true,
+     "duration_sec": 261,
+     "view_count": 1574525,
+     "description": "Want to request your favourite songs, share your performances, and meet other singers? Join our Discord community: ..."
+    },
+    {
+     "video_id": "gUQ1m1b3eqU",
+     "title": "Rain On Me (Purple Disco Machine Remix/Audio) | KARAOKE (Instrumental + LETRA)",
+     "channel": "THE BEST KARAOKE",
+     "channel_id": "UCOCvQCD3DHqBzVrEScbT7yg",
+     "channel_is_verified": false,
+     "duration_sec": 240,
+     "view_count": 1850,
+     "description": "SUSCRIBETE aquí!! https://bit.ly/2CghAgn Si quieres aprender a cantar te recomiendo que hagas click aqui: https://bit.ly/3fjM6Eo."
+    }
+   ]
+  },
+  {
+   "query": "Flame (Roosevelt Remix) backing track",
+   "results": [
+    {
+     "video_id": "srLoAl1mhFw",
+     "title": "Neil Diamond  - Sweet Caroline (Karaoke Version)",
+     "channel": "Sing King",
+     "channel_id": "UCwTRjvjVge51X-ILJ4i22ew",
+     "channel_is_verified": true,
+     "duration_sec": 241,
+     "view_count": 12747273,
+     "description": "Want to request your favourite songs, share your performances, and meet other singers? Join our Discord community: ..."
+    },
+    {
+     "video_id": "Mwg7wBEkREk",
+     "title": "Touch Of Heaven - Hillsong Worship | Piano Karaoke [Higher Key of A]",
+     "channel": "Pure Worship Piano",
+     "channel_id": "UCqD8pWTPtPhx2NlXEVqxpxw",
+     "channel_is_verified": false,
+     "duration_sec": 385,
+     "view_count": 385747,
+     "description": "Download this track: https://pureworshippiano.com/products/touch-of-heaven-hillsong-worship 4 Keys | WAV Files | Instant ..."
+    },
+    {
+     "video_id": "pRNrhIpsvas",
+     "title": "Grateful Dead - Jam Only Mix (Vol. 1)",
+     "channel": "Michael Chapman",
+     "channel_id": "UChxUagl4LHeaYhACUa85PhA",
+     "channel_is_verified": false,
+     "duration_sec": 4563,
+     "view_count": 111700,
+     "description": "I do not own any of this music and it is a compilation. Shout out to gratefuldeadsaurusrex for the idea to make this compilation."
+    },
+    {
+     "video_id": "wkpzmRJR_xo",
+     "title": "Sundara Karma -  Flame (Lyrics)",
+     "channel": "angymtn",
+     "channel_id": "UCPb8GgnN94AFnsthGCevzig",
+     "channel_is_verified": false,
+     "duration_sec": 228,
+     "view_count": 25079,
+     "description": "This is my first video, I hope you like it! I don't own this song, all rights reserved to their respective owners. Follow Sundara Karma: ..."
+    },
+    {
+     "video_id": "79EsaMCYo4o",
+     "title": "Nat King Cole   Chestnuts roasting on an open fire",
+     "channel": "netlinkzgroupinc",
+     "channel_id": "UC8hvEyt5_vbCl38MA4ZAgsQ",
+     "channel_is_verified": false,
+     "duration_sec": 191,
+     "view_count": 1806642,
+     "description": ""
+    },
+    {
+     "video_id": "nRjFavXA8pE",
+     "title": "Village People - YMCA (Karaoke Version)",
+     "channel": "Sing King",
+     "channel_id": "UCwTRjvjVge51X-ILJ4i22ew",
+     "channel_is_verified": true,
+     "duration_sec": 261,
+     "view_count": 1574525,
+     "description": "Want to request your favourite songs, share your performances, and meet other singers? Join our Discord community: ..."
+    },
+    {
+     "video_id": "RgTOvKxgpEo",
+     "title": "Soulja Boy - Crank That (Instrumental)",
+     "channel": "MNice",
+     "channel_id": "UCL4yHxpp3yOQzNfuCeHFyHg",
+     "channel_is_verified": false,
+     "duration_sec": 118,
+     "view_count": 1423830,
+     "description": "SUBSCRIBE ▻ http://bit.ly/2nXus2V LEAVE A LIKE COMMENT BELOW I made this on my dad's school computer and he ..."
+    },
+    {
+     "video_id": "s-XhvCmV4jI",
+     "title": "Eric Church - Heart On Fire (Official Music Video)",
+     "channel": "Eric Church",
+     "channel_id": "UCO83-v8Iqb9yN2RnyBrZkwQ",
+     "channel_is_verified": true,
+     "duration_sec": 266,
+     "view_count": 6464185,
+     "description": "The official music video for Eric Church's \"Heart On Fire\" Listen to Eric Church's album 'Heart' OUT NOW: https://strm.to/ECHeart ..."
+    }
+   ]
+  },
+  {
+   "query": "Flame (Roosevelt Remix) minus one",
+   "results": [
+    {
+     "video_id": "HvwyXkZaI_E",
+     "title": "José González - Swing (Roosevelt Remix) (Official Audio)",
+     "channel": "José González",
+     "channel_id": "UCOxQXnxLdxQjvu9FHk1jsdQ",
+     "channel_is_verified": true,
+     "duration_sec": 338,
+     "view_count": 86000,
+     "description": "José González - Swing EP ▶️ https://josegonzalez.lnk.to/SwingRemixYD ▻ Listen to the new album \"Local Valley\" ..."
+    },
+    {
+     "video_id": "sgA7KIwKlOE",
+     "title": "Slipknot - The Negative One [OFFICIAL VIDEO]",
+     "channel": "Slipknot",
+     "channel_id": "UCOJZ1tna8yj8mAEITPkHNCQ",
+     "channel_is_verified": true,
+     "duration_sec": 327,
+     "view_count": 32652787,
+     "description": "Slipknot's music video for 'The Negative One' from the album, .5: The Gray Chapter - available now on Roadrunner Records."
+    },
+    {
+     "video_id": "wkpzmRJR_xo",
+     "title": "Sundara Karma -  Flame (Lyrics)",
+     "channel": "angymtn",
+     "channel_id": "UCPb8GgnN94AFnsthGCevzig",
+     "channel_is_verified": false,
+     "duration_sec": 228,
+     "view_count": 25079,
+     "description": "This is my first video, I hope you like it! I don't own this song, all rights reserved to their respective owners. Follow Sundara Karma: ..."
+    },
+    {
+     "video_id": "srLoAl1mhFw",
+     "title": "Neil Diamond  - Sweet Caroline (Karaoke Version)",
+     "channel": "Sing King",
+     "channel_id": "UCwTRjvjVge51X-ILJ4i22ew",
+     "channel_is_verified": true,
+     "duration_sec": 241,
+     "view_count": 12747273,
+     "description": "Want to request your favourite songs, share your performances, and meet other singers? Join our Discord community: ..."
+    },
+    {
+     "video_id": "xf5rgfur4gw",
+     "title": "Alan Walker - Faded (Karaoke Version)",
+     "channel": "Sing King",
+     "channel_id": "UCwTRjvjVge51X-ILJ4i22ew",
+     "channel_is_verified": true,
+     "duration_sec": 218,
+     "view_count": 37576959,
+     "description": "Want to request your favourite songs, share your performances, and meet other singers? Join our Discord community: ..."
+    },
+    {
+     "video_id": "Mwg7wBEkREk",
+     "title": "Touch Of Heaven - Hillsong Worship | Piano Karaoke [Higher Key of A]",
+     "channel": "Pure Worship Piano",
+     "channel_id": "UCqD8pWTPtPhx2NlXEVqxpxw",
+     "channel_is_verified": false,
+     "duration_sec": 385,
+     "view_count": 385747,
+     "description": "Download this track: https://pureworshippiano.com/products/touch-of-heaven-hillsong-worship 4 Keys | WAV Files | Instant ..."
+    },
+    {
+     "video_id": "KrV7-9ax4EM",
+     "title": "What a God Seu Worship / Instrumental track Karaoke original Key A",
+     "channel": "JV CreaZion Karaoke",
+     "channel_id": "UCeaLMeKEt5t__ngrnQHXV_Q",
+     "channel_is_verified": false,
+     "duration_sec": 429,
+     "view_count": 234451,
+     "description": "My name is Jose Velez I'm mixing engineer, Loop Community producer, composer , musician & a teacher at your service ."
+    },
+    {
+     "video_id": "c9QMtXzC1WQ",
+     "title": "Why Your Gas Stove Flame Is Blue (And Not Yellow)",
+     "channel": "Simple Things - Surprising Histories",
+     "channel_id": "UCHbQhoiP-819_MmVTohgcQQ",
+     "channel_is_verified": false,
+     "duration_sec": 272,
+     "view_count": 8781,
+     "description": "Natural gas is a common fuel that plays a critical role in modern cooking and heating. In this video, we explain why gas stove ..."
+    }
+   ]
+  },
+  {
+   "query": "Flame (Roosevelt Remix) off vocal",
+   "results": [
+    {
+     "video_id": "4sp9Eda171g",
+     "title": "Sundara Karma - Flame (Roosevelt Remix)",
+     "channel": "Majestic Casual",
+     "channel_id": "UCXIyz409s7bNWVcM-vjfdVA",
+     "channel_is_verified": true,
+     "duration_sec": 263,
+     "view_count": 903684,
+     "description": "Majestic Casual - Experience music in a new way. » Facebook: http://facebook.com/majesticcasual » Soundcloud: ..."
+    },
+    {
+     "video_id": "Ew-QbQisL1s",
+     "title": "Flame (Roosevelt Remix)",
+     "channel": "Sundara Karma",
+     "channel_id": "UCrtA6GG5r3jT2F9k4N6FxaQ",
+     "channel_is_verified": true,
+     "duration_sec": 263,
+     "view_count": 30585,
+     "description": "Provided to YouTube by Virgin Music Group Flame (Roosevelt Remix) · Sundara Karma Flame ℗ 2015 Chess Club Records ..."
+    },
+    {
+     "video_id": "FfoRNinDnQk",
+     "title": "Move into Me (Roosevelt Remix)",
+     "channel": "BAD SOUNDS",
+     "channel_id": "UCCphS6j9_wJ7xuFdV_C8ulg",
+     "channel_is_verified": true,
+     "duration_sec": 261,
+     "view_count": 272950,
+     "description": "Provided to YouTube by Nettwerk Move into Me (Roosevelt Remix) · Bad Sounds · Broods Move into Me ℗ Hillrise Music Limited ..."
+    },
+    {
+     "video_id": "vddTMB8vOt8",
+     "title": "Sundara Karma - Flame (Official Video)",
+     "channel": "Sundara Karma",
+     "channel_id": "UCrtA6GG5r3jT2F9k4N6FxaQ",
+     "channel_is_verified": true,
+     "duration_sec": 228,
+     "view_count": 1050089,
+     "description": "Get Flame - http://smarturl.it/flameit Out Now! Get the album 'Youth is Only Ever Fun in Retrospect' - http://smarturl.it/yioefirit ..."
+    },
+    {
+     "video_id": "e3k0ouxY4PI",
+     "title": "Sea (Young Marco Remix)",
+     "channel": "Roosevelt",
+     "channel_id": "UCqqY6fzyLY3OmdjYRe2eJAg",
+     "channel_is_verified": true,
+     "duration_sec": 343,
+     "view_count": 4350,
+     "description": "Provided to YouTube by IDOL Sea (Young Marco Remix) · Roosevelt Remixed 1 ℗ City Slang under exclusive license from ..."
+    },
+    {
+     "video_id": "vpCuAziedYU",
+     "title": "[INSTRUMENTAL REMIX] Teddy Roosevelt vs Winston Churchill - ERB Season 5.",
+     "channel": "TJ's Music Stash",
+     "channel_id": "UC1-XQGU9MiQHwyda5dKRiUQ",
+     "channel_is_verified": false,
+     "duration_sec": 190,
+     "view_count": 244258,
+     "description": ""
+    },
+    {
+     "video_id": "LZboUJPvuVE",
+     "title": "Tinashe - Flame (Kaskade Remix)FREE DOWNLOAD❤⬇",
+     "channel": "Virtual Musick EDM",
+     "channel_id": "UCC370T8DW7GiLPZxs4qKS2g",
+     "channel_is_verified": false,
+     "duration_sec": 202,
+     "view_count": 984,
+     "description": "DESCARGA GRATIS/FREE DOWNLOAD❤⬇ Formato de Archivo:320kbps/mp3 Servidor Mega: https://mega.nz/#!aBF3kRiI!"
+    },
+    {
+     "video_id": "X2hq23g3FoQ",
+     "title": "Female Vocal Trance || Beautiful Voice || December #4 2026",
+     "channel": "Melodyamesoul Records",
+     "channel_id": "UC7y6ZIvdRyvNANRevWp0AOw",
+     "channel_is_verified": false,
+     "duration_sec": 3296,
+     "view_count": 751,
+     "description": "For Work or Relax, Thank you for listening! Don't forget to subscribe and give it a like, it helps a lot! Subscribe for More Epic ..."
+    }
+   ]
+  }
+ ]
+}

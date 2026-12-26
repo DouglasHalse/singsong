@@ -1,0 +1,796 @@
+{
+ "version": 1,
+ "recorded_at": "2026-12-26",
+ "kind": "testset",
+ "results_per_query": 8,
+ "song": {
+  "video_id": "ikpbnfqy80M",
+  "artist": "dualistinquiry",
+  "title": "Isoterra",
+  "duration_sec": 305
+ },
+ "expect": {
+  "testset_instrumental_available": false,
+  "review_instrumental_available": false,
+  "verified_candidate": null,
+  "genuine": [],
+  "vocal_upload": [],
+  "wrong": [],
+  "never_shortlist": [],
+  "leaked": [],
+  "ranked": [],
+  "notes": ""
+ },
+ "queries": [
+  {
+   "query": "dualistinquiry Isoterra instrumental",
+   "results": [
+    {
+     "video_id": "pzW9YOZuaNw",
+     "title": "Dualist Inquiry - Soleil",
+     "channel": "dualistinquiry",
+     "channel_id": "UCYGsZ9fbu8dDnCEU9hqsBmg",
+     "channel_is_verified": true,
+     "duration_sec": 270,
+     "view_count": 89573,
+     "description": "'Soleil' from Dualist Inquiry's new album, 'Doppelganger' Full LP free download: dualismrecords.bandcamp.com Released by: ..."
+    },
+    {
+     "video_id": "DGb4SD-_KDo",
+     "title": "Dualist Inquiry - Life Forms (Official Audio)",
+     "channel": "dualistinquiry",
+     "channel_id": "UCYGsZ9fbu8dDnCEU9hqsBmg",
+     "channel_is_verified": true,
+     "duration_sec": 344,
+     "view_count": 2756,
+     "description": "Dualist Inquiry - Life Forms, from the new \"Life Forms EP\" (2019) Contains the sampled voice of Dr. Eric Steinhart from the video ..."
+    },
+    {
+     "video_id": "wD2Hee72HaI",
+     "title": "Dualist Inquiry - Delirium",
+     "channel": "dualistinquiry",
+     "channel_id": "UCYGsZ9fbu8dDnCEU9hqsBmg",
+     "channel_is_verified": true,
+     "duration_sec": 254,
+     "view_count": 9173,
+     "description": "Free download: https://dualismrecords.bandcamp.com/album/dreamcatcher."
+    },
+    {
+     "video_id": "jE9PurxAJEE",
+     "title": "Dualist Inquiry - Origin",
+     "channel": "dualistinquiry",
+     "channel_id": "UCYGsZ9fbu8dDnCEU9hqsBmg",
+     "channel_is_verified": true,
+     "duration_sec": 308,
+     "view_count": 10790,
+     "description": "'Origin' from Dualist Inquiry's new album, 'Doppelganger' Full LP free download: dualismrecords.bandcamp.com Released by: ..."
+    },
+    {
+     "video_id": "tXLsZSYadCc",
+     "title": "Dualist Inquiry - Trainwreck feat. The F16s",
+     "channel": "dualistinquiry",
+     "channel_id": "UCYGsZ9fbu8dDnCEU9hqsBmg",
+     "channel_is_verified": true,
+     "duration_sec": 188,
+     "view_count": 10596,
+     "description": "Vocals and Lyrics on 'Trainwreck' by Josh Fernandez Guitars on 'Trainwreck' by Abhinav Krishnaswamy Free download: ..."
+    },
+    {
+     "video_id": "IFqEgXAzGYo",
+     "title": "I M P O S S I B L E     M O N S O O N - Krismo (Dualist Inquiry Sleepwalker cover)",
+     "channel": "KrismO",
+     "channel_id": "UC69JrOny_8szf1Cu_Rn5Fow",
+     "channel_is_verified": false,
+     "duration_sec": 200,
+     "view_count": 318,
+     "description": "my fourth single tape comin soon slumlions@gmail.com SORRY 4 THE WAIT Impossible Monsoon -Lyrics- Battle cry through ..."
+    },
+    {
+     "video_id": "96638PkrYck",
+     "title": "Inquiry Music Retake!",
+     "channel": "Shelby Wasil",
+     "channel_id": "UCipFrNN4Hw6hihnlAQnKKcw",
+     "channel_is_verified": false,
+     "duration_sec": 117,
+     "view_count": 16,
+     "description": "Now with pictures hoho art is mine music is not."
+    },
+    {
+     "video_id": "9lZwXJp7zOs",
+     "title": "Dualist Inquiry | Mixmag Lab Goa",
+     "channel": "Mixmag",
+     "channel_id": "UCQdCIrTpkhEH5Z8KPsn7NvQ",
+     "channel_is_verified": true,
+     "duration_sec": 5358,
+     "view_count": 0,
+     "description": "The Lab Goa is Mixmag and Breezer's weekly event showcasing the best Indian and international acts from iconic clifftop venue ..."
+    }
+   ]
+  },
+  {
+   "query": "\"dualistinquiry\" \"Isoterra\" instrumental",
+   "results": [
+    {
+     "video_id": "wD2Hee72HaI",
+     "title": "Dualist Inquiry - Delirium",
+     "channel": "dualistinquiry",
+     "channel_id": "UCYGsZ9fbu8dDnCEU9hqsBmg",
+     "channel_is_verified": true,
+     "duration_sec": 254,
+     "view_count": 9173,
+     "description": "Free download: https://dualismrecords.bandcamp.com/album/dreamcatcher."
+    },
+    {
+     "video_id": "jE9PurxAJEE",
+     "title": "Dualist Inquiry - Origin",
+     "channel": "dualistinquiry",
+     "channel_id": "UCYGsZ9fbu8dDnCEU9hqsBmg",
+     "channel_is_verified": true,
+     "duration_sec": 308,
+     "view_count": 10790,
+     "description": "'Origin' from Dualist Inquiry's new album, 'Doppelganger' Full LP free download: dualismrecords.bandcamp.com Released by: ..."
+    },
+    {
+     "video_id": "pzW9YOZuaNw",
+     "title": "Dualist Inquiry - Soleil",
+     "channel": "dualistinquiry",
+     "channel_id": "UCYGsZ9fbu8dDnCEU9hqsBmg",
+     "channel_is_verified": true,
+     "duration_sec": 270,
+     "view_count": 89573,
+     "description": "'Soleil' from Dualist Inquiry's new album, 'Doppelganger' Full LP free download: dualismrecords.bandcamp.com Released by: ..."
+    },
+    {
+     "video_id": "DGb4SD-_KDo",
+     "title": "Dualist Inquiry - Life Forms (Official Audio)",
+     "channel": "dualistinquiry",
+     "channel_id": "UCYGsZ9fbu8dDnCEU9hqsBmg",
+     "channel_is_verified": true,
+     "duration_sec": 344,
+     "view_count": 2756,
+     "description": "Dualist Inquiry - Life Forms, from the new \"Life Forms EP\" (2019) Contains the sampled voice of Dr. Eric Steinhart from the video ..."
+    },
+    {
+     "video_id": "tXLsZSYadCc",
+     "title": "Dualist Inquiry - Trainwreck feat. The F16s",
+     "channel": "dualistinquiry",
+     "channel_id": "UCYGsZ9fbu8dDnCEU9hqsBmg",
+     "channel_is_verified": true,
+     "duration_sec": 188,
+     "view_count": 10596,
+     "description": "Vocals and Lyrics on 'Trainwreck' by Josh Fernandez Guitars on 'Trainwreck' by Abhinav Krishnaswamy Free download: ..."
+    },
+    {
+     "video_id": "ptMyuYBzSpU",
+     "title": "Dualist Inquiry Band live @ blueFROG Delhi",
+     "channel": "dualistinquiry",
+     "channel_id": "UCYGsZ9fbu8dDnCEU9hqsBmg",
+     "channel_is_verified": true,
+     "duration_sec": 47,
+     "view_count": 2466,
+     "description": "The Dualist Inquiry band feat. Jiver + Sandunes at Blue Frog Delhi on 13 July 2013."
+    },
+    {
+     "video_id": "IFqEgXAzGYo",
+     "title": "I M P O S S I B L E     M O N S O O N - Krismo (Dualist Inquiry Sleepwalker cover)",
+     "channel": "KrismO",
+     "channel_id": "UC69JrOny_8szf1Cu_Rn5Fow",
+     "channel_is_verified": false,
+     "duration_sec": 200,
+     "view_count": 318,
+     "description": "my fourth single tape comin soon slumlions@gmail.com SORRY 4 THE WAIT Impossible Monsoon -Lyrics- Battle cry through ..."
+    }
+   ]
+  },
+  {
+   "query": "dualistinquiry Isoterra karaoke",
+   "results": [
+    {
+     "video_id": "rlbmz2Qh8Sk",
+     "title": "Dualist Inquiry - Isoterra",
+     "channel": "dualistinquiry",
+     "channel_id": "UCYGsZ9fbu8dDnCEU9hqsBmg",
+     "channel_is_verified": true,
+     "duration_sec": 304,
+     "view_count": 234671,
+     "description": "'Isoterra' from Dualist Inquiry's new album, 'Doppelganger' Full length album out for free download: ..."
+    },
+    {
+     "video_id": "pzW9YOZuaNw",
+     "title": "Dualist Inquiry - Soleil",
+     "channel": "dualistinquiry",
+     "channel_id": "UCYGsZ9fbu8dDnCEU9hqsBmg",
+     "channel_is_verified": true,
+     "duration_sec": 270,
+     "view_count": 89573,
+     "description": "'Soleil' from Dualist Inquiry's new album, 'Doppelganger' Full LP free download: dualismrecords.bandcamp.com Released by: ..."
+    },
+    {
+     "video_id": "6Zun_zbfhpM",
+     "title": "Dualist Inquiry - Qualia",
+     "channel": "dualistinquiry",
+     "channel_id": "UCYGsZ9fbu8dDnCEU9hqsBmg",
+     "channel_is_verified": true,
+     "duration_sec": 354,
+     "view_count": 100017,
+     "description": "Join Dualist Inquiry's Facebook Page here: https://www.facebook.com/dualistinquiry Track: Orbital Album: Dualism EP Audio ..."
+    },
+    {
+     "video_id": "wD2Hee72HaI",
+     "title": "Dualist Inquiry - Delirium",
+     "channel": "dualistinquiry",
+     "channel_id": "UCYGsZ9fbu8dDnCEU9hqsBmg",
+     "channel_is_verified": true,
+     "duration_sec": 254,
+     "view_count": 9173,
+     "description": "Free download: https://dualismrecords.bandcamp.com/album/dreamcatcher."
+    },
+    {
+     "video_id": "DGb4SD-_KDo",
+     "title": "Dualist Inquiry - Life Forms (Official Audio)",
+     "channel": "dualistinquiry",
+     "channel_id": "UCYGsZ9fbu8dDnCEU9hqsBmg",
+     "channel_is_verified": true,
+     "duration_sec": 344,
+     "view_count": 2756,
+     "description": "Dualist Inquiry - Life Forms, from the new \"Life Forms EP\" (2019) Contains the sampled voice of Dr. Eric Steinhart from the video ..."
+    },
+    {
+     "video_id": "jE9PurxAJEE",
+     "title": "Dualist Inquiry - Origin",
+     "channel": "dualistinquiry",
+     "channel_id": "UCYGsZ9fbu8dDnCEU9hqsBmg",
+     "channel_is_verified": true,
+     "duration_sec": 308,
+     "view_count": 10790,
+     "description": "'Origin' from Dualist Inquiry's new album, 'Doppelganger' Full LP free download: dualismrecords.bandcamp.com Released by: ..."
+    },
+    {
+     "video_id": "tXLsZSYadCc",
+     "title": "Dualist Inquiry - Trainwreck feat. The F16s",
+     "channel": "dualistinquiry",
+     "channel_id": "UCYGsZ9fbu8dDnCEU9hqsBmg",
+     "channel_is_verified": true,
+     "duration_sec": 188,
+     "view_count": 10596,
+     "description": "Vocals and Lyrics on 'Trainwreck' by Josh Fernandez Guitars on 'Trainwreck' by Abhinav Krishnaswamy Free download: ..."
+    },
+    {
+     "video_id": "GupJLWIBufY",
+     "title": "Melodic Electronica & Ambient Set | ft Dualist Inquiry | Piknik EP 014",
+     "channel": "Piknik and dualistinquiry",
+     "channel_id": "",
+     "channel_is_verified": false,
+     "duration_sec": 4026,
+     "view_count": 4488,
+     "description": "Melodic Electronica & Ambient Set | ft Dualist Inquiry | Piknik EP 014 For this episode of Piknik, we present a deep listening ..."
+    }
+   ]
+  },
+  {
+   "query": "dualistinquiry Isoterra instrumental version",
+   "results": [
+    {
+     "video_id": "rlbmz2Qh8Sk",
+     "title": "Dualist Inquiry - Isoterra",
+     "channel": "dualistinquiry",
+     "channel_id": "UCYGsZ9fbu8dDnCEU9hqsBmg",
+     "channel_is_verified": true,
+     "duration_sec": 304,
+     "view_count": 234671,
+     "description": "'Isoterra' from Dualist Inquiry's new album, 'Doppelganger' Full length album out for free download: ..."
+    },
+    {
+     "video_id": "DGb4SD-_KDo",
+     "title": "Dualist Inquiry - Life Forms (Official Audio)",
+     "channel": "dualistinquiry",
+     "channel_id": "UCYGsZ9fbu8dDnCEU9hqsBmg",
+     "channel_is_verified": true,
+     "duration_sec": 344,
+     "view_count": 2756,
+     "description": "Dualist Inquiry - Life Forms, from the new \"Life Forms EP\" (2019) Contains the sampled voice of Dr. Eric Steinhart from the video ..."
+    },
+    {
+     "video_id": "pzW9YOZuaNw",
+     "title": "Dualist Inquiry - Soleil",
+     "channel": "dualistinquiry",
+     "channel_id": "UCYGsZ9fbu8dDnCEU9hqsBmg",
+     "channel_is_verified": true,
+     "duration_sec": 270,
+     "view_count": 89573,
+     "description": "'Soleil' from Dualist Inquiry's new album, 'Doppelganger' Full LP free download: dualismrecords.bandcamp.com Released by: ..."
+    },
+    {
+     "video_id": "GupJLWIBufY",
+     "title": "Melodic Electronica & Ambient Set | ft Dualist Inquiry | Piknik EP 014",
+     "channel": "Piknik and dualistinquiry",
+     "channel_id": "",
+     "channel_is_verified": false,
+     "duration_sec": 4026,
+     "view_count": 4488,
+     "description": "Melodic Electronica & Ambient Set | ft Dualist Inquiry | Piknik EP 014 For this episode of Piknik, we present a deep listening ..."
+    },
+    {
+     "video_id": "okJVWaSew3E",
+     "title": "Opaque",
+     "channel": "dualistinquiry",
+     "channel_id": "UCYGsZ9fbu8dDnCEU9hqsBmg",
+     "channel_is_verified": true,
+     "duration_sec": 235,
+     "view_count": 3954,
+     "description": "Provided to YouTube by Dualist Inquiry Opaque · Dualist Inquiry · KAVYA · Sahej Bakshi · Kavya Trehan Dreamcatcher ℗ Sahej ..."
+    },
+    {
+     "video_id": "NgBwgiwzUTU",
+     "title": "Sleepwalker",
+     "channel": "dualistinquiry",
+     "channel_id": "UCYGsZ9fbu8dDnCEU9hqsBmg",
+     "channel_is_verified": true,
+     "duration_sec": 199,
+     "view_count": 6550,
+     "description": "Provided to YouTube by Dualist Inquiry Sleepwalker · Dualist Inquiry · Sahej Bakshi · Sahej Bakshi Dreamcatcher ℗ Sahej Bakshi ..."
+    },
+    {
+     "video_id": "wD2Hee72HaI",
+     "title": "Dualist Inquiry - Delirium",
+     "channel": "dualistinquiry",
+     "channel_id": "UCYGsZ9fbu8dDnCEU9hqsBmg",
+     "channel_is_verified": true,
+     "duration_sec": 254,
+     "view_count": 9173,
+     "description": "Free download: https://dualismrecords.bandcamp.com/album/dreamcatcher."
+    },
+    {
+     "video_id": "6Zun_zbfhpM",
+     "title": "Dualist Inquiry - Qualia",
+     "channel": "dualistinquiry",
+     "channel_id": "UCYGsZ9fbu8dDnCEU9hqsBmg",
+     "channel_is_verified": true,
+     "duration_sec": 354,
+     "view_count": 100017,
+     "description": "Join Dualist Inquiry's Facebook Page here: https://www.facebook.com/dualistinquiry Track: Orbital Album: Dualism EP Audio ..."
+    }
+   ]
+  },
+  {
+   "query": "dualistinquiry Isoterra minus one",
+   "results": [
+    {
+     "video_id": "i-1zKdR7kiU",
+     "title": "2026 Tvs Jupiter 110 Detailed Review Video | 2026 Jupiter 110 Base Model | 2026 Tvs Jupiter Price",
+     "channel": "Shahrukh Akhtar",
+     "channel_id": "UCPY0Uui-X6LxFYVVuGhnHXg",
+     "channel_is_verified": false,
+     "duration_sec": 742,
+     "view_count": 88502,
+     "description": "2026 Tvs Jupiter 110 Detailed Review Video | 2026 Jupiter 110 Base Model | 2026 Tvs Jupiter Price For Business Inquiry ..."
+    }
+   ]
+  },
+  {
+   "query": "Isoterra instrumental",
+   "results": [
+    {
+     "video_id": "zFFb-AbkD0Y",
+     "title": "Terrafusion - Never Meant to Be",
+     "channel": "isoterra",
+     "channel_id": "UChbkz0--rvW3z-1-Bu-4tzA",
+     "channel_is_verified": false,
+     "duration_sec": 368,
+     "view_count": 221,
+     "description": "Taken from the album Lost Jaded Justice: http://terrafusion.isoterra.co.uk."
+    },
+    {
+     "video_id": "ajaOaQB-drs",
+     "title": "Interstate - I Found You [Bandung]",
+     "channel": "extalin",
+     "channel_id": "UChJQ1EAJnmeWdqF6hn164SQ",
+     "channel_is_verified": false,
+     "duration_sec": 331,
+     "view_count": 665,
+     "description": "I painted the Bandung logo as i have the vinyl for this track and wanted to make my own interpretation of Bandung's logo."
+    },
+    {
+     "video_id": "pzW9YOZuaNw",
+     "title": "Dualist Inquiry - Soleil",
+     "channel": "dualistinquiry",
+     "channel_id": "UCYGsZ9fbu8dDnCEU9hqsBmg",
+     "channel_is_verified": true,
+     "duration_sec": 270,
+     "view_count": 89573,
+     "description": "'Soleil' from Dualist Inquiry's new album, 'Doppelganger' Full LP free download: dualismrecords.bandcamp.com Released by: ..."
+    },
+    {
+     "video_id": "uPKpzfZgpoc",
+     "title": "Dualist - Inner Word (Guitars Only)",
+     "channel": "Dualist Official",
+     "channel_id": "UCWFsk-qaHj_rWBwksf1z5zg",
+     "channel_is_verified": false,
+     "duration_sec": 196,
+     "view_count": 1211,
+     "description": "'Inner Word' is taken from the debut EP 'Be Here Now' Available Now! Pre-Orders & Merch: http://bit.ly/2CmV2ZH iTunes: ..."
+    },
+    {
+     "video_id": "okwhb-k1rlA",
+     "title": "Three Oscillators at Every Morning Cartel | EMC:Studios | S01E00",
+     "channel": "Every Morning Cartel and Three Oscillators",
+     "channel_id": "",
+     "channel_is_verified": false,
+     "duration_sec": 3612,
+     "view_count": 745,
+     "description": "First of many - an hour's worth of selections from Mumbai''s very own Three Oscillators, straight from the heart. Recorded on a lazy ..."
+    },
+    {
+     "video_id": "0HxHwgLq3fQ",
+     "title": "Sound trek",
+     "channel": "Jasur Abdugaipov",
+     "channel_id": "UCWnK_9YctGmt4I1x8urRcXA",
+     "channel_is_verified": false,
+     "duration_sec": 243,
+     "view_count": 423,
+     "description": ""
+    },
+    {
+     "video_id": "zjq78vYSnyw",
+     "title": "CloudLab - Song for Lu (Original Mix)",
+     "channel": "Rosi Boneva",
+     "channel_id": "UCpT-iWfbTHb2vNsInUcMPiA",
+     "channel_is_verified": false,
+     "duration_sec": 393,
+     "view_count": 1118,
+     "description": "CloudLab - Song For Lu (Original Mix) https://soundcloud.com/cloudlabmusic https://www.facebook.com/D.G.Kyosuke ..."
+    },
+    {
+     "video_id": "96638PkrYck",
+     "title": "Inquiry Music Retake!",
+     "channel": "Shelby Wasil",
+     "channel_id": "UCipFrNN4Hw6hihnlAQnKKcw",
+     "channel_is_verified": false,
+     "duration_sec": 117,
+     "view_count": 16,
+     "description": "Now with pictures hoho art is mine music is not."
+    }
+   ]
+  },
+  {
+   "query": "Isoterra karaoke",
+   "results": [
+    {
+     "video_id": "Z6IBu6h7bQc",
+     "title": "Iya Terra - Full Set (Live Acoustic)  | Sugarshack Sessions",
+     "channel": "Sugarshack Sessions",
+     "channel_id": "UCSHfOL-Ke32Qi7Sn9_BGTqg",
+     "channel_is_verified": false,
+     "duration_sec": 1795,
+     "view_count": 7492875,
+     "description": "More full sets: https://www.youtube.com/playlist?list=PLGIwSMHnVl9aJUnDuJvMiE0ROSL_oObuw Shop the merch: ..."
+    },
+    {
+     "video_id": "NKzWsdpiIRQ",
+     "title": "IYA TERRA- Stars [Official Lyric Video]",
+     "channel": "Iya Terra",
+     "channel_id": "UCt8SEIK8E8NDCeNegWj5HYA",
+     "channel_is_verified": true,
+     "duration_sec": 287,
+     "view_count": 1645162,
+     "description": "Video By: Spencer Groshong Produced By: Iya Terra Mixed & Mastered By: Gary (Big G) Larason LYRICS: Look up to the stars ..."
+    },
+    {
+     "video_id": "v1dK0CpXBiA",
+     "title": "K.A.R.L - Sunday's Best (Freestyle) | Beirut Jam Sessions",
+     "channel": "Beirut Jam Sessions",
+     "channel_id": "UCqfg1MSxSYTJ5muIRBGsdMg",
+     "channel_is_verified": false,
+     "duration_sec": 176,
+     "view_count": 4054,
+     "description": "Hip-Hop never fails to bring out the best of a Sunday. Karl - Vocals Tamir - Music Production K.A.R.L: http://www.itskarl.com ..."
+    },
+    {
+     "video_id": "zK_i_FqSBT0",
+     "title": "Lighthouse",
+     "channel": "LookLeftExtras",
+     "channel_id": "UCC3g-WiwfAWXxRQ7fUWoYdg",
+     "channel_is_verified": false,
+     "duration_sec": 292,
+     "view_count": 1515,
+     "description": "WWW.LOOKLEFT.US A track off of the upcoming album \"Transition\" from Look Left. Available September 25th. Share it if you like ..."
+    },
+    {
+     "video_id": "JUvMV9PP_qQ",
+     "title": "Sound Trek - Piya Tu Ab Toh Aaja",
+     "channel": "StarLife India",
+     "channel_id": "UCSqwFFxs-mvU7vVtTpW1rTw",
+     "channel_is_verified": false,
+     "duration_sec": 41,
+     "view_count": 12365,
+     "description": "The 70s are back in town, but this time with a fresh new beat. Join some of biggest names in music as they rework Bollywood's ..."
+    },
+    {
+     "video_id": "FZbp5pr7ya8",
+     "title": "COLD/MESS -PRATEEK KUHAD",
+     "channel": "Nishith Shrimali",
+     "channel_id": "UCVB0UNlmv4nj5pTP2-4Tzng",
+     "channel_is_verified": false,
+     "duration_sec": 93,
+     "view_count": 54,
+     "description": "covering a beautiful song by @prateekkuhad hope you guys like it !!"
+    },
+    {
+     "video_id": "tXLsZSYadCc",
+     "title": "Dualist Inquiry - Trainwreck feat. The F16s",
+     "channel": "dualistinquiry",
+     "channel_id": "UCYGsZ9fbu8dDnCEU9hqsBmg",
+     "channel_is_verified": true,
+     "duration_sec": 188,
+     "view_count": 10596,
+     "description": "Vocals and Lyrics on 'Trainwreck' by Josh Fernandez Guitars on 'Trainwreck' by Abhinav Krishnaswamy Free download: ..."
+    },
+    {
+     "video_id": "m6upF92A4Mw",
+     "title": "Dheeme dheeme full lyrics song (pati patni or woh) tony kakkar, Neha kakkar",
+     "channel": "Trending songs lyrics",
+     "channel_id": "UC2qOCMhdJrtud2t1q2ig0Vg",
+     "channel_is_verified": false,
+     "duration_sec": 181,
+     "view_count": 103,
+     "description": "movie pati patni or woh song Dheeme dheeme singers tony kakkar, Neha kakkar #Nehakakkar #tonykakkar."
+    }
+   ]
+  },
+  {
+   "query": "Isoterra backing track",
+   "results": [
+    {
+     "video_id": "rlbmz2Qh8Sk",
+     "title": "Dualist Inquiry - Isoterra",
+     "channel": "dualistinquiry",
+     "channel_id": "UCYGsZ9fbu8dDnCEU9hqsBmg",
+     "channel_is_verified": true,
+     "duration_sec": 304,
+     "view_count": 234671,
+     "description": "'Isoterra' from Dualist Inquiry's new album, 'Doppelganger' Full length album out for free download: ..."
+    },
+    {
+     "video_id": "HjZAe2OxOoY",
+     "title": "Steve Callaghan X Frase - The Element (Isoterra Remix) [Unreleased] [2005]",
+     "channel": "Steve Callaghan ",
+     "channel_id": "UClKApTWfgCWrUXsXSJ2olqw",
+     "channel_is_verified": false,
+     "duration_sec": 562,
+     "view_count": 35,
+     "description": "Here are 2 unreleased mixes of 'The Element' which were rescued from the archives: 1. Steve Callaghan X Frase - The Element ..."
+    },
+    {
+     "video_id": "BC4FT2p6Lec",
+     "title": "All that sexy (Yello remix)",
+     "channel": "isoterra",
+     "channel_id": "UChbkz0--rvW3z-1-Bu-4tzA",
+     "channel_is_verified": false,
+     "duration_sec": 17,
+     "view_count": 48,
+     "description": ""
+    },
+    {
+     "video_id": "V4ittHgUvvM",
+     "title": "Dualist Inquiry - Isoterra | Beirut Jam Sessions",
+     "channel": "Beirut Jam Sessions",
+     "channel_id": "UCqfg1MSxSYTJ5muIRBGsdMg",
+     "channel_is_verified": false,
+     "duration_sec": 351,
+     "view_count": 11813,
+     "description": "For our 3rd anniversary Dualist Inquiry flew all the way from India to blow our minds. In this session we got stuck at Wicked ..."
+    },
+    {
+     "video_id": "KsYcL2oJ-pU",
+     "title": "Terrafusion - December 19th",
+     "channel": "isoterra",
+     "channel_id": "UChbkz0--rvW3z-1-Bu-4tzA",
+     "channel_is_verified": false,
+     "duration_sec": 540,
+     "view_count": 270,
+     "description": "Free trance track from Terrafusion. This is a remake of a tune I made back in 2002, which itself was based on a composition I ..."
+    },
+    {
+     "video_id": "19CMfFJuaO4",
+     "title": "Dualist Inquiry - Lumina",
+     "channel": "dualistinquiry",
+     "channel_id": "UCYGsZ9fbu8dDnCEU9hqsBmg",
+     "channel_is_verified": true,
+     "duration_sec": 253,
+     "view_count": 172362,
+     "description": "Free Download of Lumina here: http://bit.ly/1fQy6Rd Directed by Isaac Ravishankara - http://gotisaac.com/ Co-Written by ..."
+    },
+    {
+     "video_id": "QyLACZm_1OI",
+     "title": "Mutemath - Blood Pressure (Dualist Inquiry remix)",
+     "channel": "dualistinquiry",
+     "channel_id": "UCYGsZ9fbu8dDnCEU9hqsBmg",
+     "channel_is_verified": true,
+     "duration_sec": 194,
+     "view_count": 27061,
+     "description": "Dualist Inquiry's official remix of Mutemath's 'Blood Pressure', from the 2011 album, 'Odd Soul' Free download from ..."
+    },
+    {
+     "video_id": "TglsMsftCyU",
+     "title": "DUALIST INQUIRY LIVE (Part 3) @ TERRA MAYAA - Powered by Alchemy",
+     "channel": "ALCHEMY CREW",
+     "channel_id": "UCTwsRrdaRSTs30yXV-C8jcA",
+     "channel_is_verified": false,
+     "duration_sec": 178,
+     "view_count": 265,
+     "description": "SCENE IN GUWAHATI x] Kindly ignore the juvenile middle finger flips. xP http://www.facebook.com/Alchemycrew ..."
+    }
+   ]
+  },
+  {
+   "query": "Isoterra minus one",
+   "results": [
+    {
+     "video_id": "rlbmz2Qh8Sk",
+     "title": "Dualist Inquiry - Isoterra",
+     "channel": "dualistinquiry",
+     "channel_id": "UCYGsZ9fbu8dDnCEU9hqsBmg",
+     "channel_is_verified": true,
+     "duration_sec": 304,
+     "view_count": 234671,
+     "description": "'Isoterra' from Dualist Inquiry's new album, 'Doppelganger' Full length album out for free download: ..."
+    },
+    {
+     "video_id": "6Zun_zbfhpM",
+     "title": "Dualist Inquiry - Qualia",
+     "channel": "dualistinquiry",
+     "channel_id": "UCYGsZ9fbu8dDnCEU9hqsBmg",
+     "channel_is_verified": true,
+     "duration_sec": 354,
+     "view_count": 100017,
+     "description": "Join Dualist Inquiry's Facebook Page here: https://www.facebook.com/dualistinquiry Track: Orbital Album: Dualism EP Audio ..."
+    },
+    {
+     "video_id": "dx87jQh2iwk",
+     "title": "Brennan Heart ft. Shanokee - Home ( Bonans Short rmx )",
+     "channel": "HarderStylezBonan",
+     "channel_id": "UCYR7aXY10YTXQ89KX47-GTQ",
+     "channel_is_verified": false,
+     "duration_sec": 220,
+     "view_count": 377,
+     "description": "Its blademasters rmx.. i just shorted it down a little. ."
+    },
+    {
+     "video_id": "zuAjNRi2IKk",
+     "title": "Lost You (Marco Torrance Remix)",
+     "channel": "Oliver Dey - Topic",
+     "channel_id": "UCpNTafrKSL5ePaR6SYmyUZg",
+     "channel_is_verified": false,
+     "duration_sec": 488,
+     "view_count": 27,
+     "description": "Provided to YouTube by Virgin Music Group Lost You (Marco Torrance Remix) · Oliver Dey Lost You Released on: 2005-04-10 ..."
+    },
+    {
+     "video_id": "rfC1U8MuRmE",
+     "title": "Come Back (Nandi Remix Re-Edit) - Chicane",
+     "channel": "DJ Nandi ",
+     "channel_id": "UC9_HzIZcWjRhM5SQkOTp1ng",
+     "channel_is_verified": false,
+     "duration_sec": 362,
+     "view_count": 310,
+     "description": ""
+    },
+    {
+     "video_id": "Z6IBu6h7bQc",
+     "title": "Iya Terra - Full Set (Live Acoustic)  | Sugarshack Sessions",
+     "channel": "Sugarshack Sessions",
+     "channel_id": "UCSHfOL-Ke32Qi7Sn9_BGTqg",
+     "channel_is_verified": false,
+     "duration_sec": 1795,
+     "view_count": 7492875,
+     "description": "More full sets: https://www.youtube.com/playlist?list=PLGIwSMHnVl9aJUnDuJvMiE0ROSL_oObuw Shop the merch: ..."
+    },
+    {
+     "video_id": "NKzWsdpiIRQ",
+     "title": "IYA TERRA- Stars [Official Lyric Video]",
+     "channel": "Iya Terra",
+     "channel_id": "UCt8SEIK8E8NDCeNegWj5HYA",
+     "channel_is_verified": true,
+     "duration_sec": 287,
+     "view_count": 1645162,
+     "description": "Video By: Spencer Groshong Produced By: Iya Terra Mixed & Mastered By: Gary (Big G) Larason LYRICS: Look up to the stars ..."
+    },
+    {
+     "video_id": "Gdf8y2HEoeA",
+     "title": "Zero Hour",
+     "channel": "dualistinquiry",
+     "channel_id": "UCYGsZ9fbu8dDnCEU9hqsBmg",
+     "channel_is_verified": true,
+     "duration_sec": 227,
+     "view_count": 28962,
+     "description": "Provided to YouTube by Dualist Inquiry Zero Hour · Dualist Inquiry · KAVYA · Sahej Bakshi · Kavya Trehan Dreamcatcher ℗ Sahej ..."
+    }
+   ]
+  },
+  {
+   "query": "Isoterra off vocal",
+   "results": [
+    {
+     "video_id": "jsWCDLxl4PY",
+     "title": "Isoterra Soul Knight Prequel #12EP @ChillyRoom ",
+     "channel": "MAESTRO GAMER",
+     "channel_id": "UCauWOlD5C6Uc7kOdJ7EAp7Q",
+     "channel_is_verified": false,
+     "duration_sec": 1026,
+     "view_count": 30,
+     "description": "Bem-vindo ao canal do MaestroGamer! Se você curte o universo dos games, já se inscreve no canal, deixa o like e ativa o ..."
+    },
+    {
+     "video_id": "zFFb-AbkD0Y",
+     "title": "Terrafusion - Never Meant to Be",
+     "channel": "isoterra",
+     "channel_id": "UChbkz0--rvW3z-1-Bu-4tzA",
+     "channel_is_verified": false,
+     "duration_sec": 368,
+     "view_count": 221,
+     "description": "Taken from the album Lost Jaded Justice: http://terrafusion.isoterra.co.uk."
+    },
+    {
+     "video_id": "okwhb-k1rlA",
+     "title": "Three Oscillators at Every Morning Cartel | EMC:Studios | S01E00",
+     "channel": "Every Morning Cartel and Three Oscillators",
+     "channel_id": "",
+     "channel_is_verified": false,
+     "duration_sec": 3612,
+     "view_count": 745,
+     "description": "First of many - an hour's worth of selections from Mumbai''s very own Three Oscillators, straight from the heart. Recorded on a lazy ..."
+    },
+    {
+     "video_id": "a4ijMI_4xEE",
+     "title": "Nanok - Ghost feat. Sahil",
+     "channel": "Blackflower",
+     "channel_id": "UCy-o0KkH79aUnzMFSC23mig",
+     "channel_is_verified": false,
+     "duration_sec": 190,
+     "view_count": 6302,
+     "description": "Although we only met briefly, Sahil Dhandhia turned out to be the most dedicated vocalist. His soothing, commercial voice topped ..."
+    },
+    {
+     "video_id": "pzW9YOZuaNw",
+     "title": "Dualist Inquiry - Soleil",
+     "channel": "dualistinquiry",
+     "channel_id": "UCYGsZ9fbu8dDnCEU9hqsBmg",
+     "channel_is_verified": true,
+     "duration_sec": 270,
+     "view_count": 89573,
+     "description": "'Soleil' from Dualist Inquiry's new album, 'Doppelganger' Full LP free download: dualismrecords.bandcamp.com Released by: ..."
+    },
+    {
+     "video_id": "QyLACZm_1OI",
+     "title": "Mutemath - Blood Pressure (Dualist Inquiry remix)",
+     "channel": "dualistinquiry",
+     "channel_id": "UCYGsZ9fbu8dDnCEU9hqsBmg",
+     "channel_is_verified": true,
+     "duration_sec": 194,
+     "view_count": 27061,
+     "description": "Dualist Inquiry's official remix of Mutemath's 'Blood Pressure', from the 2011 album, 'Odd Soul' Free download from ..."
+    },
+    {
+     "video_id": "zjq78vYSnyw",
+     "title": "CloudLab - Song for Lu (Original Mix)",
+     "channel": "Rosi Boneva",
+     "channel_id": "UCpT-iWfbTHb2vNsInUcMPiA",
+     "channel_is_verified": false,
+     "duration_sec": 393,
+     "view_count": 1118,
+     "description": "CloudLab - Song For Lu (Original Mix) https://soundcloud.com/cloudlabmusic https://www.facebook.com/D.G.Kyosuke ..."
+    },
+    {
+     "video_id": "cglVyEXR2pU",
+     "title": "Windbreaks     Chicane",
+     "channel": "Frenyhappy(Fancheela)",
+     "channel_id": "UCP2WDDHLPy9BbK8xs9ZUwIg",
+     "channel_is_verified": false,
+     "duration_sec": 305,
+     "view_count": 477,
+     "description": ""
+    }
+   ]
+  }
+ ]
+}

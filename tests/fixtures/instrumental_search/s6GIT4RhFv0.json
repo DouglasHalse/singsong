@@ -1,0 +1,915 @@
+{
+ "version": 1,
+ "recorded_at": "2026-12-26",
+ "kind": "testset",
+ "results_per_query": 8,
+ "song": {
+  "video_id": "s6GIT4RhFv0",
+  "artist": "Red Hot Chili Peppers",
+  "title": "Snow (Hey Oh)",
+  "duration_sec": 335
+ },
+ "expect": {
+  "testset_instrumental_available": true,
+  "review_instrumental_available": true,
+  "verified_candidate": "S9AA2g8BoYg",
+  "genuine": [
+   "-3vI-cbImIg",
+   "-e6Mf1hhhos",
+   "0fb80H88nqw",
+   "3GPLOSTcVd8",
+   "43QU_9rwTyc",
+   "Qa7yltSFYb4",
+   "S9AA2g8BoYg",
+   "Ux40-6LfJI4",
+   "YGz3HT2EAA4",
+   "ZezPjXpwHkw",
+   "f5j40yfaAEI",
+   "fu4hNLfnAgQ",
+   "th880QlzcCo"
+  ],
+  "vocal_upload": [
+   "GCQ1Et2Z-AY"
+  ],
+  "wrong": [
+   "gsKtB0TUvK4",
+   "zoFYIbpf7cE"
+  ],
+  "never_shortlist": [
+   "gsKtB0TUvK4",
+   "zoFYIbpf7cE"
+  ],
+  "leaked": [
+   "GCQ1Et2Z-AY"
+  ],
+  "ranked": [
+   "-e6Mf1hhhos",
+   "43QU_9rwTyc",
+   "fu4hNLfnAgQ",
+   "ZezPjXpwHkw",
+   "S9AA2g8BoYg",
+   "3GPLOSTcVd8",
+   "th880QlzcCo",
+   "GCQ1Et2Z-AY",
+   "YGz3HT2EAA4",
+   "f5j40yfaAEI",
+   "Qa7yltSFYb4",
+   "0fb80H88nqw",
+   "Ux40-6LfJI4",
+   "-3vI-cbImIg"
+  ],
+  "notes": ""
+ },
+ "queries": [
+  {
+   "query": "Red Hot Chili Peppers Snow (Hey Oh) instrumental",
+   "results": [
+    {
+     "video_id": "-e6Mf1hhhos",
+     "title": "Red Hot Chili Peppers - Snow ((Hey Oh)) [Instrumental Mix]",
+     "channel": "Manuel Etchart",
+     "channel_id": "UCcq2SfC4TzYO1xOJGSiblwQ",
+     "channel_is_verified": false,
+     "duration_sec": 338,
+     "view_count": 418170,
+     "description": "NOTE: This is the full studio instrumental. There's another on my channel that has different mix and John's vocals ..."
+    },
+    {
+     "video_id": "Qa7yltSFYb4",
+     "title": "Red Hot Chili Peppers  Snow Hey Oh Instrumental Original Official",
+     "channel": "TheInstrumentalCollector",
+     "channel_id": "UCZkmW3ag0NYYeQkRjQEBZSg",
+     "channel_is_verified": false,
+     "duration_sec": 319,
+     "view_count": 29295,
+     "description": "Instrumental."
+    },
+    {
+     "video_id": "3GPLOSTcVd8",
+     "title": "Snow (Hey Oh) (Instrumental) - Red Hot Chili Peppers",
+     "channel": "Instrumental Vibe",
+     "channel_id": "UCN91xxEjaQZ3VNOYRFGVDbQ",
+     "channel_is_verified": false,
+     "duration_sec": 338,
+     "view_count": 2671,
+     "description": "Track 14 from album Stadium Arcadium (2006) - Instrumental Version Warner Music."
+    },
+    {
+     "video_id": "43QU_9rwTyc",
+     "title": "Red Hot Chili Peppers - Snow ((Hey Oh)) - (INSTRUMENTAL with Frusciante's vocals)",
+     "channel": "Manuel Etchart",
+     "channel_id": "UCcq2SfC4TzYO1xOJGSiblwQ",
+     "channel_is_verified": false,
+     "duration_sec": 340,
+     "view_count": 530507,
+     "description": "I made this mix. You can hear John Frusciante's vocals in the choruses. I don't own this music, Copyright for Warner Music. This is ..."
+    },
+    {
+     "video_id": "fu4hNLfnAgQ",
+     "title": "Red Hot Chili Peppers - Snow (Hey Oh) instrumental official album studio [good quality and drum's]",
+     "channel": "Kamil",
+     "channel_id": "UCQ49GW0QpKhFMyEl0oveXAA",
+     "channel_is_verified": false,
+     "duration_sec": 340,
+     "view_count": 195762,
+     "description": "Red Hot Chili Peppers - Snow (Hey Oh) instrumental official album studio [good quality and drum's]"
+    },
+    {
+     "video_id": "S9AA2g8BoYg",
+     "title": "Red Hot Chili Peppers - Snow [Hey Oh] (Instrumental)",
+     "channel": "Justin Pettry",
+     "channel_id": "UCKhO6V0rts_ShtO8AKNx9zw",
+     "channel_is_verified": false,
+     "duration_sec": 335,
+     "view_count": 2449,
+     "description": "I do not own the rights to this music."
+    },
+    {
+     "video_id": "zoFYIbpf7cE",
+     "title": "Snow Hey Oh (Instrumental Version)",
+     "channel": "The Hit Co. - Topic",
+     "channel_id": "UCkQYUgJdt46F5Vc_gS8vkNQ",
+     "channel_is_verified": false,
+     "duration_sec": 336,
+     "view_count": 11815,
+     "description": "Provided to YouTube by The Orchard Enterprises Snow Hey Oh (Instrumental Version) · The Hit Co. The Instrumental Modern ..."
+    },
+    {
+     "video_id": "gsKtB0TUvK4",
+     "title": "Red Hot Chili Peppers • Snow (Hey Oh) (Live) (CC Karaoke / Instrumental) [UVR]",
+     "channel": "CC Karaoke",
+     "channel_id": "UCwXOPyNfdUIhsM4NykfhPFw",
+     "channel_is_verified": true,
+     "duration_sec": 340,
+     "view_count": 8785,
+     "description": "Karaoke Instrumental + CDG Lyrics Authentic backing track Karaoke Search Engine: https://www.karaokenerds.com/"
+    }
+   ]
+  },
+  {
+   "query": "\"Red Hot Chili Peppers\" \"Snow (Hey Oh)\" instrumental",
+   "results": [
+    {
+     "video_id": "-e6Mf1hhhos",
+     "title": "Red Hot Chili Peppers - Snow ((Hey Oh)) [Instrumental Mix]",
+     "channel": "Manuel Etchart",
+     "channel_id": "UCcq2SfC4TzYO1xOJGSiblwQ",
+     "channel_is_verified": false,
+     "duration_sec": 338,
+     "view_count": 418170,
+     "description": "NOTE: This is the full studio instrumental. There's another on my channel that has different mix and John's vocals ..."
+    },
+    {
+     "video_id": "Qa7yltSFYb4",
+     "title": "Red Hot Chili Peppers  Snow Hey Oh Instrumental Original Official",
+     "channel": "TheInstrumentalCollector",
+     "channel_id": "UCZkmW3ag0NYYeQkRjQEBZSg",
+     "channel_is_verified": false,
+     "duration_sec": 319,
+     "view_count": 29295,
+     "description": "Instrumental."
+    },
+    {
+     "video_id": "S9AA2g8BoYg",
+     "title": "Red Hot Chili Peppers - Snow [Hey Oh] (Instrumental)",
+     "channel": "Justin Pettry",
+     "channel_id": "UCKhO6V0rts_ShtO8AKNx9zw",
+     "channel_is_verified": false,
+     "duration_sec": 335,
+     "view_count": 2449,
+     "description": "I do not own the rights to this music."
+    },
+    {
+     "video_id": "3GPLOSTcVd8",
+     "title": "Snow (Hey Oh) (Instrumental) - Red Hot Chili Peppers",
+     "channel": "Instrumental Vibe",
+     "channel_id": "UCN91xxEjaQZ3VNOYRFGVDbQ",
+     "channel_is_verified": false,
+     "duration_sec": 338,
+     "view_count": 2671,
+     "description": "Track 14 from album Stadium Arcadium (2006) - Instrumental Version Warner Music."
+    },
+    {
+     "video_id": "43QU_9rwTyc",
+     "title": "Red Hot Chili Peppers - Snow ((Hey Oh)) - (INSTRUMENTAL with Frusciante's vocals)",
+     "channel": "Manuel Etchart",
+     "channel_id": "UCcq2SfC4TzYO1xOJGSiblwQ",
+     "channel_is_verified": false,
+     "duration_sec": 340,
+     "view_count": 530507,
+     "description": "I made this mix. You can hear John Frusciante's vocals in the choruses. I don't own this music, Copyright for Warner Music. This is ..."
+    },
+    {
+     "video_id": "fu4hNLfnAgQ",
+     "title": "Red Hot Chili Peppers - Snow (Hey Oh) instrumental official album studio [good quality and drum's]",
+     "channel": "Kamil",
+     "channel_id": "UCQ49GW0QpKhFMyEl0oveXAA",
+     "channel_is_verified": false,
+     "duration_sec": 340,
+     "view_count": 195762,
+     "description": "Red Hot Chili Peppers - Snow (Hey Oh) instrumental official album studio [good quality and drum's]"
+    },
+    {
+     "video_id": "xafG7L7pmbo",
+     "title": "RED HOT CHILLI PEPPERS - Snow (Instrumental)",
+     "channel": "Instrumental Only",
+     "channel_id": "UCWzqSzkblnTFUcAdVUrwccw",
+     "channel_is_verified": false,
+     "duration_sec": 338,
+     "view_count": 1402,
+     "description": "Red hot Chilli Peppers instrumental, backing track, no voice, Background music, Karaoke."
+    },
+    {
+     "video_id": "zoFYIbpf7cE",
+     "title": "Snow Hey Oh (Instrumental Version)",
+     "channel": "The Hit Co. - Topic",
+     "channel_id": "UCkQYUgJdt46F5Vc_gS8vkNQ",
+     "channel_is_verified": false,
+     "duration_sec": 336,
+     "view_count": 11815,
+     "description": "Provided to YouTube by The Orchard Enterprises Snow Hey Oh (Instrumental Version) · The Hit Co. The Instrumental Modern ..."
+    }
+   ]
+  },
+  {
+   "query": "Red Hot Chili Peppers Snow (Hey Oh) karaoke",
+   "results": [
+    {
+     "video_id": "ZezPjXpwHkw",
+     "title": "Snow (Hey Oh) - Red Hot Chili Peppers | Karaoke Version | KaraFun",
+     "channel": "KaraFun Karaoke",
+     "channel_id": "UCbqcG1rdt9LMwOJN4PyGTKg",
+     "channel_is_verified": true,
+     "duration_sec": 341,
+     "view_count": 1346025,
+     "description": "You wish to organize the best karaoke party? https://app.karafun.com/cKyd/youtube Try KaraFun App, available on all ..."
+    },
+    {
+     "video_id": "gsKtB0TUvK4",
+     "title": "Red Hot Chili Peppers • Snow (Hey Oh) (Live) (CC Karaoke / Instrumental) [UVR]",
+     "channel": "CC Karaoke",
+     "channel_id": "UCwXOPyNfdUIhsM4NykfhPFw",
+     "channel_is_verified": true,
+     "duration_sec": 340,
+     "view_count": 8825,
+     "description": "Karaoke Instrumental + CDG Lyrics Authentic backing track Karaoke Search Engine: https://www.karaokenerds.com/"
+    },
+    {
+     "video_id": "Ux40-6LfJI4",
+     "title": "Red Hot Chili Peppers - Snow (Hey Oh) (Karaoke Version)",
+     "channel": "Zoom Karaoke Official",
+     "channel_id": "UCrk8mp-ugqtAbjif6JARjlw",
+     "channel_is_verified": true,
+     "duration_sec": 286,
+     "view_count": 14215,
+     "description": "Red Hot Chili Peppers - Snow (Hey Oh) (Karaoke Version with Lyrics) Instrumental in Original Key. Song Lyrics: (Intro) ..."
+    },
+    {
+     "video_id": "0fb80H88nqw",
+     "title": "Red Hot Chili Peppers - Snow (Hey Oh) - Karaoke - With Backing Vocals - Lead Vocals Removed",
+     "channel": "DiamondDaveMusic",
+     "channel_id": "UC7sWCXNL41Z0k3JSlKBr9RA",
+     "channel_is_verified": false,
+     "duration_sec": 348,
+     "view_count": 2516,
+     "description": "Karaoke version of RHCP's song \"Snow (Hey Oh)\" from the 2006 \"Stadium Arcadium\" album. With backing vocals. Lead vocals ..."
+    },
+    {
+     "video_id": "GCQ1Et2Z-AY",
+     "title": "Red Hot Chili Peppers - Snow(Hey Oh)(Karaoke with backing vocals)",
+     "channel": "iseeufos",
+     "channel_id": "UCvRghoHZ5zGwtIzhMVUS4yA",
+     "channel_is_verified": false,
+     "duration_sec": 335,
+     "view_count": 556,
+     "description": "Red Hot Chili Peppers - Snow(Hey Oh)(Karaoke with backing vocals) Please DO NOT Re-upload this to another Karaoke channel ..."
+    },
+    {
+     "video_id": "egpE0ysQ21Q",
+     "title": "Red Hot Chili Peppers - Snow (Hey Oh) (Lyrics)",
+     "channel": "7clouds Rock",
+     "channel_id": "UCQqEC0LPfvgFCP8ixrCqADA",
+     "channel_is_verified": true,
+     "duration_sec": 335,
+     "view_count": 8090728,
+     "description": "Follow the official 7clouds playlist on Spotify : http://spoti.fi/2SJsUcZ ​   Red Hot Chili Peppers - Snow (Hey Oh) (Lyrics) ..."
+    },
+    {
+     "video_id": "YGz3HT2EAA4",
+     "title": "Red Hot Chili Peppers - Snow Hey Oh Karaoke Version con Testo | Versione Strumentale Originale",
+     "channel": "KaraKing Karaoke ",
+     "channel_id": "UCzsMH-WdDWlpIopMuRKyfqg",
+     "channel_is_verified": false,
+     "duration_sec": 336,
+     "view_count": 89,
+     "description": "Canta \"Snow (Hey Oh)\" di Red Hot Chili Peppers con questa base karaoke professionale! Benvenuto su KaraKing Karaoke ..."
+    },
+    {
+     "video_id": "yuFI5KSPAt4",
+     "title": "Red Hot Chili Peppers - Snow (Hey Oh) (Official Extended Music Video) [4K]",
+     "channel": "Red Hot Chili Peppers",
+     "channel_id": "UCEuOwB9vSL1oPKGNdONB4ig",
+     "channel_is_verified": true,
+     "duration_sec": 339,
+     "view_count": 416132872,
+     "description": "Red Hot Chili Peppers - Snow (Hey Oh) (Official Extended Music Video) [4K] Subscribe to Red Hot Chili Peppers: ..."
+    }
+   ]
+  },
+  {
+   "query": "Red Hot Chili Peppers Snow (Hey Oh) instrumental version",
+   "results": [
+    {
+     "video_id": "-e6Mf1hhhos",
+     "title": "Red Hot Chili Peppers - Snow ((Hey Oh)) [Instrumental Mix]",
+     "channel": "Manuel Etchart",
+     "channel_id": "UCcq2SfC4TzYO1xOJGSiblwQ",
+     "channel_is_verified": false,
+     "duration_sec": 338,
+     "view_count": 418170,
+     "description": "NOTE: This is the full studio instrumental. There's another on my channel that has different mix and John's vocals ..."
+    },
+    {
+     "video_id": "Qa7yltSFYb4",
+     "title": "Red Hot Chili Peppers  Snow Hey Oh Instrumental Original Official",
+     "channel": "TheInstrumentalCollector",
+     "channel_id": "UCZkmW3ag0NYYeQkRjQEBZSg",
+     "channel_is_verified": false,
+     "duration_sec": 319,
+     "view_count": 29295,
+     "description": "Instrumental."
+    },
+    {
+     "video_id": "ZezPjXpwHkw",
+     "title": "Snow (Hey Oh) - Red Hot Chili Peppers | Karaoke Version | KaraFun",
+     "channel": "KaraFun Karaoke",
+     "channel_id": "UCbqcG1rdt9LMwOJN4PyGTKg",
+     "channel_is_verified": true,
+     "duration_sec": 341,
+     "view_count": 1346025,
+     "description": "You wish to organize the best karaoke party? https://app.karafun.com/cKyd/youtube Try KaraFun App, available on all ..."
+    },
+    {
+     "video_id": "gsKtB0TUvK4",
+     "title": "Red Hot Chili Peppers • Snow (Hey Oh) (Live) (CC Karaoke / Instrumental) [UVR]",
+     "channel": "CC Karaoke",
+     "channel_id": "UCwXOPyNfdUIhsM4NykfhPFw",
+     "channel_is_verified": true,
+     "duration_sec": 340,
+     "view_count": 8825,
+     "description": "Karaoke Instrumental + CDG Lyrics Authentic backing track Karaoke Search Engine: https://www.karaokenerds.com/"
+    },
+    {
+     "video_id": "S9AA2g8BoYg",
+     "title": "Red Hot Chili Peppers - Snow [Hey Oh] (Instrumental)",
+     "channel": "Justin Pettry",
+     "channel_id": "UCKhO6V0rts_ShtO8AKNx9zw",
+     "channel_is_verified": false,
+     "duration_sec": 335,
+     "view_count": 2449,
+     "description": "I do not own the rights to this music."
+    },
+    {
+     "video_id": "3GPLOSTcVd8",
+     "title": "Snow (Hey Oh) (Instrumental) - Red Hot Chili Peppers",
+     "channel": "Instrumental Vibe",
+     "channel_id": "UCN91xxEjaQZ3VNOYRFGVDbQ",
+     "channel_is_verified": false,
+     "duration_sec": 338,
+     "view_count": 2671,
+     "description": "Track 14 from album Stadium Arcadium (2006) - Instrumental Version Warner Music."
+    },
+    {
+     "video_id": "43QU_9rwTyc",
+     "title": "Red Hot Chili Peppers - Snow ((Hey Oh)) - (INSTRUMENTAL with Frusciante's vocals)",
+     "channel": "Manuel Etchart",
+     "channel_id": "UCcq2SfC4TzYO1xOJGSiblwQ",
+     "channel_is_verified": false,
+     "duration_sec": 340,
+     "view_count": 530507,
+     "description": "I made this mix. You can hear John Frusciante's vocals in the choruses. I don't own this music, Copyright for Warner Music. This is ..."
+    },
+    {
+     "video_id": "zoFYIbpf7cE",
+     "title": "Snow Hey Oh (Instrumental Version)",
+     "channel": "The Hit Co. - Topic",
+     "channel_id": "UCkQYUgJdt46F5Vc_gS8vkNQ",
+     "channel_is_verified": false,
+     "duration_sec": 336,
+     "view_count": 11815,
+     "description": "Provided to YouTube by The Orchard Enterprises Snow Hey Oh (Instrumental Version) · The Hit Co. The Instrumental Modern ..."
+    }
+   ]
+  },
+  {
+   "query": "Red Hot Chili Peppers Snow (Hey Oh) minus one",
+   "results": [
+    {
+     "video_id": "-e6Mf1hhhos",
+     "title": "Red Hot Chili Peppers - Snow ((Hey Oh)) [Instrumental Mix]",
+     "channel": "Manuel Etchart",
+     "channel_id": "UCcq2SfC4TzYO1xOJGSiblwQ",
+     "channel_is_verified": false,
+     "duration_sec": 338,
+     "view_count": 418170,
+     "description": "NOTE: This is the full studio instrumental. There's another on my channel that has different mix and John's vocals ..."
+    },
+    {
+     "video_id": "ZezPjXpwHkw",
+     "title": "Snow (Hey Oh) - Red Hot Chili Peppers | Karaoke Version | KaraFun",
+     "channel": "KaraFun Karaoke",
+     "channel_id": "UCbqcG1rdt9LMwOJN4PyGTKg",
+     "channel_is_verified": true,
+     "duration_sec": 341,
+     "view_count": 1346025,
+     "description": "You wish to organize the best karaoke party? https://app.karafun.com/cKyd/youtube Try KaraFun App, available on all ..."
+    },
+    {
+     "video_id": "yuFI5KSPAt4",
+     "title": "Red Hot Chili Peppers - Snow (Hey Oh) (Official Extended Music Video) [4K]",
+     "channel": "Red Hot Chili Peppers",
+     "channel_id": "UCEuOwB9vSL1oPKGNdONB4ig",
+     "channel_is_verified": true,
+     "duration_sec": 339,
+     "view_count": 416132872,
+     "description": "Red Hot Chili Peppers - Snow (Hey Oh) (Official Extended Music Video) [4K] Subscribe to Red Hot Chili Peppers: ..."
+    },
+    {
+     "video_id": "e0S8NeWxraU",
+     "title": "Red Hot Chili Peppers - Snow (Hey oh) Guitar backing track with vocals HD",
+     "channel": "RHCP Live",
+     "channel_id": "UCJ0LiklmWVVPP5Ijz1Kz1HA",
+     "channel_is_verified": false,
+     "duration_sec": 338,
+     "view_count": 404842,
+     "description": "Snow guitar backing track, highest quality. All Rights Reserved Red Hot Chili Peppers My Twitter: https://twitter.com/redhot_live."
+    },
+    {
+     "video_id": "th880QlzcCo",
+     "title": "Red Hot Chili Peppers - Snow (hey Oh) (Easy Karaoke Version)",
+     "channel": "Easy Karaoke",
+     "channel_id": "UC-tDkOgdiO7FPav2sF5nkUg",
+     "channel_is_verified": true,
+     "duration_sec": 340,
+     "view_count": 18683,
+     "description": "SING THIS ONE: Performing this track is an exhilarating experience that demands both precision and energy. The rapid-fire guitar ..."
+    },
+    {
+     "video_id": "9ijZFhJyApo",
+     "title": "Snow (Hey Oh) | Guitar Backing Track",
+     "channel": "Jordan Fresque Effects",
+     "channel_id": "UCNIPMcYTeOqNRXdU6YToqew",
+     "channel_is_verified": false,
+     "duration_sec": 347,
+     "view_count": 70492,
+     "description": "Do your best Frusciante impression while playing along with Flea, Chad, and Anthony! I'm uploading an entire library of #RHCP ..."
+    },
+    {
+     "video_id": "CWVQ5WSHf1M",
+     "title": "Red Hot Chili Peppers - Snow (Hey Oh) (Drumless with Metronome)",
+     "channel": "Drumless Track",
+     "channel_id": "UCJnwBBidDTE1E2i0Oyfop7Q",
+     "channel_is_verified": false,
+     "duration_sec": 338,
+     "view_count": 2055,
+     "description": "Red Hot Chili Peppers - Snow (Hey Oh) (Drumless with Metronome or Click) Please Enjoy! Don't forget to like & subscribe."
+    },
+    {
+     "video_id": "1LN6nVwd_bU",
+     "title": "SPEED GANG - RED LIPSTICK (RHCP - SNOW COVER) (OFFICIAL VIDEO)",
+     "channel": "Speed Gang",
+     "channel_id": "UCizI-fOQGgeA-y_yvcgjC4g",
+     "channel_is_verified": true,
+     "duration_sec": 177,
+     "view_count": 101861495,
+     "description": "Speed Gang \"Red Lipstick\" (RHCP \"Snow Cover\") music video. ▻ Merch: https://speedgang616.com ▻ Spotify: ..."
+    }
+   ]
+  },
+  {
+   "query": "Snow (Hey Oh) instrumental",
+   "results": [
+    {
+     "video_id": "-e6Mf1hhhos",
+     "title": "Red Hot Chili Peppers - Snow ((Hey Oh)) [Instrumental Mix]",
+     "channel": "Manuel Etchart",
+     "channel_id": "UCcq2SfC4TzYO1xOJGSiblwQ",
+     "channel_is_verified": false,
+     "duration_sec": 338,
+     "view_count": 418170,
+     "description": "NOTE: This is the full studio instrumental. There's another on my channel that has different mix and John's vocals ..."
+    },
+    {
+     "video_id": "Qa7yltSFYb4",
+     "title": "Red Hot Chili Peppers  Snow Hey Oh Instrumental Original Official",
+     "channel": "TheInstrumentalCollector",
+     "channel_id": "UCZkmW3ag0NYYeQkRjQEBZSg",
+     "channel_is_verified": false,
+     "duration_sec": 319,
+     "view_count": 29295,
+     "description": "Instrumental."
+    },
+    {
+     "video_id": "43QU_9rwTyc",
+     "title": "Red Hot Chili Peppers - Snow ((Hey Oh)) - (INSTRUMENTAL with Frusciante's vocals)",
+     "channel": "Manuel Etchart",
+     "channel_id": "UCcq2SfC4TzYO1xOJGSiblwQ",
+     "channel_is_verified": false,
+     "duration_sec": 340,
+     "view_count": 530507,
+     "description": "I made this mix. You can hear John Frusciante's vocals in the choruses. I don't own this music, Copyright for Warner Music. This is ..."
+    },
+    {
+     "video_id": "S9AA2g8BoYg",
+     "title": "Red Hot Chili Peppers - Snow [Hey Oh] (Instrumental)",
+     "channel": "Justin Pettry",
+     "channel_id": "UCKhO6V0rts_ShtO8AKNx9zw",
+     "channel_is_verified": false,
+     "duration_sec": 335,
+     "view_count": 2449,
+     "description": "I do not own the rights to this music."
+    },
+    {
+     "video_id": "zoFYIbpf7cE",
+     "title": "Snow Hey Oh (Instrumental Version)",
+     "channel": "The Hit Co. - Topic",
+     "channel_id": "UCkQYUgJdt46F5Vc_gS8vkNQ",
+     "channel_is_verified": false,
+     "duration_sec": 336,
+     "view_count": 11815,
+     "description": "Provided to YouTube by The Orchard Enterprises Snow Hey Oh (Instrumental Version) · The Hit Co. The Instrumental Modern ..."
+    },
+    {
+     "video_id": "3GPLOSTcVd8",
+     "title": "Snow (Hey Oh) (Instrumental) - Red Hot Chili Peppers",
+     "channel": "Instrumental Vibe",
+     "channel_id": "UCN91xxEjaQZ3VNOYRFGVDbQ",
+     "channel_is_verified": false,
+     "duration_sec": 338,
+     "view_count": 2671,
+     "description": "Track 14 from album Stadium Arcadium (2006) - Instrumental Version Warner Music."
+    },
+    {
+     "video_id": "slSwYK68nNU",
+     "title": "Snow (Hey Ho) (Acoustic Version)",
+     "channel": "Mount Hayes - Topic",
+     "channel_id": "UC7ftUZrssjFuY86CV6gYqIg",
+     "channel_is_verified": false,
+     "duration_sec": 187,
+     "view_count": 210466,
+     "description": "Provided to YouTube by Filtr Snow (Hey Ho) (Acoustic Version) · Mount Hayes Covered In Snow ℗ 2022 Sony Music ..."
+    },
+    {
+     "video_id": "f5j40yfaAEI",
+     "title": "snow (hey oh) instrumental w/back up voices",
+     "channel": "socccerman4eva",
+     "channel_id": "UCpZ2fUkyQxEoyC2ZxmG0GLA",
+     "channel_is_verified": false,
+     "duration_sec": 338,
+     "view_count": 73750,
+     "description": "snow hey oh instrumental w/back up voices."
+    }
+   ]
+  },
+  {
+   "query": "Snow (Hey Oh) karaoke",
+   "results": [
+    {
+     "video_id": "ZezPjXpwHkw",
+     "title": "Snow (Hey Oh) - Red Hot Chili Peppers | Karaoke Version | KaraFun",
+     "channel": "KaraFun Karaoke",
+     "channel_id": "UCbqcG1rdt9LMwOJN4PyGTKg",
+     "channel_is_verified": true,
+     "duration_sec": 341,
+     "view_count": 1346025,
+     "description": "You wish to organize the best karaoke party? https://app.karafun.com/cKyd/youtube Try KaraFun App, available on all ..."
+    },
+    {
+     "video_id": "gsKtB0TUvK4",
+     "title": "Red Hot Chili Peppers • Snow (Hey Oh) (Live) (CC Karaoke / Instrumental) [UVR]",
+     "channel": "CC Karaoke",
+     "channel_id": "UCwXOPyNfdUIhsM4NykfhPFw",
+     "channel_is_verified": true,
+     "duration_sec": 340,
+     "view_count": 8825,
+     "description": "Karaoke Instrumental + CDG Lyrics Authentic backing track Karaoke Search Engine: https://www.karaokenerds.com/"
+    },
+    {
+     "video_id": "Ux40-6LfJI4",
+     "title": "Red Hot Chili Peppers - Snow (Hey Oh) (Karaoke Version)",
+     "channel": "Zoom Karaoke Official",
+     "channel_id": "UCrk8mp-ugqtAbjif6JARjlw",
+     "channel_is_verified": true,
+     "duration_sec": 286,
+     "view_count": 14215,
+     "description": "Red Hot Chili Peppers - Snow (Hey Oh) (Karaoke Version with Lyrics) Instrumental in Original Key. Song Lyrics: (Intro) ..."
+    },
+    {
+     "video_id": "0fb80H88nqw",
+     "title": "Red Hot Chili Peppers - Snow (Hey Oh) - Karaoke - With Backing Vocals - Lead Vocals Removed",
+     "channel": "DiamondDaveMusic",
+     "channel_id": "UC7sWCXNL41Z0k3JSlKBr9RA",
+     "channel_is_verified": false,
+     "duration_sec": 348,
+     "view_count": 2516,
+     "description": "Karaoke version of RHCP's song \"Snow (Hey Oh)\" from the 2006 \"Stadium Arcadium\" album. With backing vocals. Lead vocals ..."
+    },
+    {
+     "video_id": "YGz3HT2EAA4",
+     "title": "Red Hot Chili Peppers - Snow Hey Oh Karaoke Version con Testo | Versione Strumentale Originale",
+     "channel": "KaraKing Karaoke ",
+     "channel_id": "UCzsMH-WdDWlpIopMuRKyfqg",
+     "channel_is_verified": false,
+     "duration_sec": 336,
+     "view_count": 89,
+     "description": "Canta \"Snow (Hey Oh)\" di Red Hot Chili Peppers con questa base karaoke professionale! Benvenuto su KaraKing Karaoke ..."
+    },
+    {
+     "video_id": "GCQ1Et2Z-AY",
+     "title": "Red Hot Chili Peppers - Snow(Hey Oh)(Karaoke with backing vocals)",
+     "channel": "iseeufos",
+     "channel_id": "UCvRghoHZ5zGwtIzhMVUS4yA",
+     "channel_is_verified": false,
+     "duration_sec": 335,
+     "view_count": 556,
+     "description": "Red Hot Chili Peppers - Snow(Hey Oh)(Karaoke with backing vocals) Please DO NOT Re-upload this to another Karaoke channel ..."
+    },
+    {
+     "video_id": "th880QlzcCo",
+     "title": "Red Hot Chili Peppers - Snow (hey Oh) (Easy Karaoke Version)",
+     "channel": "Easy Karaoke",
+     "channel_id": "UC-tDkOgdiO7FPav2sF5nkUg",
+     "channel_is_verified": true,
+     "duration_sec": 340,
+     "view_count": 18683,
+     "description": "SING THIS ONE: Performing this track is an exhilarating experience that demands both precision and energy. The rapid-fire guitar ..."
+    },
+    {
+     "video_id": "egpE0ysQ21Q",
+     "title": "Red Hot Chili Peppers - Snow (Hey Oh) (Lyrics)",
+     "channel": "7clouds Rock",
+     "channel_id": "UCQqEC0LPfvgFCP8ixrCqADA",
+     "channel_is_verified": true,
+     "duration_sec": 335,
+     "view_count": 8090728,
+     "description": "Follow the official 7clouds playlist on Spotify : http://spoti.fi/2SJsUcZ ​   Red Hot Chili Peppers - Snow (Hey Oh) (Lyrics) ..."
+    }
+   ]
+  },
+  {
+   "query": "Snow (Hey Oh) backing track",
+   "results": [
+    {
+     "video_id": "e0S8NeWxraU",
+     "title": "Red Hot Chili Peppers - Snow (Hey oh) Guitar backing track with vocals HD",
+     "channel": "RHCP Live",
+     "channel_id": "UCJ0LiklmWVVPP5Ijz1Kz1HA",
+     "channel_is_verified": false,
+     "duration_sec": 338,
+     "view_count": 404842,
+     "description": "Snow guitar backing track, highest quality. All Rights Reserved Red Hot Chili Peppers My Twitter: https://twitter.com/redhot_live."
+    },
+    {
+     "video_id": "9ijZFhJyApo",
+     "title": "Snow (Hey Oh) | Guitar Backing Track",
+     "channel": "Jordan Fresque Effects",
+     "channel_id": "UCNIPMcYTeOqNRXdU6YToqew",
+     "channel_is_verified": false,
+     "duration_sec": 347,
+     "view_count": 70492,
+     "description": "Do your best Frusciante impression while playing along with Flea, Chad, and Anthony! I'm uploading an entire library of #RHCP ..."
+    },
+    {
+     "video_id": "yuFI5KSPAt4",
+     "title": "Red Hot Chili Peppers - Snow (Hey Oh) (Official Extended Music Video) [4K]",
+     "channel": "Red Hot Chili Peppers",
+     "channel_id": "UCEuOwB9vSL1oPKGNdONB4ig",
+     "channel_is_verified": true,
+     "duration_sec": 339,
+     "view_count": 416132872,
+     "description": "Red Hot Chili Peppers - Snow (Hey Oh) (Official Extended Music Video) [4K] Subscribe to Red Hot Chili Peppers: ..."
+    },
+    {
+     "video_id": "-3vI-cbImIg",
+     "title": "Snow (Hey Oh) Backing Track",
+     "channel": "Jose Churruca",
+     "channel_id": "UCez-FDNAPcuSdTCCjDNKnTA",
+     "channel_is_verified": false,
+     "duration_sec": 349,
+     "view_count": 9474,
+     "description": "You can download \"Snow (Hey Oh)\" Tab at http://www.churrucaguitar.com - Support me: https://www.patreon.com/JoseChurruca ..."
+    },
+    {
+     "video_id": "ooAQvmXGNrs",
+     "title": "Red Hot Chili Peppers - Snow (Hey Oh) (Guitar Backing Track)",
+     "channel": "GBT",
+     "channel_id": "UCR5kDTUyYqVnHSJcOQr1jrg",
+     "channel_is_verified": false,
+     "duration_sec": 344,
+     "view_count": 176915,
+     "description": ""
+    },
+    {
+     "video_id": "2YC29N6I93g",
+     "title": "Red Hot Chili Peppers - Snow (Hey oh) Bass Backing Track (No Bass)",
+     "channel": "Innkeeper Studio Backing Tracks",
+     "channel_id": "UC1_BayJnxHEaA1TrkWwSvNw",
+     "channel_is_verified": false,
+     "duration_sec": 338,
+     "view_count": 141056,
+     "description": "Enjoy And Subscribe! To help me continue making these tracks, check out https://www.patreon.com/innkeeperstudio."
+    },
+    {
+     "video_id": "POcqWl_LQk4",
+     "title": "SNOW (HEY OH) By RED HOT CHILI PEPPERS (HD Quality) | Guitar Backing Track | For Guitar",
+     "channel": "GENI GUITARS",
+     "channel_id": "UCbpYe68abyfVhpd1tQsVm2w",
+     "channel_is_verified": true,
+     "duration_sec": 338,
+     "view_count": 4225,
+     "description": "Snow (Hey Oh) #snow #redhotchilipeppers #guitar #guitarbackingtrack #noguitar #forguitarrecording More backing tracks ..."
+    },
+    {
+     "video_id": "NsCtwXY5ias",
+     "title": "SNOW - Red Hot Chili Peppers | Guitar Backing Track | Calgary, AB, Canada (2006)",
+     "channel": "StrattyThomas",
+     "channel_id": "UCVbZ9Zg58iqSuODpxYHK_KA",
+     "channel_is_verified": false,
+     "duration_sec": 274,
+     "view_count": 7656,
+     "description": "Link to the downloadable audio file ..."
+    }
+   ]
+  },
+  {
+   "query": "Snow (Hey Oh) minus one",
+   "results": [
+    {
+     "video_id": "ZezPjXpwHkw",
+     "title": "Snow (Hey Oh) - Red Hot Chili Peppers | Karaoke Version | KaraFun",
+     "channel": "KaraFun Karaoke",
+     "channel_id": "UCbqcG1rdt9LMwOJN4PyGTKg",
+     "channel_is_verified": true,
+     "duration_sec": 341,
+     "view_count": 1346025,
+     "description": "You wish to organize the best karaoke party? https://app.karafun.com/cKyd/youtube Try KaraFun App, available on all ..."
+    },
+    {
+     "video_id": "-e6Mf1hhhos",
+     "title": "Red Hot Chili Peppers - Snow ((Hey Oh)) [Instrumental Mix]",
+     "channel": "Manuel Etchart",
+     "channel_id": "UCcq2SfC4TzYO1xOJGSiblwQ",
+     "channel_is_verified": false,
+     "duration_sec": 338,
+     "view_count": 418170,
+     "description": "NOTE: This is the full studio instrumental. There's another on my channel that has different mix and John's vocals ..."
+    },
+    {
+     "video_id": "yuFI5KSPAt4",
+     "title": "Red Hot Chili Peppers - Snow (Hey Oh) (Official Extended Music Video) [4K]",
+     "channel": "Red Hot Chili Peppers",
+     "channel_id": "UCEuOwB9vSL1oPKGNdONB4ig",
+     "channel_is_verified": true,
+     "duration_sec": 339,
+     "view_count": 416132872,
+     "description": "I said hey oh yeah oh yeah... tell my love now Hey yeah yeah... oh yeah. #OfficialMusicVideo #RedHotChiliPeppers #SnowHeyOh ..."
+    },
+    {
+     "video_id": "th880QlzcCo",
+     "title": "Red Hot Chili Peppers - Snow (hey Oh) (Easy Karaoke Version)",
+     "channel": "Easy Karaoke",
+     "channel_id": "UC-tDkOgdiO7FPav2sF5nkUg",
+     "channel_is_verified": true,
+     "duration_sec": 340,
+     "view_count": 18683,
+     "description": "SING THIS ONE: Performing this track is an exhilarating experience that demands both precision and energy. The rapid-fire guitar ..."
+    },
+    {
+     "video_id": "e0S8NeWxraU",
+     "title": "Red Hot Chili Peppers - Snow (Hey oh) Guitar backing track with vocals HD",
+     "channel": "RHCP Live",
+     "channel_id": "UCJ0LiklmWVVPP5Ijz1Kz1HA",
+     "channel_is_verified": false,
+     "duration_sec": 338,
+     "view_count": 404842,
+     "description": "Snow guitar backing track, highest quality. All Rights Reserved Red Hot Chili Peppers My Twitter: https://twitter.com/redhot_live."
+    },
+    {
+     "video_id": "9ijZFhJyApo",
+     "title": "Snow (Hey Oh) | Guitar Backing Track",
+     "channel": "Jordan Fresque Effects",
+     "channel_id": "UCNIPMcYTeOqNRXdU6YToqew",
+     "channel_is_verified": false,
+     "duration_sec": 347,
+     "view_count": 70492,
+     "description": "Dani California and Snow (Hey Oh) were originally ripped from the video game Rock Band. The rest of the tracks were separated ..."
+    },
+    {
+     "video_id": "IYzHZTPqQJQ",
+     "title": "Snow (Hey Oh) - Red Hot Chili Peppers (RHCP) (Drumless)",
+     "channel": "Pigeon Drumless Studio",
+     "channel_id": "UCd9dzQb_7D-4_sLuQwy6ykg",
+     "channel_is_verified": false,
+     "duration_sec": 293,
+     "view_count": 293,
+     "description": "Snow (Hey Oh) - Red Hot Chili Peppers (RHCP) (Drumless) 104 bpm Earphone recommended Lagu minus one tanpa drum, high ..."
+    },
+    {
+     "video_id": "CWVQ5WSHf1M",
+     "title": "Red Hot Chili Peppers - Snow (Hey Oh) (Drumless with Metronome)",
+     "channel": "Drumless Track",
+     "channel_id": "UCJnwBBidDTE1E2i0Oyfop7Q",
+     "channel_is_verified": false,
+     "duration_sec": 338,
+     "view_count": 2055,
+     "description": "Red Hot Chili Peppers - Snow (Hey Oh) (Drumless with Metronome or Click) Please Enjoy! Don't forget to like & subscribe."
+    }
+   ]
+  },
+  {
+   "query": "Snow (Hey Oh) off vocal",
+   "results": [
+    {
+     "video_id": "-e6Mf1hhhos",
+     "title": "Red Hot Chili Peppers - Snow ((Hey Oh)) [Instrumental Mix]",
+     "channel": "Manuel Etchart",
+     "channel_id": "UCcq2SfC4TzYO1xOJGSiblwQ",
+     "channel_is_verified": false,
+     "duration_sec": 338,
+     "view_count": 418170,
+     "description": "NOTE: This is the full studio instrumental. There's another on my channel that has different mix and John's vocals ..."
+    },
+    {
+     "video_id": "ZezPjXpwHkw",
+     "title": "Snow (Hey Oh) - Red Hot Chili Peppers | Karaoke Version | KaraFun",
+     "channel": "KaraFun Karaoke",
+     "channel_id": "UCbqcG1rdt9LMwOJN4PyGTKg",
+     "channel_is_verified": true,
+     "duration_sec": 341,
+     "view_count": 1346025,
+     "description": "You wish to organize the best karaoke party? https://app.karafun.com/cKyd/youtube Try KaraFun App, available on all ..."
+    },
+    {
+     "video_id": "gsKtB0TUvK4",
+     "title": "Red Hot Chili Peppers • Snow (Hey Oh) (Live) (CC Karaoke / Instrumental) [UVR]",
+     "channel": "CC Karaoke",
+     "channel_id": "UCwXOPyNfdUIhsM4NykfhPFw",
+     "channel_is_verified": true,
+     "duration_sec": 340,
+     "view_count": 8825,
+     "description": "Karaoke Instrumental + CDG Lyrics Authentic backing track Karaoke Search Engine: https://www.karaokenerds.com/"
+    },
+    {
+     "video_id": "43QU_9rwTyc",
+     "title": "Red Hot Chili Peppers - Snow ((Hey Oh)) - (INSTRUMENTAL with Frusciante's vocals)",
+     "channel": "Manuel Etchart",
+     "channel_id": "UCcq2SfC4TzYO1xOJGSiblwQ",
+     "channel_is_verified": false,
+     "duration_sec": 340,
+     "view_count": 530507,
+     "description": "I made this mix. You can hear John Frusciante's vocals in the choruses. I don't own this music, Copyright for Warner Music. This is ..."
+    },
+    {
+     "video_id": "Qa7yltSFYb4",
+     "title": "Red Hot Chili Peppers  Snow Hey Oh Instrumental Original Official",
+     "channel": "TheInstrumentalCollector",
+     "channel_id": "UCZkmW3ag0NYYeQkRjQEBZSg",
+     "channel_is_verified": false,
+     "duration_sec": 319,
+     "view_count": 29295,
+     "description": "Instrumental."
+    },
+    {
+     "video_id": "0fb80H88nqw",
+     "title": "Red Hot Chili Peppers - Snow (Hey Oh) - Karaoke - With Backing Vocals - Lead Vocals Removed",
+     "channel": "DiamondDaveMusic",
+     "channel_id": "UC7sWCXNL41Z0k3JSlKBr9RA",
+     "channel_is_verified": false,
+     "duration_sec": 348,
+     "view_count": 2516,
+     "description": "Karaoke version of RHCP's song \"Snow (Hey Oh)\" from the 2006 \"Stadium Arcadium\" album. With backing vocals. Lead vocals ..."
+    },
+    {
+     "video_id": "f5j40yfaAEI",
+     "title": "snow (hey oh) instrumental w/back up voices",
+     "channel": "socccerman4eva",
+     "channel_id": "UCpZ2fUkyQxEoyC2ZxmG0GLA",
+     "channel_is_verified": false,
+     "duration_sec": 338,
+     "view_count": 73750,
+     "description": "snow hey oh instrumental w/back up voices."
+    },
+    {
+     "video_id": "egpE0ysQ21Q",
+     "title": "Red Hot Chili Peppers - Snow (Hey Oh) (Lyrics)",
+     "channel": "7clouds Rock",
+     "channel_id": "UCQqEC0LPfvgFCP8ixrCqADA",
+     "channel_is_verified": true,
+     "duration_sec": 335,
+     "view_count": 8090728,
+     "description": "Follow the official 7clouds playlist on Spotify : http://spoti.fi/2SJsUcZ ​   Red Hot Chili Peppers - Snow (Hey Oh) (Lyrics) ..."
+    }
+   ]
+  }
+ ]
+}

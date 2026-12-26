@@ -1,0 +1,806 @@
+{
+ "version": 1,
+ "recorded_at": "2026-12-26",
+ "kind": "testset",
+ "results_per_query": 8,
+ "song": {
+  "video_id": "sId8Gjx2F7c",
+  "artist": "hyperstory",
+  "title": "A Happening",
+  "duration_sec": 309
+ },
+ "expect": {
+  "testset_instrumental_available": false,
+  "review_instrumental_available": false,
+  "verified_candidate": null,
+  "genuine": [],
+  "vocal_upload": [],
+  "wrong": [],
+  "never_shortlist": [],
+  "leaked": [],
+  "ranked": [],
+  "notes": ""
+ },
+ "queries": [
+  {
+   "query": "hyperstory A Happening instrumental",
+   "results": [
+    {
+     "video_id": "E_ucqQzC5Bk",
+     "title": "A happening - Hyperstory",
+     "channel": "Andres Martinez",
+     "channel_id": "UCMIXc6M0AJ-imcqGPGw4kmQ",
+     "channel_is_verified": false,
+     "duration_sec": 309,
+     "view_count": 316,
+     "description": "Fan made video. Comment and share."
+    },
+    {
+     "video_id": "4telHTtI8KA",
+     "title": "Hyperstory- A Happening",
+     "channel": "Caitlan Francis",
+     "channel_id": "UC23Xkb5EAV8R8N9401Gbh5w",
+     "channel_is_verified": false,
+     "duration_sec": 51,
+     "view_count": 72,
+     "description": "Hyperstory - A Happening Fan made music video ** ALL rights belong to their respective copyright holders ** Full HD Project here ..."
+    },
+    {
+     "video_id": "_3_5BkL2TW8",
+     "title": "\"A Happening\" Test Music Video",
+     "channel": "The Cheese Feed",
+     "channel_id": "UCriiZcQN6i84_ANLTCVsMJg",
+     "channel_is_verified": false,
+     "duration_sec": 329,
+     "view_count": 6092,
+     "description": "This is an experimental version of the Hyperstory music video. I did it for fun, and then the group actually ended up asking me to ..."
+    },
+    {
+     "video_id": "Fa2lRgT4jjg",
+     "title": "A Reckoning - hyperstory",
+     "channel": "Jordan",
+     "channel_id": "UCRFXLV8um3W1f3NENod29zw",
+     "channel_is_verified": false,
+     "duration_sec": 277,
+     "view_count": 10075,
+     "description": "A Reckoning - hyperstory I've looked through YouTube countless times for a decent version of this song, but I've never been able ..."
+    },
+    {
+     "video_id": "fkLMbUl81-g",
+     "title": "The Happening",
+     "channel": "Daniel de Jesús",
+     "channel_id": "UCZGGTWc-TjiG7R1BruY5XNA",
+     "channel_is_verified": true,
+     "duration_sec": 202,
+     "view_count": 675,
+     "description": "Daniel de Jesús performs The Happening."
+    },
+    {
+     "video_id": "nfg0r8xvID4",
+     "title": "One Drop",
+     "channel": "HERB - Topic",
+     "channel_id": "UCTR1N57dsJGHc0903vJvg5Q",
+     "channel_is_verified": false,
+     "duration_sec": 69,
+     "view_count": 510,
+     "description": "Provided to YouTube by DistroKid One Drop · H E R B  Going ℗ 700197 Records DK Released on: 2017-11-11 Auto-generated ..."
+    },
+    {
+     "video_id": "P4jpSGryFrU",
+     "title": "HAPPENING - Galilée (Official Music Video)",
+     "channel": "HAPPENINGMusicFrance",
+     "channel_id": "UCwN36-GLv9x6Q3Jgifl9J9g",
+     "channel_is_verified": false,
+     "duration_sec": 219,
+     "view_count": 7285,
+     "description": "\"Galilée\" from our first album \"IN THE MIDDLE OF THE SEAS\"."
+    },
+    {
+     "video_id": "vzb78dA9X2A",
+     "title": "Dilated Peoples The Plaftorm  Slowed & Reverb",
+     "channel": "Epic music slow",
+     "channel_id": "UCSgvY_6ss_MfsO0YTtWe3jg",
+     "channel_is_verified": false,
+     "duration_sec": 328,
+     "view_count": 360,
+     "description": "Created by InShot:https://inshotapp.page.link/YTShare."
+    }
+   ]
+  },
+  {
+   "query": "\"hyperstory\" \"A Happening\" instrumental",
+   "results": [
+    {
+     "video_id": "E_ucqQzC5Bk",
+     "title": "A happening - Hyperstory",
+     "channel": "Andres Martinez",
+     "channel_id": "UCMIXc6M0AJ-imcqGPGw4kmQ",
+     "channel_is_verified": false,
+     "duration_sec": 309,
+     "view_count": 316,
+     "description": "Fan made video. Comment and share."
+    },
+    {
+     "video_id": "4telHTtI8KA",
+     "title": "Hyperstory- A Happening",
+     "channel": "Caitlan Francis",
+     "channel_id": "UC23Xkb5EAV8R8N9401Gbh5w",
+     "channel_is_verified": false,
+     "duration_sec": 51,
+     "view_count": 72,
+     "description": "Hyperstory - A Happening Fan made music video ** ALL rights belong to their respective copyright holders ** Full HD Project here ..."
+    },
+    {
+     "video_id": "_3_5BkL2TW8",
+     "title": "\"A Happening\" Test Music Video",
+     "channel": "The Cheese Feed",
+     "channel_id": "UCriiZcQN6i84_ANLTCVsMJg",
+     "channel_is_verified": false,
+     "duration_sec": 329,
+     "view_count": 6092,
+     "description": "This is an experimental version of the Hyperstory music video. I did it for fun, and then the group actually ended up asking me to ..."
+    },
+    {
+     "video_id": "Fa2lRgT4jjg",
+     "title": "A Reckoning - hyperstory",
+     "channel": "Jordan",
+     "channel_id": "UCRFXLV8um3W1f3NENod29zw",
+     "channel_is_verified": false,
+     "duration_sec": 277,
+     "view_count": 10075,
+     "description": "A Reckoning - hyperstory I've looked through YouTube countless times for a decent version of this song, but I've never been able ..."
+    },
+    {
+     "video_id": "fkLMbUl81-g",
+     "title": "The Happening",
+     "channel": "Daniel de Jesús",
+     "channel_id": "UCZGGTWc-TjiG7R1BruY5XNA",
+     "channel_is_verified": true,
+     "duration_sec": 202,
+     "view_count": 675,
+     "description": "Daniel de Jesús performs The Happening."
+    },
+    {
+     "video_id": "nfg0r8xvID4",
+     "title": "One Drop",
+     "channel": "HERB - Topic",
+     "channel_id": "UCTR1N57dsJGHc0903vJvg5Q",
+     "channel_is_verified": false,
+     "duration_sec": 69,
+     "view_count": 510,
+     "description": "Provided to YouTube by DistroKid One Drop · H E R B  Going ℗ 700197 Records DK Released on: 2017-11-11 Auto-generated ..."
+    },
+    {
+     "video_id": "P4jpSGryFrU",
+     "title": "HAPPENING - Galilée (Official Music Video)",
+     "channel": "HAPPENINGMusicFrance",
+     "channel_id": "UCwN36-GLv9x6Q3Jgifl9J9g",
+     "channel_is_verified": false,
+     "duration_sec": 219,
+     "view_count": 7285,
+     "description": "\"Galilée\" from our first album \"IN THE MIDDLE OF THE SEAS\"."
+    },
+    {
+     "video_id": "vzb78dA9X2A",
+     "title": "Dilated Peoples The Plaftorm  Slowed & Reverb",
+     "channel": "Epic music slow",
+     "channel_id": "UCSgvY_6ss_MfsO0YTtWe3jg",
+     "channel_is_verified": false,
+     "duration_sec": 328,
+     "view_count": 360,
+     "description": "Created by InShot:https://inshotapp.page.link/YTShare."
+    }
+   ]
+  },
+  {
+   "query": "hyperstory A Happening karaoke",
+   "results": [
+    {
+     "video_id": "E_ucqQzC5Bk",
+     "title": "A happening - Hyperstory",
+     "channel": "Andres Martinez",
+     "channel_id": "UCMIXc6M0AJ-imcqGPGw4kmQ",
+     "channel_is_verified": false,
+     "duration_sec": 309,
+     "view_count": 316,
+     "description": "Fan made video. Comment and share."
+    },
+    {
+     "video_id": "4telHTtI8KA",
+     "title": "Hyperstory- A Happening",
+     "channel": "Caitlan Francis",
+     "channel_id": "UC23Xkb5EAV8R8N9401Gbh5w",
+     "channel_is_verified": false,
+     "duration_sec": 51,
+     "view_count": 72,
+     "description": "Hyperstory - A Happening Fan made music video ** ALL rights belong to their respective copyright holders ** Full HD Project here ..."
+    },
+    {
+     "video_id": "_3_5BkL2TW8",
+     "title": "\"A Happening\" Test Music Video",
+     "channel": "The Cheese Feed",
+     "channel_id": "UCriiZcQN6i84_ANLTCVsMJg",
+     "channel_is_verified": false,
+     "duration_sec": 329,
+     "view_count": 6092,
+     "description": "This is an experimental version of the Hyperstory music video. I did it for fun, and then the group actually ended up asking me to ..."
+    },
+    {
+     "video_id": "Fa2lRgT4jjg",
+     "title": "A Reckoning - hyperstory",
+     "channel": "Jordan",
+     "channel_id": "UCRFXLV8um3W1f3NENod29zw",
+     "channel_is_verified": false,
+     "duration_sec": 277,
+     "view_count": 10075,
+     "description": "A Reckoning - hyperstory I've looked through YouTube countless times for a decent version of this song, but I've never been able ..."
+    },
+    {
+     "video_id": "xUxcBeUToTw",
+     "title": "SOMETHING HAPPENING HERE CLICKY CLICK",
+     "channel": "Nova",
+     "channel_id": "UC22TOQWJue006Lp6DB5QhDA",
+     "channel_is_verified": true,
+     "duration_sec": 51,
+     "view_count": 129370,
+     "description": "http://www.twitch.tv/thecreatures."
+    },
+    {
+     "video_id": "nfg0r8xvID4",
+     "title": "One Drop",
+     "channel": "HERB - Topic",
+     "channel_id": "UCTR1N57dsJGHc0903vJvg5Q",
+     "channel_is_verified": false,
+     "duration_sec": 69,
+     "view_count": 510,
+     "description": "Provided to YouTube by DistroKid One Drop · H E R B  Going ℗ 700197 Records DK Released on: 2017-11-11 Auto-generated ..."
+    },
+    {
+     "video_id": "P4jpSGryFrU",
+     "title": "HAPPENING - Galilée (Official Music Video)",
+     "channel": "HAPPENINGMusicFrance",
+     "channel_id": "UCwN36-GLv9x6Q3Jgifl9J9g",
+     "channel_is_verified": false,
+     "duration_sec": 219,
+     "view_count": 7285,
+     "description": "\"Galilée\" from our first album \"IN THE MIDDLE OF THE SEAS\"."
+    },
+    {
+     "video_id": "hHWTO0FYoOg",
+     "title": "a little rubberneckin fun on 420",
+     "channel": "Danno White",
+     "channel_id": "UCo3fJWB-1x62Ch1CBpCUUtQ",
+     "channel_is_verified": false,
+     "duration_sec": 133,
+     "view_count": 29,
+     "description": "picked it cause of Mary Jane haha."
+    }
+   ]
+  },
+  {
+   "query": "hyperstory A Happening instrumental version",
+   "results": [
+    {
+     "video_id": "E_ucqQzC5Bk",
+     "title": "A happening - Hyperstory",
+     "channel": "Andres Martinez",
+     "channel_id": "UCMIXc6M0AJ-imcqGPGw4kmQ",
+     "channel_is_verified": false,
+     "duration_sec": 309,
+     "view_count": 316,
+     "description": "Fan made video. Comment and share."
+    },
+    {
+     "video_id": "Fa2lRgT4jjg",
+     "title": "A Reckoning - hyperstory",
+     "channel": "Jordan",
+     "channel_id": "UCRFXLV8um3W1f3NENod29zw",
+     "channel_is_verified": false,
+     "duration_sec": 277,
+     "view_count": 10075,
+     "description": "A Reckoning - hyperstory I've looked through YouTube countless times for a decent version of this song, but I've never been able ..."
+    },
+    {
+     "video_id": "_3_5BkL2TW8",
+     "title": "\"A Happening\" Test Music Video",
+     "channel": "The Cheese Feed",
+     "channel_id": "UCriiZcQN6i84_ANLTCVsMJg",
+     "channel_is_verified": false,
+     "duration_sec": 329,
+     "view_count": 6092,
+     "description": "This is an experimental version of the Hyperstory music video. I did it for fun, and then the group actually ended up asking me to ..."
+    },
+    {
+     "video_id": "4telHTtI8KA",
+     "title": "Hyperstory- A Happening",
+     "channel": "Caitlan Francis",
+     "channel_id": "UC23Xkb5EAV8R8N9401Gbh5w",
+     "channel_is_verified": false,
+     "duration_sec": 51,
+     "view_count": 72,
+     "description": "Hyperstory - A Happening Fan made music video ** ALL rights belong to their respective copyright holders ** Full HD Project here ..."
+    },
+    {
+     "video_id": "hHWTO0FYoOg",
+     "title": "a little rubberneckin fun on 420",
+     "channel": "Danno White",
+     "channel_id": "UCo3fJWB-1x62Ch1CBpCUUtQ",
+     "channel_is_verified": false,
+     "duration_sec": 133,
+     "view_count": 29,
+     "description": "picked it cause of Mary Jane haha."
+    },
+    {
+     "video_id": "xUxcBeUToTw",
+     "title": "SOMETHING HAPPENING HERE CLICKY CLICK",
+     "channel": "Nova",
+     "channel_id": "UC22TOQWJue006Lp6DB5QhDA",
+     "channel_is_verified": true,
+     "duration_sec": 51,
+     "view_count": 129370,
+     "description": "http://www.twitch.tv/thecreatures."
+    },
+    {
+     "video_id": "e-0dYd5bOg8",
+     "title": "The Happening",
+     "channel": "Knovemberson - Topic",
+     "channel_id": "UC1t18FMixskLf_h8K3H2mEw",
+     "channel_is_verified": false,
+     "duration_sec": 298,
+     "view_count": 20,
+     "description": "Provided to YouTube by Catapult Reservatory, LLC The Happening · Knovemberson The Happening (Her Single Version) ..."
+    },
+    {
+     "video_id": "fkLMbUl81-g",
+     "title": "The Happening",
+     "channel": "Daniel de Jesús",
+     "channel_id": "UCZGGTWc-TjiG7R1BruY5XNA",
+     "channel_is_verified": true,
+     "duration_sec": 202,
+     "view_count": 675,
+     "description": "Daniel de Jesús performs The Happening."
+    }
+   ]
+  },
+  {
+   "query": "hyperstory A Happening minus one",
+   "results": [
+    {
+     "video_id": "-lQkc55RwiE",
+     "title": "Hollow & Akimbo - \"Instead of a Head\" - 1-17-2014",
+     "channel": "Hollow & Akimbo",
+     "channel_id": "UCSS5voTBP6Wk8rPO7XpWrlg",
+     "channel_is_verified": false,
+     "duration_sec": 158,
+     "view_count": 913,
+     "description": "Hollow & Akimbo playing \"Instead of a Head\" at Woodruff's in Ypsilanti, MI on January 17th, 2014. From the album \"Hollow ..."
+    }
+   ]
+  },
+  {
+   "query": "A Happening instrumental",
+   "results": [
+    {
+     "video_id": "dtr5VKgoRsc",
+     "title": "T.I. What's Up, What's Happnin (Instrumental) OFFICIAL!!!!",
+     "channel": "FreshAkoo",
+     "channel_id": "UCMsPYIV2q5B1mG1Y84OQSTA",
+     "channel_is_verified": false,
+     "duration_sec": 304,
+     "view_count": 542165,
+     "description": "Official! The Real ONE!!!!!!!!"
+    },
+    {
+     "video_id": "nGjXodUGPjE",
+     "title": "Jack Stauber - There's Something Happening (Instrumental)",
+     "channel": "Hamburger Family",
+     "channel_id": "UCwC82lG-PIjlPqBwwWwolPg",
+     "channel_is_verified": false,
+     "duration_sec": 186,
+     "view_count": 15187,
+     "description": "A Fan-made instrumental of the song \"There's Something Happening\" by Jack Stauber. Original video: ..."
+    },
+    {
+     "video_id": "J5ZHLkljZwI",
+     "title": "📸 Jack Stauber - There's Something Happening (Instrumental)",
+     "channel": "Denou Music — Project",
+     "channel_id": "UCZbsLsjReweDpl8ugaqLdbg",
+     "channel_is_verified": false,
+     "duration_sec": 185,
+     "view_count": 222,
+     "description": "There's Something Happening's backing track, as well as effects applied to support - Isolated via Gabox Flowers V10, and ..."
+    },
+    {
+     "video_id": "h4cW0TmA0fs",
+     "title": "\"IT'S HAPPENING!!\" Instrumental Version! | Song by Endigo",
+     "channel": "Endigo",
+     "channel_id": "UC4eazETNBaRuLwYrSYgMEig",
+     "channel_is_verified": true,
+     "duration_sec": 102,
+     "view_count": 52927,
+     "description": "Enjoy this instrumental version of \"IT'S HAPPENING\", my DanTDM Remix originally released a few weeks ago! I'm super happy ..."
+    },
+    {
+     "video_id": "uZDzdKehVgU",
+     "title": "Happening - Instrumental",
+     "channel": "Kleemusic",
+     "channel_id": "UCG56hLWZCnd_Nk7RLofmbZg",
+     "channel_is_verified": true,
+     "duration_sec": 140,
+     "view_count": 11,
+     "description": "Provided to YouTube by DistroKid Happening - Instrumental · Klee Status: Idle - Model: New (Instrumentals) ℗ Kleemusic ..."
+    },
+    {
+     "video_id": "Cbk3ETO0HTE",
+     "title": "Method Man - What's Happenin' (Instrumental)",
+     "channel": "Instru-MENTAL",
+     "channel_id": "UCNAIY4uaaV7C0sNhEWcPpTw",
+     "channel_is_verified": false,
+     "duration_sec": 233,
+     "view_count": 206060,
+     "description": "Producer: DJ Scratchator Year: 2004 ft. Busta Rhymes."
+    },
+    {
+     "video_id": "-DFm8sWp9ug",
+     "title": "It's Christmas! (Video Version) - Dandy's World | Color Coded Karaoke & Lyrics",
+     "channel": "Moramus",
+     "channel_id": "UCv--x2NV0lfr8jnf-GKnuSw",
+     "channel_is_verified": false,
+     "duration_sec": 194,
+     "view_count": 2859,
+     "description": "Color coded karaoke and instrumental track for \"It's Christmas! (Video Version)\". All dialogue has been added. Please feel free to ..."
+    },
+    {
+     "video_id": "kblEjCOUgUg",
+     "title": "Happening Instrumental for Relax & Chill",
+     "channel": "Chill Hop Playlist - Topic",
+     "channel_id": "UCxETfgy84PrvyNqnu_6D1Ng",
+     "channel_is_verified": false,
+     "duration_sec": 179,
+     "view_count": 50,
+     "description": "Provided to YouTube by Digital Music Marketing Happening Instrumental for Relax & Chill · Chill Hop Playlist Jazz-hop for ..."
+    }
+   ]
+  },
+  {
+   "query": "A Happening karaoke",
+   "results": [
+    {
+     "video_id": "Jwe3iDo362s",
+     "title": "˙⋆❅. Will A Karaoke Stream Happen Tonight? If I can't beat 20 more Getting Overs Its it will! .❅⋆˙",
+     "channel": "AltariaBuildCrew Archives",
+     "channel_id": "UClEXIk-hVyPjYJ6Q-KpCeWg",
+     "channel_is_verified": false,
+     "duration_sec": 0,
+     "view_count": 0,
+     "description": ""
+    },
+    {
+     "video_id": "1tcRnjeijPM",
+     "title": "Father and Son - Cat Stevens | Karaoke Version | KaraFun",
+     "channel": "KaraFun Karaoke",
+     "channel_id": "UCbqcG1rdt9LMwOJN4PyGTKg",
+     "channel_is_verified": true,
+     "duration_sec": 228,
+     "view_count": 11487382,
+     "description": "You wish to organize the best karaoke party? https://app.karafun.com/cKyd/youtube Try KaraFun App, available on all ..."
+    },
+    {
+     "video_id": "O4UFdPRb2Qs",
+     "title": "Irene Cara - Flashdance...What A Feeling (Karaoke Version)",
+     "channel": "Sing King",
+     "channel_id": "UCwTRjvjVge51X-ILJ4i22ew",
+     "channel_is_verified": true,
+     "duration_sec": 247,
+     "view_count": 1373968,
+     "description": "Want to request your favourite songs, share your performances, and meet other singers? Join our Discord community: ..."
+    },
+    {
+     "video_id": "p1r1DHgYm9Y",
+     "title": "Foreigner - I Want To Know What Love Is (Karaoke Version)",
+     "channel": "Sing King",
+     "channel_id": "UCwTRjvjVge51X-ILJ4i22ew",
+     "channel_is_verified": true,
+     "duration_sec": 307,
+     "view_count": 13667942,
+     "description": "Want to request your favourite songs, share your performances, and meet other singers? Join our Discord community: ..."
+    },
+    {
+     "video_id": "ZS1fL4Iu5bM",
+     "title": "A PROFESSIONAL KARAOKE at home? 🎤 We test the Ikarao Shell S2",
+     "channel": "TecnoPasion",
+     "channel_id": "UCMfILBYfAMtY1AqQ-h3zqsg",
+     "channel_is_verified": false,
+     "duration_sec": 370,
+     "view_count": 287,
+     "description": "Can you imagine setting up karaoke at home in under two minutes, wirelessly and without relying on your phone? 🎤\n\nToday we're ..."
+    },
+    {
+     "video_id": "oLShwvZopls",
+     "title": "4 Non Blondes - What's Up (Karaoke Version)",
+     "channel": "Sing King",
+     "channel_id": "UCwTRjvjVge51X-ILJ4i22ew",
+     "channel_is_verified": true,
+     "duration_sec": 315,
+     "view_count": 26707748,
+     "description": "Want to request your favourite songs, share your performances, and meet other singers? Join our Discord community: ..."
+    },
+    {
+     "video_id": "h8L2rF9vh6k",
+     "title": "Spanish Eyes - Engelbert Humperdinck | Karaoke Version | KaraFun",
+     "channel": "KaraFun Karaoke",
+     "channel_id": "UCbqcG1rdt9LMwOJN4PyGTKg",
+     "channel_is_verified": true,
+     "duration_sec": 211,
+     "view_count": 7337899,
+     "description": "You wish to organize the best karaoke party? https://app.karafun.com/cKyd/youtube Try KaraFun App, available on all ..."
+    },
+    {
+     "video_id": "p8p0z_w0Juk",
+     "title": "Ronan Keating - When You Say Nothing At All (Karaoke Version)",
+     "channel": "Sing King",
+     "channel_id": "UCwTRjvjVge51X-ILJ4i22ew",
+     "channel_is_verified": true,
+     "duration_sec": 275,
+     "view_count": 14335983,
+     "description": "Want to request your favourite songs, share your performances, and meet other singers? Join our Discord community: ..."
+    }
+   ]
+  },
+  {
+   "query": "A Happening backing track",
+   "results": [
+    {
+     "video_id": "2gat18YTlMs",
+     "title": "It Could Happen To You Eb med Bass Line PLAY ALONG Backing Track",
+     "channel": "MrSunnybass",
+     "channel_id": "UCAIqApfOXYfUSuGrmay3fVw",
+     "channel_is_verified": false,
+     "duration_sec": 359,
+     "view_count": 57530,
+     "description": "It Could Happen To You Bass Line PLAY ALONG Backing Track. Play in duo with the Double Bass! In Eb, 5 chorus, 120 bpm."
+    },
+    {
+     "video_id": "jdEGVdgpSik",
+     "title": "It Could Happen To You (Jazz/Swing feel) 170 bpm : Backing Track",
+     "channel": "Guitare Improvisation",
+     "channel_id": "UC1-BjQoTDrJA4UI1tgGEsIQ",
+     "channel_is_verified": true,
+     "duration_sec": 334,
+     "view_count": 229266,
+     "description": "Learn the accurate melody here https://youtu.be/JNw9KhQSnFM Download all my 1350+ Backing Tracks: ..."
+    },
+    {
+     "video_id": "2RnjoGLj00U",
+     "title": "WATCH WHAT HAPPENS chord progression - Backing Track Play Along Jazz Standard Bible 2",
+     "channel": "Backingtracks JAZZ",
+     "channel_id": "UCH41jwczZGGOy0QotghGQYw",
+     "channel_is_verified": false,
+     "duration_sec": 384,
+     "view_count": 33465,
+     "description": "Subscribe this channel: https://www.youtube.com/channel/UCH41jwczZGGOy0QotghGQYw?sub_confirmation=1 (When you ..."
+    },
+    {
+     "video_id": "bQKUHNrIpOg",
+     "title": "It Could Happen To You - Organ and Drums Backing Tracks",
+     "channel": "Phil Wilkinson Music",
+     "channel_id": "UCd1y9g2DBcjffGSuyAO2VFA",
+     "channel_is_verified": false,
+     "duration_sec": 337,
+     "view_count": 119934,
+     "description": "It Could Happen To You - Organ and Drums Backing Tracks Hey guys, Thanks for watching. Check out the new Play Jazz Tracks ..."
+    },
+    {
+     "video_id": "-GWN-tiFN48",
+     "title": "It Could Happen to You - KARAOKE (Backing Track) for Tenor Sax",
+     "channel": "Yasuhiro Fujii",
+     "channel_id": "UCQ7AgL6o3pi5-TToYTKkTWg",
+     "channel_is_verified": true,
+     "duration_sec": 280,
+     "view_count": 29407,
+     "description": "It Could Happen to You - KARAOKE (Backing Track) for Tenor Sax Reference performance ..."
+    },
+    {
+     "video_id": "npPZFI_eVrg",
+     "title": "Rainbow - Can't Happen Here - Backing Track",
+     "channel": "LaceSensor335",
+     "channel_id": "UC_21KFxcP6zY66a2vmo6sJg",
+     "channel_is_verified": false,
+     "duration_sec": 301,
+     "view_count": 2094,
+     "description": "Original track with some added parts from a Brazilian backing track on small parts of the song were it was missing or had low ..."
+    },
+    {
+     "video_id": "PZKRDHDy-5o",
+     "title": "It Could Happen To You - Backing Track / Play Along in G",
+     "channel": "Nils Frechilla",
+     "channel_id": "UCvZytyAuPmu0ikOaQXJBk_g",
+     "channel_is_verified": false,
+     "duration_sec": 330,
+     "view_count": 20040,
+     "description": "This is a jazz Backing Track i made in 120 bpm in the key of G with Band in a box. I hope it will help you to study that tune. Here is ..."
+    },
+    {
+     "video_id": "BhRgmD8MJ9A",
+     "title": "It Could Happen To You   Backing Track   BPM 130",
+     "channel": "Jolie Miyashita Jazz ",
+     "channel_id": "UCAyF_MND35i8eD3UsaHMd5A",
+     "channel_is_verified": false,
+     "duration_sec": 378,
+     "view_count": 9097,
+     "description": "It Could Happen To You Backing Track BPM 130 Piano HALion Sonic SE3 Bright Acoustic Piano Drums EZ drummer2 Modern ..."
+    }
+   ]
+  },
+  {
+   "query": "A Happening minus one",
+   "results": [
+    {
+     "video_id": "vKQoWudZdPM",
+     "title": "Can Minus One Godzillasaurus Survive Skull Island? - Here's what could happen..",
+     "channel": "Goji Center",
+     "channel_id": "UCghPFyXBc8ObPyoJ9ifeN0Q",
+     "channel_is_verified": true,
+     "duration_sec": 1117,
+     "view_count": 704422,
+     "description": "Check out our merch store here! https://gojicenter.creator-spring.com/ Join our membership and enjoy the perks such as ..."
+    },
+    {
+     "video_id": "wwVLa1U521o",
+     "title": "Something's Happened to Daddy I Know Minus one Jouie",
+     "channel": "His Instruments Music",
+     "channel_id": "UCCUvAo_aQ3m45Ppxe7ThClQ",
+     "channel_is_verified": false,
+     "duration_sec": 226,
+     "view_count": 31037,
+     "description": "His Instruments Recording Booth."
+    },
+    {
+     "video_id": "TUiBE22OApA",
+     "title": "Koyo \"You're On The List (Minus One)\" (Official Music Video)",
+     "channel": "Pure Noise Records",
+     "channel_id": "UCC7ElkFVK3m03gEMfaq6Ung",
+     "channel_is_verified": false,
+     "duration_sec": 201,
+     "view_count": 173986,
+     "description": "Vinyl / Merch: Pre-Order Link: https://purenoiserecs.lnk.to/Koyo Streaming: https://lnk.to/KoyoMusic Koyo \"You're On the List\" ..."
+    },
+    {
+     "video_id": "IOJG5Dw-E2Q",
+     "title": "X Minus One - Tunnel Under the World (#42)",
+     "channel": "Old Time Radio Researchers",
+     "channel_id": "UCvymH6qvAgCpzuRkXIw1ywg",
+     "channel_is_verified": false,
+     "duration_sec": 1672,
+     "view_count": 38535,
+     "description": "03/14/56, episode 42 This episode provided by the Old Time Radio Researchers Group www.otrr.org I've had bad mornings, but ..."
+    },
+    {
+     "video_id": "vkGp5C1KZsw",
+     "title": "If Kaiju Could Talk in Godzilla Minus One",
+     "channel": "Dante Dotson",
+     "channel_id": "UCRIu9Z1XQ4fsMzfb5vkVCcQ",
+     "channel_is_verified": true,
+     "duration_sec": 121,
+     "view_count": 653493,
+     "description": "Godzilla is having a bad day, even as far back as the 1940s! All voices/sound effects are created by Dante Dotson! MY OTHER ..."
+    },
+    {
+     "video_id": "NFgXC52BUC0",
+     "title": "What if LEGENDARY GODZILLA was in GODZILLA MINUS ONE!? (Reaction)",
+     "channel": "Capi Reacts",
+     "channel_id": "UCqkDEL5P1WEDXIsmj13covQ",
+     "channel_is_verified": true,
+     "duration_sec": 679,
+     "view_count": 80831,
+     "description": "Reacting to What if Legendary, Ultima, Shin, Earth Godzilla in Godzilla Minus Zero!! Original Video ..."
+    },
+    {
+     "video_id": "1knWJmudutU",
+     "title": "GODZILLA MINUS ONE Movie Recap | Must Watch Before GODZILLA MINUS ZERO | Movie Explained",
+     "channel": "Recap & Chill",
+     "channel_id": "UCnFL_hmp-nc-l2QlLzxZdhg",
+     "channel_is_verified": true,
+     "duration_sec": 243,
+     "view_count": 118129,
+     "description": "Godzilla Minus Zero is finally here! So be sure to check out our original Godzilla Minus One movie recap before watching Godzilla ..."
+    },
+    {
+     "video_id": "RMPTLuixsUk",
+     "title": "Absolute Infinity minus one?!?",
+     "channel": "Matthew",
+     "channel_id": "UCteQ0vGJw2Q1hA5WnwKwT5A",
+     "channel_is_verified": false,
+     "duration_sec": 21,
+     "view_count": 260886,
+     "description": ""
+    }
+   ]
+  },
+  {
+   "query": "A Happening off vocal",
+   "results": [
+    {
+     "video_id": "uGSxkRifGPc",
+     "title": "Faouzia - Unethical (MAPHRA Vocal Cover)",
+     "channel": "MAPHRA",
+     "channel_id": "UCaUbhZHASlYW9TlrKt1rLYg",
+     "channel_is_verified": false,
+     "duration_sec": 218,
+     "view_count": 14013126,
+     "description": "My cover of Unethical by Faouzia @MaphraMusic Doomed is available now on Apple Music/iTunes, Spotify, and many more ..."
+    },
+    {
+     "video_id": "IUB-3HG3o_c",
+     "title": "「KARAOKE」Language of the Lost - R.I.P. - Off Vocal",
+     "channel": "Pokelfig studio",
+     "channel_id": "UCq9SIlb-S5d4I3bNRLDDG5A",
+     "channel_is_verified": false,
+     "duration_sec": 245,
+     "view_count": 142475,
+     "description": "I hope you like it, enjoy singing!!! Remember to watch the original song. Likes and subscriptions are always greatly appreciated!"
+    },
+    {
+     "video_id": "RaQQNy8TLQo",
+     "title": "Busting the \"Vocal Vibrato Is Natural\" Myth",
+     "channel": "Scores Unstitched",
+     "channel_id": "UCbSBCeDavUCJKOmP8Y6IJmQ",
+     "channel_is_verified": false,
+     "duration_sec": 671,
+     "view_count": 85594,
+     "description": "TIMELINE 0:00 - Introduction 0:11 - What is vibrato? 1:20 - Understanding sound waves 3:07 - How we make vocal sound 5:10 ..."
+    },
+    {
+     "video_id": "-Bym_8l2nWc",
+     "title": "30 Years of Singing Advice in 10 Minutes",
+     "channel": "Aussie Vocal Coach",
+     "channel_id": "UCbAHuHgj0RjadzpDzZ0OWVA",
+     "channel_is_verified": false,
+     "duration_sec": 614,
+     "view_count": 358450,
+     "description": "FREE Daily Vocal Routine from this video → https://www.aussievocalcoach.com/Free-Vocal-Routine Over 40? Get the ..."
+    },
+    {
+     "video_id": "jbcl5TOwb4g",
+     "title": "Hamilton - Non-Stop - Karaoke with Backing Vocals (Ensemble)",
+     "channel": "Sing With Kring",
+     "channel_id": "UCqX1UQ4PCTg6DYma4AivPCg",
+     "channel_is_verified": false,
+     "duration_sec": 400,
+     "view_count": 824790,
+     "description": "Let's go! This one contains only ensemble vocals. Whenever the lyrics say \"Company,\" that includes Angelica, Eliza, Washington, ..."
+    },
+    {
+     "video_id": "PlXiD6NzldU",
+     "title": "How a GRAMMY winning producer/engineer records vocals  - explained in 5 minutes",
+     "channel": "Love Science Music",
+     "channel_id": "UC6H8LUfHpgGggTwjr4_bXJg",
+     "channel_is_verified": false,
+     "duration_sec": 302,
+     "view_count": 231162,
+     "description": "GRAMMY winning producer/engineer and BerkleeNYC professor Josh Giunta explains how he records vocals in the studio: mic ..."
+    },
+    {
+     "video_id": "ON-KQVTb6s0",
+     "title": "Simon Heard This Girl Singing from the Audience – What Happened Next Shocked Everyone!",
+     "channel": "Top 10 Talent and Talent Recap",
+     "channel_id": "",
+     "channel_is_verified": false,
+     "duration_sec": 464,
+     "view_count": 601226,
+     "description": "11-year-old singer Maddie Taylor Baez was just enjoying a nice day out with her dad watching America's Got Talent from the ..."
+    },
+    {
+     "video_id": "E9W8G1Pq3Oo",
+     "title": "Teen Beach Movie - Can't Stop Singing (Karaoke version)",
+     "channel": "KARAYOKIE😭",
+     "channel_id": "UC526ZKyq-Aw1b_SLt9WjifQ",
+     "channel_is_verified": false,
+     "duration_sec": 153,
+     "view_count": 96249,
+     "description": "I don't own the instrumental version of the song that is contained in this video."
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,714 @@
+{
+ "version": 1,
+ "recorded_at": "2026-12-26",
+ "kind": "testset",
+ "results_per_query": 8,
+ "song": {
+  "video_id": "534iSC5Dev0",
+  "artist": "Bad Suns",
+  "title": "Cardiac Arrest (WoodysProduce Remix)",
+  "duration_sec": 183
+ },
+ "expect": {
+  "testset_instrumental_available": false,
+  "review_instrumental_available": false,
+  "verified_candidate": null,
+  "genuine": [],
+  "vocal_upload": [],
+  "wrong": [],
+  "never_shortlist": [],
+  "leaked": [],
+  "ranked": [],
+  "notes": ""
+ },
+ "queries": [
+  {
+   "query": "Bad Suns Cardiac Arrest (WoodysProduce Remix) instrumental",
+   "results": [
+    {
+     "video_id": "A_LAfN9tks4",
+     "title": "Bad Suns - Heartbreaker (Aqua Remix)",
+     "channel": "DITCHED.",
+     "channel_id": "UC_aPE0g3sHLMF6dzO9MR9Ow",
+     "channel_is_verified": false,
+     "duration_sec": 218,
+     "view_count": 188,
+     "description": "CHECKOUT THE ARTIST=- Soundcloud: https://soundcloud.com/badsuns Twitter: https://twitter.com/badsuns Facebook: ..."
+    },
+    {
+     "video_id": "SdmGs0JSKHY",
+     "title": "Bad Suns - Cardiac Arrest (Hip Hop Remix) #FreconFriday",
+     "channel": "Alex",
+     "channel_id": "UCMEzXtbesf6UbkLEJnXAF9g",
+     "channel_is_verified": false,
+     "duration_sec": 137,
+     "view_count": 443,
+     "description": "Remix of Bad Suns - Cardiac Arrest (lyrics below) Soundcloud: https://soundcloud.com/alexfrecon/white-kid-stuff Twitter: ..."
+    },
+    {
+     "video_id": "ubqw8Bf8VX4",
+     "title": "Bad Suns - Cardiac Arrest",
+     "channel": "IndiePlayBack",
+     "channel_id": "UChf8Kn_bL8QFCSnyRkQnYbA",
+     "channel_is_verified": false,
+     "duration_sec": 183,
+     "view_count": 335691,
+     "description": "More Information Down Below! -Twitter @PoserGalore (http://bit.ly/XDSbLi) -PureVolume @PoserGalore (http://bit.ly/TggoJa) ..."
+    },
+    {
+     "video_id": "aw-_m1BkHLY",
+     "title": "Cardiac Arrest - Bad Suns",
+     "channel": "Gabriel Mp",
+     "channel_id": "UCfKDxTK9vWg0_mNPX7EM9Dg",
+     "channel_is_verified": false,
+     "duration_sec": 187,
+     "view_count": 269,
+     "description": "Copy Right Statement** This video is not intended to infringe any copyright laws in any way. This is for the sole purpose of ..."
+    },
+    {
+     "video_id": "8Mp5rsYWGpE",
+     "title": "Cardiac Arrest by Bad Suns @ Revolution Live on 10/19/14",
+     "channel": "mc954concerts8",
+     "channel_id": "UCKu977gEYK3AOltKRJqV4VA",
+     "channel_is_verified": false,
+     "duration_sec": 207,
+     "view_count": 28,
+     "description": "Cardiac Arrest by Bad Suns @ Revolution Live on 10/19/14 in Ft. Lauderdale, FL."
+    },
+    {
+     "video_id": "YjDHApF8sJ4",
+     "title": "Guitar Cover | Cardiac Arrest by Bad Suns",
+     "channel": "Why You Should Love Music",
+     "channel_id": "UC150AJqT_-km9tPXjcQ_Epw",
+     "channel_is_verified": false,
+     "duration_sec": 316,
+     "view_count": 486,
+     "description": "Bad Suns: http://badsuns.tumblr.com Josh, my BIFF requested a cover of \"Cardiac Arrest\" by Bad Suns like a million years ago."
+    },
+    {
+     "video_id": "MAHz20F2mso",
+     "title": "Cardiac Arrest by Bad Suns",
+     "channel": "Jas D. Unicorn",
+     "channel_id": "UC0UCPlqnb4mkYWvCpIA5vkQ",
+     "channel_is_verified": false,
+     "duration_sec": 45,
+     "view_count": 233,
+     "description": "via YouTube Capture | Cardiac Arrest by Bad Suns (acapella). For business inquires email: bookjasminacortez@gmail.com ..."
+    },
+    {
+     "video_id": "65Wt-J1NBBM",
+     "title": "CARDIAC ARREST BEAT",
+     "channel": "toronto2belleville",
+     "channel_id": "UCTgfiH8__Rvgxu_uyMdo-0Q",
+     "channel_is_verified": false,
+     "duration_sec": 179,
+     "view_count": 260,
+     "description": "HIP HOP INSTRUMENTAL."
+    }
+   ]
+  },
+  {
+   "query": "\"Bad Suns\" \"Cardiac Arrest (WoodysProduce Remix)\" instrumental",
+   "results": [
+    {
+     "video_id": "A_LAfN9tks4",
+     "title": "Bad Suns - Heartbreaker (Aqua Remix)",
+     "channel": "DITCHED.",
+     "channel_id": "UC_aPE0g3sHLMF6dzO9MR9Ow",
+     "channel_is_verified": false,
+     "duration_sec": 218,
+     "view_count": 188,
+     "description": "CHECKOUT THE ARTIST=- Soundcloud: https://soundcloud.com/badsuns Twitter: https://twitter.com/badsuns Facebook: ..."
+    },
+    {
+     "video_id": "ubqw8Bf8VX4",
+     "title": "Bad Suns - Cardiac Arrest",
+     "channel": "IndiePlayBack",
+     "channel_id": "UChf8Kn_bL8QFCSnyRkQnYbA",
+     "channel_is_verified": false,
+     "duration_sec": 183,
+     "view_count": 335691,
+     "description": "More Information Down Below! -Twitter @PoserGalore (http://bit.ly/XDSbLi) -PureVolume @PoserGalore (http://bit.ly/TggoJa) ..."
+    },
+    {
+     "video_id": "SdmGs0JSKHY",
+     "title": "Bad Suns - Cardiac Arrest (Hip Hop Remix) #FreconFriday",
+     "channel": "Alex",
+     "channel_id": "UCMEzXtbesf6UbkLEJnXAF9g",
+     "channel_is_verified": false,
+     "duration_sec": 137,
+     "view_count": 443,
+     "description": "Remix of Bad Suns - Cardiac Arrest (lyrics below) Soundcloud: https://soundcloud.com/alexfrecon/white-kid-stuff Twitter: ..."
+    },
+    {
+     "video_id": "aw-_m1BkHLY",
+     "title": "Cardiac Arrest - Bad Suns",
+     "channel": "Gabriel Mp",
+     "channel_id": "UCfKDxTK9vWg0_mNPX7EM9Dg",
+     "channel_is_verified": false,
+     "duration_sec": 187,
+     "view_count": 269,
+     "description": "Copy Right Statement** This video is not intended to infringe any copyright laws in any way. This is for the sole purpose of ..."
+    },
+    {
+     "video_id": "7voSOHtYi7Q",
+     "title": "Bad Suns - Cardiac Arrest (Lead Guitar Cover)",
+     "channel": "S Subb",
+     "channel_id": "UCY1AGLR0k42N8l7HAu6rXAQ",
+     "channel_is_verified": false,
+     "duration_sec": 173,
+     "view_count": 2788,
+     "description": "I apologize in advance for my pc. I'm aware it sounds like a jet engine D: This cover is not accurate note for note. The bridge ..."
+    },
+    {
+     "video_id": "YjDHApF8sJ4",
+     "title": "Guitar Cover | Cardiac Arrest by Bad Suns",
+     "channel": "Why You Should Love Music",
+     "channel_id": "UC150AJqT_-km9tPXjcQ_Epw",
+     "channel_is_verified": false,
+     "duration_sec": 316,
+     "view_count": 486,
+     "description": "Bad Suns: http://badsuns.tumblr.com Josh, my BIFF requested a cover of \"Cardiac Arrest\" by Bad Suns like a million years ago."
+    },
+    {
+     "video_id": "8Mp5rsYWGpE",
+     "title": "Cardiac Arrest by Bad Suns @ Revolution Live on 10/19/14",
+     "channel": "mc954concerts8",
+     "channel_id": "UCKu977gEYK3AOltKRJqV4VA",
+     "channel_is_verified": false,
+     "duration_sec": 207,
+     "view_count": 28,
+     "description": "Cardiac Arrest by Bad Suns @ Revolution Live on 10/19/14 in Ft. Lauderdale, FL."
+    },
+    {
+     "video_id": "65Wt-J1NBBM",
+     "title": "CARDIAC ARREST BEAT",
+     "channel": "toronto2belleville",
+     "channel_id": "UCTgfiH8__Rvgxu_uyMdo-0Q",
+     "channel_is_verified": false,
+     "duration_sec": 179,
+     "view_count": 260,
+     "description": "HIP HOP INSTRUMENTAL."
+    }
+   ]
+  },
+  {
+   "query": "Bad Suns Cardiac Arrest (WoodysProduce Remix) karaoke",
+   "results": [
+    {
+     "video_id": "534iSC5Dev0",
+     "title": "Cardiac Arrest (WoodysProduce Remix)",
+     "channel": "Bad Suns",
+     "channel_id": "UCvQzQBoUoyUIFJuO3AQ8ZxA",
+     "channel_is_verified": true,
+     "duration_sec": 183,
+     "view_count": 6274,
+     "description": "Provided to YouTube by TuneCore Cardiac Arrest (WoodysProduce Remix) · Bad Suns Cardiac Arrest (WoodysProduce Remix) ..."
+    },
+    {
+     "video_id": "35nlUuY4vms",
+     "title": "Cardiac Arrest (Karaoke Version)",
+     "channel": "Ameritz Digital Karaoke - Topic",
+     "channel_id": "UCBiIw0n8Z4j1P-Luc9YyKeQ",
+     "channel_is_verified": false,
+     "duration_sec": 169,
+     "view_count": 416,
+     "description": "Provided to YouTube by The Orchard Enterprises Cardiac Arrest (Karaoke Version) · Ameritz Digital Karaoke Karaoke (In the Style ..."
+    },
+    {
+     "video_id": "aw-_m1BkHLY",
+     "title": "Cardiac Arrest - Bad Suns",
+     "channel": "Gabriel Mp",
+     "channel_id": "UCfKDxTK9vWg0_mNPX7EM9Dg",
+     "channel_is_verified": false,
+     "duration_sec": 187,
+     "view_count": 269,
+     "description": "Copy Right Statement** This video is not intended to infringe any copyright laws in any way. This is for the sole purpose of ..."
+    },
+    {
+     "video_id": "bOXpLA96RZc",
+     "title": "Bad Suns: cardiac arrest lyrics",
+     "channel": "CrystaRoze",
+     "channel_id": "UC7vMjnDVPCHOh0ishNefbXQ",
+     "channel_is_verified": false,
+     "duration_sec": 191,
+     "view_count": 127,
+     "description": "lyric Video duh... SUBSCRIBE FOR MORE."
+    },
+    {
+     "video_id": "ubqw8Bf8VX4",
+     "title": "Bad Suns - Cardiac Arrest",
+     "channel": "IndiePlayBack",
+     "channel_id": "UChf8Kn_bL8QFCSnyRkQnYbA",
+     "channel_is_verified": false,
+     "duration_sec": 183,
+     "view_count": 335691,
+     "description": "More Information Down Below! -Twitter @PoserGalore (http://bit.ly/XDSbLi) -PureVolume @PoserGalore (http://bit.ly/TggoJa) ..."
+    },
+    {
+     "video_id": "yMXzmC9HLgQ",
+     "title": "Cardiac Arrest",
+     "channel": "Sparky",
+     "channel_id": "UC80tLYC2Rge1hxNIIDpRB-w",
+     "channel_is_verified": true,
+     "duration_sec": 259,
+     "view_count": 11,
+     "description": "Provided to YouTube by Cygnus Music Ltd Cardiac Arrest · Sparky 2 Years Of Hardpoint Recordings BEST OF ! ℗ 2020 Hardpoint ..."
+    },
+    {
+     "video_id": "z-H_xnyjvcA",
+     "title": "Cardiac Arrest",
+     "channel": "Lescure 13 - Topic",
+     "channel_id": "UCtr5Bb3tjIzVpud0Wy-tbog",
+     "channel_is_verified": false,
+     "duration_sec": 173,
+     "view_count": 169,
+     "description": "Provided to YouTube by Out of Line Music Cardiac Arrest · Lescure 13 Too Much Motherf***ers ℗ Out Of Line Music Released on: ..."
+    },
+    {
+     "video_id": "65Wt-J1NBBM",
+     "title": "CARDIAC ARREST BEAT",
+     "channel": "toronto2belleville",
+     "channel_id": "UCTgfiH8__Rvgxu_uyMdo-0Q",
+     "channel_is_verified": false,
+     "duration_sec": 179,
+     "view_count": 260,
+     "description": "HIP HOP INSTRUMENTAL."
+    }
+   ]
+  },
+  {
+   "query": "Bad Suns Cardiac Arrest (WoodysProduce Remix) instrumental version",
+   "results": [
+    {
+     "video_id": "534iSC5Dev0",
+     "title": "Cardiac Arrest (WoodysProduce Remix)",
+     "channel": "Bad Suns",
+     "channel_id": "UCvQzQBoUoyUIFJuO3AQ8ZxA",
+     "channel_is_verified": true,
+     "duration_sec": 183,
+     "view_count": 6274,
+     "description": "Provided to YouTube by TuneCore Cardiac Arrest (WoodysProduce Remix) · Bad Suns Cardiac Arrest (WoodysProduce Remix) ..."
+    },
+    {
+     "video_id": "tfo-XF0xixs",
+     "title": "Cardiac Arrest Pink And Blue - Tycho & Bad Suns | RaveDj",
+     "channel": "Henrik Fugere",
+     "channel_id": "UCYEleuLu5858s-_DAkDDKlQ",
+     "channel_is_verified": false,
+     "duration_sec": 163,
+     "view_count": 247,
+     "description": "Made on RaveDJ at https://rave.dj/rIay8HGVI-u4QA Make your own Mix or Mashup at https://rave.dj Support RaveDJ on Patreon!"
+    },
+    {
+     "video_id": "ubqw8Bf8VX4",
+     "title": "Bad Suns - Cardiac Arrest",
+     "channel": "IndiePlayBack",
+     "channel_id": "UChf8Kn_bL8QFCSnyRkQnYbA",
+     "channel_is_verified": false,
+     "duration_sec": 183,
+     "view_count": 335691,
+     "description": "More Information Down Below! -Twitter @PoserGalore (http://bit.ly/XDSbLi) -PureVolume @PoserGalore (http://bit.ly/TggoJa) ..."
+    },
+    {
+     "video_id": "aw-_m1BkHLY",
+     "title": "Cardiac Arrest - Bad Suns",
+     "channel": "Gabriel Mp",
+     "channel_id": "UCfKDxTK9vWg0_mNPX7EM9Dg",
+     "channel_is_verified": false,
+     "duration_sec": 187,
+     "view_count": 269,
+     "description": "Copy Right Statement** This video is not intended to infringe any copyright laws in any way. This is for the sole purpose of ..."
+    },
+    {
+     "video_id": "bOXpLA96RZc",
+     "title": "Bad Suns: cardiac arrest lyrics",
+     "channel": "CrystaRoze",
+     "channel_id": "UC7vMjnDVPCHOh0ishNefbXQ",
+     "channel_is_verified": false,
+     "duration_sec": 191,
+     "view_count": 127,
+     "description": "lyric Video duh... SUBSCRIBE FOR MORE."
+    },
+    {
+     "video_id": "YjDHApF8sJ4",
+     "title": "Guitar Cover | Cardiac Arrest by Bad Suns",
+     "channel": "Why You Should Love Music",
+     "channel_id": "UC150AJqT_-km9tPXjcQ_Epw",
+     "channel_is_verified": false,
+     "duration_sec": 316,
+     "view_count": 486,
+     "description": "Bad Suns: http://badsuns.tumblr.com Josh, my BIFF requested a cover of \"Cardiac Arrest\" by Bad Suns like a million years ago."
+    },
+    {
+     "video_id": "zVGZICekAuM",
+     "title": "Practice Session #1 Cardiac Arrest (Drum Cover) By: BadSuns",
+     "channel": "Brent Anthony Productions",
+     "channel_id": "UCuN1jfhQpffOCXMyZ56dVdw",
+     "channel_is_verified": false,
+     "duration_sec": 231,
+     "view_count": 317,
+     "description": "Jamming out to my favorite tunes :) * This video is intended for educational purposes and fun.*"
+    },
+    {
+     "video_id": "SdmGs0JSKHY",
+     "title": "Bad Suns - Cardiac Arrest (Hip Hop Remix) #FreconFriday",
+     "channel": "Alex",
+     "channel_id": "UCMEzXtbesf6UbkLEJnXAF9g",
+     "channel_is_verified": false,
+     "duration_sec": 137,
+     "view_count": 443,
+     "description": "Remix of Bad Suns - Cardiac Arrest (lyrics below) Soundcloud: https://soundcloud.com/alexfrecon/white-kid-stuff Twitter: ..."
+    }
+   ]
+  },
+  {
+   "query": "Bad Suns Cardiac Arrest (WoodysProduce Remix) minus one",
+   "results": []
+  },
+  {
+   "query": "Cardiac Arrest (WoodysProduce Remix) instrumental",
+   "results": [
+    {
+     "video_id": "534iSC5Dev0",
+     "title": "Cardiac Arrest (WoodysProduce Remix)",
+     "channel": "Bad Suns",
+     "channel_id": "UCvQzQBoUoyUIFJuO3AQ8ZxA",
+     "channel_is_verified": true,
+     "duration_sec": 183,
+     "view_count": 6274,
+     "description": "Provided to YouTube by TuneCore Cardiac Arrest (WoodysProduce Remix) · Bad Suns Cardiac Arrest (WoodysProduce Remix) ..."
+    },
+    {
+     "video_id": "SdmGs0JSKHY",
+     "title": "Bad Suns - Cardiac Arrest (Hip Hop Remix) #FreconFriday",
+     "channel": "Alex",
+     "channel_id": "UCMEzXtbesf6UbkLEJnXAF9g",
+     "channel_is_verified": false,
+     "duration_sec": 137,
+     "view_count": 443,
+     "description": "Remix of Bad Suns - Cardiac Arrest (lyrics below) Soundcloud: https://soundcloud.com/alexfrecon/white-kid-stuff Twitter: ..."
+    },
+    {
+     "video_id": "65Wt-J1NBBM",
+     "title": "CARDIAC ARREST BEAT",
+     "channel": "toronto2belleville",
+     "channel_id": "UCTgfiH8__Rvgxu_uyMdo-0Q",
+     "channel_is_verified": false,
+     "duration_sec": 179,
+     "view_count": 260,
+     "description": "HIP HOP INSTRUMENTAL."
+    },
+    {
+     "video_id": "fgeDmfqyVKg",
+     "title": "WoodysProduce - One More Chance Ft. Carlitta Durand (Notorious B.I.G)",
+     "channel": "real.Music",
+     "channel_id": "UCTJtfAiBk-yH7Xq3KVKkWzA",
+     "channel_is_verified": false,
+     "duration_sec": 268,
+     "view_count": 621,
+     "description": "Freshening up the old. A classic reborn. Follow here: https://soundcloud.com/woodysproduce **real.Music does not own any ..."
+    },
+    {
+     "video_id": "ei3z1grUfHU",
+     "title": "Mélat - Daphne (WoodysProduce Remix)",
+     "channel": "Austin Davis",
+     "channel_id": "UC4A7VGWgRoEBiO38ArImKFQ",
+     "channel_is_verified": false,
+     "duration_sec": 245,
+     "view_count": 257,
+     "description": "believe the hype https://soundcloud.com/woodysproduce https://soundcloud.com/woodysproduce/m-lat-daphne-woodysproduce ..."
+    },
+    {
+     "video_id": "izCzQcjTFwE",
+     "title": "50 Cent   In Da Club Woodys Produce Remix",
+     "channel": "musicafitness club",
+     "channel_id": "UCDUEa9N9-bvgAEUeagrm4XQ",
+     "channel_is_verified": false,
+     "duration_sec": 190,
+     "view_count": 271,
+     "description": "Artist info: https://soundcloud.com/woodysproduce https://www.facebook.com/50cent Music For Training & positive vibes. ENJOY !"
+    },
+    {
+     "video_id": "XeiIzZQFYoc",
+     "title": "TS19 Cardiac Arrest",
+     "channel": "TS19VEVO",
+     "channel_id": "UCE95tIWrw2QVwSMPZQHJQeA",
+     "channel_is_verified": false,
+     "duration_sec": 281,
+     "view_count": 22,
+     "description": "Classical Dubstep."
+    },
+    {
+     "video_id": "7voSOHtYi7Q",
+     "title": "Bad Suns - Cardiac Arrest (Lead Guitar Cover)",
+     "channel": "S Subb",
+     "channel_id": "UCY1AGLR0k42N8l7HAu6rXAQ",
+     "channel_is_verified": false,
+     "duration_sec": 173,
+     "view_count": 2788,
+     "description": "I apologize in advance for my pc. I'm aware it sounds like a jet engine D: This cover is not accurate note for note. The bridge ..."
+    }
+   ]
+  },
+  {
+   "query": "Cardiac Arrest (WoodysProduce Remix) karaoke",
+   "results": [
+    {
+     "video_id": "534iSC5Dev0",
+     "title": "Cardiac Arrest (WoodysProduce Remix)",
+     "channel": "Bad Suns",
+     "channel_id": "UCvQzQBoUoyUIFJuO3AQ8ZxA",
+     "channel_is_verified": true,
+     "duration_sec": 183,
+     "view_count": 6274,
+     "description": "Provided to YouTube by TuneCore Cardiac Arrest (WoodysProduce Remix) · Bad Suns Cardiac Arrest (WoodysProduce Remix) ..."
+    },
+    {
+     "video_id": "35nlUuY4vms",
+     "title": "Cardiac Arrest (Karaoke Version)",
+     "channel": "Ameritz Digital Karaoke - Topic",
+     "channel_id": "UCBiIw0n8Z4j1P-Luc9YyKeQ",
+     "channel_is_verified": false,
+     "duration_sec": 169,
+     "view_count": 416,
+     "description": "Provided to YouTube by The Orchard Enterprises Cardiac Arrest (Karaoke Version) · Ameritz Digital Karaoke Karaoke (In the Style ..."
+    },
+    {
+     "video_id": "bOXpLA96RZc",
+     "title": "Bad Suns: cardiac arrest lyrics",
+     "channel": "CrystaRoze",
+     "channel_id": "UC7vMjnDVPCHOh0ishNefbXQ",
+     "channel_is_verified": false,
+     "duration_sec": 191,
+     "view_count": 127,
+     "description": "lyric Video duh... SUBSCRIBE FOR MORE."
+    },
+    {
+     "video_id": "aw-_m1BkHLY",
+     "title": "Cardiac Arrest - Bad Suns",
+     "channel": "Gabriel Mp",
+     "channel_id": "UCfKDxTK9vWg0_mNPX7EM9Dg",
+     "channel_is_verified": false,
+     "duration_sec": 187,
+     "view_count": 269,
+     "description": "Copy Right Statement** This video is not intended to infringe any copyright laws in any way. This is for the sole purpose of ..."
+    },
+    {
+     "video_id": "65Wt-J1NBBM",
+     "title": "CARDIAC ARREST BEAT",
+     "channel": "toronto2belleville",
+     "channel_id": "UCTgfiH8__Rvgxu_uyMdo-0Q",
+     "channel_is_verified": false,
+     "duration_sec": 179,
+     "view_count": 260,
+     "description": "HIP HOP INSTRUMENTAL."
+    },
+    {
+     "video_id": "yMXzmC9HLgQ",
+     "title": "Cardiac Arrest",
+     "channel": "Sparky",
+     "channel_id": "UC80tLYC2Rge1hxNIIDpRB-w",
+     "channel_is_verified": true,
+     "duration_sec": 259,
+     "view_count": 11,
+     "description": "Provided to YouTube by Cygnus Music Ltd Cardiac Arrest · Sparky 2 Years Of Hardpoint Recordings BEST OF ! ℗ 2020 Hardpoint ..."
+    },
+    {
+     "video_id": "x-urun6k0gc",
+     "title": "Communicate",
+     "channel": "WoodysProduce - Topic",
+     "channel_id": "UCAU61Z-Z0CtmoSRo4ut8K1g",
+     "channel_is_verified": false,
+     "duration_sec": 242,
+     "view_count": 144,
+     "description": "Provided to YouTube by DistroKid Communicate · WoodysProduce Communicate ℗ WoodysProduce Released on: 2018-09-14 ..."
+    },
+    {
+     "video_id": "Ibb5VI1AbOs",
+     "title": "Out from the Womb‚Ä¶A Freak",
+     "channel": "Cardiac Arrest - Topic",
+     "channel_id": "UCSHryb3KM3DOgMdhONOi6ow",
+     "channel_is_verified": false,
+     "duration_sec": 252,
+     "view_count": 504,
+     "description": "Provided to YouTube by The Orchard Enterprises Out from the Womb‚Ä¶A Freak · Cardiac Arrest Cadaverous Presence ℗ 2010 ..."
+    }
+   ]
+  },
+  {
+   "query": "Cardiac Arrest (WoodysProduce Remix) backing track",
+   "results": [
+    {
+     "video_id": "eRr0bClEtzA",
+     "title": "Bad Suns - Cardiac Arrest (WoodysProduce Remix)",
+     "channel": "Casual Jam Records",
+     "channel_id": "UCYwjLObJIPhvdBUC7DWZReA",
+     "channel_is_verified": false,
+     "duration_sec": 183,
+     "view_count": 30774,
+     "description": "Experience, Enjoy and Share. Subscribe for the best releases: http://tinyurl.com/CasualJamSubscribe WoodysProduce ..."
+    },
+    {
+     "video_id": "SW6oMKNquKk",
+     "title": "Samurai Champloo 「AMV」- Cardiac Arrest",
+     "channel": "Anime Sh8t",
+     "channel_id": "UCVIZmY-S_g7kxwH9wKCdsPQ",
+     "channel_is_verified": false,
+     "duration_sec": 189,
+     "view_count": 578,
+     "description": "SUBSCRIBE ▻▻https://www.youtube.com/channel/UCVIZ... Song: https://www.youtube.com/watch?v=_Ta6O... Other Sh8t: ..."
+    },
+    {
+     "video_id": "ubDSqpx1UT4",
+     "title": "GoPro & Phantom Reel: Cardiac Arrest",
+     "channel": "Will Shatto",
+     "channel_id": "UCQLnjz7QHf5NlioWyc8VGVA",
+     "channel_is_verified": false,
+     "duration_sec": 184,
+     "view_count": 110,
+     "description": "Song: Bad Suns - Cardiac Arrest (WoodysProduce Remix) Locations: Breckenridge, CO Frisco, CO Lake Tahoe, CA Lake ..."
+    },
+    {
+     "video_id": "fgeDmfqyVKg",
+     "title": "WoodysProduce - One More Chance Ft. Carlitta Durand (Notorious B.I.G)",
+     "channel": "real.Music",
+     "channel_id": "UCTJtfAiBk-yH7Xq3KVKkWzA",
+     "channel_is_verified": false,
+     "duration_sec": 268,
+     "view_count": 621,
+     "description": "Freshening up the old. A classic reborn. Follow here: https://soundcloud.com/woodysproduce **real.Music does not own any ..."
+    },
+    {
+     "video_id": "bafdMqDN0NE",
+     "title": "WoodysProduce - Juicy feat. Vanessa Pritchard (Notorious B.I.G)",
+     "channel": "real.Music",
+     "channel_id": "UCTJtfAiBk-yH7Xq3KVKkWzA",
+     "channel_is_verified": false,
+     "duration_sec": 264,
+     "view_count": 849,
+     "description": "Another classic. Woody puts in work. Follow here: https://soundcloud.com/woodysproduce **real.Music does not own any music ..."
+    },
+    {
+     "video_id": "ckbtcAoZ8Y0",
+     "title": "Dead Wrong - Notorious BIG x WoodysProduce",
+     "channel": "VMPmusic1",
+     "channel_id": "UCjwU-Fcw7jnM9DXuINccSuQ",
+     "channel_is_verified": false,
+     "duration_sec": 181,
+     "view_count": 440,
+     "description": "Vintage Marketplace - Introducing music in a new way. Website: http://vintagemarketplace.com.au/ » Facebook: ..."
+    },
+    {
+     "video_id": "ubqw8Bf8VX4",
+     "title": "Bad Suns - Cardiac Arrest",
+     "channel": "IndiePlayBack",
+     "channel_id": "UChf8Kn_bL8QFCSnyRkQnYbA",
+     "channel_is_verified": false,
+     "duration_sec": 183,
+     "view_count": 335691,
+     "description": "More Information Down Below! -Twitter @PoserGalore (http://bit.ly/XDSbLi) -PureVolume @PoserGalore (http://bit.ly/TggoJa) ..."
+    },
+    {
+     "video_id": "RqqbG7tqfvE",
+     "title": "Nightcore   Cardiac Arrest Request",
+     "channel": "MNightcore",
+     "channel_id": "UCGPqJwaa1k8fXhSci8rJRWA",
+     "channel_is_verified": false,
+     "duration_sec": 146,
+     "view_count": 3640,
+     "description": ""
+    }
+   ]
+  },
+  {
+   "query": "Cardiac Arrest (WoodysProduce Remix) minus one",
+   "results": []
+  },
+  {
+   "query": "Cardiac Arrest (WoodysProduce Remix) off vocal",
+   "results": [
+    {
+     "video_id": "Wg_EXEpOcU8",
+     "title": "Bad Suns - Cardiac Arrest (WoodysProduce Remix)",
+     "channel": "Circle Of Sound",
+     "channel_id": "UCROhKa7wjK3T8_FP34Ed4fg",
+     "channel_is_verified": false,
+     "duration_sec": 183,
+     "view_count": 257,
+     "description": "Artist: Bad Suns Album: Cardiac Arrest (WoodysProduce Remix) Released: 2014 • Follow Bad Suns Facebook ..."
+    },
+    {
+     "video_id": "SdmGs0JSKHY",
+     "title": "Bad Suns - Cardiac Arrest (Hip Hop Remix) #FreconFriday",
+     "channel": "Alex",
+     "channel_id": "UCMEzXtbesf6UbkLEJnXAF9g",
+     "channel_is_verified": false,
+     "duration_sec": 137,
+     "view_count": 443,
+     "description": "Remix of Bad Suns - Cardiac Arrest (lyrics below) Soundcloud: https://soundcloud.com/alexfrecon/white-kid-stuff Twitter: ..."
+    },
+    {
+     "video_id": "65Wt-J1NBBM",
+     "title": "CARDIAC ARREST BEAT",
+     "channel": "toronto2belleville",
+     "channel_id": "UCTgfiH8__Rvgxu_uyMdo-0Q",
+     "channel_is_verified": false,
+     "duration_sec": 179,
+     "view_count": 260,
+     "description": "HIP HOP INSTRUMENTAL."
+    },
+    {
+     "video_id": "T6Mj0ws4spY",
+     "title": "The 1975 - Heart Out (WoodysProduce Remix)",
+     "channel": "XO",
+     "channel_id": "UCouV5on9oauLTYF-gYhziIQ",
+     "channel_is_verified": false,
+     "duration_sec": 210,
+     "view_count": 114400,
+     "description": "THE VIBE GUIDE • Your guide to the latest music trends. http://thevibeguide.net http://facebook.com/thevibeguide ..."
+    },
+    {
+     "video_id": "XeiIzZQFYoc",
+     "title": "TS19 Cardiac Arrest",
+     "channel": "TS19VEVO",
+     "channel_id": "UCE95tIWrw2QVwSMPZQHJQeA",
+     "channel_is_verified": false,
+     "duration_sec": 281,
+     "view_count": 22,
+     "description": "Classical Dubstep."
+    },
+    {
+     "video_id": "35nlUuY4vms",
+     "title": "Cardiac Arrest (Karaoke Version)",
+     "channel": "Ameritz Digital Karaoke - Topic",
+     "channel_id": "UCBiIw0n8Z4j1P-Luc9YyKeQ",
+     "channel_is_verified": false,
+     "duration_sec": 169,
+     "view_count": 416,
+     "description": "Provided to YouTube by The Orchard Enterprises Cardiac Arrest (Karaoke Version) · Ameritz Digital Karaoke Karaoke (In the Style ..."
+    },
+    {
+     "video_id": "fgeDmfqyVKg",
+     "title": "WoodysProduce - One More Chance Ft. Carlitta Durand (Notorious B.I.G)",
+     "channel": "real.Music",
+     "channel_id": "UCTJtfAiBk-yH7Xq3KVKkWzA",
+     "channel_is_verified": false,
+     "duration_sec": 268,
+     "view_count": 621,
+     "description": "Freshening up the old. A classic reborn. Follow here: https://soundcloud.com/woodysproduce **real.Music does not own any ..."
+    },
+    {
+     "video_id": "ei3z1grUfHU",
+     "title": "Mélat - Daphne (WoodysProduce Remix)",
+     "channel": "Austin Davis",
+     "channel_id": "UC4A7VGWgRoEBiO38ArImKFQ",
+     "channel_is_verified": false,
+     "duration_sec": 245,
+     "view_count": 257,
+     "description": "believe the hype https://soundcloud.com/woodysproduce https://soundcloud.com/woodysproduce/m-lat-daphne-woodysproduce ..."
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,903 @@
+{
+ "version": 1,
+ "recorded_at": "2026-12-26",
+ "kind": "testset",
+ "results_per_query": 8,
+ "song": {
+  "video_id": "5UZ4V16d8eU",
+  "artist": "Porter Robinson",
+  "title": "Shelter",
+  "duration_sec": 219
+ },
+ "expect": {
+  "testset_instrumental_available": true,
+  "review_instrumental_available": true,
+  "verified_candidate": "zu4BqWu_M28",
+  "genuine": [
+   "7oLAa1cxV-k",
+   "7piSFrO7bE0",
+   "HHvgRhuB7hM",
+   "ITC9P_ppjkg",
+   "rUIb4jJ5oCU",
+   "uKelWG0PHZ0",
+   "zu4BqWu_M28"
+  ],
+  "vocal_upload": [],
+  "wrong": [
+   "FdCTUlDtkjw",
+   "SZQ4dUX4YZ4",
+   "z-cjH5TjmCc"
+  ],
+  "never_shortlist": [
+   "SZQ4dUX4YZ4"
+  ],
+  "leaked": [
+   "FdCTUlDtkjw",
+   "z-cjH5TjmCc"
+  ],
+  "ranked": [
+   "zu4BqWu_M28",
+   "HHvgRhuB7hM",
+   "7oLAa1cxV-k",
+   "rUIb4jJ5oCU",
+   "7piSFrO7bE0",
+   "ITC9P_ppjkg",
+   "uKelWG0PHZ0",
+   "z-cjH5TjmCc",
+   "FdCTUlDtkjw"
+  ],
+  "notes": ""
+ },
+ "queries": [
+  {
+   "query": "Porter Robinson Shelter instrumental",
+   "results": [
+    {
+     "video_id": "zu4BqWu_M28",
+     "title": "Porter Robinson & Madeon - Shelter (Instrumental)",
+     "channel": "night_owlll",
+     "channel_id": "UCO94XvgmI5if-BgdRkcULKg",
+     "channel_is_verified": false,
+     "duration_sec": 221,
+     "view_count": 324647,
+     "description": "looks like this one hasn't been uploaded here either Download: ..."
+    },
+    {
+     "video_id": "7oLAa1cxV-k",
+     "title": "Porter Robinson & Madeon - Shelter (Instrumental w/ Vocal Chops)",
+     "channel": "night_owlll",
+     "channel_id": "UCO94XvgmI5if-BgdRkcULKg",
+     "channel_is_verified": false,
+     "duration_sec": 221,
+     "view_count": 86052,
+     "description": "FIXED DOWNLOAD: https://drive.google.com/open?id=1Tmlt7RPHTI080-HVKW3RTat7fcXO70jM Had to DIY this with the ..."
+    },
+    {
+     "video_id": "JvTYQkgaHSo",
+     "title": "Porter Robinson & Madeon - Shelter (Official Piano Version)",
+     "channel": "Proximity",
+     "channel_id": "UC3ifTl5zKiCAhHIBQYcaTeg",
+     "channel_is_verified": true,
+     "duration_sec": 203,
+     "view_count": 2427679,
+     "description": "Porter Robinson & Madeon - Shelter (Official Piano Version) Join the Notification Squad! Click the Bell. ✘ Spotify: ..."
+    },
+    {
+     "video_id": "tY3x3JXqAJs",
+     "title": "\"Shelter\" | Ghibli Orchestra Edition (Emotional/Uplifting) | Porter Robinson & Madeon",
+     "channel": "Seycara",
+     "channel_id": "UCVs86Dxq2cKkzYrzzxejwMw",
+     "channel_is_verified": true,
+     "duration_sec": 278,
+     "view_count": 3527973,
+     "description": "Listen to my music on Spotify & Apple Music! ▷▷ Spotify: https://open.spotify.com/artist/1tdHPEu7gU9axrfswtGmhL Apple Music: ..."
+    },
+    {
+     "video_id": "O5WTu2-w7r0",
+     "title": "Porter Robinson & Madeon - Shelter (Piano Version) [Official Audio]",
+     "channel": "feetie",
+     "channel_id": "UCNuTyEId5hdY6nN6evisl0w",
+     "channel_is_verified": false,
+     "duration_sec": 202,
+     "view_count": 2007304,
+     "description": "Official piano instrumental from Shelter: the Animation. Track 15 of Shelter: the Complete Edition. Shelter: ..."
+    },
+    {
+     "video_id": "HQnC1UHBvWA",
+     "title": "Porter Robinson & Madeon - Shelter (Official Audio)",
+     "channel": "Madeon and Porter Robinson",
+     "channel_id": "",
+     "channel_is_verified": true,
+     "duration_sec": 218,
+     "view_count": 64637338,
+     "description": "Stream \"Gonna Be Good\": https://madeon.lnk.to/GonnaBeGood Stream Shelter : Spotify : http://smarturl.it/shelterspotify Apple ..."
+    },
+    {
+     "video_id": "7piSFrO7bE0",
+     "title": "Porter Robinson  Madeon - Shelter (Instrumental)",
+     "channel": "francisco solano",
+     "channel_id": "UCGjeq7gTYWBFpaCTm9W91HA",
+     "channel_is_verified": false,
+     "duration_sec": 220,
+     "view_count": 896,
+     "description": "Original Song: Porter Robinson & Madeon - Shelter (Official Audio)"
+    },
+    {
+     "video_id": "fzQ6gRAEoy0",
+     "title": "Porter Robinson & Madeon - Shelter (Official Video) (Short Film with A-1 Pictures & Crunchyroll)",
+     "channel": "Porter Robinson",
+     "channel_id": "UCKKKYE55BVswHgKihx5YXew",
+     "channel_is_verified": true,
+     "duration_sec": 367,
+     "view_count": 93362801,
+     "description": "Porter Robinson & Madeon - Shelter (Official Video) (Short Film with A-1 Pictures & Crunchyroll) Shelter tells the story of Rin, ..."
+    }
+   ]
+  },
+  {
+   "query": "\"Porter Robinson\" \"Shelter\" instrumental",
+   "results": [
+    {
+     "video_id": "zu4BqWu_M28",
+     "title": "Porter Robinson & Madeon - Shelter (Instrumental)",
+     "channel": "night_owlll",
+     "channel_id": "UCO94XvgmI5if-BgdRkcULKg",
+     "channel_is_verified": false,
+     "duration_sec": 221,
+     "view_count": 324647,
+     "description": "looks like this one hasn't been uploaded here either Download: ..."
+    },
+    {
+     "video_id": "7oLAa1cxV-k",
+     "title": "Porter Robinson & Madeon - Shelter (Instrumental w/ Vocal Chops)",
+     "channel": "night_owlll",
+     "channel_id": "UCO94XvgmI5if-BgdRkcULKg",
+     "channel_is_verified": false,
+     "duration_sec": 221,
+     "view_count": 86052,
+     "description": "FIXED DOWNLOAD: https://drive.google.com/open?id=1Tmlt7RPHTI080-HVKW3RTat7fcXO70jM Had to DIY this with the ..."
+    },
+    {
+     "video_id": "JvTYQkgaHSo",
+     "title": "Porter Robinson & Madeon - Shelter (Official Piano Version)",
+     "channel": "Proximity",
+     "channel_id": "UC3ifTl5zKiCAhHIBQYcaTeg",
+     "channel_is_verified": true,
+     "duration_sec": 203,
+     "view_count": 2427679,
+     "description": "Porter Robinson & Madeon - Shelter (Official Piano Version) Join the Notification Squad! Click the Bell. ✘ Spotify: ..."
+    },
+    {
+     "video_id": "O5WTu2-w7r0",
+     "title": "Porter Robinson & Madeon - Shelter (Piano Version) [Official Audio]",
+     "channel": "feetie",
+     "channel_id": "UCNuTyEId5hdY6nN6evisl0w",
+     "channel_is_verified": false,
+     "duration_sec": 202,
+     "view_count": 2007304,
+     "description": "Official piano instrumental from Shelter: the Animation. Track 15 of Shelter: the Complete Edition. Shelter: ..."
+    },
+    {
+     "video_id": "HQnC1UHBvWA",
+     "title": "Porter Robinson & Madeon - Shelter (Official Audio)",
+     "channel": "Madeon and Porter Robinson",
+     "channel_id": "",
+     "channel_is_verified": true,
+     "duration_sec": 218,
+     "view_count": 64637338,
+     "description": "Stream \"Gonna Be Good\": https://madeon.lnk.to/GonnaBeGood Stream Shelter : Spotify : http://smarturl.it/shelterspotify Apple ..."
+    },
+    {
+     "video_id": "7piSFrO7bE0",
+     "title": "Porter Robinson  Madeon - Shelter (Instrumental)",
+     "channel": "francisco solano",
+     "channel_id": "UCGjeq7gTYWBFpaCTm9W91HA",
+     "channel_is_verified": false,
+     "duration_sec": 220,
+     "view_count": 896,
+     "description": "Original Song: Porter Robinson & Madeon - Shelter (Official Audio)"
+    },
+    {
+     "video_id": "DWqdJqQmMGU",
+     "title": "Shelter Acoustic Instrumental",
+     "channel": "Natanael A.【ナタン】",
+     "channel_id": "UC-CnJoC3l9SSKi6HXS44CNA",
+     "channel_is_verified": true,
+     "duration_sec": 336,
+     "view_count": 160054,
+     "description": "Original: Porter Robinson & Madeon Guitar, Mix, Arrange: Natanael (this channel) ===== Follow me SoundCloud ..."
+    },
+    {
+     "video_id": "tY3x3JXqAJs",
+     "title": "\"Shelter\" | Ghibli Orchestra Edition (Emotional/Uplifting) | Porter Robinson & Madeon",
+     "channel": "Seycara",
+     "channel_id": "UCVs86Dxq2cKkzYrzzxejwMw",
+     "channel_is_verified": true,
+     "duration_sec": 278,
+     "view_count": 3527973,
+     "description": "Listen to my music on Spotify & Apple Music! ▷▷ Spotify: https://open.spotify.com/artist/1tdHPEu7gU9axrfswtGmhL Apple Music: ..."
+    }
+   ]
+  },
+  {
+   "query": "Porter Robinson Shelter karaoke",
+   "results": [
+    {
+     "video_id": "rUIb4jJ5oCU",
+     "title": "Porter Robinson & Madeon - Shelter (Karaoke)",
+     "channel": "My Karaoke",
+     "channel_id": "UCntFoNHadB8D-bvFDUwXbbg",
+     "channel_is_verified": true,
+     "duration_sec": 220,
+     "view_count": 8680,
+     "description": ""
+    },
+    {
+     "video_id": "HHvgRhuB7hM",
+     "title": "Porter Robinson & Madeon - Shelter (Karaoke)",
+     "channel": "Karaokes Ninjamagical (DJ-RN)",
+     "channel_id": "UCAqG3S3zV4OTnIbjxB_MdNw",
+     "channel_is_verified": false,
+     "duration_sec": 220,
+     "view_count": 37487,
+     "description": "Porter Robinson & Madeon - Shelter Like para mas ;)/ -https://youtu.be/7oLAa1cxV-k Intrumental Original :D."
+    },
+    {
+     "video_id": "ITC9P_ppjkg",
+     "title": "Porter Robinson & Madeon - Shelter (Karaoke with Lyric)",
+     "channel": "Inside Lyric",
+     "channel_id": "UCapcS7HssI1Rlhzwy2x8jJg",
+     "channel_is_verified": false,
+     "duration_sec": 229,
+     "view_count": 156,
+     "description": "\"Shelter\" is a song by American DJ and record producer Porter Robinson and French DJ and record producer Madeon, released ..."
+    },
+    {
+     "video_id": "uKelWG0PHZ0",
+     "title": "ggnzla KARAOKE 569, Porter Robinson & Madeon - SHELTER",
+     "channel": "ggnzla RECORDS",
+     "channel_id": "UCt8e4GeULLer4i6zZbZfvww",
+     "channel_is_verified": false,
+     "duration_sec": 232,
+     "view_count": 274,
+     "description": "http://www.ggnzla.com songbook: http://ggnz.la/karbook facebook: http://ggnz.la/karfb discord: https://rotf.lol/mryn3r25."
+    },
+    {
+     "video_id": "SZQ4dUX4YZ4",
+     "title": "Shelter Piano Vers. Karaoke [English]",
+     "channel": "L.V. F.Y.",
+     "channel_id": "UCEr4e7GBwKTy_Auoumkk2KA",
+     "channel_is_verified": false,
+     "duration_sec": 230,
+     "view_count": 48387,
+     "description": "Piano Karaoke for Shelter by Porter Robinson & Madeon Follow me on Twitter :D https://twitter.com/The_LVFY Credits/Lyrics: ..."
+    },
+    {
+     "video_id": "fzQ6gRAEoy0",
+     "title": "Porter Robinson & Madeon - Shelter (Official Video) (Short Film with A-1 Pictures & Crunchyroll)",
+     "channel": "Porter Robinson",
+     "channel_id": "UCKKKYE55BVswHgKihx5YXew",
+     "channel_is_verified": true,
+     "duration_sec": 367,
+     "view_count": 93362801,
+     "description": "Porter Robinson & Madeon - Shelter (Official Video) (Short Film with A-1 Pictures & Crunchyroll) Shelter tells the story of Rin, ..."
+    },
+    {
+     "video_id": "s16SKeCsvV0",
+     "title": "Shelter - Porter Robinson & Madeon, Sub ES, ENG + Karaoke",
+     "channel": "Pake Subs",
+     "channel_id": "UCXH7K_62J1ZPubqXWke0Wvg",
+     "channel_is_verified": false,
+     "duration_sec": 356,
+     "view_count": 4996,
+     "description": "No recuerdo bien quien fué que me recomendó subtitular ésta joya... pero la dvd estoy muy orgulloso de haberlo hecho :3."
+    },
+    {
+     "video_id": "HQnC1UHBvWA",
+     "title": "Porter Robinson & Madeon - Shelter (Official Audio)",
+     "channel": "Madeon and Porter Robinson",
+     "channel_id": "",
+     "channel_is_verified": true,
+     "duration_sec": 218,
+     "view_count": 64637338,
+     "description": "Stream \"Gonna Be Good\": https://madeon.lnk.to/GonnaBeGood Stream Shelter : Spotify : http://smarturl.it/shelterspotify Apple ..."
+    }
+   ]
+  },
+  {
+   "query": "Porter Robinson Shelter instrumental version",
+   "results": [
+    {
+     "video_id": "zu4BqWu_M28",
+     "title": "Porter Robinson & Madeon - Shelter (Instrumental)",
+     "channel": "night_owlll",
+     "channel_id": "UCO94XvgmI5if-BgdRkcULKg",
+     "channel_is_verified": false,
+     "duration_sec": 221,
+     "view_count": 324647,
+     "description": "looks like this one hasn't been uploaded here either Download: ..."
+    },
+    {
+     "video_id": "7oLAa1cxV-k",
+     "title": "Porter Robinson & Madeon - Shelter (Instrumental w/ Vocal Chops)",
+     "channel": "night_owlll",
+     "channel_id": "UCO94XvgmI5if-BgdRkcULKg",
+     "channel_is_verified": false,
+     "duration_sec": 221,
+     "view_count": 86052,
+     "description": "FIXED DOWNLOAD: https://drive.google.com/open?id=1Tmlt7RPHTI080-HVKW3RTat7fcXO70jM Had to DIY this with the ..."
+    },
+    {
+     "video_id": "JvTYQkgaHSo",
+     "title": "Porter Robinson & Madeon - Shelter (Official Piano Version)",
+     "channel": "Proximity",
+     "channel_id": "UC3ifTl5zKiCAhHIBQYcaTeg",
+     "channel_is_verified": true,
+     "duration_sec": 203,
+     "view_count": 2427679,
+     "description": "Porter Robinson & Madeon - Shelter (Official Piano Version) Join the Notification Squad! Click the Bell. ✘ Spotify: ..."
+    },
+    {
+     "video_id": "tY3x3JXqAJs",
+     "title": "\"Shelter\" | Ghibli Orchestra Edition (Emotional/Uplifting) | Porter Robinson & Madeon",
+     "channel": "Seycara",
+     "channel_id": "UCVs86Dxq2cKkzYrzzxejwMw",
+     "channel_is_verified": true,
+     "duration_sec": 278,
+     "view_count": 3527973,
+     "description": "Listen to my music on Spotify & Apple Music! ▷▷ Spotify: https://open.spotify.com/artist/1tdHPEu7gU9axrfswtGmhL Apple Music: ..."
+    },
+    {
+     "video_id": "O5WTu2-w7r0",
+     "title": "Porter Robinson & Madeon - Shelter (Piano Version) [Official Audio]",
+     "channel": "feetie",
+     "channel_id": "UCNuTyEId5hdY6nN6evisl0w",
+     "channel_is_verified": false,
+     "duration_sec": 202,
+     "view_count": 2007304,
+     "description": "Official piano instrumental from Shelter: the Animation. Track 15 of Shelter: the Complete Edition. Shelter: ..."
+    },
+    {
+     "video_id": "HQnC1UHBvWA",
+     "title": "Porter Robinson & Madeon - Shelter (Official Audio)",
+     "channel": "Madeon and Porter Robinson",
+     "channel_id": "",
+     "channel_is_verified": true,
+     "duration_sec": 218,
+     "view_count": 64637338,
+     "description": "Stream \"Gonna Be Good\": https://madeon.lnk.to/GonnaBeGood Stream Shelter : Spotify : http://smarturl.it/shelterspotify Apple ..."
+    },
+    {
+     "video_id": "U3us_U1Ib7M",
+     "title": "Porter Robinson & Madeon - Shelter (Youtube Version) [Instrumental]",
+     "channel": "Zanov West(Porter Robinson Instrumentals)",
+     "channel_id": "UCGckAK9_itWUPaBjYsMvIpQ",
+     "channel_is_verified": false,
+     "duration_sec": 319,
+     "view_count": 199,
+     "description": "porterrobinson #madeon #shelter."
+    },
+    {
+     "video_id": "fzQ6gRAEoy0",
+     "title": "Porter Robinson & Madeon - Shelter (Official Video) (Short Film with A-1 Pictures & Crunchyroll)",
+     "channel": "Porter Robinson",
+     "channel_id": "UCKKKYE55BVswHgKihx5YXew",
+     "channel_is_verified": true,
+     "duration_sec": 367,
+     "view_count": 93362801,
+     "description": "Porter Robinson & Madeon - Shelter (Official Video) (Short Film with A-1 Pictures & Crunchyroll) Shelter tells the story of Rin, ..."
+    }
+   ]
+  },
+  {
+   "query": "Porter Robinson Shelter minus one",
+   "results": [
+    {
+     "video_id": "k3c8pczbhoY",
+     "title": "blossom (piano cover) | porter robinson | andoruk",
+     "channel": "andoruk",
+     "channel_id": "UCwx8splgbNim4e4cOuxdK_g",
+     "channel_is_verified": false,
+     "duration_sec": 237,
+     "view_count": 47851,
+     "description": "EDIT: here's the sheet music! http://bit.ly/43XwOhD thanks porter robinson et. al for an amazing secret sky!!! blossom gave me ..."
+    },
+    {
+     "video_id": "45xa53FBr3I",
+     "title": "[WIP] shelter // the adventure zone",
+     "channel": "maidofliquid",
+     "channel_id": "UCSKAlQHoDB7YByah3lAH51w",
+     "channel_is_verified": false,
+     "duration_sec": 49,
+     "view_count": 12925,
+     "description": "edit: watch the full version here!! https://www.youtube.com/watch?v=zEKrUYcIu_8] fkvcfkckf sorry i havent posted anything in like."
+    },
+    {
+     "video_id": "19MrXx5p1d0",
+     "title": "[Karaoke] Porter Robinson - Something Comforting",
+     "channel": "Neue Karaoke",
+     "channel_id": "UCc0HUaKUqpzcKIyhXRZCVhA",
+     "channel_is_verified": false,
+     "duration_sec": 285,
+     "view_count": 3636,
+     "description": "If you'd like to tip, feel free to visit https://ko-fi.com/cloudisles."
+    },
+    {
+     "video_id": "hb_FseGzuK4",
+     "title": "Cyrene Trailer but it's Shelter | Honkai: Star Rail",
+     "channel": "Fluff",
+     "channel_id": "UCkfSvaI54DqIG1fZ00RunGQ",
+     "channel_is_verified": false,
+     "duration_sec": 101,
+     "view_count": 160079,
+     "description": "Original Video: https://www.youtube.com/watch?v=CRAuK8T6Xis Song Used: https://youtu.be/HQnC1UHBvWA #hoyoverse ..."
+    },
+    {
+     "video_id": "E-xh8fxYkwQ",
+     "title": "porter robinson: easier to love you (official instrumental)",
+     "channel": "shipokaé",
+     "channel_id": "UCJIk71pOT7Zvb3DEIYoPFaA",
+     "channel_is_verified": false,
+     "duration_sec": 251,
+     "view_count": 4621,
+     "description": "porter robinson: easier to love you. taken from 'SMILE! :D (2024)'."
+    },
+    {
+     "video_id": "4PUTr1Jhra4",
+     "title": "porter robinson hardstyle despair",
+     "channel": "Flameflan",
+     "channel_id": "UCeRB1oZEYIgOjhbAwhDFG1A",
+     "channel_is_verified": false,
+     "duration_sec": 7,
+     "view_count": 903,
+     "description": "i honestly just wanted to post this to put in my meme playlist this video is beautiful thanks @porterrobinson now enjoy my usual ..."
+    },
+    {
+     "video_id": "XK5Uxr-qYkc",
+     "title": "Porter Robinson - Divinity ft. Amy Millan Lyrics",
+     "channel": "KTSM",
+     "channel_id": "UCKI4Hi9OD6lP8ewhFcPBW2g",
+     "channel_is_verified": false,
+     "duration_sec": 369,
+     "view_count": 492,
+     "description": "music #lyrics #lyrics #divinity #porterrobinson this one is a little bit too over edit tbh, but that was exactly what i want   Porter ..."
+    },
+    {
+     "video_id": "ZqVwvvrNrvc",
+     "title": "SHELTER [] ANIMATION MEME (REMAKE)",
+     "channel": "Sillestialz",
+     "channel_id": "UCG0jJqxqE3C4qmHKF_55Caw",
+     "channel_is_verified": false,
+     "duration_sec": 61,
+     "view_count": 11972,
+     "description": "WOOO ONE YEAR REMAKE OF THIS! very simmilar but I wanted to swap out the oc to my current main one! Old ver: ..."
+    }
+   ]
+  },
+  {
+   "query": "Shelter instrumental",
+   "results": [
+    {
+     "video_id": "zu4BqWu_M28",
+     "title": "Porter Robinson & Madeon - Shelter (Instrumental)",
+     "channel": "night_owlll",
+     "channel_id": "UCO94XvgmI5if-BgdRkcULKg",
+     "channel_is_verified": false,
+     "duration_sec": 221,
+     "view_count": 324647,
+     "description": "looks like this one hasn't been uploaded here either Download: ..."
+    },
+    {
+     "video_id": "7oLAa1cxV-k",
+     "title": "Porter Robinson & Madeon - Shelter (Instrumental w/ Vocal Chops)",
+     "channel": "night_owlll",
+     "channel_id": "UCO94XvgmI5if-BgdRkcULKg",
+     "channel_is_verified": false,
+     "duration_sec": 221,
+     "view_count": 86052,
+     "description": "FIXED DOWNLOAD: https://drive.google.com/open?id=1Tmlt7RPHTI080-HVKW3RTat7fcXO70jM Had to DIY this with the ..."
+    },
+    {
+     "video_id": "tY3x3JXqAJs",
+     "title": "\"Shelter\" | Ghibli Orchestra Edition (Emotional/Uplifting) | Porter Robinson & Madeon",
+     "channel": "Seycara",
+     "channel_id": "UCVs86Dxq2cKkzYrzzxejwMw",
+     "channel_is_verified": true,
+     "duration_sec": 278,
+     "view_count": 3527973,
+     "description": "Listen to my music on Spotify & Apple Music! ▷▷ Spotify: https://open.spotify.com/artist/1tdHPEu7gU9axrfswtGmhL Apple Music: ..."
+    },
+    {
+     "video_id": "JvTYQkgaHSo",
+     "title": "Porter Robinson & Madeon - Shelter (Official Piano Version)",
+     "channel": "Proximity",
+     "channel_id": "UC3ifTl5zKiCAhHIBQYcaTeg",
+     "channel_is_verified": true,
+     "duration_sec": 203,
+     "view_count": 2427679,
+     "description": "Porter Robinson & Madeon - Shelter (Official Piano Version) Join the Notification Squad! Click the Bell. ✘ Spotify: ..."
+    },
+    {
+     "video_id": "NlScd3prrGs",
+     "title": "DEAD AIR: SHELTER INSTRUMENTAL ",
+     "channel": "꧁_[RUVCAITRIX T. DEFORMATION]_꧂",
+     "channel_id": "UCXwGJNvynGJmEwTj9AFPS4A",
+     "channel_is_verified": false,
+     "duration_sec": 106,
+     "view_count": 9946,
+     "description": "un instrumental de Shelter del mod de DEAD AIR Dead Air is an experimental Friday Night Funkin' mod based around various ..."
+    },
+    {
+     "video_id": "lIdFGOq5p8k",
+     "title": "The Rolling Stones Gimme Shelter Instrumental Original",
+     "channel": "John Doe",
+     "channel_id": "UCfBc9EAzmG6RvpX7LbqTswg",
+     "channel_is_verified": false,
+     "duration_sec": 274,
+     "view_count": 53588,
+     "description": "The Rolling Stones Gimme Shelter Instrumental The Rolling Stones Gimme Shelter Instrumental."
+    },
+    {
+     "video_id": "tImiIlM_op0",
+     "title": "The xx - Shelter (Instrumental Original)",
+     "channel": "The xx Instrumentals",
+     "channel_id": "UCn4ia1XBjhSulTiHKc_GEGg",
+     "channel_is_verified": false,
+     "duration_sec": 274,
+     "view_count": 9040,
+     "description": "The xx Shelter Instrumental Original Official."
+    },
+    {
+     "video_id": "MEEHFdzFejo",
+     "title": "Shelter Instrumental - Porter Robinson and Madeon (Shelter Tour, Seattle WA)",
+     "channel": "freddekl",
+     "channel_id": "UCN9s_74vxk0khMA2Opdy3fA",
+     "channel_is_verified": false,
+     "duration_sec": 410,
+     "view_count": 1094,
+     "description": "Porter Robinson and Madeon performing the instrumental version of Shelter in the encore. Seattle Wamu Theater, Seattle, WA."
+    }
+   ]
+  },
+  {
+   "query": "Shelter karaoke",
+   "results": [
+    {
+     "video_id": "A679ZbuwNCI",
+     "title": "Dash Berlin & Roxanne Emery - Shelter - Karaoke Lyrics Instrumental",
+     "channel": "GAB-Karaoke",
+     "channel_id": "UCrxodhMmXcDbAE6qcACB42A",
+     "channel_is_verified": false,
+     "duration_sec": 171,
+     "view_count": 13128,
+     "description": "Karaoke Lyrics Instrumental."
+    },
+    {
+     "video_id": "kyfKi6AZs28",
+     "title": "Birdy - Shelter (Karaoke)",
+     "channel": "karaoke SESH",
+     "channel_id": "UCMQzYwPk64SY9tipROg52iQ",
+     "channel_is_verified": true,
+     "duration_sec": 226,
+     "view_count": 12990,
+     "description": "Birdy - Shelter (Karaoke) SUBSCRIBE https://s2m.lnk.to/karaokeSESH-YT3d Sing Disney ..."
+    },
+    {
+     "video_id": "rUIb4jJ5oCU",
+     "title": "Porter Robinson & Madeon - Shelter (Karaoke)",
+     "channel": "My Karaoke",
+     "channel_id": "UCntFoNHadB8D-bvFDUwXbbg",
+     "channel_is_verified": true,
+     "duration_sec": 220,
+     "view_count": 8680,
+     "description": ""
+    },
+    {
+     "video_id": "s6VKZxm0Rzg",
+     "title": "[Instrumental/karaoke] Birdy - Shelter [+Lyrics]",
+     "channel": "HUIYA Instrumental",
+     "channel_id": "UC0anU57LAeB3W2venK_W-Qg",
+     "channel_is_verified": false,
+     "duration_sec": 227,
+     "view_count": 91562,
+     "description": "Hey guys! This is new INST. If you like this song, please thumbs-up and subscribe! You can use this INST. But when you use it ..."
+    },
+    {
+     "video_id": "lADcoUhTbZk",
+     "title": "xx – Shelter  (karaoke)",
+     "channel": "Lemmy Caution Karaoke",
+     "channel_id": "UCg0i5aSL_2rhf4iztlLmLUQ",
+     "channel_is_verified": false,
+     "duration_sec": 285,
+     "view_count": 1284,
+     "description": "Support my Patreon and help me make karaoke videos https://www.patreon.com/user?u=5058513."
+    },
+    {
+     "video_id": "Av5fTV0OuHI",
+     "title": "The Rolling Stones - Gimme Shelter - Karaoke Version from Zoom Karaoke",
+     "channel": "Zoom Karaoke Official",
+     "channel_id": "UCrk8mp-ugqtAbjif6JARjlw",
+     "channel_is_verified": true,
+     "duration_sec": 281,
+     "view_count": 118929,
+     "description": "This karaoke version has been produced by Zoom Karaoke and the recording rights are owned and controlled by Zoom ..."
+    },
+    {
+     "video_id": "4nZg27Zqzmw",
+     "title": "Tears For Fears - Pale Shelter - Karaoke Version from Zoom Karaoke",
+     "channel": "Zoom Karaoke Official",
+     "channel_id": "UCrk8mp-ugqtAbjif6JARjlw",
+     "channel_is_verified": true,
+     "duration_sec": 253,
+     "view_count": 24799,
+     "description": "Song Lyrics: (Intro) (How can I be sure?) (Verse 1) How can I be sure? When your intrusion is my misfortune See my face, not a ..."
+    },
+    {
+     "video_id": "HHvgRhuB7hM",
+     "title": "Porter Robinson & Madeon - Shelter (Karaoke)",
+     "channel": "Karaokes Ninjamagical (DJ-RN)",
+     "channel_id": "UCAqG3S3zV4OTnIbjxB_MdNw",
+     "channel_is_verified": false,
+     "duration_sec": 220,
+     "view_count": 37487,
+     "description": "Porter Robinson & Madeon - Shelter Like para mas ;)/ -https://youtu.be/7oLAa1cxV-k Intrumental Original :D."
+    }
+   ]
+  },
+  {
+   "query": "Shelter backing track",
+   "results": [
+    {
+     "video_id": "khj3wZCbB48",
+     "title": "Gimme Shelter Jam in C# Minor | Rolling Stones Style Guitar Backing Track",
+     "channel": "Now YOU Shred Backing Tracks",
+     "channel_id": "UCB5UyVmGFCOMkVjB6Z2Zq0A",
+     "channel_is_verified": true,
+     "duration_sec": 421,
+     "view_count": 251082,
+     "description": "Live chords & scales (current version): https://alphajams.com/play/1716/take-cover • Get 10% off Alpha Jams with code NYS!"
+    },
+    {
+     "video_id": "ejkyw7uSeV4",
+     "title": "Folk Guitar 01 | 'Shelter' - D Major Key | Backing Track",
+     "channel": "The Misty Isle - Music Learning Resource",
+     "channel_id": "UCniLmNpI-PIWYDv1STreU0Q",
+     "channel_is_verified": false,
+     "duration_sec": 356,
+     "view_count": 1189,
+     "description": "Subscribe now for the latest backing tracks ..."
+    },
+    {
+     "video_id": "am9Rt-gelUo",
+     "title": "Gimme Shelter/The Rolling Stones 〜Backing Track For Lead Guitar〜",
+     "channel": "MFK Studio",
+     "channel_id": "UC0-MyfgpWr9hxYQ7rjg20Tg",
+     "channel_is_verified": false,
+     "duration_sec": 293,
+     "view_count": 3827,
+     "description": "This video is backing track(karaoke) for guitarist. If it helps with your practice,you are welcome to utilize it ! この動画はギタリスト ..."
+    },
+    {
+     "video_id": "Zy09E1HC7lE",
+     "title": "Rolling Stones time! Riffing on Gimme Shelter with my Bacchus BST-650",
+     "channel": "Laura Cox",
+     "channel_id": "UCzQNvCiZtLMvCqyZMX6D9Gg",
+     "channel_is_verified": true,
+     "duration_sec": 113,
+     "view_count": 4380271,
+     "description": "New album \"Trouble Coming\" - available now https://lauracox.lnk.to/TroubleComingAlbum --- My favorite song by The Rolling ..."
+    },
+    {
+     "video_id": "GJtq6OmD-_Y",
+     "title": "Gimme Shelter (The Rolling Stones) feat. Taj Mahal | Playing For Change | Song Around The World",
+     "channel": "Playing For Change",
+     "channel_id": "UCn25nZ12HEZq_w_m_1DmbbA",
+     "channel_is_verified": true,
+     "duration_sec": 244,
+     "view_count": 29684408,
+     "description": "\"Gimme Shelter\" is a track we have wanted to record for years. This song expresses the urgency we all face to unite together as a ..."
+    },
+    {
+     "video_id": "UzL5fYyptdI",
+     "title": "Gimme Shelter - The Rolling Stones - By Jamie Harrison (Lesson in Description)",
+     "channel": "Jamie Harrison Guitar",
+     "channel_id": "UCsNrtpnPylTpt6TjPEWqmFA",
+     "channel_is_verified": true,
+     "duration_sec": 271,
+     "view_count": 1162668,
+     "description": "Lesson Now Available here: https://www.jamieharrisonguitar.com/product/gimme-shelter/ The lesson includes videos on how to ..."
+    },
+    {
+     "video_id": "BoIG_SNdE9Q",
+     "title": "The Rolling Stones \"Gimme Shelter\" performed by The Classic Rock Show (2023) 4K",
+     "channel": "The Classic Rock Show",
+     "channel_id": "UCifDpwVLU2V8nRQE9e-X_Sg",
+     "channel_is_verified": false,
+     "duration_sec": 292,
+     "view_count": 795500,
+     "description": "The Rolling Stones \"Gimme Shelter\" performed by The Classic Rock Show. Recorded live in Cambridge, England, 23rd May 2023 ..."
+    },
+    {
+     "video_id": "o42zmYN2_-k",
+     "title": "U2, Mick Jagger & Fergie Perform \"Gimme Shelter\" | Rock Hall 25th Anniversary Concert",
+     "channel": "Rock & Roll Hall of Fame",
+     "channel_id": "UClh2CI968a1tE8pQ31pg_Ww",
+     "channel_is_verified": true,
+     "duration_sec": 322,
+     "view_count": 14936644,
+     "description": "U2 joined Mick Jagger, Fergie, and will.i.am for “Gimme Shelter” at the Rock & Roll Hall of Fame's 25th Anniversary Concert, ..."
+    }
+   ]
+  },
+  {
+   "query": "Shelter minus one",
+   "results": [
+    {
+     "video_id": "n0yCgD9xkM4",
+     "title": "Minus One: Shelter",
+     "channel": "Explore Your Land",
+     "channel_id": "UCtm2j207kotOfqowo_5-rgA",
+     "channel_is_verified": false,
+     "duration_sec": 1169,
+     "view_count": 148,
+     "description": "REFLECTION: * I definitely should have made sure my sleeping space was as level as possible. * I would have added more limbs ..."
+    },
+    {
+     "video_id": "z-cjH5TjmCc",
+     "title": "Shelter Me, O God Instrumental",
+     "channel": "SeraFire Christian",
+     "channel_id": "UCm_Dns4xx0oJCzWEBlZsmhg",
+     "channel_is_verified": false,
+     "duration_sec": 186,
+     "view_count": 1950,
+     "description": "MIDI Downloads, requests and other resources: https://serafire.blogspot.com (New releases may take up to 2 months to appear; ..."
+    },
+    {
+     "video_id": "AUXqORBA3cs",
+     "title": "UrsUrs Shelter [Chapter -1] :  Minus One | Roblox Mascot gameplay walkthrough",
+     "channel": "Isle Gaming",
+     "channel_id": "UC4rIuQ5aQODhbtex4ej1_zA",
+     "channel_is_verified": false,
+     "duration_sec": 190,
+     "view_count": 634,
+     "description": "UrsUrs Shelter [Chapter -1] : Minus One | Roblox Mascot gameplay walkthrough GamePage: ..."
+    },
+    {
+     "video_id": "kJUKHZwQnqU",
+     "title": "shelter - Tori Kelly Live Arrangement Karaoke Instrumental",
+     "channel": "Jessica Mitchell",
+     "channel_id": "UCpoBQZ_ZQG-YlsiKHpP6m4w",
+     "channel_is_verified": false,
+     "duration_sec": 163,
+     "view_count": 4904,
+     "description": "torikelly #shelter #tori #karaoke #instrumental #backgroundvocals #livearrangement Original Video Creators of Visuals: ..."
+    },
+    {
+     "video_id": "eGpSWlyoelQ",
+     "title": "NO SHELTER [ RATM ] INSTRUMENTAL | MINUS ONE",
+     "channel": "SYNCTUNADO",
+     "channel_id": "UCyJb_PVHJ1PzA7dcsnH2IZA",
+     "channel_is_verified": false,
+     "duration_sec": 235,
+     "view_count": 2374,
+     "description": "Minus One Instrumental."
+    },
+    {
+     "video_id": "IcAj_UMPhE0",
+     "title": "A SHELTER IN THE TIME OF STORM | Christian Gospel Music | Hymn 528 | Minus One | Karaoke",
+     "channel": "Geds Corner",
+     "channel_id": "UCghaGOniRh9Q4kt8gdft2fw",
+     "channel_is_verified": false,
+     "duration_sec": 186,
+     "view_count": 1686,
+     "description": "The Lord is our Rock that we can find shelter in the time of storm. A Rock divine, our Refuge dear, our safe retreat! Don't forget to ..."
+    },
+    {
+     "video_id": "BmRI8yIsZxg",
+     "title": "A Shelter In The Time Of Storm - Hymn Instrumental Minus One with Lyrics",
+     "channel": "The Preachers Call",
+     "channel_id": "UCpZg4TpdigzHTUbVtUx4jZA",
+     "channel_is_verified": false,
+     "duration_sec": 148,
+     "view_count": 1274,
+     "description": "A Shelter In The Time Of Storm - Instrumental Minus One with Lyrics |Comfort Song Sing along to the beloved hymn \"A Shelter In ..."
+    },
+    {
+     "video_id": "FdCTUlDtkjw",
+     "title": "A Shelter in the  Time  of Storm SDA Hymn #528 (Minus one -Piano with Lyrics)",
+     "channel": "cristina ofalza",
+     "channel_id": "UCKhuQg0tsspaF8oKnvq5NHA",
+     "channel_is_verified": false,
+     "duration_sec": 178,
+     "view_count": 134,
+     "description": "SDA Hymn #Worship Song #Song for daily worship."
+    }
+   ]
+  },
+  {
+   "query": "Shelter off vocal",
+   "results": [
+    {
+     "video_id": "zu4BqWu_M28",
+     "title": "Porter Robinson & Madeon - Shelter (Instrumental)",
+     "channel": "night_owlll",
+     "channel_id": "UCO94XvgmI5if-BgdRkcULKg",
+     "channel_is_verified": false,
+     "duration_sec": 221,
+     "view_count": 324647,
+     "description": "looks like this one hasn't been uploaded here either Download: ..."
+    },
+    {
+     "video_id": "rUIb4jJ5oCU",
+     "title": "Porter Robinson & Madeon - Shelter (Karaoke)",
+     "channel": "My Karaoke",
+     "channel_id": "UCntFoNHadB8D-bvFDUwXbbg",
+     "channel_is_verified": true,
+     "duration_sec": 220,
+     "view_count": 8680,
+     "description": ""
+    },
+    {
+     "video_id": "A679ZbuwNCI",
+     "title": "Dash Berlin & Roxanne Emery - Shelter - Karaoke Lyrics Instrumental",
+     "channel": "GAB-Karaoke",
+     "channel_id": "UCrxodhMmXcDbAE6qcACB42A",
+     "channel_is_verified": false,
+     "duration_sec": 171,
+     "view_count": 13128,
+     "description": "Karaoke Lyrics Instrumental."
+    },
+    {
+     "video_id": "v6J7gHgjXOA",
+     "title": "Sanja Vučić ZAA - Goodbye (Shelter) (Serbia) - [Karaoke version]",
+     "channel": "escDjpo16",
+     "channel_id": "UC5b5f9TiHhRjir9JO9YV8PA",
+     "channel_is_verified": false,
+     "duration_sec": 184,
+     "view_count": 141180,
+     "description": ""
+    },
+    {
+     "video_id": "lU7GeJKG_M8",
+     "title": "Shelter (Title)",
+     "channel": "Release - Topic",
+     "channel_id": "UCB1PmdY2s3vA9TuwF-1tVcg",
+     "channel_is_verified": false,
+     "duration_sec": 363,
+     "view_count": 282098,
+     "description": "Provided to YouTube by GENIE MUSIC Shelter (Title) · Oliver Good STELLAR BLADE ORIGINAL SOUNDTRACK Part 1 ℗ 2024 ..."
+    },
+    {
+     "video_id": "s6VKZxm0Rzg",
+     "title": "[Instrumental/karaoke] Birdy - Shelter [+Lyrics]",
+     "channel": "HUIYA Instrumental",
+     "channel_id": "UC0anU57LAeB3W2venK_W-Qg",
+     "channel_is_verified": false,
+     "duration_sec": 227,
+     "view_count": 91562,
+     "description": "Hey guys! This is new INST. If you like this song, please thumbs-up and subscribe! You can use this INST. But when you use it ..."
+    },
+    {
+     "video_id": "26_B17Ojd4M",
+     "title": "Shelter - Slapshock (InstruMetal Karaoke) 🇵🇭",
+     "channel": "InstruMetal Karaoke",
+     "channel_id": "UCuxKD1OaJoudqTkRyZMTYug",
+     "channel_is_verified": false,
+     "duration_sec": 239,
+     "view_count": 310,
+     "description": "InstruMetaL Karaoke."
+    },
+    {
+     "video_id": "CMQRtF6qDTM",
+     "title": "Shelter cover ft. @BriCie",
+     "channel": "Hereson",
+     "channel_id": "UCyfTZv0BO-12O0t-vfLliXg",
+     "channel_is_verified": false,
+     "duration_sec": 300,
+     "view_count": 309,
+     "description": "Shelter ft. @BriCie #shelter #piano #cover #hereson #bricie No AI was used, just smashing piano is all we needed :) - I had a ..."
+    }
+   ]
+  }
+ ]
+}

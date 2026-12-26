@@ -4,6 +4,7 @@ import asyncio
 import hashlib
 import logging
 import os
+import time
 from pathlib import Path
 from typing import Awaitable, Callable
 
@@ -31,6 +32,10 @@ from .quality import (
 from .vocal_detect import VocalCache, VocalCheckResult, VocalDetector, lyric_fingerprint
 
 logger = logging.getLogger(__name__)
+
+SEARCH_RESULTS_PER_QUERY = 8
+SEARCH_QUERY_TIMEOUT_SEC = 15.0
+SEARCH_BUDGET_SEC = 45.0
 
 
 class PreparedOutcome(BaseModel):
@@ -87,6 +92,7 @@ class PrepManager:
         vocal_detector: VocalDetector | None = None,
         vocal_cache: VocalCache | None = None,
         vocal_timeout_sec: float = 180.0,
+        search_budget_sec: float = SEARCH_BUDGET_SEC,
     ) -> None:
         self._store = store
         self._publish = publish
@@ -99,6 +105,7 @@ class PrepManager:
         self._vocal_detector = vocal_detector
         self._vocal_cache = vocal_cache
         self._vocal_timeout_sec = vocal_timeout_sec
+        self._search_budget_sec = search_budget_sec
         self._task: asyncio.Task[None] | None = None
 
     def kick(self) -> None:
@@ -148,9 +155,23 @@ class PrepManager:
 
     async def _find_candidates(self, item: SongItem):
         seen: dict[str, object] = {}
+        deadline = time.monotonic() + self._search_budget_sec
         for query in build_queries(item.artist, item.title):
+            remaining = deadline - time.monotonic()
+            if remaining <= 1.0:
+                logger.warning(
+                    "instrumental search budget of %.0fs exhausted for %r",
+                    self._search_budget_sec,
+                    item.title,
+                )
+                break
             try:
-                results = await asyncio.to_thread(self._youtube.search, query, 6)
+                results = await asyncio.wait_for(
+                    asyncio.to_thread(
+                        self._youtube.search, query, SEARCH_RESULTS_PER_QUERY
+                    ),
+                    timeout=min(SEARCH_QUERY_TIMEOUT_SEC, remaining),
+                )
             except Exception as exc:
                 logger.warning("instrumental search failed for %r: %s", query, exc)
                 continue
