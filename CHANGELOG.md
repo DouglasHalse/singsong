@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## [0.1.6]
 
 - Instrumental candidates are now verified on their audio, not only by title and auto-captions: after the caption prefilter, the candidate's audio is transcribed locally with Whisper `tiny` (`faster-whisper`, CPU, `int8`, no API key) and matched against the song's own lyric lines. A candidate whose transcript sings many lyric words in sequence (>= 8 distinct content words or >= 4 lyric bigrams) is rejected as a vocal upload; Whisper's stock filler over instrumental music ("thank you for watching", "the end of the video", repeated filler lines) matches almost none of the lyrics and still passes. Tested against 21 clips: the vocal uploads `XOB0r6n_rEg`, `MKYEYKYWRaM` and the official vocal video `w869Avr_fXI` (no auto-captions, so the caption gate alone would have admitted it) are rejected; `6P83Ignwdck` and the ten testset instrumentals with a lyrics source are accepted. Instrumental playback now needs both the verified alignment from 0.1.5 and this clean vocal check.
 - Vocal check failures fail safe: if the model is not cached and cannot be downloaded, the runtime is missing, decoding fails or the check exceeds its timeout (180 s per candidate), the candidate is treated as unverified and the original video plays with synced lyrics instead of trusting the title. A candidate rejected by the audio check does not consume an alignment attempt.
