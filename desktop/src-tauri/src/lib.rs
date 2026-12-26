@@ -32,7 +32,7 @@ fn data_root(app: &AppHandle) -> Result<PathBuf, String> {
         .path()
         .local_data_dir()
         .map_err(|e| e.to_string())?
-        .join("SingSong");
+        .join("SingSongData");
     fs::create_dir_all(dir.join("logs")).map_err(|e| e.to_string())?;
     Ok(dir)
 }

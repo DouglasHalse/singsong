@@ -33,6 +33,6 @@
 3. Launch the old app; the control center update panel should show the new version and notes.
 4. Start a song/queue to make the party busy; the install button must disable and explain to finish first.
 5. Finish/clear the queue, click **Download & install**, accept restart.
-6. Verify About/status shows the new app + server versions and that `%LOCALAPPDATA%\SingSong` (config, state, logs, chrome-profile) is preserved.
+6. Verify About/status shows the new app + server versions and that `%LOCALAPPDATA%\SingSongData` (config, state, logs, chrome-profile) is preserved; app binaries live separately under `%LOCALAPPDATA%\SingSong`.
 
 If a build fails before publishing, fix and push a new tag; never reuse a tag. The current installed version remains usable if download, signature verification, or install fails.
