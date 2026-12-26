@@ -21,6 +21,7 @@ import argparse
 import ctypes
 import gc
 import glob
+import importlib
 import json
 import logging
 import os
@@ -43,6 +44,7 @@ from .vocal_detect import SAMPLE_RATE, _ensure_av_importable, decode_audio_16k
 logger = logging.getLogger(__name__)
 
 LYRICS_SOURCE = "neural-karaoke"
+PROGRESS_PREFIX = "@@progress "
 
 # Mel-Band RoFormer (Kimberley Jensen, weights MIT) scores vocals SDR 12.6 in
 # audio-separator's model list. It is a PyTorch model and wants a real GPU; small
@@ -196,8 +198,40 @@ class Stems:
 
 class StemSeparator(Protocol):
     def separate(
-        self, wav_path: Path, output_dir: Path, *, model: str, device: DeviceInfo
+        self,
+        wav_path: Path,
+        output_dir: Path,
+        *,
+        model: str,
+        device: DeviceInfo,
+        on_progress: Callable[[float], None] | None = None,
     ) -> Stems: ...
+
+
+def progress_iterator(callback: Callable[[float], None], iterable: Any) -> Any:
+    """Yield an iterable's items and report cumulative progress 0..1 after each one."""
+    if iterable is None:
+        return iter(())
+    if not hasattr(iterable, "__len__"):
+        return iter(iterable)
+    total = len(iterable)
+
+    def generator() -> Any:
+        for index, value in enumerate(iterable, 1):
+            yield value
+            if total:
+                callback(min(1.0, index / total))
+
+    return generator()
+
+
+def _progress_tqdm(callback: Callable[[float], None]) -> Callable[..., Any]:
+    """Stand-in for audio-separator's module-level tqdm: same iteration, no bar, progress out."""
+
+    def reporting_tqdm(iterable: Any = None, *args: Any, **kwargs: Any) -> Any:
+        return progress_iterator(callback, iterable)
+
+    return reporting_tqdm
 
 
 def _map_stem_outputs(paths: Sequence[Path]) -> dict[str, Path]:
@@ -220,7 +254,13 @@ class AudioSeparatorBackend:
         self.models_dir = Path(models_dir)
 
     def separate(
-        self, wav_path: Path, output_dir: Path, *, model: str, device: DeviceInfo
+        self,
+        wav_path: Path,
+        output_dir: Path,
+        *,
+        model: str,
+        device: DeviceInfo,
+        on_progress: Callable[[float], None] | None = None,
     ) -> Stems:
         os.environ.setdefault("TQDM_DISABLE", "1")
         from audio_separator.separator import Separator
@@ -247,15 +287,34 @@ class AudioSeparatorBackend:
             output_format="WAV",
         )
         separator.load_model(model_filename=model)
+        # audio-separator has no progress API; its chunk loops iterate module-level
+        # `tqdm(...)`, so swap those in for this call to stream chunk progress.
+        restore: list[tuple[Any, Any]] = []
+        if on_progress is not None:
+            replacement = _progress_tqdm(on_progress)
+            for module_name in (
+                "audio_separator.separator.architectures.mdxc_separator",
+                "audio_separator.separator.architectures.mdx_separator",
+            ):
+                try:
+                    module = importlib.import_module(module_name)
+                    restore.append((module, module.tqdm))
+                    module.tqdm = replacement
+                except Exception:
+                    continue
         started = time.monotonic()
-        outputs = separator.separate(
-            str(wav_path),
-            custom_output_names={
-                "Vocals": "vocals",
-                "Instrumental": "instrumental",
-                "Other": "instrumental",
-            },
-        )
+        try:
+            outputs = separator.separate(
+                str(wav_path),
+                custom_output_names={
+                    "Vocals": "vocals",
+                    "Instrumental": "instrumental",
+                    "Other": "instrumental",
+                },
+            )
+        finally:
+            for module, original in restore:
+                module.tqdm = original
         seconds = time.monotonic() - started
         # audio-separator returns file names relative to its output directory.
         mapped = _map_stem_outputs(
@@ -301,6 +360,7 @@ class VocalTranscriber(Protocol):
         compute_type: str,
         device: DeviceInfo,
         language: str | None,
+        on_progress: Callable[[float], None] | None = None,
     ) -> Transcription: ...
 
 
@@ -380,9 +440,11 @@ class WhisperTranscriber:
         compute_type: str,
         device: DeviceInfo,
         language: str | None,
+        on_progress: Callable[[float], None] | None = None,
     ) -> Transcription:
         loaded = self._load(model, compute_type, device)
         samples = decode_audio_16k(Path(audio_path))
+        audio_seconds = len(samples) / float(SAMPLE_RATE) if len(samples) else 0.0
         started = time.monotonic()
         segments, info = loaded.transcribe(
             samples,
@@ -395,16 +457,22 @@ class WhisperTranscriber:
             condition_on_previous_text=False,
             temperature=0.0,
         )
-        words = [
-            TranscribedWord(
-                text=str(word.word).strip(),
-                start_sec=float(word.start),
-                end_sec=float(word.end),
-                probability=float(word.probability) if word.probability is not None else None,
-            )
-            for segment in segments
-            for word in (segment.words or [])
-        ]
+        words: list[TranscribedWord] = []
+        for segment in segments:
+            for word in segment.words or []:
+                words.append(
+                    TranscribedWord(
+                        text=str(word.word).strip(),
+                        start_sec=float(word.start),
+                        end_sec=float(word.end),
+                        probability=float(word.probability) if word.probability is not None else None,
+                    )
+                )
+            if on_progress is not None and audio_seconds > 0:
+                try:
+                    on_progress(min(1.0, max(0.0, float(segment.end) / audio_seconds)))
+                except Exception:
+                    pass
         return Transcription(
             words=words,
             language=getattr(info, "language", None),
@@ -943,6 +1011,9 @@ class PipelineConfig:
     llm_api_key: str | None = None
     llm_disable_thinking: bool = False
     llm_timeout_sec: float = 180.0
+    instrumental_only: bool = False
+    # Called with a 0..1 fraction of the whole run and the stage name (decode, separate, transcribe, predict).
+    progress: Callable[[float, str], None] | None = None
 
 
 class DeviceReport(BaseModel):
@@ -986,9 +1057,9 @@ class NeuralKaraokeResult(BaseModel):
     duration_sec: float
     device: DeviceReport
     separation: SeparationReport
-    transcription: TranscriptionReport
-    prediction: PredictionReport
-    tier: str
+    transcription: TranscriptionReport | None = None
+    prediction: PredictionReport | None = None
+    tier: str | None = None
     lyrics: LyricsDoc | None = None
     output_dir: str
     lyrics_path: str | None = None
@@ -1100,11 +1171,51 @@ class NeuralKaraokePipeline:
             plan.whisper_compute_type,
         )
 
+        def report(fraction: float, stage: str) -> None:
+            if config.progress is None:
+                return
+            try:
+                config.progress(max(0.0, min(1.0, float(fraction))), stage)
+            except Exception:
+                logger.debug("progress callback failed", exc_info=True)
+
         wav_path = self._to_wav(audio_path, out_dir / "source.wav")
         duration = float(duration_sec) if duration_sec else float(self._duration_probe(wav_path))
+        report(0.02, "decode")
 
         separator = self._separator or AudioSeparatorBackend(config.models_dir)
-        stems = separator.separate(wav_path, out_dir, model=plan.separation_model, device=device)
+        stems = separator.separate(
+            wav_path,
+            out_dir,
+            model=plan.separation_model,
+            device=device,
+            on_progress=lambda fraction: report(0.03 + 0.59 * fraction, "separate"),
+        )
+        report(0.62, "separate")
+
+        if config.instrumental_only:
+            report(1.0, "separate")
+            result = NeuralKaraokeResult(
+                video_id=video_id,
+                artist=artist,
+                title=title,
+                duration_sec=round(duration, 3),
+                device=DeviceReport(device=device.kind, name=device.name, vram_mb=device.vram_mb),
+                separation=SeparationReport(
+                    model=stems.model,
+                    engine=engine_for_model(stems.model),
+                    seconds=round(stems.seconds, 2),
+                    vocals_path=str(stems.vocals),
+                    instrumental_path=str(stems.instrumental),
+                ),
+                output_dir=str(out_dir),
+                report_path=str(out_dir / "report.json"),
+                seconds=round(time.monotonic() - started, 2),
+            )
+            (out_dir / "report.json").write_text(
+                result.model_dump_json(indent=2), encoding="utf-8"
+            )
+            return result
 
         transcriber = self._transcriber or WhisperTranscriber(config.models_dir)
         transcription = transcriber.transcribe(
@@ -1113,7 +1224,9 @@ class NeuralKaraokePipeline:
             compute_type=plan.whisper_compute_type,
             device=device,
             language=config.language,
+            on_progress=lambda fraction: report(0.62 + 0.26 * fraction, "transcribe"),
         )
+        report(0.88, "transcribe")
 
         # The local LLM that corrects the transcript may need most of the GPU: drop
         # the separation/whisper models before calling it.
@@ -1132,7 +1245,10 @@ class NeuralKaraokePipeline:
         predictor = self._predictor_for(config)
         prediction = PredictionOutcome(lines=[], applied=False)
         lines = heuristic_lines
+        used_predictor = False
         if predictor is not None and selected:
+            used_predictor = True
+            report(0.90, "predict")
             prediction = predictor.predict(
                 selected, artist=artist, title=title, language=transcription.language
             )
@@ -1142,6 +1258,7 @@ class NeuralKaraokePipeline:
                     lines = predicted_lines
         elif predictor is None:
             logger.info("no LLM configured; keeping the raw transcript")
+        report(1.0, "predict" if used_predictor else "transcribe")
 
         duration_int = max(1, int(round(duration)))
         doc = build_lyrics_doc(lines, duration)
@@ -1234,6 +1351,16 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--whisper-model", help="faster-whisper model override (e.g. large-v3)")
     parser.add_argument("--whisper-compute-type", help="CTranslate2 compute type override")
     parser.add_argument("--language", help="sung language code (auto-detected when omitted)")
+    parser.add_argument(
+        "--instrumental-only",
+        action="store_true",
+        help="stop after vocal removal (no transcription or text prediction)",
+    )
+    parser.add_argument(
+        "--progress-stdout",
+        action="store_true",
+        help='print "@@progress {json}" lines to stdout while stages advance',
+    )
     llm = parser.add_argument_group("text prediction (OpenAI-compatible chat completions)")
     llm.add_argument("--llm-base-url", help="e.g. http://127.0.0.1:8081/v1 (env SINGSONG_LLM_BASE_URL)")
     llm.add_argument("--llm-model", help="model id (env SINGSONG_LLM_MODEL)")
@@ -1242,6 +1369,14 @@ def build_parser() -> argparse.ArgumentParser:
     llm.add_argument("--llm-timeout", type=float, default=180.0, help="request timeout in seconds")
     llm.add_argument("--no-llm", action="store_true", help="skip text prediction, keep the raw transcript")
     return parser
+
+
+def _env_truthy(name: str) -> bool:
+    return os.environ.get(name, "").strip().lower() in {"1", "true", "yes", "on"}
+
+
+def _stdout_progress(fraction: float, stage: str) -> None:
+    print(PROGRESS_PREFIX + json.dumps({"fraction": round(float(fraction), 4), "stage": stage}), flush=True)
 
 
 def config_from_args(args: argparse.Namespace) -> PipelineConfig:
@@ -1260,8 +1395,12 @@ def config_from_args(args: argparse.Namespace) -> PipelineConfig:
         llm_base_url=llm_base_url,
         llm_model=llm_model,
         llm_api_key=llm_api_key,
-        llm_disable_thinking=bool(args.llm_disable_thinking),
+        llm_disable_thinking=bool(
+            args.llm_disable_thinking or _env_truthy("SINGSONG_LLM_DISABLE_THINKING")
+        ),
         llm_timeout_sec=float(args.llm_timeout),
+        instrumental_only=bool(args.instrumental_only),
+        progress=_stdout_progress if args.progress_stdout else None,
     )
 
 
@@ -1312,13 +1451,17 @@ def main(argv: Sequence[str] | None = None) -> int:
             "engine": result.separation.engine,
             "seconds": result.separation.seconds,
         },
-        "transcription": {
-            "model": result.transcription.model,
-            "language": result.transcription.language,
-            "lines": result.transcription.lines,
-            "seconds": result.transcription.seconds,
-        },
-        "prediction": result.prediction.model_dump(),
+        "transcription": (
+            {
+                "model": result.transcription.model,
+                "language": result.transcription.language,
+                "lines": result.transcription.lines,
+                "seconds": result.transcription.seconds,
+            }
+            if result.transcription is not None
+            else None
+        ),
+        "prediction": result.prediction.model_dump() if result.prediction is not None else None,
         "tier": result.tier,
         "lyrics_path": result.lyrics_path,
         "lrc_path": result.lrc_path,

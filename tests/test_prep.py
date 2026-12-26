@@ -15,6 +15,7 @@ from singsong.models import (
     SongItem,
     Tier,
 )
+from singsong.backing_remover import BackingRemoval, RemoverStatus
 from singsong.prep import PrepCache, PrepManager, PreparedOutcome, prep_cache_key
 from singsong.room import RoomStore
 from singsong.vocal_detect import VocalCache, VocalCheckResult, lyric_fingerprint
@@ -151,6 +152,8 @@ def build(
     search_delay=0.0,
     search_budget_sec=None,
     youtube=None,
+    backing_mode=None,
+    remover=None,
 ):
     ids = iter([f"song-{i}" for i in range(1, 30)])
     store = RoomStore(tmp_path / "state.json", room_code="ABCD", id_factory=lambda: next(ids))
@@ -169,6 +172,10 @@ def build(
         extra["vocal_timeout_sec"] = vocal_timeout_sec
     if search_budget_sec is not None:
         extra["search_budget_sec"] = search_budget_sec
+    if backing_mode is not None:
+        extra["backing_mode"] = backing_mode
+    if remover is not None:
+        extra["remover"] = remover
     manager = PrepManager(
         store,
         publish,
@@ -722,3 +729,204 @@ async def test_candidate_search_timeout_skips_query_and_continues(tmp_path, monk
     assert got is not None
     assert got.tier is Tier.INSTRUMENTAL_VERIFIED
     assert youtube.queries == ["slow query", "fast query"]
+
+
+
+# --- vocal remover backing mode ---------------------------------------------
+
+
+class FakeRemover:
+    def __init__(self, removal=None, *, available=True, reason=None, error=None, progress=(25, 75)):
+        self.removal = removal
+        self.available = available
+        self.reason = reason
+        self.error = error
+        self.progress = progress
+        self.calls = []
+
+    def status(self):
+        return RemoverStatus(available=self.available, reason=self.reason, llm=False)
+
+    def generate(self, item, *, lyrics_known, on_progress=None):
+        self.calls.append((item.video_id, lyrics_known))
+        if on_progress is not None:
+            for pct in self.progress:
+                on_progress(pct)
+                time.sleep(0.05)
+        if self.error is not None:
+            raise self.error
+        return self.removal
+
+
+def removal(audio="/media/backing/origAAAAAAA.mp3", lyrics=None):
+    return BackingRemoval(
+        instrumental_audio=audio,
+        lyrics=lyrics,
+        seconds=3.5,
+        model="vocals_mel_band_roformer.ckpt",
+        device="cuda",
+    )
+
+
+def generated(duration=200.0, n=10):
+    return LyricsDoc(
+        source="neural-karaoke",
+        synced=True,
+        duration_sec=duration,
+        timing="line",
+        lines=[LyricLine(start_sec=4.0 + i * 9.0, end_sec=7.0 + i * 9.0, text=f"gen {i}") for i in range(n)],
+    )
+
+
+async def test_vocal_remover_uses_lookup_lyrics_and_generated_instrumental(tmp_path):
+    remover = FakeRemover(removal())
+    manager, store, lyrics, youtube, aligner, events = build(
+        tmp_path, remover=remover, backing_mode=lambda: "vocal_remover"
+    )
+    item = store.add_song(make_song())
+    await manager.drain()
+    got = store.find_song(item.id)
+    assert got is not None
+    assert got.phase is Phase.READY
+    assert got.tier is Tier.INSTRUMENTAL_GENERATED
+    assert got.playback is Playback.GENERATED
+    assert got.instrumental_audio == "/media/backing/origAAAAAAA.mp3"
+    assert got.instrumental_video_id is None
+    assert got.shift_sec == 0.0 and got.alignment is None
+    assert got.lyrics is not None and got.lyrics.source == "test" and got.lyrics.synced
+    assert got.skip_suggested is False
+    assert got.progress == 100
+    assert remover.calls == [("origAAAAAAA", True)]
+    assert youtube.queries == [] and aligner.calls == []
+
+
+async def test_vocal_remover_generates_synced_lyrics_when_lookup_has_none(tmp_path):
+    remover = FakeRemover(removal(lyrics=generated()))
+    manager, store, lyrics, youtube, aligner, events = build(
+        tmp_path, docs={"Creep": None}, remover=remover, backing_mode=lambda: "vocal_remover"
+    )
+    item = store.add_song(make_song())
+    await manager.drain()
+    got = store.find_song(item.id)
+    assert got is not None
+    assert got.tier is Tier.INSTRUMENTAL_GENERATED
+    assert got.playback is Playback.GENERATED
+    assert got.lyrics is not None
+    assert got.lyrics.source == "neural-karaoke" and got.lyrics.synced
+    assert len(got.lyrics.lines) == 10
+    assert remover.calls == [("origAAAAAAA", False)]
+    assert youtube.queries == []
+
+
+async def test_vocal_remover_prefers_generated_synced_lyrics_over_plain_lookup(tmp_path):
+    plain = LyricsDoc(source="lrclib", synced=False, plain_text="hello\nworld")
+    remover = FakeRemover(removal(lyrics=generated()))
+    manager, store, lyrics, youtube, aligner, events = build(
+        tmp_path, docs={"Creep": plain}, remover=remover, backing_mode=lambda: "vocal_remover"
+    )
+    item = store.add_song(make_song())
+    await manager.drain()
+    got = store.find_song(item.id)
+    assert got is not None
+    assert got.tier is Tier.INSTRUMENTAL_GENERATED
+    assert got.lyrics is not None and got.lyrics.synced
+    assert got.lyrics.source == "neural-karaoke"
+    assert remover.calls == [("origAAAAAAA", False)]
+
+
+async def test_vocal_remover_without_any_lyrics_ends_as_no_lyrics(tmp_path):
+    remover = FakeRemover(removal())
+    manager, store, lyrics, youtube, aligner, events = build(
+        tmp_path, docs={"Creep": None}, remover=remover, backing_mode=lambda: "vocal_remover"
+    )
+    item = store.add_song(make_song())
+    await manager.drain()
+    got = store.find_song(item.id)
+    assert got is not None
+    assert got.tier is Tier.NO_LYRICS
+    assert got.playback is Playback.ORIGINAL
+    assert got.instrumental_audio is None
+    assert got.skip_suggested is True
+    assert remover.calls == [("origAAAAAAA", False)]
+
+
+async def test_vocal_remover_failure_falls_back_to_instrumental_search(tmp_path):
+    alignment = Alignment(offset_sec=4.2, standard_score=12.5, duration_delta_sec=2.0)
+    remover = FakeRemover(error=RuntimeError("remover exploded"))
+    manager, store, lyrics, youtube, aligner, events = build(
+        tmp_path,
+        candidates=[candidate()],
+        alignments={"instBBBBBBB": alignment},
+        remover=remover,
+        backing_mode=lambda: "vocal_remover",
+    )
+    item = store.add_song(make_song())
+    await manager.drain()
+    got = store.find_song(item.id)
+    assert got is not None
+    assert got.tier is Tier.INSTRUMENTAL_VERIFIED
+    assert got.playback is Playback.INSTRUMENTAL
+    assert got.instrumental_video_id == "instBBBBBBB"
+    assert got.instrumental_audio is None
+    assert remover.calls == [("origAAAAAAA", True)]
+    assert youtube.queries, "the search flow must run after a remover failure"
+
+
+async def test_vocal_remover_unavailable_falls_back_to_instrumental_search(tmp_path):
+    remover = FakeRemover(removal(), available=False, reason="PoC env missing")
+    manager, store, lyrics, youtube, aligner, events = build(
+        tmp_path,
+        remover=remover,
+        backing_mode=lambda: "vocal_remover",
+    )
+    item = store.add_song(make_song())
+    await manager.drain()
+    got = store.find_song(item.id)
+    assert got is not None
+    assert got.tier is Tier.VOCAL_SYNCED
+    assert got.playback is Playback.ORIGINAL
+    assert remover.calls == []
+    assert youtube.queries, "unavailable remover must fall back to the search flow"
+
+
+async def test_vocal_remover_reports_progress_while_separating(tmp_path):
+    remover = FakeRemover(removal())
+    manager, store, lyrics, youtube, aligner, events = build(
+        tmp_path, remover=remover, backing_mode=lambda: "vocal_remover"
+    )
+    item = store.add_song(make_song())
+    await manager.drain()
+    assert any(state.now_playing.phase is Phase.SEPARATING_VOCALS for state in events)
+    progresses = {state.now_playing.progress for state in events}
+    assert 2 in progresses  # finding lyrics
+    assert 28 in progresses and 74 in progresses  # remover 25%/75% mapped into 5..97
+    assert 100 in progresses
+
+
+def test_prep_cache_key_depends_on_backing_mode():
+    item = SongItem(**make_song().model_dump(), id="seed")
+    assert prep_cache_key(item) == prep_cache_key(item, "instrumental_search")
+    assert prep_cache_key(item, "vocal_remover") != prep_cache_key(item, "instrumental_search")
+
+
+async def test_vocal_remover_outcome_is_cached_per_backing_mode(tmp_path):
+    cache = PrepCache(tmp_path / "cache")
+    remover = FakeRemover(removal())
+    manager, store, lyrics, youtube, aligner, events = build(
+        tmp_path, cache=cache, remover=remover, backing_mode=lambda: "vocal_remover"
+    )
+    item = store.add_song(make_song())
+    await manager.drain()
+    assert (tmp_path / "cache" / f"{prep_cache_key(item, 'vocal_remover')}.json").exists()
+
+    # A second manager in search mode must not reuse the vocal-remover outcome.
+    manager2, store2, lyrics2, youtube2, aligner2, events2 = build(
+        tmp_path / "other", cache=cache
+    )
+    item2 = store2.add_song(make_song())
+    await manager2.drain()
+    got = store2.find_song(item2.id)
+    assert got is not None
+    assert got.tier is Tier.VOCAL_SYNCED
+    assert got.playback is Playback.ORIGINAL
+    assert remover.calls == [("origAAAAAAA", True)]

@@ -73,6 +73,25 @@
           <p class="small muted" id="firewall-command" hidden>Firewall command: <code id="firewall-command-text"></code></p>
         </section>
 
+        <section class="panel setup-step" id="step-backing">
+          <div class="step-head">
+            <div><div class="eyebrow">Playback</div><h2>Backing track</h2></div>
+            <span class="step-state" id="state-backing">Instrumental search</span>
+          </div>
+          <p class="muted small">How SingSong gets the karaoke backing for a queued song.</p>
+          <div class="backing-options" role="radiogroup" aria-label="Backing track source">
+            <label class="backing-option" id="backing-option-search">
+              <input type="radio" name="backing-mode" value="instrumental_search" id="backing-search">
+              <span><strong>Instrumental search</strong><span class="small muted">Find a karaoke or instrumental video on YouTube and verify it against the song.</span></span>
+            </label>
+            <label class="backing-option" id="backing-option-remover">
+              <input type="radio" name="backing-mode" value="vocal_remover" id="backing-remover">
+              <span><strong>Vocal remover</strong><span class="small muted">Generate the instrumental from the song's own audio with neural vocal separation. When no lyrics are found, Whisper and an LLM generate synced lyrics too. Takes a little longer while preparing.</span></span>
+            </label>
+          </div>
+          <p class="small muted" id="backing-status"></p>
+        </section>
+
         <section class="panel setup-step" id="step-cast">
           <div class="step-head">
             <div><div class="eyebrow">Optional</div><h2>Cast display</h2></div>

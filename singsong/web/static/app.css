@@ -68,6 +68,7 @@
   --ss-ease: cubic-bezier(0.2, 0, 0, 1);
   --ss-tier-verified: #8FC9A6;
   --ss-tier-unverified: #D6C38B;
+  --ss-tier-generated: #7ED6C4;
   --ss-tier-vocal: #9DB9E0;
   --ss-tier-plain: #B9ACD9;
   --ss-tier-none: #E39191;
@@ -217,6 +218,7 @@ label { display: flex; flex-direction: column; gap: 6px; font-size: 0.8rem; colo
 }
 .tier-verified { --tier: var(--ss-tier-verified); }
 .tier-unverified { --tier: var(--ss-tier-unverified); }
+.tier-generated { --tier: var(--ss-tier-generated); }
 .tier-vocal { --tier: var(--ss-tier-vocal); }
 .tier-plain { --tier: var(--ss-tier-plain); }
 .tier-none { --tier: var(--ss-tier-none); }
@@ -405,20 +407,17 @@ label { display: flex; flex-direction: column; gap: 6px; font-size: 0.8rem; colo
   background: rgba(255, 255, 255, 0.08);
   overflow: hidden;
 }
+.prep-bar { height: 4px; }
 .prep-bar span {
   position: absolute;
   top: 0;
   left: 0;
-  width: 36%;
+  width: 0%;
   height: 100%;
   border-radius: var(--ss-radius-pill);
   background: var(--ss-accent);
   box-shadow: 0 0 24px rgba(232, 235, 239, 0.45);
-  animation: prep-slide 1.6s ease-in-out infinite alternate;
-}
-@keyframes prep-slide {
-  from { transform: translateX(0); }
-  to { transform: translateX(178%); }
+  transition: width 0.35s var(--ss-ease);
 }
 .prep-phase { font-size: clamp(0.95rem, 1.15vw, 1.375rem); font-weight: 500; color: var(--ss-text); }
 .prep-screen .btn { padding: 14px 20px; font-size: clamp(0.84rem, 0.885vw, 1.0625rem); }
@@ -1046,6 +1045,22 @@ label { display: flex; flex-direction: column; gap: 6px; font-size: 0.8rem; colo
 }
 .step-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .setup-step > .btn { align-self: flex-start; }
+.backing-options { display: flex; flex-direction: column; gap: 8px; }
+.backing-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--ss-line);
+  border-radius: var(--ss-radius-control);
+  background: rgba(255, 255, 255, 0.02);
+  cursor: pointer;
+}
+.backing-option:hover { border-color: var(--ss-line-strong); }
+.backing-option input { margin: 3px 0 0; accent-color: var(--ss-accent); }
+.backing-option strong { display: block; font-size: 0.95rem; }
+.backing-option .small { display: block; margin-top: 2px; }
+.backing-option.is-disabled { opacity: 0.55; cursor: not-allowed; }
 .setup-network { display: flex; flex-direction: column; gap: 10px; }
 .setup-finish { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding-top: 2px; }
 .setup-banner {

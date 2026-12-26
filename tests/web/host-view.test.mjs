@@ -83,3 +83,30 @@ test("nowCardMarkup labels the unverified fallback honestly and offers no instru
   assert.ok(html.includes("Backing: <strong>original video</strong>"));
   assert.ok(!html.includes("data-action"));
 });
+
+
+const GENERATED_INSTRUMENTAL = {
+  ...ORIGINAL,
+  tier: "instrumental_generated",
+  playback: "generated",
+  instrumental_video_id: null,
+  instrumental_audio: "/media/backing/origAAAAAAA.mp3",
+  shift_sec: 0,
+};
+
+test("backingStatus reports the generated vocal-removed backing", () => {
+  assert.deepEqual(backingStatus(GENERATED_INSTRUMENTAL), {
+    source: "generated",
+    label: "Backing: vocal removed",
+    canUseOriginal: true,
+  });
+  // Generated playback without an audio URL falls back to the original video.
+  assert.equal(
+    backingStatus({ ...GENERATED_INSTRUMENTAL, instrumental_audio: null }).source,
+    "original",
+  );
+  const markup = backingMarkup(GENERATED_INSTRUMENTAL);
+  assert.ok(markup.includes('data-backing="generated"'));
+  assert.ok(markup.includes("Backing: <strong>vocal removed</strong>"));
+  assert.ok(markup.includes('data-action="use-original"'));
+});

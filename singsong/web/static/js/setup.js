@@ -87,6 +87,7 @@ function render() {
   const castState = $("#state-cast");
   castState.textContent = config.cast_app_id ? "Configured" : "Off";
   castState.classList.toggle("done", Boolean(config.cast_app_id));
+  renderBacking(config);
   $("#finish-setup").hidden = config.setup_complete;
   $("#finish-setup").disabled = missing.length > 0;
   $("#open-tv").hidden = !config.setup_complete;
@@ -133,6 +134,47 @@ async function patchSetup(changes, statusSelector) {
     if (target) target.textContent = error.message || "Could not save.";
     return false;
   }
+}
+
+function renderBacking(config) {
+  const remover = info.vocal_remover || {
+    available: false,
+    reason: "Vocal remover status unavailable.",
+    llm: false,
+  };
+  const mode = config.backing_mode || "instrumental_search";
+  const searchInput = $("#backing-search");
+  const removerInput = $("#backing-remover");
+  if (searchInput) searchInput.checked = mode === "instrumental_search";
+  if (removerInput) {
+    removerInput.checked = mode === "vocal_remover";
+    removerInput.disabled = !remover.available;
+  }
+  $("#backing-option-remover")?.classList.toggle("is-disabled", !remover.available);
+  const state = $("#state-backing");
+  state.textContent = mode === "vocal_remover" ? "Vocal remover" : "Instrumental search";
+  state.classList.toggle("done", mode === "vocal_remover" && remover.available);
+  const status = $("#backing-status");
+  if (!remover.available) {
+    status.textContent = `Vocal remover is unavailable on this PC: ${remover.reason || "PoC environment missing"}`;
+  } else if (mode === "vocal_remover" && !remover.llm) {
+    status.textContent =
+      "Vocal remover is on. No text-prediction LLM is configured (SINGSONG_LLM_BASE_URL / SINGSONG_LLM_MODEL), so generated lyrics stay as the raw Whisper transcript.";
+  } else if (mode === "vocal_remover") {
+    status.textContent =
+      "Vocal remover is on: queued songs are prepared from the song's own audio.";
+  } else {
+    status.textContent =
+      "Instrumental search is on: SingSong looks for a karaoke or instrumental video on YouTube.";
+  }
+}
+
+for (const input of document.querySelectorAll('input[name="backing-mode"]')) {
+  input.addEventListener("change", async () => {
+    if (!input.checked) return;
+    const saved = await patchSetup({ backing_mode: input.value }, "#backing-status");
+    if (saved) render();
+  });
 }
 
 $("#youtube-confirm").addEventListener("click", () =>

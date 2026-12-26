@@ -11,10 +11,13 @@ both from the song itself:
 4. predict the lyric text and line structure with an LLM over the word-timed transcript;
 5. emit a line-synced `LyricsDoc` + LRC that passes the app's own quality gate.
 
-Status: **PoC only**. Nothing is wired into the app server, `PrepManager`, the quality tiers or
-the packaged sidecar. It lives in `singsong/neural_karaoke.py` (pure-Python orchestration,
-heavy imports are lazy) plus a separate dependency project `poc/neural_karaoke/` and a CLI
-(`poc/neural_karaoke/run.py`). Tests: `tests/test_neural_karaoke.py`.
+Status: wired into the app as an **opt-in backing source**. Setup → Playback → Backing track
+offers **Instrumental search** (default, unchanged) or **Vocal remover** (this pipeline). It
+lives in `singsong/neural_karaoke.py` (pure-Python orchestration, heavy imports lazy),
+`poc/neural_karaoke/` (its own uv environment) and `singsong/backing_remover.py` (the
+app-side subprocess runner). The packaged sidecar has no PoC environment, so the option is
+shown disabled there with the reason. Tests: `tests/test_neural_karaoke.py`,
+`tests/test_backing_remover.py`, `tests/test_prep.py`, `tests/web/player.test.mjs`.
 
 ## Demo song
 
@@ -61,6 +64,80 @@ instrumental.
    LLM outcome), stems. `sanitize_lyrics()` + `decide_quality()` from `singsong/quality.py` are
    applied as-is: >= 8 monotonic lines inside the duration → `vocal_synced`; fewer → the doc is
    downgraded to plain lyrics.
+
+## In the app: the Backing track option
+
+Setup (`/start`) gains a **Playback → Backing track** panel backed by `SetupConfig.backing_mode`
+(`instrumental_search` | `vocal_remover`, default `instrumental_search`; `PATCH /api/setup`).
+The vocal-remover radio is disabled with a reason when `/api/setup` reports
+`vocal_remover: {available: false, reason, llm}` — availability means the PoC environment was
+found (`SINGSONG_NEURAL_KARAOKE_PYTHON`, or `<repo>/poc/neural_karaoke/.venv` + `run.py`). The
+packaged sidecar has neither, so the option stays disabled there.
+
+With `backing_mode = vocal_remover`, `PrepManager` looks up lyrics as before and then runs
+`NeuralBackingRemover.generate()` (`singsong/backing_remover.py`), which executes
+`poc/neural_karaoke/run.py` in the PoC environment as a subprocess:
+
+- `--instrumental-only` when synced lyrics were found (separation only, ~8 s on the 3080 Ti);
+  otherwise the full pipeline (separation + Whisper + LLM), and the generated synced lyrics
+  replace a missing or plain-text lookup doc;
+- `--progress-stdout` makes the CLI print `@@progress {"fraction", "stage"}` lines; the app
+  maps them into `SongItem.progress` (5 → 97, ready 100) and broadcasts them over SSE;
+- the LLM settings reach the CLI through the server's environment: `SINGSONG_LLM_BASE_URL`,
+  `SINGSONG_LLM_MODEL`, `SINGSONG_LLM_API_KEY`, `SINGSONG_LLM_DISABLE_THINKING=1` (the local
+  Qwen4 router needs thinking off).
+
+The outcome is `tier=instrumental_generated`, `playback=generated`,
+`instrumental_audio=/media/backing/<video_id>.mp3`, `shift_sec=0`, no alignment (the stem is
+the song's own timeline). The app encodes `instrumental.wav` to MP3 (`libmp3lame -q:a 2`,
+`-f mp3` because the temp file ends in `.tmp`), deletes the WAV stems from
+`<data_dir>/backing/<video_id>/` (keeping `report.json`, `lyrics.json`, `lyrics.lrc`,
+`transcript_raw.txt`, `remover.stderr.log`) and serves the MP3 at
+`GET /media/backing/<video_id>.mp3` (host-local only, Range supported, `no-store`).
+The host player (`player.js`) plays a generated backing through an `<audio id="local-audio">`
+element instead of the YouTube IFrame: same pause/resume/skip, same lyric clock and
+active-line highlight (shift 0), ended → advance, error → "use original". The header and now
+card show `Backing: vocal removed`; **Use original** (`/api/host/fallback`) downgrades to the
+original video and clears `instrumental_audio`. A remover that is unavailable, errors or
+times out falls back to the instrumental-search flow for that song; generated audio is never
+used without synced lyrics (`instrumental_audio` stays unset for plain/no lyrics).
+
+Caching and invalidation: `prep_cache_key()` includes the backing mode and `PREP_VERSION` is 9.
+Switching `backing_mode` in Setup requeues waiting songs (resets them to `queued`, progress 0)
+and kicks prep; the song that is currently playing is left alone.
+
+### Progress instead of the compatibility badge
+
+While a song is preparing, the badge that would show the compatibility tier shows the
+**0–100% progress** instead: host queue rail, guest queue, `/display`, Cast receiver
+(`itemStatus` in `shared.js` / `cast/receiver/display-core.js` returns
+`{label: "Processing · NN%", short: "NN%", cls: "tier-wait"}` for non-ready, non-queued
+songs with a numeric `progress`). The host preparing screen has a determinate bar
+(`#prep-bar-fill`) and `Removing vocals… · NN%`; waiting songs keep "Waiting". Phase-based
+milestones for the search flow: lyrics 2, searching instrumentals 8–38 (per query), aligning
+45–90 (per candidate). Progress is persisted on `SongItem.progress` and included in
+`/api/state`, `/api/room` and the display snapshot.
+
+### Measured in the app (Windows, 3080 Ti, local Qwen4 router, 2026-12-26)
+
+- `GET /api/setup` → `vocal_remover: {available: true, reason: null, llm: true}`;
+  `PATCH backing_mode=vocal_remover` persisted.
+- **Bad Suns — Twenty Years** (queued with no lyrics): phases observed
+  `finding_lyrics 2%` → `separating_vocals 5, 7, 11, 15, 19, 22, 26, 30, 34, 36, 40, 44, 47, 51,
+  55, 58, 62, 66, 75, 84, 88, 97%` → `ready 100%`; tier `instrumental_generated`,
+  playback `generated`, 30 lines (`source=neural-karaoke`), MP3 4,130,699 bytes served with
+  `audio/mpeg` (starts `ID3`).
+- **Halsey — Gasoline** (synced lyrics from Better Lyrics): instrumental-only run, progress
+  2 → 5…97 → 100, lyrics kept (`betterlyrics`, 32 lines), MP3 4,855,131 bytes.
+- Host page in a headless browser: `Removing vocals… · 7% … 62% … 97%`, queue badge `7%…97%`,
+  then badge `Neural`, header `Neural instrumental · synced lyrics`, `Now singing` card
+  `Backing: vocal removed`, 30 lyric lines rendered, `audio#local-audio` src
+  `/media/backing/wi1zMj-RXlU.mp3`. Setup panel toggled instrumental search ↔ vocal remover and
+  persisted.
+- Not verified: audible playback in the automated browser — HeadlessChrome leaves the audio
+  element at `readyState 0` (`play()` resolves but never buffers), so the local-audio player
+  state machine is covered by `tests/web/player.test.mjs` and the DOM/media-URL wiring by the
+  headless run above; a real-listening check on the host PC is still Douglas's.
 
 ## Model and device tiers
 
@@ -142,9 +219,14 @@ uv run --project poc/neural_karaoke python poc/neural_karaoke/run.py \
 # CPU tier (same command with --device cpu)
 # without LLM text prediction (raw transcript + heuristic lines)
 #   ... --no-llm
+# separation only (the app passes this when synced lyrics already exist)
+#   ... --instrumental-only
+# machine-readable progress lines for the app's 0-100% badge
+#   ... --progress-stdout
 # local file instead of a YouTube id
 #   ... --audio path/to/song.webm --artist "..." --title "..."
-# LLM settings can come from SINGSONG_LLM_BASE_URL / SINGSONG_LLM_MODEL / SINGSONG_LLM_API_KEY
+# LLM settings also come from SINGSONG_LLM_BASE_URL / SINGSONG_LLM_MODEL / SINGSONG_LLM_API_KEY
+# and SINGSONG_LLM_DISABLE_THINKING=1 (needed for the local Qwen4 thinking model)
 ```
 
 Models cache in `data/models` (shared with the app's Whisper detector) and the downloaded
@@ -171,6 +253,10 @@ audio in `data/audio_cache` (both gitignored). Outputs: `source.wav`, `vocals.wa
   non-English lyrics quality, other LLM endpoints (response_format `json_schema` and
   `enable_thinking` are llama.cpp-tested; OpenAI-compatible servers that reject json_schema
   fall back to the raw transcript).
-- **Not integrated:** no `Tier`, no `PrepManager` hook, no sidecar packaging; a local
-  generation worker that writes `LyricsDoc` + an instrumental audio file for the player to use
-  would be the integration step.
+- **Packaged app:** the frozen sidecar has no PoC environment (audio-separator/torch/venv are
+  not bundled), so Backing track → Vocal remover is disabled there; only the repo/dev run
+  (or a manual `SINGSONG_NEURAL_KARAOKE_PYTHON`) can use it. Integrating into the packaged app
+  needs a model/runtime story on top of the numpy conflict.
+- **Generated backing is the original timeline** — no alignment/shift; a generated
+  instrumental is tied to its video id, and stale `backing/<video_id>.mp3` files are not yet
+  pruned.

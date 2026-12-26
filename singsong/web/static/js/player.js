@@ -28,6 +28,12 @@ function loadYouTubeApi() {
   return ytApiPromise;
 }
 
+function generatedAudioSrc(item) {
+  return item?.playback === "generated" && item?.instrumental_audio
+    ? item.instrumental_audio
+    : null;
+}
+
 export class HostPlayer {
   constructor({ onEnded, onInstrumentalError, onFatalError }) {
     this.onEnded = onEnded;
@@ -44,14 +50,82 @@ export class HostPlayer {
     this.lyricsBox = null;
     this.lyricsKey = null;
     this._lyricsObserver = null;
+    this.mode = "youtube"; // "youtube" or "local" (generated vocal-removed backing)
+    this.audio = null;
     this.clock = new PlaybackClock();
     this._raf = this._raf.bind(this);
     requestAnimationFrame(this._raf);
   }
 
+  _audioElement() {
+    if (this.audio) return this.audio;
+    const element = document.getElementById("local-audio");
+    if (!element) return null;
+    element.addEventListener("ended", () => {
+      if (this.mode === "local" && this.item) this.onEnded?.();
+    });
+    element.addEventListener("error", () => {
+      if (this.mode !== "local" || !this.item || this.errorKey === this.videoKey) return;
+      this.errorKey = this.videoKey;
+      this.onInstrumentalError?.();
+    });
+    this.audio = element;
+    return element;
+  }
+
+  _stopLocal() {
+    const element = this.audio;
+    if (!element) return;
+    try {
+      element.pause();
+      element.removeAttribute("src");
+      element.load();
+    } catch {}
+  }
+
+  async _playLocal(item, src) {
+    const key = `${item.id}:generated:${src}`;
+    if (key === this.videoKey) return;
+    const songChanged = this.item?.id !== item.id;
+    this.mode = "local";
+    this.item = item;
+    this.videoKey = key;
+    this.errorKey = null;
+    this.clock.reset(0);
+    if (songChanged) {
+      this.lastLine = -2;
+      this.lastWord = -2;
+      this._paintLyrics(-1, 0, { animate: false });
+    }
+    try {
+      this.player?.pauseVideo?.();
+    } catch {}
+    const element = this._audioElement();
+    if (!element) {
+      this.onInstrumentalError?.();
+      return;
+    }
+    if (element.getAttribute("src") !== src) element.src = src;
+    try {
+      element.currentTime = 0;
+    } catch {}
+    try {
+      await element.play();
+    } catch {}
+  }
+
   async setSong(item) {
+    const localSrc = generatedAudioSrc(item);
+    if (localSrc) {
+      await this._playLocal(item, localSrc);
+      return;
+    }
     const videoId = playerVideoId(item);
     if (!videoId) return;
+    if (this.mode === "local") {
+      this.mode = "youtube";
+      this._stopLocal();
+    }
     const key = `${item.id}:${videoId}`;
     if (key === this.videoKey) return;
     const songChanged = this.item?.id !== item.id;
@@ -149,6 +223,9 @@ export class HostPlayer {
     try {
       this.player?.pauseVideo?.();
     } catch {}
+    try {
+      this.audio?.pause?.();
+    } catch {}
   }
 
   stop() {
@@ -160,12 +237,23 @@ export class HostPlayer {
     this.lyricsKey = null;
     this._lyricsObserver?.disconnect?.();
     this._lyricsObserver = null;
+    if (this.mode === "local") {
+      this.mode = "youtube";
+      this._stopLocal();
+    }
     try {
       this.player?.stopVideo?.();
     } catch {}
   }
 
   togglePause() {
+    if (this.mode === "local") {
+      const element = this.audio;
+      if (!element) return;
+      if (element.paused) element.play().catch(() => {});
+      else element.pause();
+      return;
+    }
     if (!this.player) return;
     const current = this.player.getPlayerState?.();
     if (current === window.YT?.PlayerState?.PLAYING) this.player.pauseVideo();
@@ -173,6 +261,14 @@ export class HostPlayer {
   }
 
   playbackState() {
+    if (this.mode === "local") {
+      const element = this.audio;
+      if (!element) return { playing: false, positionSec: 0 };
+      return {
+        playing: !element.paused && !element.ended,
+        positionSec: Math.max(0, Number(element.currentTime) || 0),
+      };
+    }
     if (!this.player || !this.ready) return { playing: false, positionSec: 0 };
     try {
       return {
@@ -188,10 +284,20 @@ export class HostPlayer {
   _raf() {
     requestAnimationFrame(this._raf);
     const item = this.item;
-    if (!item || !this.player || !this.ready) return;
-    if (typeof this.player.getCurrentTime !== "function") return;
-    const t = Number(this.player.getCurrentTime()) || 0;
-    const playing = this.player.getPlayerState?.() === window.YT?.PlayerState?.PLAYING;
+    if (!item) return;
+    let t = 0;
+    let playing = false;
+    if (this.mode === "local") {
+      const element = this.audio;
+      if (!element) return;
+      t = Number(element.currentTime) || 0;
+      playing = !element.paused && !element.ended;
+    } else {
+      if (!this.player || !this.ready) return;
+      if (typeof this.player.getCurrentTime !== "function") return;
+      t = Number(this.player.getCurrentTime()) || 0;
+      playing = this.player.getPlayerState?.() === window.YT?.PlayerState?.PLAYING;
+    }
     this.clock.sync(t, playing);
 
     if (!item.lyrics?.synced) {

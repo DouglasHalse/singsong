@@ -1,6 +1,6 @@
 import pytest
 
-from singsong.models import LyricLine, LyricsDoc, Phase, Playback, SongInput, Tier
+from singsong.models import LyricLine, LyricsDoc, Phase, Playback, RoomState, SongInput, SongItem, Tier
 from singsong.room import ROOM_ALPHABET, DuplicateSongError, RoomStore, make_room_code
 
 
@@ -203,3 +203,97 @@ def test_state_is_persisted_to_disk(tmp_path):
     assert reloaded.state.room_code == "WXYZ"
     assert reloaded.state.now_playing is not None
     assert reloaded.state.now_playing.id == "only-1"
+
+
+def test_loaded_state_never_resumes_generated_playback_without_audio(tmp_path):
+    from singsong.models import LyricLine, LyricsDoc, SongInput
+
+    def generated_item(song_id, audio):
+        return SongItem(
+            id=song_id,
+            video_id="genAAAAAAAA",
+            title="Gen",
+            artist="X",
+            duration_sec=200,
+            thumbnail_url="x",
+            phase=Phase.READY,
+            tier=Tier.INSTRUMENTAL_GENERATED,
+            playback=Playback.GENERATED,
+            instrumental_audio=audio,
+            lyrics=LyricsDoc(
+                source="neural-karaoke",
+                synced=True,
+                lines=[LyricLine(start_sec=1.0, text="hello")],
+            ),
+        )
+
+    path = tmp_path / "state.json"
+    state = RoomState(
+        room_code="ABCD",
+        now_playing=generated_item("ok", "/media/backing/genAAAAAAAA.mp3"),
+        queue=[generated_item("bad", None)],
+    )
+    path.write_text(state.model_dump_json(), encoding="utf-8")
+    store = RoomStore(path)
+    assert store.state.now_playing.playback is Playback.GENERATED
+    assert store.state.now_playing.tier is Tier.INSTRUMENTAL_GENERATED
+    assert store.state.queue[0].playback is Playback.ORIGINAL
+    assert store.state.queue[0].tier is Tier.VOCAL_SYNCED
+    assert store.state.queue[0].instrumental_audio is None
+
+
+def test_requeue_queue_outcomes_resets_only_waiting_songs(tmp_path):
+    store = RoomStore(tmp_path / "state.json", room_code="ABCD")
+    first = store.add_song(
+        SongInput(video_id="vidAAAAAAAA", title="A", artist="X", duration_sec=200, thumbnail_url="x")
+    )
+    second = store.add_song(
+        SongInput(video_id="vidBBBBBBBB", title="B", artist="X", duration_sec=200, thumbnail_url="x")
+    )
+    store.update_song(
+        first.id,
+        phase=Phase.READY,
+        tier=Tier.INSTRUMENTAL_GENERATED,
+        playback=Playback.GENERATED,
+        instrumental_audio="/media/backing/vidAAAAAAAA.mp3",
+        progress=100,
+    )
+    store.update_song(
+        second.id,
+        phase=Phase.READY,
+        tier=Tier.VOCAL_SYNCED,
+        playback=Playback.ORIGINAL,
+        progress=100,
+    )
+    changed = store.requeue_queue_outcomes()
+    assert changed == 1
+    assert store.state.now_playing.tier is Tier.INSTRUMENTAL_GENERATED
+    assert store.state.now_playing.instrumental_audio == "/media/backing/vidAAAAAAAA.mp3"
+    queued = store.find_song(second.id)
+    assert queued is not None
+    assert queued.phase is Phase.QUEUED
+    assert queued.tier is None and queued.playback is None
+    assert queued.progress == 0
+    assert store.requeue_queue_outcomes() == 0
+
+
+def test_fallback_clears_generated_instrumental_audio(tmp_path):
+    store = RoomStore(tmp_path / "state.json", room_code="ABCD")
+    item = store.add_song(
+        SongInput(video_id="vidAAAAAAAA", title="A", artist="X", duration_sec=200, thumbnail_url="x")
+    )
+    store.update_song(
+        item.id,
+        phase=Phase.READY,
+        tier=Tier.INSTRUMENTAL_GENERATED,
+        playback=Playback.GENERATED,
+        instrumental_audio="/media/backing/vidAAAAAAAA.mp3",
+        lyrics=LyricsDoc(
+            source="test", synced=True, lines=[LyricLine(start_sec=1.0, text="hello")]
+        ),
+    )
+    updated = store.fallback_to_original(item.id)
+    assert updated is not None
+    assert updated.playback is Playback.ORIGINAL
+    assert updated.tier is Tier.VOCAL_SYNCED
+    assert updated.instrumental_audio is None

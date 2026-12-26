@@ -4,7 +4,7 @@ from dataclasses import dataclass
 
 from .models import Alignment, LyricsDoc, Playback, Tier
 
-PREP_VERSION = 8
+PREP_VERSION = 9
 
 MIN_VERIFIED_SCORE = 10.0
 MAX_VERIFIED_DURATION_DELTA_SEC = 12.0
@@ -20,6 +20,7 @@ class QualityDecision:
     instrumental_video_id: str | None
     shift_sec: float
     skip_suggested: bool
+    instrumental_audio: str | None = None
 
 
 def synced_lyrics_reliable(doc: LyricsDoc, original_duration_sec: int) -> bool:
@@ -60,6 +61,19 @@ def alignment_is_verified(alignment: Alignment) -> bool:
     return (
         alignment.standard_score >= MIN_VERIFIED_SCORE
         and abs(float(alignment.duration_delta_sec)) <= MAX_VERIFIED_DURATION_DELTA_SEC
+    )
+
+
+def generated_instrumental_decision(
+    lyrics: LyricsDoc | None, instrumental_audio: str
+) -> QualityDecision:
+    """A vocal-removed instrumental is the song's own timeline (shift 0, no alignment)."""
+    if lyrics is None:
+        return QualityDecision(Tier.NO_LYRICS, Playback.ORIGINAL, None, 0.0, True)
+    if not lyrics.synced:
+        return QualityDecision(Tier.PLAIN_LYRICS, Playback.ORIGINAL, None, 0.0, False)
+    return QualityDecision(
+        Tier.INSTRUMENTAL_GENERATED, Playback.GENERATED, None, 0.0, False, instrumental_audio
     )
 
 

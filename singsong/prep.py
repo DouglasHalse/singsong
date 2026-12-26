@@ -10,6 +10,7 @@ from typing import Awaitable, Callable
 
 from pydantic import BaseModel
 
+from .backing_remover import BackingRemoval, NeuralBackingRemover
 from .instrumental import build_queries, rank_instrumentals
 from .models import (
     Alignment,
@@ -26,6 +27,7 @@ from .quality import (
     QualityDecision,
     alignment_is_verified,
     decide_quality,
+    generated_instrumental_decision,
     sanitize_lyrics,
     unverified_instrumental_decision,
 )
@@ -37,20 +39,24 @@ SEARCH_RESULTS_PER_QUERY = 8
 SEARCH_QUERY_TIMEOUT_SEC = 15.0
 SEARCH_BUDGET_SEC = 45.0
 
+BACKING_INSTRUMENTAL_SEARCH = "instrumental_search"
+BACKING_VOCAL_REMOVER = "vocal_remover"
+
 
 class PreparedOutcome(BaseModel):
     lyrics: LyricsDoc | None = None
     tier: Tier
     playback: Playback
     instrumental_video_id: str | None = None
+    instrumental_audio: str | None = None
     shift_sec: float = 0.0
     skip_suggested: bool = False
     alignment: Alignment | None = None
 
 
-def prep_cache_key(item: SongItem) -> str:
+def prep_cache_key(item: SongItem, backing_mode: str = BACKING_INSTRUMENTAL_SEARCH) -> str:
     raw = (
-        f"{PREP_VERSION}|{item.video_id}|{item.artist.strip().lower()}|"
+        f"{PREP_VERSION}|{backing_mode}|{item.video_id}|{item.artist.strip().lower()}|"
         f"{item.title.strip().lower()}|{item.duration_sec}"
     )
     return hashlib.sha256(raw.encode("utf-8")).hexdigest()[:24]
@@ -93,6 +99,9 @@ class PrepManager:
         vocal_cache: VocalCache | None = None,
         vocal_timeout_sec: float = 180.0,
         search_budget_sec: float = SEARCH_BUDGET_SEC,
+        backing_mode: Callable[[], str] | None = None,
+        remover: NeuralBackingRemover | None = None,
+        remover_timeout_sec: float = 300.0,
     ) -> None:
         self._store = store
         self._publish = publish
@@ -106,6 +115,9 @@ class PrepManager:
         self._vocal_cache = vocal_cache
         self._vocal_timeout_sec = vocal_timeout_sec
         self._search_budget_sec = search_budget_sec
+        self._backing_mode = backing_mode or (lambda: BACKING_INSTRUMENTAL_SEARCH)
+        self._remover = remover
+        self._remover_timeout_sec = remover_timeout_sec
         self._task: asyncio.Task[None] | None = None
 
     def kick(self) -> None:
@@ -153,10 +165,87 @@ class PrepManager:
             logger.exception("lyrics lookup failed for %s", item.title)
             return None
 
-    async def _find_candidates(self, item: SongItem):
+    async def _set_progress(self, song_id: str, progress: int) -> None:
+        item = self._store.find_song(song_id)
+        if item is None or item.phase is Phase.READY:
+            return
+        clamped = max(0, min(100, int(progress)))
+        if item.progress == clamped:
+            return
+        updated = self._store.update_song(song_id, progress=clamped)
+        if updated is not None:
+            await self._publish(self._store.state)
+
+    async def _generate_backing(
+        self, song_id: str, item: SongItem, doc: LyricsDoc | None
+    ) -> BackingRemoval | None:
+        """Run the neural vocal remover; None means fall back to instrumental search."""
+        remover = self._remover
+        if remover is None:
+            logger.info("vocal remover selected for %r but no remover is configured", item.title)
+            return None
+        status = remover.status()
+        if not status.available:
+            logger.warning(
+                "vocal remover unavailable for %r: %s; using instrumental search",
+                item.title,
+                status.reason,
+            )
+            return None
+        if not await self._set_phase(song_id, Phase.SEPARATING_VOCALS, lyrics=doc, progress=5):
+            return None
+
+        loop = asyncio.get_running_loop()
+        latest: dict[str, int | None] = {"pct": None}
+        wake = asyncio.Event()
+
+        def on_progress(pct: int) -> None:
+            # Pipeline 0-100 maps to song progress 5-97; ready finishes at 100.
+            latest["pct"] = 5 + int(round(max(0, min(100, pct)) * 0.92))
+            try:
+                loop.call_soon_threadsafe(wake.set)
+            except RuntimeError:
+                pass
+
+        async def pump() -> None:
+            while True:
+                await wake.wait()
+                wake.clear()
+                pct = latest["pct"]
+                if pct is not None:
+                    await self._set_progress(song_id, pct)
+
+        lyrics_known = doc is not None and doc.synced
+        worker = asyncio.create_task(
+            asyncio.to_thread(
+                remover.generate, item, lyrics_known=lyrics_known, on_progress=on_progress
+            )
+        )
+        pump_task = asyncio.create_task(pump())
+        try:
+            removal = await asyncio.wait_for(worker, timeout=self._remover_timeout_sec)
+        except Exception as exc:
+            logger.warning(
+                "vocal remover failed for %r: %s; using instrumental search", item.title, exc
+            )
+            return None
+        finally:
+            pump_task.cancel()
+        logger.info(
+            "vocal remover produced %s for %r in %.1fs (device %s, model %s)",
+            removal.instrumental_audio,
+            item.title,
+            removal.seconds,
+            removal.device,
+            removal.model,
+        )
+        return removal
+
+    async def _find_candidates(self, item: SongItem, progress=None):
         seen: dict[str, object] = {}
         deadline = time.monotonic() + self._search_budget_sec
-        for query in build_queries(item.artist, item.title):
+        queries = build_queries(item.artist, item.title)
+        for index, query in enumerate(queries, 1):
             remaining = deadline - time.monotonic()
             if remaining <= 1.0:
                 logger.warning(
@@ -177,6 +266,8 @@ class PrepManager:
                 continue
             for result in results:
                 seen.setdefault(result.video_id, result)
+            if progress is not None:
+                await progress(index / max(1, len(queries)))
         return rank_instrumentals(item, list(seen.values()))[
             : max(self._max_attempts * 2, 5)
         ]
@@ -243,7 +334,7 @@ class PrepManager:
             self._vocal_cache.put(candidate.video_id, result)
         return result
 
-    async def _best_alignment(self, item: SongItem, candidates, lyrics: LyricsDoc):
+    async def _best_alignment(self, item: SongItem, candidates, lyrics: LyricsDoc, progress=None):
         best = None
         attempts = 0
         detector_blocked = False
@@ -251,6 +342,8 @@ class PrepManager:
         for candidate in candidates:
             if attempts >= self._max_attempts:
                 break
+            if progress is not None:
+                await progress(min(1.0, attempts / max(1, self._max_attempts)))
             if vocal_check is not None:
                 try:
                     has_vocals = await asyncio.wait_for(
@@ -317,16 +410,33 @@ class PrepManager:
         if item is None or item.phase is Phase.READY:
             return
 
-        cache_key = prep_cache_key(item)
+        mode = self._backing_mode()
+        cache_key = prep_cache_key(item, mode)
         if self._cache is not None:
             cached = self._cache.get(cache_key)
             if cached is not None:
                 await self._apply(song_id, cached)
                 return
 
-        if not await self._set_phase(song_id, Phase.FINDING_LYRICS):
+        if not await self._set_phase(song_id, Phase.FINDING_LYRICS, progress=2):
             return
         doc = sanitize_lyrics(await self._lookup_lyrics(item), item.duration_sec)
+
+        if mode == BACKING_VOCAL_REMOVER:
+            removal = await self._generate_backing(song_id, item, doc)
+            if removal is not None:
+                lyrics = doc
+                if lyrics is None or not lyrics.synced:
+                    generated = sanitize_lyrics(removal.lyrics, item.duration_sec)
+                    if generated is not None and generated.synced:
+                        lyrics = generated
+                    elif lyrics is None:
+                        lyrics = generated
+                decision = generated_instrumental_decision(lyrics, removal.instrumental_audio)
+                await self._finish(song_id, lyrics, decision)
+                return
+            # Remover unavailable or failed: fall back to the instrumental search flow.
+
         if doc is None:
             await self._finish(song_id, None, decide_quality(None, item.duration_sec))
             return
@@ -334,16 +444,26 @@ class PrepManager:
             await self._finish(song_id, doc, decide_quality(doc, item.duration_sec))
             return
 
-        if not await self._set_phase(song_id, Phase.FINDING_INSTRUMENTAL, lyrics=doc):
+        if not await self._set_phase(song_id, Phase.FINDING_INSTRUMENTAL, lyrics=doc, progress=8):
             return
-        candidates = await self._find_candidates(item)
+
+        async def search_progress(fraction: float) -> None:
+            await self._set_progress(song_id, 8 + int(round(fraction * 30)))
+
+        candidates = await self._find_candidates(item, progress=search_progress)
         if not candidates:
             await self._finish(song_id, doc, decide_quality(doc, item.duration_sec))
             return
 
-        if not await self._set_phase(song_id, Phase.ALIGNING):
+        if not await self._set_phase(song_id, Phase.ALIGNING, progress=45):
             return
-        best, detector_blocked = await self._best_alignment(item, candidates, doc)
+
+        async def align_progress(fraction: float) -> None:
+            await self._set_progress(song_id, 45 + int(round(fraction * 45)))
+
+        best, detector_blocked = await self._best_alignment(
+            item, candidates, doc, progress=align_progress
+        )
         if best is None:
             if detector_blocked:
                 await self._finish(song_id, doc, unverified_instrumental_decision())
@@ -384,12 +504,13 @@ class PrepManager:
             tier=decision.tier,
             playback=decision.playback,
             instrumental_video_id=decision.instrumental_video_id,
+            instrumental_audio=decision.instrumental_audio,
             shift_sec=decision.shift_sec,
             skip_suggested=decision.skip_suggested,
             alignment=alignment if decision.instrumental_video_id else None,
         )
         if self._cache is not None:
-            self._cache.put(prep_cache_key(item), outcome)
+            self._cache.put(prep_cache_key(item, self._backing_mode()), outcome)
         await self._apply(song_id, outcome)
 
     async def _apply(self, song_id: str, outcome: PreparedOutcome) -> None:
@@ -399,11 +520,13 @@ class PrepManager:
             tier=outcome.tier,
             playback=outcome.playback,
             instrumental_video_id=outcome.instrumental_video_id,
+            instrumental_audio=outcome.instrumental_audio,
             shift_sec=outcome.shift_sec,
             skip_suggested=outcome.skip_suggested,
             lyrics=outcome.lyrics,
             alignment=outcome.alignment,
             note=None,
+            progress=100,
         )
         if updated is not None:
             await self._publish(self._store.state)

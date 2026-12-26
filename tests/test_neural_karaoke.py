@@ -523,7 +523,7 @@ class FakeSeparator:
     def __init__(self):
         self.calls = []
 
-    def separate(self, wav_path, output_dir, *, model, device):
+    def separate(self, wav_path, output_dir, *, model, device, on_progress=None):
         self.calls.append((Path(wav_path), model, device))
         vocals = Path(output_dir) / "vocals.wav"
         instrumental = Path(output_dir) / "instrumental.wav"
@@ -541,7 +541,7 @@ class FakeTranscriber:
     def release(self):
         self.released += 1
 
-    def transcribe(self, audio_path, *, model, compute_type, device, language):
+    def transcribe(self, audio_path, *, model, compute_type, device, language, on_progress=None):
         self.calls.append((Path(audio_path), model, compute_type, device.kind, language))
         return Transcription(
             words=self.words,
@@ -953,3 +953,100 @@ def test_audio_separator_backend_is_lazy_import_safe():
     # Constructing the backend must not import audio-separator/torch.
     backend = AudioSeparatorBackend(Path("models"))
     assert backend.models_dir == Path("models")
+
+
+# --- progress reporting and instrumental-only -------------------------------
+
+
+def test_progress_iterator_reports_cumulative_fraction():
+    seen = []
+    items = list(neural_karaoke.progress_iterator(seen.append, [10, 20, 30, 40]))
+    assert items == [10, 20, 30, 40]
+    assert seen == [0.25, 0.5, 0.75, 1.0]
+    assert list(neural_karaoke.progress_iterator(seen.append, None)) == []
+
+
+def test_pipeline_reports_monotonic_progress_across_stages(tmp_path):
+    events = []
+
+    class ProgressSeparator(FakeSeparator):
+        def separate(self, wav_path, output_dir, *, model, device, on_progress=None):
+            if on_progress is not None:
+                on_progress(0.5)
+                on_progress(1.0)
+            return super().separate(wav_path, output_dir, model=model, device=device)
+
+    pipeline = NeuralKaraokePipeline(
+        separator=ProgressSeparator(),
+        transcriber=FakeTranscriber(_transcript()),
+        predictor=FakePredictor(),
+        device_probe=lambda: DeviceInfo("cpu", "cpu"),
+        to_wav=_fake_to_wav,
+        activity_from_file=lambda path: VocalActivity([], 0.05, -50.0),
+        duration_probe=_fake_duration,
+    )
+    config = _pipeline_config(
+        tmp_path, progress=lambda fraction, stage: events.append((stage, fraction))
+    )
+    result = pipeline.run(
+        _write_source(tmp_path), artist="a", title="t", duration_sec=60, config=config
+    )
+    stages = [stage for stage, _ in events]
+    fractions = [fraction for _, fraction in events]
+    assert stages[0] == "decode" and stages[-1] == "predict"
+    assert "separate" in stages and "transcribe" in stages
+    assert fractions == sorted(fractions)
+    assert fractions[0] > 0 and fractions[-1] == 1.0
+    assert result.tier == "vocal_synced"
+
+
+def test_pipeline_instrumental_only_skips_transcription_and_prediction(tmp_path):
+    events = []
+    transcriber = FakeTranscriber(_transcript())
+    predictor = FakePredictor()
+    pipeline = NeuralKaraokePipeline(
+        separator=FakeSeparator(),
+        transcriber=transcriber,
+        predictor=predictor,
+        device_probe=lambda: DeviceInfo("cpu", "cpu"),
+        to_wav=_fake_to_wav,
+        activity_from_file=lambda path: VocalActivity([], 0.05, -50.0),
+        duration_probe=_fake_duration,
+    )
+    out_dir = tmp_path / "only"
+    config = _pipeline_config(
+        tmp_path,
+        output_dir=out_dir,
+        instrumental_only=True,
+        progress=lambda fraction, stage: events.append((stage, fraction)),
+    )
+    result = pipeline.run(
+        _write_source(tmp_path), artist="a", title="t", duration_sec=60, config=config
+    )
+    assert transcriber.calls == [] and predictor.calls == []
+    assert result.transcription is None and result.prediction is None
+    assert result.tier is None and result.lyrics is None
+    assert result.lyrics_path is None and result.lrc_path is None
+    assert result.separation.instrumental_path.endswith("instrumental.wav")
+    assert [fraction for _, fraction in events] == sorted(f for _, f in events)
+    assert events[-1] == ("separate", 1.0)
+    report = json.loads((out_dir / "report.json").read_text(encoding="utf-8"))
+    assert report["lyrics"] is None
+    assert report["transcription"] is None
+    assert not (out_dir / "transcript_raw.txt").exists()
+
+
+def test_cli_config_enables_progress_and_instrumental_only(capsys):
+    args = build_parser().parse_args(
+        ["--video-id", "wi1zMj-RXlU", "--artist", "a", "--title", "t", "--duration", "1",
+         "--out", "o", "--progress-stdout", "--instrumental-only"]
+    )
+    config = config_from_args(args)
+    assert config.instrumental_only is True
+    assert config.progress is neural_karaoke._stdout_progress
+    config.progress(0.5, "separate")
+    line = capsys.readouterr().out.strip()
+    assert line.startswith("@@progress ")
+    assert json.loads(line[len("@@progress "):]) == {"fraction": 0.5, "stage": "separate"}
+    default = config_from_args(build_parser().parse_args(["--out", "o"]))
+    assert default.progress is None and default.instrumental_only is False

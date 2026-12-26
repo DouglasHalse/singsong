@@ -66,6 +66,7 @@
   --ss-ease: cubic-bezier(0.2, 0, 0, 1);
   --ss-tier-verified: #8FC9A6;
   --ss-tier-unverified: #D6C38B;
+  --ss-tier-generated: #7ED6C4;
   --ss-tier-vocal: #9DB9E0;
   --ss-tier-plain: #B9ACD9;
   --ss-tier-none: #E39191;
@@ -372,6 +373,7 @@ body {
 }
 .tier-verified { --tier: var(--ss-tier-verified); }
 .tier-unverified { --tier: var(--ss-tier-unverified); }
+.tier-generated { --tier: var(--ss-tier-generated); }
 .tier-vocal { --tier: var(--ss-tier-vocal); }
 .tier-plain { --tier: var(--ss-tier-plain); }
 .tier-none { --tier: var(--ss-tier-none); }

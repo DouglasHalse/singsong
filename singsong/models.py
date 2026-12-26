@@ -12,12 +12,14 @@ class Tier(str, Enum):
     VOCAL_SYNCED = "vocal_synced"
     INSTRUMENTAL_UNVERIFIED = "instrumental_unverified"
     INSTRUMENTAL_VERIFIED = "instrumental_verified"
+    INSTRUMENTAL_GENERATED = "instrumental_generated"
 
 
 class Phase(str, Enum):
     QUEUED = "queued"
     FINDING_LYRICS = "finding_lyrics"
     FINDING_INSTRUMENTAL = "finding_instrumental"
+    SEPARATING_VOCALS = "separating_vocals"
     ALIGNING = "aligning"
     READY = "ready"
 
@@ -25,6 +27,7 @@ class Phase(str, Enum):
 class Playback(str, Enum):
     ORIGINAL = "original"
     INSTRUMENTAL = "instrumental"
+    GENERATED = "generated"
 
 
 class LyricWord(BaseModel):
@@ -81,11 +84,13 @@ class SongItem(SongInput):
     tier: Tier | None = None
     playback: Playback | None = None
     instrumental_video_id: str | None = None
+    instrumental_audio: str | None = None
     shift_sec: float = 0.0
     lyrics: LyricsDoc | None = None
     alignment: Alignment | None = None
     skip_suggested: bool = False
     note: str | None = None
+    progress: int = Field(default=0, ge=0, le=100)
 
 
 class RoomState(BaseModel):

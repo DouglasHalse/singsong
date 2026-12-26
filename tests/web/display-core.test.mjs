@@ -288,3 +288,14 @@ test("structureKey changes when word timing arrives", () => {
   declared.now.lyrics.timing = "line";
   assert.notEqual(structureKey(lineOnly), structureKey(declared));
 });
+
+
+test("itemStatus shows processing progress on the display while preparing", () => {
+  const meta = itemStatus({ phase: "separating_vocals", progress: 37, tier: null });
+  assert.equal(meta.short, "37%");
+  assert.equal(meta.label, "Processing · 37%");
+  assert.equal(itemStatus({ phase: "queued", progress: 0 }).short, "Waiting");
+  const generated = itemStatus({ phase: "ready", tier: "instrumental_generated" });
+  assert.equal(generated.cls, "tier-generated");
+  assert.equal(generated.short, "Neural");
+});

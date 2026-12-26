@@ -2,8 +2,11 @@ from __future__ import annotations
 
 import os
 from pathlib import Path
+from typing import Literal
 
 from pydantic import BaseModel, Field
+
+BackingMode = Literal["instrumental_search", "vocal_remover"]
 
 
 class SetupConfig(BaseModel):
@@ -13,6 +16,7 @@ class SetupConfig(BaseModel):
     mic_device_ids: list[str] = Field(default_factory=list, max_length=2)
     advertise_host: str | None = None
     cast_app_id: str | None = None
+    backing_mode: BackingMode = "instrumental_search"
 
 
 def missing_setup_steps(config: SetupConfig) -> list[str]:

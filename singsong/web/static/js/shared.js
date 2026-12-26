@@ -9,6 +9,11 @@ export const TIER_META = {
     short: "Unverified",
     cls: "tier-unverified",
   },
+  instrumental_generated: {
+    label: "Neural instrumental · synced lyrics",
+    short: "Neural",
+    cls: "tier-generated",
+  },
   vocal_synced: {
     label: "Original vocals · synced lyrics",
     short: "Vocals",
@@ -30,6 +35,7 @@ export const PHASE_LABEL = {
   queued: "Waiting",
   finding_lyrics: "Finding lyrics…",
   finding_instrumental: "Finding instrumental…",
+  separating_vocals: "Removing vocals…",
   aligning: "Checking sync…",
   ready: "Ready",
 };
@@ -84,26 +90,36 @@ export function itemStatus(item) {
   if (item?.phase === "ready" && item.tier && TIER_META[item.tier]) {
     return TIER_META[item.tier];
   }
+  // While a song is being prepared its badge is the 0-100% progress, not a tier.
+  const progress = Number(item?.progress);
+  if (item?.phase && item.phase !== "ready" && item.phase !== "queued" && Number.isFinite(progress)) {
+    const pct = Math.max(0, Math.min(100, Math.round(progress)));
+    return { label: `Processing · ${pct}%`, short: `${pct}%`, cls: "tier-wait" };
+  }
   const label = PHASE_LABEL[item?.phase] || item?.phase || "Waiting";
   return { label, short: label, cls: "tier-wait" };
 }
 
 export function backingStatus(item) {
-  // Mirrors lyrics-view.playerVideoId(): the instrumental only plays when it is the active source.
-  const source =
-    item?.playback === "instrumental" && item?.instrumental_video_id
-      ? "instrumental"
-      : "original";
+  // Mirrors the player source: an instrumental video, a generated vocal-removed file, or the original video.
+  let source = "original";
+  if (item?.playback === "instrumental" && item?.instrumental_video_id) source = "instrumental";
+  if (item?.playback === "generated" && item?.instrumental_audio) source = "generated";
+  const words = {
+    instrumental: "instrumental",
+    generated: "vocal removed",
+    original: "original video",
+  };
   return {
     source,
-    label: `Backing: ${source === "instrumental" ? "instrumental" : "original video"}`,
-    canUseOriginal: source === "instrumental",
+    label: `Backing: ${words[source]}`,
+    canUseOriginal: source !== "original",
   };
 }
 
 export function backingMarkup(item) {
   const status = backingStatus(item);
-  const word = status.source === "instrumental" ? "instrumental" : "original video";
+  const word = status.source === "instrumental" ? "instrumental" : status.source === "generated" ? "vocal removed" : "original video";
   const control = status.canUseOriginal
     ? `<button type="button" class="btn ghost tiny backing-action" data-action="use-original">Use original</button>`
     : "";

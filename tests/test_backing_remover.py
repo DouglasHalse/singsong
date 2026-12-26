@@ -1,0 +1,221 @@
+import io
+import json
+from pathlib import Path
+
+import pytest
+
+from singsong.backing_remover import (
+    BackingRemovalError,
+    NeuralBackingRemover,
+    backing_audio_url,
+    default_poc_paths,
+    parse_progress_percent,
+)
+from singsong.models import LyricLine, LyricsDoc, SongInput, SongItem
+
+
+def make_item(
+    video_id="wi1zMj-RXlU", title="Twenty Years", artist="Bad Suns", duration=161
+):
+    return SongItem(
+        **SongInput(
+            video_id=video_id,
+            title=title,
+            artist=artist,
+            duration_sec=duration,
+            thumbnail_url="x",
+        ).model_dump(),
+        id="song-1",
+    )
+
+
+def generated_lyrics():
+    return LyricsDoc(
+        source="neural-karaoke",
+        synced=True,
+        duration_sec=161.0,
+        timing="line",
+        lines=[LyricLine(start_sec=15.0 + index * 4.0, end_sec=18.0 + index * 4.0, text=f"line {index}") for index in range(10)],
+    )
+
+
+class FakeProcess:
+    def __init__(self, lines, returncode=0):
+        self.stdout = io.StringIO("\n".join(lines) + ("\n" if lines else ""))
+        self._returncode = returncode
+        self.killed = False
+
+    def wait(self):
+        return self._returncode
+
+    def kill(self):
+        self.killed = True
+
+
+def make_remover(tmp_path, *, lines=(), returncode=0, report=None, write_instrumental=True,
+                 write_stderr="", env=None):
+    (tmp_path / "python.exe").write_bytes(b"")
+    (tmp_path / "run.py").write_text("# cli", encoding="utf-8")
+    calls = {}
+
+    def popen(cmd, **kwargs):
+        out_dir = Path(cmd[cmd.index("--out") + 1])
+        out_dir.mkdir(parents=True, exist_ok=True)
+        if report is not None:
+            (out_dir / "report.json").write_text(json.dumps(report), encoding="utf-8")
+        if write_instrumental:
+            for name in ("source.wav", "vocals.wav", "instrumental.wav"):
+                (out_dir / name).write_bytes(b"wav")
+        if write_stderr:
+            kwargs["stderr"].write(write_stderr)
+        calls["cmd"] = list(cmd)
+        calls["kwargs"] = kwargs
+        return FakeProcess(list(lines), returncode)
+
+    remover = NeuralBackingRemover(
+        python=tmp_path / "python.exe",
+        script=tmp_path / "run.py",
+        data_dir=tmp_path / "data",
+        models_dir=tmp_path / "models",
+        audio_cache_dir=tmp_path / "cache",
+        popen=popen,
+        encode=lambda src, dest: dest.write_bytes(b"mp3:" + src.name.encode()),
+        root=tmp_path,
+        env=env,
+    )
+    return remover, calls
+
+
+def test_status_available_with_llm_env_and_command_flags(tmp_path):
+    report = {
+        "lyrics": generated_lyrics().model_dump(mode="json"),
+        "separation": {"model": "vocals_mel_band_roformer.ckpt", "instrumental_path": ""},
+        "device": {"device": "cuda"},
+    }
+    remover, calls = make_remover(
+        tmp_path,
+        lines=['@@progress {"fraction": 0.25, "stage": "separate"}', "@@progress {\"fraction\": 1.0, \"stage\": \"predict\"}", '{"summary": true}'],
+        report=report,
+        env={"SINGSONG_LLM_BASE_URL": "http://127.0.0.1:8081/v1", "SINGSONG_LLM_MODEL": "Qwen4"},
+    )
+    status = remover.status()
+    assert status.available is True and status.reason is None and status.llm is True
+
+    seen_progress = []
+    item = make_item()
+    removal = remover.generate(item, lyrics_known=True, on_progress=seen_progress.append)
+
+    cmd = calls["cmd"]
+    assert cmd[0].endswith("python.exe") and cmd[1].endswith("run.py")
+    assert cmd[cmd.index("--video-id") + 1] == "wi1zMj-RXlU"
+    assert cmd[cmd.index("--artist") + 1] == "Bad Suns"
+    assert cmd[cmd.index("--title") + 1] == "Twenty Years"
+    assert cmd[cmd.index("--duration") + 1] == "161"
+    assert "--instrumental-only" in cmd
+    assert "--progress-stdout" in cmd
+    assert cmd[cmd.index("--out") + 1].endswith(str(Path("data") / "backing" / "wi1zMj-RXlU"))
+    assert calls["kwargs"]["cwd"] == str(tmp_path)
+    assert seen_progress == [25, 100]
+
+    assert removal.instrumental_audio == "/media/backing/wi1zMj-RXlU.mp3"
+    assert removal.lyrics is not None and removal.lyrics.source == "neural-karaoke"
+    assert len(removal.lyrics.lines) == 10
+    assert removal.model == "vocals_mel_band_roformer.ckpt"
+    assert removal.device == "cuda"
+
+    backing = tmp_path / "data" / "backing"
+    assert (backing / "wi1zMj-RXlU.mp3").read_bytes().startswith(b"mp3:")
+    work_dir = backing / "wi1zMj-RXlU"
+    assert not any((work_dir / name).exists() for name in ("source.wav", "vocals.wav", "instrumental.wav"))
+    assert (work_dir / "report.json").exists()
+
+
+def test_full_pipeline_without_known_lyrics_omits_instrumental_only_and_parses_lyrics(tmp_path):
+    report = {"lyrics": None, "separation": {"model": "m", "instrumental_path": ""}, "device": {"device": "cpu"}}
+    remover, calls = make_remover(tmp_path, report=report)
+    removal = remover.generate(make_item(), lyrics_known=False)
+    assert "--instrumental-only" not in calls["cmd"]
+    assert removal.lyrics is None
+    assert removal.instrumental_audio == "/media/backing/wi1zMj-RXlU.mp3"
+
+
+def test_failure_raises_with_stderr_tail_and_keeps_existing_lyrics(tmp_path):
+    remover, calls = make_remover(
+        tmp_path, returncode=1, report={"lyrics": None}, write_stderr="boom: model missing\n"
+    )
+    with pytest.raises(BackingRemovalError, match="exited with code 1: boom: model missing"):
+        remover.generate(make_item(), lyrics_known=False)
+    assert not (tmp_path / "data" / "backing" / "wi1zMj-RXlU.mp3").exists()
+
+
+def test_missing_report_or_instrumental_is_an_error(tmp_path):
+    remover, calls = make_remover(tmp_path, report=None, write_instrumental=False)
+    with pytest.raises(BackingRemovalError, match="no readable report"):
+        remover.generate(make_item(), lyrics_known=False)
+
+    remover, calls = make_remover(tmp_path, report={"lyrics": None}, write_instrumental=False)
+    with pytest.raises(BackingRemovalError, match="no instrumental stem"):
+        remover.generate(make_item(), lyrics_known=False)
+
+
+def test_status_reports_missing_poc_environment(tmp_path):
+    remover = NeuralBackingRemover(
+        python=None,
+        script=tmp_path / "run.py",
+        data_dir=tmp_path / "data",
+        models_dir=tmp_path / "models",
+        audio_cache_dir=tmp_path / "cache",
+    )
+    status = remover.status()
+    assert status.available is False
+    assert "uv sync --project poc/neural_karaoke" in (status.reason or "")
+    with pytest.raises(BackingRemovalError, match="not available"):
+        remover.generate(make_item(), lyrics_known=False)
+
+
+def test_status_requires_the_cli_script(tmp_path):
+    python = tmp_path / "python.exe"
+    python.write_bytes(b"")
+    remover = NeuralBackingRemover(
+        python=python,
+        script=tmp_path / "missing" / "run.py",
+        data_dir=tmp_path / "data",
+        models_dir=tmp_path / "models",
+        audio_cache_dir=tmp_path / "cache",
+    )
+    status = remover.status()
+    assert status.available is False
+    assert "CLI missing" in (status.reason or "")
+
+
+def test_parse_progress_percent_clamps_and_rejects_malformed():
+    assert parse_progress_percent('{"fraction": 0.42, "stage": "separate"}') == 42
+    assert parse_progress_percent('{"fraction": 1.7}') == 100
+    assert parse_progress_percent('{"fraction": -0.2}') == 0
+    assert parse_progress_percent("not json") is None
+    assert parse_progress_percent('{"stage": "x"}') is None
+
+
+def test_default_poc_paths_uses_env_override_and_repo_venv(tmp_path, monkeypatch):
+    (tmp_path / "poc" / "neural_karaoke").mkdir(parents=True)
+    script = tmp_path / "poc" / "neural_karaoke" / "run.py"
+    script.write_text("# cli", encoding="utf-8")
+    monkeypatch.delenv("SINGSONG_NEURAL_KARAOKE_PYTHON", raising=False)
+    python, found = default_poc_paths(tmp_path)
+    assert python is None and found == script
+
+    venv_python = tmp_path / "poc" / "neural_karaoke" / ".venv" / "bin" / "python"
+    venv_python.parent.mkdir(parents=True)
+    venv_python.write_bytes(b"")
+    python, found = default_poc_paths(tmp_path)
+    assert python == venv_python and found == script
+
+    override = tmp_path / "custom-python"
+    override.write_bytes(b"")
+    monkeypatch.setenv("SINGSONG_NEURAL_KARAOKE_PYTHON", str(override))
+    python, found = default_poc_paths(tmp_path)
+    assert python == override
+
+
+def test_backing_audio_url_shape():
+    assert backing_audio_url("wi1zMj-RXlU") == "/media/backing/wi1zMj-RXlU.mp3"

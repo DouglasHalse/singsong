@@ -13,6 +13,7 @@ class Settings:
     prep_timeout_sec: float = 90.0
     max_align_attempts: int = 3
     vocal_check_timeout_sec: float = 180.0
+    remover_timeout_sec: float = 300.0
 
     @property
     def state_path(self) -> Path:

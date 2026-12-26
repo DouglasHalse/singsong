@@ -1,7 +1,13 @@
 import pytest
 
 from singsong.models import Alignment, LyricLine, LyricsDoc, LyricWord, Playback, Tier
-from singsong.quality import PREP_VERSION, decide_quality, sanitize_lyrics, unverified_instrumental_decision
+from singsong.quality import (
+    PREP_VERSION,
+    decide_quality,
+    generated_instrumental_decision,
+    sanitize_lyrics,
+    unverified_instrumental_decision,
+)
 
 
 def synced_doc(*, lines=10, duration=200.0, spacing=10.0, source="test"):
@@ -53,7 +59,7 @@ def test_verified_instrumental_uses_offset():
 
 
 def test_prep_version_bumped_for_safe_fallback():
-    assert PREP_VERSION == 8
+    assert PREP_VERSION == 9
 
 
 def test_unverified_instrumental_decision_plays_original():
@@ -138,3 +144,24 @@ def test_sanitize_lyrics_keeps_word_timing_for_reliable_docs():
     bad = doc.model_copy(update={"duration_sec": 260.0})
     plain = sanitize_lyrics(bad, 200)
     assert plain is not None and plain.synced is False and plain.timing is None
+
+
+def test_generated_instrumental_uses_generated_playback_with_no_shift():
+    doc = synced_doc()
+    decision = generated_instrumental_decision(doc, "/media/backing/vidAAAAAAA.mp3")
+    assert decision.tier is Tier.INSTRUMENTAL_GENERATED
+    assert decision.playback is Playback.GENERATED
+    assert decision.instrumental_video_id is None
+    assert decision.instrumental_audio == "/media/backing/vidAAAAAAA.mp3"
+    assert decision.shift_sec == 0.0
+    assert decision.skip_suggested is False
+
+
+def test_generated_instrumental_without_lyrics_falls_back_to_original_playback():
+    assert generated_instrumental_decision(None, "/media/backing/x.mp3").tier is Tier.NO_LYRICS
+    assert generated_instrumental_decision(None, "/media/backing/x.mp3").skip_suggested is True
+    plain = LyricsDoc(source="lrclib", synced=False, plain_text="hello")
+    decision = generated_instrumental_decision(plain, "/media/backing/x.mp3")
+    assert decision.tier is Tier.PLAIN_LYRICS
+    assert decision.playback is Playback.ORIGINAL
+    assert decision.instrumental_audio is None
