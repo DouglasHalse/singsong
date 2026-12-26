@@ -1,0 +1,179 @@
+from __future__ import annotations
+
+import json
+import os
+import secrets
+import uuid
+from pathlib import Path
+from typing import Callable
+
+from .models import LyricsDoc, Phase, Playback, RoomState, SongInput, SongItem, Tier
+
+ROOM_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ"  # no I/O
+
+
+class DuplicateSongError(ValueError):
+    """Raised when a video is already active in the room."""
+
+
+def make_room_code(length: int = 4) -> str:
+    return "".join(secrets.choice(ROOM_ALPHABET) for _ in range(length))
+
+
+class RoomStore:
+    def __init__(
+        self,
+        path: Path,
+        *,
+        room_code: str | None = None,
+        id_factory: Callable[[], str] | None = None,
+    ) -> None:
+        self.path = Path(path)
+        self._id_factory = id_factory or (lambda: uuid.uuid4().hex[:10])
+        self._state = self._load_or_create(room_code)
+
+    @property
+    def state(self) -> RoomState:
+        return self._state
+
+    def _load_or_create(self, room_code: str | None) -> RoomState:
+        if self.path.exists():
+            return RoomState.model_validate_json(self.path.read_text(encoding="utf-8"))
+        state = RoomState(room_code=room_code or make_room_code())
+        self._write(state)
+        return state
+
+    def _write(self, state: RoomState) -> None:
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        tmp = self.path.with_name(self.path.name + ".tmp")
+        tmp.write_text(state.model_dump_json(indent=2), encoding="utf-8")
+        os.replace(tmp, self.path)
+
+    def save(self) -> None:
+        self._write(self._state)
+
+    def _active_songs(self) -> list[SongItem]:
+        items = list(self._state.queue)
+        if self._state.now_playing is not None:
+            items.insert(0, self._state.now_playing)
+        return items
+
+    def _location(self, song_id: str) -> tuple[str, int | None]:
+        if self._state.now_playing is not None and self._state.now_playing.id == song_id:
+            return ("now_playing", None)
+        for index, item in enumerate(self._state.queue):
+            if item.id == song_id:
+                return ("queue", index)
+        raise KeyError(song_id)
+
+    def find_song(self, song_id: str) -> SongItem | None:
+        try:
+            where, index = self._location(song_id)
+        except KeyError:
+            return None
+        if where == "now_playing":
+            return self._state.now_playing
+        return self._state.queue[index] if index is not None else None
+
+    def add_song(self, song: SongInput) -> SongItem:
+        if any(item.video_id == song.video_id for item in self._active_songs()):
+            raise DuplicateSongError(song.video_id)
+        item = SongItem(**song.model_dump(), id=self._id_factory())
+        if self._state.now_playing is None:
+            self._state.now_playing = item
+        else:
+            self._state.queue.append(item)
+        self.save()
+        return item
+
+    def remove_queued(self, song_id: str) -> bool:
+        before = len(self._state.queue)
+        self._state.queue = [item for item in self._state.queue if item.id != song_id]
+        if len(self._state.queue) == before:
+            return False
+        self.save()
+        return True
+
+    def advance(self) -> SongItem | None:
+        if self._state.now_playing is None and not self._state.queue:
+            return None
+        self._state.now_playing = self._state.queue.pop(0) if self._state.queue else None
+        self.save()
+        return self._state.now_playing
+
+    def next_unprepared_id(self) -> str | None:
+        if self._state.now_playing is not None and self._state.now_playing.phase is not Phase.READY:
+            return self._state.now_playing.id
+        for item in self._state.queue:
+            if item.phase is not Phase.READY:
+                return item.id
+        return None
+
+    def update_song(self, song_id: str, **changes) -> SongItem | None:
+        try:
+            where, index = self._location(song_id)
+        except KeyError:
+            return None
+        current = self._state.now_playing if where == "now_playing" else self._state.queue[index]
+        updated = SongItem.model_validate({**current.model_dump(), **changes})
+        if where == "now_playing":
+            self._state.now_playing = updated
+        else:
+            self._state.queue[index] = updated
+        self.save()
+        return updated
+
+    def _reset_item(self, item: SongItem) -> SongItem:
+        return SongItem.model_validate(
+            {
+                **item.model_dump(),
+                "phase": Phase.QUEUED,
+                "tier": None,
+                "playback": None,
+                "instrumental_video_id": None,
+                "shift_sec": 0.0,
+                "lyrics": None,
+                "alignment": None,
+                "skip_suggested": False,
+                "note": None,
+            }
+        )
+
+    def reset_in_progress(self) -> None:
+        changed = False
+        if self._state.now_playing is not None and self._state.now_playing.phase is not Phase.READY:
+            self._state.now_playing = self._reset_item(self._state.now_playing)
+            changed = True
+        for index, item in enumerate(self._state.queue):
+            if item.phase is not Phase.READY:
+                self._state.queue[index] = self._reset_item(item)
+                changed = True
+        if changed:
+            self.save()
+
+    def fallback_to_original(self, song_id: str) -> SongItem | None:
+        item = self._state.now_playing
+        if item is None or item.id != song_id:
+            return None
+        lyrics: LyricsDoc | None = item.lyrics
+        if lyrics is not None and lyrics.synced:
+            tier = Tier.VOCAL_SYNCED
+        elif lyrics is not None:
+            tier = Tier.PLAIN_LYRICS
+        else:
+            tier = Tier.NO_LYRICS
+        updated = SongItem.model_validate(
+            {
+                **item.model_dump(),
+                "playback": Playback.ORIGINAL,
+                "instrumental_video_id": None,
+                "shift_sec": 0.0,
+                "alignment": None,
+                "tier": tier,
+                "skip_suggested": tier is Tier.NO_LYRICS,
+                "note": "Instrumental unavailable; using the original.",
+            }
+        )
+        self._state.now_playing = updated
+        self.save()
+        return updated

@@ -1,0 +1,154 @@
+import pytest
+
+from singsong.models import LyricLine, LyricsDoc, Phase, Playback, SongInput, Tier
+from singsong.room import ROOM_ALPHABET, DuplicateSongError, RoomStore, make_room_code
+
+
+def song(video_id="origAAAAAAA", title="Creep", artist="Radiohead", duration=239):
+    return SongInput(
+        video_id=video_id,
+        title=title,
+        artist=artist,
+        duration_sec=duration,
+        thumbnail_url=f"https://i.ytimg.com/vi/{video_id}/mqdefault.jpg",
+    )
+
+
+def new_store(tmp_path):
+    ids = iter(["song-1", "song-2", "song-3"])
+    return RoomStore(
+        tmp_path / "state.json",
+        room_code="ABCD",
+        id_factory=lambda: next(ids),
+    )
+
+
+def synced_lyrics():
+    return LyricsDoc(
+        source="test",
+        synced=True,
+        lines=[LyricLine(start_sec=1.0, end_sec=2.0, text="hello")],
+    )
+
+
+def test_room_code_is_four_unambiguous_letters():
+    for _ in range(50):
+        code = make_room_code()
+        assert len(code) == 4
+        assert set(code) <= set(ROOM_ALPHABET)
+        assert "I" not in code and "O" not in code
+
+
+def test_first_song_becomes_now_playing_and_second_queues(tmp_path):
+    s = new_store(tmp_path)
+    a = s.add_song(song("origAAAAAAA"))
+    b = s.add_song(song("origBBBBBBB"))
+    assert s.state.now_playing is not None
+    assert s.state.now_playing.id == a.id == "song-1"
+    assert [item.id for item in s.state.queue] == ["song-2"]
+    assert b.id == "song-2"
+
+
+def test_duplicate_active_song_rejected(tmp_path):
+    s = new_store(tmp_path)
+    s.add_song(song("origAAAAAAA"))
+    with pytest.raises(DuplicateSongError):
+        s.add_song(song("origAAAAAAA"))
+
+
+def test_remove_only_removes_queued_songs(tmp_path):
+    s = new_store(tmp_path)
+    a = s.add_song(song("origAAAAAAA"))
+    b = s.add_song(song("origBBBBBBB"))
+    assert s.remove_queued(a.id) is False
+    assert s.remove_queued(b.id) is True
+    assert s.state.queue == []
+    assert s.state.now_playing.id == a.id
+    reloaded = RoomStore(tmp_path / "state.json")
+    assert reloaded.state.now_playing.id == a.id
+    assert reloaded.state.queue == []
+
+
+def test_advance_promotes_next_then_clears(tmp_path):
+    s = new_store(tmp_path)
+    s.add_song(song("origAAAAAAA"))
+    s.add_song(song("origBBBBBBB"))
+    nxt = s.advance()
+    assert nxt is not None and nxt.video_id == "origBBBBBBB"
+    assert s.state.now_playing.video_id == "origBBBBBBB"
+    assert s.state.queue == []
+    assert s.advance() is None
+    assert s.state.now_playing is None
+
+
+def test_next_unprepared_prioritises_now_playing_then_queue_order(tmp_path):
+    s = new_store(tmp_path)
+    a = s.add_song(song("origAAAAAAA"))
+    b = s.add_song(song("origBBBBBBB"))
+    c = s.add_song(song("origCCCCCCC"))
+    assert s.next_unprepared_id() == a.id
+    s.update_song(a.id, phase=Phase.READY)
+    assert s.next_unprepared_id() == b.id
+    s.update_song(b.id, phase=Phase.READY)
+    assert s.next_unprepared_id() == c.id
+    s.update_song(c.id, phase=Phase.READY)
+    assert s.next_unprepared_id() is None
+
+
+def test_reset_in_progress_requeues_non_ready_and_clears_results(tmp_path):
+    s = new_store(tmp_path)
+    a = s.add_song(song("origAAAAAAA"))
+    b = s.add_song(song("origBBBBBBB"))
+    s.update_song(
+        a.id,
+        phase=Phase.ALIGNING,
+        tier=Tier.INSTRUMENTAL_VERIFIED,
+        playback=Playback.INSTRUMENTAL,
+        instrumental_video_id="instBBBBBBB",
+        shift_sec=4.2,
+        lyrics=synced_lyrics(),
+        skip_suggested=True,
+        note="partial",
+    )
+    s.update_song(b.id, phase=Phase.READY, tier=Tier.PLAIN_LYRICS, playback=Playback.ORIGINAL)
+    s.reset_in_progress()
+    a = s.find_song(a.id)
+    b = s.find_song(b.id)
+    assert a is not None and a.phase is Phase.QUEUED
+    assert a.tier is None and a.playback is None and a.lyrics is None
+    assert a.instrumental_video_id is None and a.shift_sec == 0.0
+    assert a.skip_suggested is False and a.note is None
+    assert b is not None and b.phase is Phase.READY and b.tier is Tier.PLAIN_LYRICS
+
+
+def test_fallback_to_original_downgrades_instrumental(tmp_path):
+    s = new_store(tmp_path)
+    a = s.add_song(song("origAAAAAAA"))
+    b = s.add_song(song("origBBBBBBB"))
+    s.update_song(
+        a.id,
+        phase=Phase.READY,
+        tier=Tier.INSTRUMENTAL_VERIFIED,
+        playback=Playback.INSTRUMENTAL,
+        instrumental_video_id="instBBBBBBB",
+        shift_sec=4.2,
+        lyrics=synced_lyrics(),
+    )
+    updated = s.fallback_to_original(a.id)
+    assert updated is not None
+    assert updated.playback is Playback.ORIGINAL
+    assert updated.instrumental_video_id is None
+    assert updated.shift_sec == 0.0
+    assert updated.tier is Tier.VOCAL_SYNCED
+    assert updated.note
+    assert s.fallback_to_original(b.id) is None
+
+
+def test_state_is_persisted_to_disk(tmp_path):
+    path = tmp_path / "state.json"
+    s = RoomStore(path, room_code="WXYZ", id_factory=iter(["only-1"]).__next__)
+    s.add_song(song("origAAAAAAA"))
+    reloaded = RoomStore(path)
+    assert reloaded.state.room_code == "WXYZ"
+    assert reloaded.state.now_playing is not None
+    assert reloaded.state.now_playing.id == "only-1"
