@@ -12,6 +12,10 @@ Captured from the live `lrclib.net` API on 2026-12-26 for the v0.1.2 lyrics look
 - `track_not_found.json` — `/api/get` 404 body.
 - `private_hell_versions.json` — synthetic LRCLIB-shaped records for ranking tests
   (clean studio record plus live, acoustic, cover, radio edit and long-version records).
+- `word_sync_get.json` — synthetic LRCLIB `/api/get` record for word-sync tests:
+  `hasWordSync: true` with a `lyricsfile` YAML of ten invented lines and `words[]` tokens.
+  It deliberately keeps YAML 1.1 traps (`text: on`, `text: 12:30`) and trailing-space tokens
+  that the real API emits.
 
 Lyrics bodies in the captured fixtures are trimmed to the first three lines; metadata fields
 (`id`, `artistName`, `trackName`, `albumName`, `duration`, `instrumental`, `hasWordSync`) are

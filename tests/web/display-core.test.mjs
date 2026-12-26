@@ -1,13 +1,17 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
+  activeWordIndex,
   clockOffsetFromPong,
   currentLineIndex,
   displayMarkup,
   estimateServerOffset,
   isPlaybackStale,
+  lyricFrame,
   lyricTimeSec,
+  lyricsMarkup,
   playbackTimeSec,
+  stripWordTiming,
   structureKey,
 } from "../../cast/receiver/display-core.js";
 
@@ -154,4 +158,121 @@ test("displayMarkup renders lobby, preparing, prompt, player, queue and escapes"
   assert.ok(html.includes("second"));
   assert.ok(html.includes("Next &lt;song&gt;"));
   assert.ok(html.includes("Checking sync"));
+});
+
+function wordSnapshot(overrides = {}) {
+  const base = snapshot(overrides);
+  base.now.lyrics = {
+    synced: true,
+    timing: "word",
+    lines: [
+      {
+        start_sec: 0,
+        text: "first words",
+        words: [
+          { start_sec: 0, text: "first " },
+          { start_sec: 2.5, text: "words" },
+        ],
+      },
+      {
+        start_sec: 10,
+        text: "second <line>",
+        words: [
+          { start_sec: 10, text: "second " },
+          { start_sec: 11, text: "<line>" },
+        ],
+      },
+      { start_sec: 20, text: "third line only" },
+    ],
+    plain_text: null,
+  };
+  return base;
+}
+
+test("activeWordIndex and lyricFrame track the active word", () => {
+  const words = wordSnapshot().now.lyrics.lines[0].words;
+  assert.equal(activeWordIndex(words, -1), -1);
+  assert.equal(activeWordIndex(words, 0), 0);
+  assert.equal(activeWordIndex(words, 2.49), 0);
+  assert.equal(activeWordIndex(words, 2.5), 1);
+  assert.equal(activeWordIndex(words, 99), 1);
+  assert.equal(activeWordIndex(null, 5), -1);
+  assert.equal(activeWordIndex(words, Number.NaN), -1);
+
+  // shift_sec 5; position 7 at at_ms 1000; hostNow 3000 -> position 9 -> lyric time 4.
+  const s = wordSnapshot();
+  let frame = lyricFrame(s, 3000);
+  assert.equal(frame.timeSec, 4);
+  assert.equal(frame.lineIdx, 0);
+  assert.equal(frame.wordIdx, 1);
+
+  const later = wordSnapshot({
+    playback: { song_id: "s1", playing: true, position_sec: 16, at_ms: 15500 },
+  });
+  frame = lyricFrame(later, 16000);
+  assert.equal(frame.lineIdx, 1);
+  assert.equal(frame.wordIdx, 1);
+
+  const lineOnly = snapshot();
+  frame = lyricFrame(lineOnly, 3000);
+  assert.equal(frame.lineIdx, 0);
+  assert.equal(frame.wordIdx, -1);
+});
+
+test("lyricsMarkup highlights active and past words and escapes tokens", () => {
+  const s = wordSnapshot();
+  // hostNow 0 with paused playback at position 12 - shift 5 = 7... use paused report instead.
+  const paused = wordSnapshot({
+    playback: { song_id: "s1", playing: false, position_sec: 17, at_ms: 1000 },
+  });
+  const html = lyricsMarkup(paused, 1, 12);
+  assert.ok(html.includes('class="disp-prev">first words</div>'));
+  assert.ok(html.includes('class="disp-current has-words"'));
+  assert.ok(html.includes('<span class="lyric-word past">second </span>'));
+  assert.ok(html.includes('<span class="lyric-word active">&lt;line&gt;</span>'));
+  assert.ok(html.includes('class="disp-next">third line only</div>'));
+  assert.ok(!html.includes("lyric-word active\">second"));
+  // Lines without words keep the previous line-level markup exactly.
+  assert.equal(
+    lyricsMarkup(s, 2, 20),
+    '<div class="disp-prev">second &lt;line&gt;</div><div class="disp-current">third line only</div><div class="disp-next"></div>',
+  );
+});
+
+test("displayMarkup passes timeSec through for word highlighting", () => {
+  const paused = wordSnapshot({
+    playback: { song_id: "s1", playing: false, position_sec: 5, at_ms: 1000 },
+  });
+  const html = displayMarkup(paused, 0, { timeSec: 0 });
+  assert.ok(html.includes('<span class="lyric-word active">first </span>'));
+  assert.ok(html.includes('<span class="lyric-word">words</span>'));
+});
+
+test("stripWordTiming removes only word tokens for Cast payloads", () => {
+  const s = wordSnapshot();
+  const stripped = stripWordTiming(s);
+  assert.notEqual(stripped, s);
+  assert.equal(stripped.now.lyrics.timing, "line");
+  assert.ok(stripped.now.lyrics.lines.every((line) => !("words" in line)));
+  assert.deepEqual(stripped.now.lyrics.lines[1], { start_sec: 10, text: "second <line>" });
+  assert.equal(stripped.mode, "player");
+  assert.equal(stripped.playback.position_sec, 7);
+  // The original snapshot keeps its word timing (the /display page still uses it).
+  assert.equal(s.now.lyrics.timing, "word");
+  assert.equal(s.now.lyrics.lines[0].words.length, 2);
+  // Snapshots without words pass through untouched.
+  const lineOnly = snapshot();
+  assert.equal(stripWordTiming(lineOnly), lineOnly);
+  assert.equal(stripWordTiming(null), null);
+});
+
+test("structureKey changes when word timing arrives", () => {
+  const lineOnly = snapshot();
+  const withWords = wordSnapshot();
+  assert.equal(lineOnly.now.lyrics.timing, undefined);
+  assert.notEqual(structureKey(lineOnly), structureKey(withWords));
+  // Even a line-timed doc with the same lines but declared timing re-keys the structure.
+  const declared = snapshot();
+  declared.now.lyrics.timing = "line";
+  assert.notEqual(structureKey(lineOnly), structureKey(declared));
 });

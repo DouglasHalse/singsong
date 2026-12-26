@@ -1,6 +1,7 @@
 import {
   DISPLAY_NAMESPACE,
   clockOffsetFromPong,
+  stripWordTiming,
 } from "/cast-assets/display-core.js";
 
 const SENDER_SDK =
@@ -141,9 +142,11 @@ export class CastSender {
   async sendSnapshot(snapshot) {
     if (!this.connected || !this.session) return;
     try {
+      // Cast stays line-synced: word tokens would add ~10-40 KB per message and Cast's
+      // message latency is too high for word-level highlighting.
       await this.session.sendMessage(
         DISPLAY_NAMESPACE,
-        JSON.stringify({ type: "state", snapshot }),
+        JSON.stringify({ type: "state", snapshot: stripWordTiming(snapshot) }),
       );
     } catch {}
   }

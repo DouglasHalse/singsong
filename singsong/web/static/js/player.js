@@ -1,5 +1,10 @@
 import { PlaybackClock } from "./clock.js";
-import { activeLineIndex, lyricsMarkup, playerVideoId } from "./lyrics-view.js";
+import {
+  activeLineIndex,
+  activeWordIndex,
+  lyricsMarkup,
+  playerVideoId,
+} from "./lyrics-view.js";
 
 let ytApiPromise = null;
 
@@ -32,6 +37,7 @@ export class HostPlayer {
     this.videoKey = null;
     this.errorKey = null;
     this.lastLine = -2;
+    this.lastWord = -2;
     this.clock = new PlaybackClock();
     this._raf = this._raf.bind(this);
     requestAnimationFrame(this._raf);
@@ -46,6 +52,7 @@ export class HostPlayer {
     this.videoKey = key;
     this.errorKey = null;
     this.lastLine = -2;
+    this.lastWord = -2;
     this.clock.reset(0);
     this._paintLyrics(-1);
 
@@ -95,9 +102,9 @@ export class HostPlayer {
     }
   }
 
-  _paintLyrics(idx) {
+  _paintLyrics(idx, timeSec) {
     const box = document.getElementById("lyrics");
-    if (box && this.item) box.innerHTML = lyricsMarkup(this.item, idx);
+    if (box && this.item) box.innerHTML = lyricsMarkup(this.item, idx, timeSec);
   }
 
   _handleError() {
@@ -158,15 +165,20 @@ export class HostPlayer {
     if (!item.lyrics?.synced) {
       if (this.lastLine !== -3) {
         this.lastLine = -3;
+        this.lastWord = -2;
         this._paintLyrics(-1);
       }
       return;
     }
     const lyricTime = this.clock.time() - (Number(item.shift_sec) || 0);
     const idx = activeLineIndex(item.lyrics.lines, lyricTime);
-    if (idx !== this.lastLine) {
+    const line = idx >= 0 ? item.lyrics.lines[idx] : null;
+    const words = Array.isArray(line?.words) && line.words.length > 0 ? line.words : null;
+    const wordIdx = words ? activeWordIndex(words, lyricTime) : -1;
+    if (idx !== this.lastLine || wordIdx !== this.lastWord) {
       this.lastLine = idx;
-      this._paintLyrics(idx);
+      this.lastWord = wordIdx;
+      this._paintLyrics(idx, lyricTime);
     }
   }
 }

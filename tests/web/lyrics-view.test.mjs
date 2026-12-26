@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   activeLineIndex,
+  activeWordIndex,
   lyricsMarkup,
   playerVideoId,
 } from "../../singsong/web/static/js/lyrics-view.js";
@@ -76,4 +77,87 @@ test("lyricsMarkup handles plain text and missing lyrics", () => {
   assert.ok(lyricsMarkup({ lyrics: null }, 0).includes("No lyrics"));
   const html = lyricsMarkup({ lyrics: { synced: false, plain_text: "one\ntwo" } }, 0);
   assert.ok(html.includes("one<br>two"));
+});
+
+const WORDS = [
+  { start_sec: 10, text: "All " },
+  { start_sec: 12.5, text: "my " },
+  { start_sec: 15, text: "friends" },
+];
+
+test("activeWordIndex handles before, at and after word boundaries", () => {
+  assert.equal(activeWordIndex(WORDS, 9.9), -1);
+  assert.equal(activeWordIndex(WORDS, 10), 0);
+  assert.equal(activeWordIndex(WORDS, 12.49), 0);
+  assert.equal(activeWordIndex(WORDS, 12.5), 1);
+  assert.equal(activeWordIndex(WORDS, 14.99), 1);
+  assert.equal(activeWordIndex(WORDS, 15), 2);
+  assert.equal(activeWordIndex(WORDS, 100), 2);
+  assert.equal(activeWordIndex([], 10), -1);
+  assert.equal(activeWordIndex(null, 10), -1);
+  assert.equal(activeWordIndex(WORDS, Number.NaN), -1);
+});
+
+test("lyricsMarkup renders word spans with active and past classes, escaping text", () => {
+  const item = {
+    lyrics: {
+      synced: true,
+      lines: [
+        {
+          text: "All my <friends> & co",
+          words: [
+            { start_sec: 10, text: "All " },
+            { start_sec: 12, text: "my " },
+            { start_sec: 13, text: "<b>& c" },
+            { start_sec: 14, text: '<img src=x onerror="x">' },
+          ],
+        },
+        { start_sec: 20, text: "next <line>" },
+      ],
+    },
+  };
+  const html = lyricsMarkup(item, 0, 12.6);
+  assert.ok(html.includes('class="lyric-prev"></div>'));
+  assert.ok(html.includes('class="lyric-current has-words"'));
+  assert.ok(html.includes('<span class="lyric-word past">All </span>'));
+  assert.ok(html.includes('<span class="lyric-word active">my </span>'));
+  assert.ok(html.includes('<span class="lyric-word">&lt;b&gt;&amp; c</span>'));
+  assert.ok(
+    html.includes('<span class="lyric-word">&lt;img src=x onerror=&quot;x&quot;&gt;</span>'),
+  );
+  assert.ok(!html.includes("<img"));
+  assert.ok(html.includes('class="lyric-next">next &lt;line&gt;</div>'));
+
+  const before = lyricsMarkup(item, 0, 9);
+  assert.ok(before.includes('<span class="lyric-word">All </span>'));
+  assert.ok(!before.includes("lyric-word active"));
+  assert.ok(!before.includes("lyric-word past"));
+
+  const after = lyricsMarkup(item, 0, 50);
+  assert.ok(after.includes('<span class="lyric-word active">&lt;img src=x onerror=&quot;x&quot;&gt;</span>'));
+  assert.equal(after.match(/lyric-word past/g).length, 3);
+});
+
+test("lyricsMarkup stays byte-compatible for lines without words", () => {
+  const item = {
+    lyrics: {
+      synced: true,
+      lines: [
+        { start_sec: 1, text: "a" },
+        { start_sec: 2, text: "b" },
+      ],
+    },
+  };
+  assert.equal(
+    lyricsMarkup(item, 0, 1.5),
+    '<div class="lyric-prev"></div><div class="lyric-current">a</div><div class="lyric-next">b</div>',
+  );
+  assert.equal(
+    lyricsMarkup(item, 1, 2.5),
+    '<div class="lyric-prev">a</div><div class="lyric-current">b</div><div class="lyric-next"></div>',
+  );
+  assert.equal(
+    lyricsMarkup({ lyrics: { synced: true, lines: [] } }, -1),
+    '<div class="lyric-prev"></div><div class="lyric-current">♪</div><div class="lyric-next"></div>',
+  );
 });

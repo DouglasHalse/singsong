@@ -87,3 +87,29 @@ def test_unreliable_synced_lyrics_become_plain(doc):
     assert out is not None and out.synced is False
     assert "line 0" in (out.plain_text or "")
     assert decide_quality(out, 200).tier is Tier.PLAIN_LYRICS
+
+
+def test_sanitize_lyrics_keeps_word_timing_for_reliable_docs():
+    from singsong.models import LyricWord
+
+    lines = [
+        LyricLine(
+            start_sec=5.0 + i * 10.0,
+            end_sec=9.0 + i * 10.0,
+            text=f"line {i}",
+            words=[
+                LyricWord(text="line ", start_sec=5.0 + i * 10.0),
+                LyricWord(text=str(i), start_sec=7.0 + i * 10.0),
+            ],
+        )
+        for i in range(10)
+    ]
+    doc = LyricsDoc(source="lrclib", synced=True, duration_sec=200.0, lines=lines, timing="word")
+    sanitized = sanitize_lyrics(doc, 200)
+    assert sanitized is doc
+    d = decide_quality(sanitized, 200)
+    assert d.tier is Tier.VOCAL_SYNCED
+    # Tiers are unchanged: a word-timed doc with an unreliable timeline still falls back.
+    bad = doc.model_copy(update={"duration_sec": 260.0})
+    plain = sanitize_lyrics(bad, 200)
+    assert plain is not None and plain.synced is False and plain.timing is None

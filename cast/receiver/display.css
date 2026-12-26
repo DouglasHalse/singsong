@@ -206,6 +206,10 @@ body {
   from { opacity: 0.35; transform: translateY(4px); }
   to { opacity: 1; transform: none; }
 }
+.disp-current.has-words { animation: none; }
+.disp-current .lyric-word { opacity: 0.34; transition: opacity 0.14s linear; }
+.disp-current .lyric-word.past { opacity: 0.7; }
+.disp-current .lyric-word.active { opacity: 1; color: var(--ss-accent); text-shadow: 0 0 0.45em rgba(232, 235, 239, 0.4); }
 .disp-plain {
   width: 100%;
   max-height: 100%;
