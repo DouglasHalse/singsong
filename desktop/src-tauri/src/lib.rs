@@ -943,7 +943,7 @@ mod tests {
     fn extract_sidecar_archive_unpacks_executables() {
         use flate2::write::GzEncoder;
         use flate2::Compression;
-        use std::io::Write;
+        use std::os::unix::fs::PermissionsExt;
 
         let base = std::env::temp_dir().join(format!("singsong-archive-test-{}", std::process::id()));
         let _ = fs::remove_dir_all(&base);
@@ -958,7 +958,6 @@ mod tests {
             let exe = source.join("singsong-server");
             fs::write(&exe, b"#!/bin/sh\necho ok\n").unwrap();
             let mut permissions = fs::metadata(&exe).unwrap().permissions();
-            use std::os::unix::fs::PermissionsExt;
             permissions.set_mode(0o755);
             fs::set_permissions(&exe, permissions).unwrap();
             fs::write(source.join("_internal").join("marker.txt"), b"data").unwrap();
