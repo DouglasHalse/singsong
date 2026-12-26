@@ -26,7 +26,9 @@ from .quality import (
     alignment_is_verified,
     decide_quality,
     sanitize_lyrics,
+    unverified_instrumental_decision,
 )
+from .vocal_detect import VocalCache, VocalCheckResult, VocalDetector, lyric_fingerprint
 
 logger = logging.getLogger(__name__)
 
@@ -82,6 +84,9 @@ class PrepManager:
         *,
         timeout_sec: float = 90.0,
         max_attempts: int = 3,
+        vocal_detector: VocalDetector | None = None,
+        vocal_cache: VocalCache | None = None,
+        vocal_timeout_sec: float = 180.0,
     ) -> None:
         self._store = store
         self._publish = publish
@@ -91,6 +96,9 @@ class PrepManager:
         self._cache = cache
         self._timeout_sec = timeout_sec
         self._max_attempts = max(1, max_attempts)
+        self._vocal_detector = vocal_detector
+        self._vocal_cache = vocal_cache
+        self._vocal_timeout_sec = vocal_timeout_sec
         self._task: asyncio.Task[None] | None = None
 
     def kick(self) -> None:
@@ -152,9 +160,72 @@ class PrepManager:
             : max(self._max_attempts * 2, 5)
         ]
 
-    async def _best_alignment(self, item: SongItem, candidates):
+    async def _check_candidate_vocals(
+        self, candidate, lyrics: LyricsDoc
+    ) -> VocalCheckResult:
+        """Audio-level vocal check for a candidate the caption gate could not rule out."""
+        lines = [line.text for line in lyrics.lines]
+        fingerprint = lyric_fingerprint(lines)
+        detector = self._vocal_detector
+        detector_id = detector.detector_id if detector is not None else "none"
+        if detector is not None and self._vocal_cache is not None:
+            cached = self._vocal_cache.get(candidate.video_id, detector_id, fingerprint)
+            if cached is not None:
+                logger.info(
+                    "vocal check for %s served from cache: %s (%d words, %d matched lyric words; detector %s)",
+                    candidate.video_id,
+                    cached.verdict,
+                    cached.words,
+                    cached.matched_words,
+                    detector_id,
+                )
+                return cached
+        if detector is None:
+            return VocalCheckResult(
+                detector="none",
+                verdict="unverifiable",
+                lyrics_fingerprint=fingerprint,
+                error="no vocal detector configured",
+            )
+        try:
+            audio_path = await asyncio.wait_for(
+                asyncio.to_thread(self._youtube.fetch_audio, candidate.video_id),
+                timeout=self._timeout_sec,
+            )
+            result = await asyncio.wait_for(
+                asyncio.to_thread(detector.check, audio_path, lines),
+                timeout=self._vocal_timeout_sec,
+            )
+        except Exception as exc:
+            logger.warning(
+                "vocal check failed for instrumental candidate %s (%s): %s",
+                candidate.video_id,
+                detector_id,
+                exc,
+            )
+            return VocalCheckResult(
+                detector=detector_id,
+                verdict="unverifiable",
+                lyrics_fingerprint=fingerprint,
+                error=str(exc) or exc.__class__.__name__,
+            )
+        logger.info(
+            "vocal check for %s: %s (%d words, %d matched lyric words, %d lyric bigrams; detector %s)",
+            candidate.video_id,
+            result.verdict,
+            result.words,
+            result.matched_words,
+            result.matched_bigrams,
+            result.detector,
+        )
+        if self._vocal_cache is not None:
+            self._vocal_cache.put(candidate.video_id, result)
+        return result
+
+    async def _best_alignment(self, item: SongItem, candidates, lyrics: LyricsDoc):
         best = None
         attempts = 0
+        detector_blocked = False
         vocal_check = getattr(self._youtube, "has_sung_vocals", None)
         for candidate in candidates:
             if attempts >= self._max_attempts:
@@ -167,7 +238,7 @@ class PrepManager:
                     )
                 except Exception as exc:
                     logger.warning(
-                        "vocal check failed for %s: %s", candidate.video_id, exc
+                        "caption vocal check failed for %s: %s", candidate.video_id, exc
                     )
                     has_vocals = False
                 if has_vocals:
@@ -176,6 +247,26 @@ class PrepManager:
                         candidate.video_id,
                     )
                     continue
+            audio_vocals = await self._check_candidate_vocals(candidate, lyrics)
+            if audio_vocals.verdict == "vocals":
+                logger.info(
+                    "skipping instrumental candidate %s: audio contains sung lyrics "
+                    "(%d matched lyric words, %d lyric bigrams; detector %s)",
+                    candidate.video_id,
+                    audio_vocals.matched_words,
+                    audio_vocals.matched_bigrams,
+                    audio_vocals.detector,
+                )
+                continue
+            if audio_vocals.verdict != "clean":
+                detector_blocked = True
+                attempts += 1
+                logger.warning(
+                    "instrumental candidate %s not verified: vocal check unavailable (%s)",
+                    candidate.video_id,
+                    audio_vocals.error or audio_vocals.verdict,
+                )
+                continue
             attempts += 1
             try:
                 alignment = await asyncio.wait_for(
@@ -197,8 +288,8 @@ class PrepManager:
             if best is None or alignment.standard_score > best[1].standard_score:
                 best = (candidate, alignment)
             if alignment_is_verified(alignment):
-                return best
-        return best
+                return best, detector_blocked
+        return best, detector_blocked
 
     async def _prepare(self, song_id: str) -> None:
         item = self._store.find_song(song_id)
@@ -231,9 +322,12 @@ class PrepManager:
 
         if not await self._set_phase(song_id, Phase.ALIGNING):
             return
-        best = await self._best_alignment(item, candidates)
+        best, detector_blocked = await self._best_alignment(item, candidates, doc)
         if best is None:
-            await self._finish(song_id, doc, decide_quality(doc, item.duration_sec))
+            if detector_blocked:
+                await self._finish(song_id, doc, unverified_instrumental_decision())
+            else:
+                await self._finish(song_id, doc, decide_quality(doc, item.duration_sec))
             return
 
         candidate, alignment = best

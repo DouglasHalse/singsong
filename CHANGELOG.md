@@ -1,5 +1,13 @@
 # Changelog
 
+## [Unreleased]
+
+- Instrumental candidates are now verified on their audio, not only by title and auto-captions: after the caption prefilter, the candidate's audio is transcribed locally with Whisper `tiny` (`faster-whisper`, CPU, `int8`, no API key) and matched against the song's own lyric lines. A candidate whose transcript sings many lyric words in sequence (>= 8 distinct content words or >= 4 lyric bigrams) is rejected as a vocal upload; Whisper's stock filler over instrumental music ("thank you for watching", "the end of the video", repeated filler lines) matches almost none of the lyrics and still passes. Tested against 21 clips: the vocal uploads `XOB0r6n_rEg`, `MKYEYKYWRaM` and the official vocal video `w869Avr_fXI` (no auto-captions, so the caption gate alone would have admitted it) are rejected; `6P83Ignwdck` and the ten testset instrumentals with a lyrics source are accepted. Instrumental playback now needs both the verified alignment from 0.1.5 and this clean vocal check.
+- Vocal check failures fail safe: if the model is not cached and cannot be downloaded, the runtime is missing, decoding fails or the check exceeds its timeout (180 s per candidate), the candidate is treated as unverified and the original video plays with synced lyrics instead of trusting the title. A candidate rejected by the audio check does not consume an alignment attempt.
+- Vocal check results (verdict, word count, matched lyric words and bigrams, detector id) are cached per candidate video + detector version under `vocal_cache/` and keyed on the song's lyric lines, so the audio is not transcribed again for the same song and a lyrics change invalidates the entry. The model (~78 MB, MIT) is downloaded once from Hugging Face into `models/` under the data root; an already-cached model loads without touching the network.
+- Prep cache version bumped to 7 (0.1.5 used 6) so cached outcomes from versions without the audio vocal check are re-prepared; `audio_cache/`, `vocal_cache/` and `models/` are untouched by the bump.
+- Package changes: `faster-whisper>=1.2` added (CTranslate2, PyAV, tokenizers, huggingface_hub); the PyInstaller sidecar collects those packages and excludes `onnxruntime` (only faster-whisper's unused VAD filter needs it), `av` (PyAV's FFmpeg libs; the bundled ffmpeg decodes candidate audio) and `hf_xet` (Hugging Face falls back to plain HTTPS downloads).
+
 ## [0.1.5]
 
 - Guest phone page now keeps a single SSE connection tied to page visibility: it closes on `pagehide`/hidden and reconnects on `pageshow`/visible, so reopened or backgrounded tabs no longer pile up EventSource connections and stall new searches. Search UI state (button/status/in-flight request) is reset when the page resumes.

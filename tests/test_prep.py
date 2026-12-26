@@ -1,4 +1,6 @@
 import hashlib
+import time
+from pathlib import Path
 
 import pytest
 
@@ -15,6 +17,9 @@ from singsong.models import (
 )
 from singsong.prep import PrepCache, PrepManager, PreparedOutcome, prep_cache_key
 from singsong.room import RoomStore
+from singsong.vocal_detect import VocalCache, VocalCheckResult, lyric_fingerprint
+
+DEFAULT_DETECTOR = object()
 
 
 def make_song(video_id="origAAAAAAA", title="Creep", artist="Radiohead", duration=200):
@@ -52,6 +57,7 @@ class FakeYouTube:
         self.vocal_ids = set(vocal_ids or [])
         self.queries = []
         self.vocal_checks = []
+        self.audio_fetches = []
 
     def search(self, query, limit=8):
         self.queries.append(query)
@@ -60,6 +66,44 @@ class FakeYouTube:
     def has_sung_vocals(self, video_id):
         self.vocal_checks.append(video_id)
         return video_id in self.vocal_ids
+
+    def fetch_audio(self, video_id):
+        self.audio_fetches.append(video_id)
+        return Path(f"{video_id}.webm")
+
+
+class FakeDetector:
+    detector_id = "fake-detector-v1"
+
+    def __init__(self, verdicts=None, default="clean", error=None, delay=0.0):
+        self.verdicts = verdicts or {}
+        self.default = default
+        self.error = error
+        self.delay = delay
+        self.calls = []
+
+    def check(self, audio_path, lyrics_lines):
+        self.calls.append((Path(audio_path).stem, tuple(lyrics_lines)))
+        if self.delay:
+            time.sleep(self.delay)
+        if self.error is not None:
+            raise self.error
+        value = self.verdicts.get(Path(audio_path).stem, self.default)
+        if isinstance(value, Exception):
+            raise value
+        fingerprint = lyric_fingerprint(lyrics_lines)
+        if value == "vocals":
+            return VocalCheckResult(
+                detector=self.detector_id,
+                verdict="vocals",
+                words=180,
+                matched_words=24,
+                matched_bigrams=30,
+                lyrics_fingerprint=fingerprint,
+            )
+        return VocalCheckResult(
+            detector=self.detector_id, verdict=value, lyrics_fingerprint=fingerprint
+        )
 
 
 class FakeLyrics:
@@ -88,7 +132,18 @@ class FakeAligner:
         return value
 
 
-def build(tmp_path, *, docs=None, candidates=None, alignments=None, cache=None, vocal_ids=None):
+def build(
+    tmp_path,
+    *,
+    docs=None,
+    candidates=None,
+    alignments=None,
+    cache=None,
+    vocal_ids=None,
+    detector=DEFAULT_DETECTOR,
+    vocal_cache=None,
+    vocal_timeout_sec=None,
+):
     ids = iter([f"song-{i}" for i in range(1, 30)])
     store = RoomStore(tmp_path / "state.json", room_code="ABCD", id_factory=lambda: next(ids))
     events = []
@@ -99,6 +154,11 @@ def build(tmp_path, *, docs=None, candidates=None, alignments=None, cache=None, 
     lyrics = FakeLyrics({"Creep": synced()} if docs is None else docs)
     youtube = FakeYouTube(candidates or [], vocal_ids)
     aligner = FakeAligner(alignments or {})
+    if detector is DEFAULT_DETECTOR:
+        detector = FakeDetector()
+    extra = {}
+    if vocal_timeout_sec is not None:
+        extra["vocal_timeout_sec"] = vocal_timeout_sec
     manager = PrepManager(
         store,
         publish,
@@ -108,6 +168,9 @@ def build(tmp_path, *, docs=None, candidates=None, alignments=None, cache=None, 
         cache,
         timeout_sec=5.0,
         max_attempts=3,
+        vocal_detector=detector,
+        vocal_cache=vocal_cache,
+        **extra,
     )
     return manager, store, lyrics, youtube, aligner, events
 
@@ -356,3 +419,245 @@ async def test_prep_drain_prioritises_now_playing_then_queue_order(tmp_path):
     store.add_song(make_song("vidCCCCCCCC", "C", "X"))
     await manager.drain()
     assert [title for _, title, _ in lyrics.calls] == ["A", "B", "C"]
+
+
+VERIFIED = Alignment(offset_sec=1.0, standard_score=13.0, duration_delta_sec=0.0)
+
+
+async def test_audio_vocal_candidate_is_skipped(tmp_path):
+    candidates = [
+        candidate("vocalAAAAAA", "Radiohead - Creep (Instrumental)", duration=200),
+        candidate("instBBBBBBB", "Radiohead - Creep (Karaoke Version)", duration=200),
+    ]
+    detector = FakeDetector(verdicts={"vocalAAAAAA": "vocals"})
+    manager, store, lyrics, youtube, aligner, events = build(
+        tmp_path,
+        candidates=candidates,
+        alignments={"vocalAAAAAA": VERIFIED, "instBBBBBBB": VERIFIED},
+        detector=detector,
+    )
+    item = store.add_song(make_song())
+    await manager.drain()
+    got = store.find_song(item.id)
+    assert got is not None
+    assert got.tier is Tier.INSTRUMENTAL_VERIFIED
+    assert got.instrumental_video_id == "instBBBBBBB"
+    assert [video for video, _ in detector.calls] == ["vocalAAAAAA", "instBBBBBBB"]
+    assert youtube.audio_fetches == ["vocalAAAAAA", "instBBBBBBB"]
+    assert aligner.calls == [("origAAAAAAA", "instBBBBBBB")]
+
+
+async def test_audio_vocal_candidate_seen_by_detector_after_caption_gate(tmp_path):
+    candidates = [
+        candidate("vocalAAAAAA", "Radiohead - Creep (Instrumental)", duration=200),
+        candidate("instBBBBBBB", "Radiohead - Creep (Karaoke Version)", duration=200),
+    ]
+    detector = FakeDetector()
+    manager, store, lyrics, youtube, aligner, events = build(
+        tmp_path,
+        candidates=candidates,
+        alignments={"instBBBBBBB": VERIFIED},
+        detector=detector,
+        vocal_ids={"vocalAAAAAA"},
+    )
+    item = store.add_song(make_song())
+    await manager.drain()
+    got = store.find_song(item.id)
+    assert got is not None and got.instrumental_video_id == "instBBBBBBB"
+    assert youtube.vocal_checks == ["vocalAAAAAA", "instBBBBBBB"]
+    assert [video for video, _ in detector.calls] == ["instBBBBBBB"]
+    assert youtube.audio_fetches == ["instBBBBBBB"]
+
+
+async def test_genuine_audio_candidate_is_accepted_with_detector_inputs(tmp_path):
+    detector = FakeDetector()
+    manager, store, lyrics, youtube, aligner, events = build(
+        tmp_path,
+        candidates=[candidate()],
+        alignments={"instBBBBBBB": VERIFIED},
+        detector=detector,
+    )
+    item = store.add_song(make_song())
+    await manager.drain()
+    got = store.find_song(item.id)
+    assert got is not None
+    assert got.tier is Tier.INSTRUMENTAL_VERIFIED
+    assert got.playback is Playback.INSTRUMENTAL
+    assert got.instrumental_video_id == "instBBBBBBB"
+    (video_id, lyric_lines), = detector.calls
+    assert video_id == "instBBBBBBB"
+    assert len(lyric_lines) == 10 and lyric_lines[0] == "line 0"
+
+
+async def test_detector_error_falls_back_to_original_unverified(tmp_path):
+    detector = FakeDetector(error=RuntimeError("model missing"))
+    manager, store, lyrics, youtube, aligner, events = build(
+        tmp_path,
+        candidates=[candidate()],
+        alignments={"instBBBBBBB": VERIFIED},
+        detector=detector,
+    )
+    item = store.add_song(make_song())
+    await manager.drain()
+    got = store.find_song(item.id)
+    assert got is not None
+    assert got.phase is Phase.READY
+    assert got.tier is Tier.INSTRUMENTAL_UNVERIFIED
+    assert got.playback is Playback.ORIGINAL
+    assert got.instrumental_video_id is None
+    assert got.shift_sec == 0.0
+    assert got.alignment is None
+    assert got.lyrics is not None and got.lyrics.synced
+    assert aligner.calls == []
+    assert len(detector.calls) == 1
+
+
+async def test_detector_timeout_falls_back_to_original_unverified(tmp_path):
+    detector = FakeDetector(delay=0.4)
+    manager, store, lyrics, youtube, aligner, events = build(
+        tmp_path,
+        candidates=[candidate()],
+        alignments={"instBBBBBBB": VERIFIED},
+        detector=detector,
+        vocal_timeout_sec=0.05,
+    )
+    item = store.add_song(make_song())
+    await manager.drain()
+    got = store.find_song(item.id)
+    assert got is not None
+    assert got.tier is Tier.INSTRUMENTAL_UNVERIFIED
+    assert got.playback is Playback.ORIGINAL
+    assert got.instrumental_video_id is None
+    assert aligner.calls == []
+
+
+async def test_missing_detector_falls_back_to_original_unverified(tmp_path):
+    manager, store, lyrics, youtube, aligner, events = build(
+        tmp_path,
+        candidates=[candidate()],
+        alignments={"instBBBBBBB": VERIFIED},
+        detector=None,
+    )
+    item = store.add_song(make_song())
+    await manager.drain()
+    got = store.find_song(item.id)
+    assert got is not None
+    assert got.tier is Tier.INSTRUMENTAL_UNVERIFIED
+    assert got.playback is Playback.ORIGINAL
+    assert got.instrumental_video_id is None
+    assert youtube.audio_fetches == []
+    assert aligner.calls == []
+
+
+async def test_detector_failure_then_clean_candidate_is_verified(tmp_path):
+    candidates = [
+        candidate("instBBBBBBB", "Radiohead - Creep (Instrumental)", duration=200),
+        candidate("karaokeBBBB", "Radiohead - Creep (Karaoke Version)", duration=200),
+    ]
+    detector = FakeDetector(verdicts={"instBBBBBBB": RuntimeError("decode failed")})
+    manager, store, lyrics, youtube, aligner, events = build(
+        tmp_path,
+        candidates=candidates,
+        alignments={"karaokeBBBB": VERIFIED},
+        detector=detector,
+    )
+    item = store.add_song(make_song())
+    await manager.drain()
+    got = store.find_song(item.id)
+    assert got is not None
+    assert got.tier is Tier.INSTRUMENTAL_VERIFIED
+    assert got.instrumental_video_id == "karaokeBBBB"
+    assert aligner.calls == [("origAAAAAAA", "karaokeBBBB")]
+
+
+async def test_vocal_cache_hit_skips_audio_fetch_and_detector(tmp_path):
+    cache = VocalCache(tmp_path / "vocal_cache")
+    first_detector = FakeDetector()
+    manager, store, lyrics, youtube, aligner, events = build(
+        tmp_path / "run1",
+        candidates=[candidate()],
+        alignments={"instBBBBBBB": VERIFIED},
+        detector=first_detector,
+        vocal_cache=cache,
+    )
+    item = store.add_song(make_song())
+    await manager.drain()
+    assert len(first_detector.calls) == 1
+    assert youtube.audio_fetches == ["instBBBBBBB"]
+    assert list(cache.directory.glob("instBBBBBBB__*.json"))
+
+    second_detector = FakeDetector()
+    manager, store, lyrics, youtube, aligner, events = build(
+        tmp_path / "run2",
+        candidates=[candidate()],
+        alignments={"instBBBBBBB": VERIFIED},
+        detector=second_detector,
+        vocal_cache=cache,
+    )
+    item = store.add_song(make_song())
+    await manager.drain()
+    got = store.find_song(item.id)
+    assert got is not None
+    assert got.tier is Tier.INSTRUMENTAL_VERIFIED
+    assert got.instrumental_video_id == "instBBBBBBB"
+    assert second_detector.calls == []
+    assert youtube.audio_fetches == []
+    assert aligner.calls == [("origAAAAAAA", "instBBBBBBB")]
+
+
+async def test_vocal_cache_ignores_different_lyric_lines(tmp_path):
+    cache = VocalCache(tmp_path / "vocal_cache")
+    first_detector = FakeDetector()
+    manager, store, lyrics, youtube, aligner, events = build(
+        tmp_path / "run1",
+        candidates=[candidate()],
+        alignments={"instBBBBBBB": VERIFIED},
+        detector=first_detector,
+        vocal_cache=cache,
+    )
+    store.add_song(make_song())
+    await manager.drain()
+    assert len(first_detector.calls) == 1
+
+    other_lyrics = LyricsDoc(
+        source="test",
+        synced=True,
+        duration_sec=200.0,
+        lines=[LyricLine(start_sec=5.0 + i * 10.0, text=f"other {i}") for i in range(10)],
+    )
+    second_detector = FakeDetector()
+    manager, store, lyrics, youtube, aligner, events = build(
+        tmp_path / "run2",
+        docs={"Creep": other_lyrics},
+        candidates=[candidate()],
+        alignments={"instBBBBBBB": VERIFIED},
+        detector=second_detector,
+        vocal_cache=cache,
+    )
+    store.add_song(make_song())
+    await manager.drain()
+    assert len(second_detector.calls) == 1
+
+
+async def test_vocal_rejections_do_not_consume_alignment_attempts(tmp_path):
+    candidates = [
+        candidate("vocal1AAAAA", "Radiohead - Creep (Instrumental)", duration=200),
+        candidate("vocal2AAAAA", "Radiohead - Creep (Instrumental)", duration=200),
+        candidate("vocal3AAAAA", "Radiohead - Creep (Instrumental)", duration=200),
+        candidate("instBBBBBBB", "Radiohead - Creep (Karaoke Version)", duration=200),
+    ]
+    detector = FakeDetector(
+        verdicts={"vocal1AAAAA": "vocals", "vocal2AAAAA": "vocals", "vocal3AAAAA": "vocals"}
+    )
+    manager, store, lyrics, youtube, aligner, events = build(
+        tmp_path,
+        candidates=candidates,
+        alignments={"instBBBBBBB": VERIFIED},
+        detector=detector,
+    )
+    item = store.add_song(make_song())
+    await manager.drain()
+    got = store.find_song(item.id)
+    assert got is not None
+    assert got.tier is Tier.INSTRUMENTAL_VERIFIED
+    assert got.instrumental_video_id == "instBBBBBBB"

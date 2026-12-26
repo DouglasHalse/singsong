@@ -1,0 +1,238 @@
+{
+ "recorded_at": "2026-12-26",
+ "detector": "faster-whisper-tiny-int8-v1",
+ "model": "Systran/faster-whisper-tiny",
+ "compute_type": "int8",
+ "source": "scratch corpus t19/audio: 10 Caesars 'Jerk It Out' candidates (vocal uploads + instrumentals) and the 11 instrumental candidates of tests/fixtures/lyrics_testset.json; audio and lyrics are not committed",
+ "results": [
+  {
+   "video_id": "-ONs12auOuo",
+   "kind": "testset_instrumental",
+   "caption_gate": false,
+   "verdict": "clean",
+   "seconds": 2.16,
+   "words": 38,
+   "matched_words": 3,
+   "matched_bigrams": 2,
+   "expected_verdict": "clean"
+  },
+  {
+   "video_id": "6P83Ignwdck",
+   "kind": "instrumental_candidate",
+   "caption_gate": false,
+   "verdict": "clean",
+   "seconds": 3.75,
+   "words": 0,
+   "matched_words": 0,
+   "matched_bigrams": 0,
+   "expected_verdict": "clean"
+  },
+  {
+   "video_id": "7AvCbBsDXGM",
+   "kind": "testset_instrumental",
+   "caption_gate": false,
+   "verdict": "clean",
+   "seconds": 1.38,
+   "words": 2,
+   "matched_words": 0,
+   "matched_bigrams": 0,
+   "expected_verdict": "clean"
+  },
+  {
+   "video_id": "7Pa4o5EgwAY",
+   "kind": "testset_instrumental",
+   "caption_gate": false,
+   "verdict": "clean",
+   "seconds": 6.25,
+   "words": 1,
+   "matched_words": 0,
+   "matched_bigrams": 0,
+   "expected_verdict": "clean"
+  },
+  {
+   "video_id": "8YATlXVaOP4",
+   "kind": "instrumental_candidate",
+   "caption_gate": false,
+   "verdict": "clean",
+   "seconds": 1.94,
+   "words": 1,
+   "matched_words": 0,
+   "matched_bigrams": 0,
+   "expected_verdict": "clean"
+  },
+  {
+   "video_id": "Au77TB14xHo",
+   "kind": "testset_instrumental",
+   "caption_gate": false,
+   "verdict": "unverifiable",
+   "expected_verdict": "unverifiable",
+   "note": "testset song has expected_lyrics=none, so prep never searches instrumentals for it; the detector refuses to guess without lyric lines"
+  },
+  {
+   "video_id": "B_HiOjx9Ymk",
+   "kind": "testset_instrumental",
+   "caption_gate": false,
+   "verdict": "clean",
+   "seconds": 1.67,
+   "words": 1,
+   "matched_words": 0,
+   "matched_bigrams": 0,
+   "expected_verdict": "clean"
+  },
+  {
+   "video_id": "cg10FeEYSSQ",
+   "kind": "karaoke_with_guide_vocals",
+   "caption_gate": true,
+   "verdict": "vocals",
+   "seconds": 8.55,
+   "words": 79,
+   "matched_words": 5,
+   "matched_bigrams": 4,
+   "expected_verdict": "vocals",
+   "note": "Zoom Karaoke 'with Lyrics On Screen'; auto-captioned so the caption gate rejects it first, and its audio verdict fluctuates between runs (0-5 matched words, 0-4 bigrams)"
+  },
+  {
+   "video_id": "icX1Aka2_dk",
+   "kind": "testset_instrumental",
+   "caption_gate": false,
+   "verdict": "clean",
+   "seconds": 1.64,
+   "words": 0,
+   "matched_words": 0,
+   "matched_bigrams": 0,
+   "expected_verdict": "clean"
+  },
+  {
+   "video_id": "jt2xsFVXkmE",
+   "kind": "instrumental_candidate",
+   "caption_gate": false,
+   "verdict": "clean",
+   "seconds": 3.73,
+   "words": 4,
+   "matched_words": 0,
+   "matched_bigrams": 0,
+   "expected_verdict": "clean"
+  },
+  {
+   "video_id": "khwdMAe4jhQ",
+   "kind": "testset_instrumental",
+   "caption_gate": false,
+   "verdict": "clean",
+   "seconds": 6.66,
+   "words": 54,
+   "matched_words": 2,
+   "matched_bigrams": 1,
+   "expected_verdict": "clean"
+  },
+  {
+   "video_id": "MKYEYKYWRaM",
+   "kind": "vocal_upload",
+   "caption_gate": true,
+   "verdict": "vocals",
+   "seconds": 5.47,
+   "words": 192,
+   "matched_words": 20,
+   "matched_bigrams": 20,
+   "expected_verdict": "vocals"
+  },
+  {
+   "video_id": "p_3Hh03FeuQ",
+   "kind": "instrumental_candidate",
+   "caption_gate": false,
+   "verdict": "clean",
+   "seconds": 3.08,
+   "words": 1,
+   "matched_words": 0,
+   "matched_bigrams": 0,
+   "expected_verdict": "clean"
+  },
+  {
+   "video_id": "pWImPA8ixAU",
+   "kind": "testset_instrumental",
+   "caption_gate": false,
+   "verdict": "clean",
+   "seconds": 1.83,
+   "words": 3,
+   "matched_words": 0,
+   "matched_bigrams": 0,
+   "expected_verdict": "clean"
+  },
+  {
+   "video_id": "S9AA2g8BoYg",
+   "kind": "testset_instrumental",
+   "caption_gate": false,
+   "verdict": "clean",
+   "seconds": 2.08,
+   "words": 1,
+   "matched_words": 0,
+   "matched_bigrams": 0,
+   "expected_verdict": "clean"
+  },
+  {
+   "video_id": "Sz8Xq8FR4dQ",
+   "kind": "testset_instrumental",
+   "caption_gate": false,
+   "verdict": "clean",
+   "seconds": 1.28,
+   "words": 0,
+   "matched_words": 0,
+   "matched_bigrams": 0,
+   "expected_verdict": "clean"
+  },
+  {
+   "video_id": "w869Avr_fXI",
+   "kind": "vocal_upload",
+   "caption_gate": false,
+   "verdict": "vocals",
+   "seconds": 4.48,
+   "words": 225,
+   "matched_words": 22,
+   "matched_bigrams": 27,
+   "expected_verdict": "vocals"
+  },
+  {
+   "video_id": "XOB0r6n_rEg",
+   "kind": "vocal_upload",
+   "caption_gate": true,
+   "verdict": "vocals",
+   "seconds": 2.61,
+   "words": 145,
+   "matched_words": 15,
+   "matched_bigrams": 17,
+   "expected_verdict": "vocals"
+  },
+  {
+   "video_id": "yiIVgvFRmnQ",
+   "kind": "instrumental_candidate",
+   "caption_gate": false,
+   "verdict": "clean",
+   "seconds": 1.72,
+   "words": 2,
+   "matched_words": 0,
+   "matched_bigrams": 0,
+   "expected_verdict": "clean"
+  },
+  {
+   "video_id": "yXWrzNTjA7o",
+   "kind": "instrumental_candidate",
+   "caption_gate": false,
+   "verdict": "clean",
+   "seconds": 3.91,
+   "words": 0,
+   "matched_words": 0,
+   "matched_bigrams": 0,
+   "expected_verdict": "clean"
+  },
+  {
+   "video_id": "zu4BqWu_M28",
+   "kind": "testset_instrumental",
+   "caption_gate": false,
+   "verdict": "clean",
+   "seconds": 2.33,
+   "words": 11,
+   "matched_words": 1,
+   "matched_bigrams": 1,
+   "expected_verdict": "clean"
+  }
+ ]
+}

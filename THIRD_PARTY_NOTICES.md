@@ -32,6 +32,17 @@ Rust dependencies are available from their upstream projects and from the lockfi
 - **FastAPI** (MIT), **Starlette** (BSD-3-Clause), **Pydantic** (MIT), **uvicorn**
   (BSD-3-Clause), **httpx** (BSD-3-Clause).
 - **Segno** — BSD-3-Clause (<https://github.com/heuer/segno>).
+- **faster-whisper** — MIT (<https://github.com/SYSTRAN/faster-whisper>), with
+  **CTranslate2** (MIT, <https://github.com/OpenNMT/CTranslate2>), **PyAV** (BSD-3-Clause,
+  <https://github.com/PyAV-Org/PyAV>), **tokenizers** (Apache-2.0,
+  <https://github.com/huggingface/tokenizers>), **huggingface_hub** (Apache-2.0,
+  <https://github.com/huggingface/huggingface_hub>) and **hf-xet** (Apache-2.0,
+  <https://github.com/huggingface/xet-core>; development installs only — the frozen sidecar excludes it and downloads over plain HTTPS). They run the local vocal-presence check on
+  instrumental candidates.
+- **Whisper tiny model** — the CTranslate2 conversion of OpenAI's Whisper `tiny` weights
+  (`Systran/faster-whisper-tiny` on Hugging Face, MIT; OpenAI Whisper is MIT,
+  <https://github.com/openai/whisper>) is downloaded at runtime into the user's data folder
+  (`models/`), not redistributed inside SingSong's installers, and runs on CPU only.
 
 ## Desktop shell
 
