@@ -131,6 +131,31 @@ def test_extract_archive_reads_zip_and_tar_xz(tmp_path):
     assert sorted(path.name for path in extracted_tar) == ["LICENSE.md", "ffmpeg", "ffprobe"]
 
 
+def test_write_linux_archive_packs_sidecar_directory(tmp_path):
+    import tarfile
+
+    resources = tmp_path / "resources"
+    source = resources / "singsong-server"
+    (source / "_internal" / "ffmpeg").mkdir(parents=True)
+    (source / "singsong-server").write_bytes(b"#!/bin/sh\n")
+    (source / "_internal" / "libexample.so.1").write_bytes(b"elf")
+    (source / "_internal" / "ffmpeg" / "ffmpeg").write_bytes(b"ffmpeg-elf")
+    archive = build_sidecar.write_linux_archive(source)
+    assert archive == resources / "singsong-server.tar.gz"
+    assert archive.is_file()
+    with tarfile.open(archive, "r:gz") as bundle:
+        names = sorted(bundle.getnames())
+        assert "singsong-server/singsong-server" in names
+        assert "singsong-server/_internal/libexample.so.1" in names
+        assert "singsong-server/_internal/ffmpeg/ffmpeg" in names
+        extracted = tmp_path / "out"
+        extracted.mkdir()
+        bundle.extractall(extracted, filter="data")
+    assert (extracted / "singsong-server" / "_internal" / "libexample.so.1").read_bytes() == b"elf"
+    again = build_sidecar.write_linux_archive(source)
+    assert again.read_bytes() == archive.read_bytes(), "archive should be reproducible"
+
+
 def test_build_sidecar_script_compiles():
     import py_compile
     import sys

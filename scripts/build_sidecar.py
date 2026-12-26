@@ -112,7 +112,41 @@ def stage_sidecar() -> Path:
     if os.name != "nt":
         staged = DEST / executable.name
         staged.chmod(staged.stat().st_mode | stat.S_IXUSR | stat.S_IXGRP | stat.S_IXOTH)
+        write_linux_archive()
     return DEST
+
+
+def write_linux_archive(dest: Path | None = None) -> Path:
+    """Pack the staged sidecar directory for the AppImage bundle.
+
+    Tauri's AppImage bundler runs linuxdeploy, which treats every ELF file under
+    usr/lib as a shared library to patch and fails on PyInstaller's hashed
+    _internal libraries. The AppImage therefore carries this archive and the app
+    unpacks it into its data directory on first launch.
+    """
+    import gzip
+    import tarfile
+
+    source = dest or DEST
+    bundle_dir = source.parent
+    archive_path = bundle_dir / "singsong-server.tar.gz"
+    if archive_path.exists():
+        archive_path.unlink()
+    with archive_path.open("wb") as raw, gzip.GzipFile(
+        filename="", mode="wb", fileobj=raw, mtime=0, compresslevel=6
+    ) as compressed, tarfile.open(fileobj=compressed, mode="w") as bundle:
+        for path in sorted(source.rglob("*")):
+            arcname = Path("singsong-server") / path.relative_to(source)
+            info = bundle.gettarinfo(str(path), arcname=str(arcname))
+            info.uid = info.gid = 0
+            info.uname = info.gname = ""
+            info.mtime = 0
+            if info.isreg():
+                with path.open("rb") as handle:
+                    bundle.addfile(info, handle)
+            else:
+                bundle.addfile(info)
+    return archive_path
 
 
 def main() -> None:
@@ -131,6 +165,8 @@ def main() -> None:
         run_pyinstaller()
     ensure_bundled_ffmpeg_executable()
     dest = stage_sidecar()
+    if os.name != "nt":
+        print(f"AppImage archive ready at {dest.parent / 'singsong-server.tar.gz'}")
     print(f"Sidecar ready at {dest}")
 
 

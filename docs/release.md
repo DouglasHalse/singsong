@@ -1,21 +1,24 @@
 # Releasing SingSong
 
+Releases are built on GitHub Actions from a `v*.*.*` tag. One tag produces Windows and
+Linux packages and a single combined `latest.json` updater manifest.
+
 ## One-time setup
 
-1. The repo `DouglasHalse/singsong` is public; GitHub Releases on it are the update feed. No separate releases repo or PAT is needed — the workflow's `GITHUB_TOKEN` has `contents: write`.
+1. The repo `DouglasHalse/singsong` is public; GitHub Releases on it are the update feed. No separate releases repo or PAT is needed — the workflow's `GITHUB_TOKEN` has `contents: write` on the publish job only.
 2. Generate a Tauri updater keypair from `desktop/`:
 
    ```bash
    npm run tauri -- signer generate -w "$HOME/.tauri/singsong.key"
    ```
 
-   Put the contents of `singsong.key.pub` in `desktop/src-tauri/tauri.conf.json` under `plugins.updater.pubkey`. Add `TAURI_SIGNING_PRIVATE_KEY` (contents of the private key file) and `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` as repository secrets in `DouglasHalse/singsong`. Never commit the private key or its password.
-3. Confirm the updater endpoint is `https://github.com/DouglasHalse/singsong/releases/latest/download/latest.json` and the release workflow has `permissions: contents: write`.
+   Put the contents of `singsong.key.pub` in `desktop/src-tauri/tauri.conf.json` under `plugins.updater.pubkey`. Add `TAURI_SIGNING_PRIVATE_KEY` (contents of the private key file) and `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` as repository secrets in `DouglasHalse/singsong`. Never commit the private key or its password. The same key signs the Windows installer and the Linux AppImage.
+3. Confirm the updater endpoint is `https://github.com/DouglasHalse/singsong/releases/latest/download/latest.json`.
 
 ## Cut a release
 
 1. Add a `## [x.y.z]` section to `CHANGELOG.md` (keep-a-changelog style).
-2. Bump the version in all five places: `pyproject.toml`, `singsong/__init__.py`, `desktop/package.json`, `desktop/src-tauri/tauri.conf.json`, `desktop/src-tauri/Cargo.toml`. `uv run python scripts/check-version.py x.y.z` must pass.
+2. Bump the version in all five places: `pyproject.toml`, `singsong/__init__.py`, `desktop/package.json`, `desktop/src-tauri/tauri.conf.json`, `desktop/src-tauri/Cargo.toml`. `uv run python scripts/check-version.py x.y.z` must pass. (`tauri.linux.conf.json` carries no version; the base config is shared.)
 3. Commit, tag `vx.y.z`, and push the tag:
 
    ```bash
@@ -23,10 +26,26 @@
    git push origin vx.y.z
    ```
 
-4. GitHub Actions runs tests, downloads the LGPL FFmpeg build, builds the sidecar, builds the Tauri app, signs updater artifacts, and publishes a GitHub Release in `DouglasHalse/singsong` with installer, signature, `latest.json`, and changelog notes.
+4. GitHub Actions runs three jobs in `.github/workflows/release.yml`:
+   - **build-windows** (`windows-latest`): version check, `uv run pytest -q`, JS tests, `scripts/fetch_ffmpeg.py` (LGPL Windows FFmpeg, sha256 verified against BtbN's `checksums.sha256`), `scripts/build-sidecar.ps1`, `npm ci && npm run build`, `npm run tauri -- build --target x86_64-pc-windows-msvc` with the signing secrets, then writes `manifest-windows.json`.
+   - **build-linux** (`ubuntu-22.04`): same tests plus Rust unit tests (`cargo test --release`), the Linux LGPL FFmpeg and sidecar build, `npm run tauri -- build` (bundles AppImage + `.deb`, signs the AppImage), then writes `manifest-linux.json`. Building on `ubuntu-22.04` sets the glibc 2.35 floor, so the packages run on Ubuntu 22.04+/Debian 12+ (validated locally on Ubuntu 24.04).
+   - **publish** (`ubuntu-22.04`, needs both builds, `contents: write`): downloads the artifacts, merges the two fragments with `scripts/update-manifest.py merge --require windows-x86_64 --require linux-x86_64` into one `latest.json`, runs `scripts/update-manifest.py verify --assets-dir release-assets` (both platform keys present, signatures non-empty and equal to the `.sig` files, asset names matching the expected installer/AppImage names), extracts release notes, and creates the GitHub Release once (`gh release create`; a re-run uses `gh release upload --clobber`). No two jobs ever write `latest.json`.
 5. Watch the workflow finish. Existing installs see the update on their next check/launch. The public release must be fully published (not draft/prerelease) for `releases/latest/download/latest.json` to resolve.
 
-## Verify an update
+## Release assets
+
+| Asset | Platform | Notes |
+| --- | --- | --- |
+| `SingSong_<version>_x64-setup.exe` (+ `.sig`) | Windows | NSIS per-user installer; in-app update installs it |
+| `SingSong_<version>_amd64.AppImage` (+ `.AppImage.sig`) | Linux | Primary Linux package; in-app update replaces the AppImage |
+| `SingSong_<version>_amd64.deb` | Linux | Package-managed install (menu entry + icon); no in-app installer — upgrade with `sudo apt install ./SingSong_<version>_amd64.deb` |
+| `latest.json` | both | Combined manifest: `platforms.windows-x86_64` and `platforms.linux-x86_64`, each with `signature` and `url`; top-level `version`, `notes`, `pub_date` |
+
+The manifest is assembled from `manifest-windows.json` and `manifest-linux.json`; each
+fragment carries the version, notes, pub_date, platform key, asset URL and the contents
+of the matching `.sig` file.
+
+## Verify an update (Windows)
 
 1. Install the previous version from GitHub Releases (`DouglasHalse/singsong`).
 2. Publish the new version.
@@ -35,4 +54,39 @@
 5. Finish/clear the queue, click **Download & install**, accept restart.
 6. Verify About/status shows the new app + server versions and that `%LOCALAPPDATA%\SingSongData` (config, state, logs, chrome-profile) is preserved; app binaries live separately under `%LOCALAPPDATA%\SingSong`.
 
-If a build fails before publishing, fix and push a new tag; never reuse a tag. The current installed version remains usable if download, signature verification, or install fails.
+## Verify an update (Linux)
+
+AppImage:
+
+1. Download the previous AppImage, `chmod +x`, and launch it from the file (`./SingSong_<old>_amd64.AppImage`) so the AppImage runtime sets `APPIMAGE`.
+2. Publish the new version.
+3. The control center should show the new version and notes; with a busy party the install button is disabled with the finish-first message.
+4. Clear the queue, click **Download & install**; the signed AppImage is downloaded, verified, replaced in place, and the app relaunches.
+5. Diagnostics should show the new app + server versions and `~/.local/share/SingSongData` (config, state, logs, chrome-profile) preserved.
+
+`.deb`:
+
+1. `sudo apt install ./SingSong_<old>_amd64.deb`; launch SingSong from the menu.
+2. The update panel reports new versions but the install button is disabled and shows the package upgrade instruction (the app has no `APPIMAGE` path, so it refuses AppImage-only installs).
+3. `sudo apt install ./SingSong_<new>_amd64.deb` upgrades; `~/.local/share/SingSongData` is preserved.
+
+## Local manifest tooling
+
+```bash
+python scripts/update-manifest.py fragment --platform linux-x86_64 --version 0.1.0 \
+  --asset desktop/src-tauri/target/release/bundle/appimage/SingSong_0.1.0_amd64.AppImage \
+  --signature desktop/src-tauri/target/release/bundle/appimage/SingSong_0.1.0_amd64.AppImage.sig \
+  --url-base https://github.com/DouglasHalse/singsong/releases/download/v0.1.0 \
+  --notes-file release-notes.md --out manifest-linux.json
+python scripts/update-manifest.py merge --out latest.json \
+  --require windows-x86_64 --require linux-x86_64 manifest-windows.json manifest-linux.json
+python scripts/update-manifest.py verify latest.json --assets-dir release-assets \
+  --require windows-x86_64 --require linux-x86_64
+```
+
+`tests/test_update_manifest.py` covers fragment validation, merge/version/notes rules
+and asset/signature verification.
+
+If a build fails before publishing, fix and push a new tag; never move an already
+published tag. The current installed version remains usable if download, signature
+verification, or install fails.

@@ -14,6 +14,7 @@ const SIDECAR_BINARY_NAME: &str = if cfg!(windows) {
 } else {
     "singsong-server"
 };
+const SIDECAR_ARCHIVE_NAME: &str = "singsong-server.tar.gz";
 
 const LINUX_CHROME_NAMES: [&str; 4] = [
     "google-chrome",
@@ -226,11 +227,109 @@ fn sidecar_executable(app: &AppHandle) -> Result<PathBuf, String> {
             return Ok(candidate.clone());
         }
     }
+    #[cfg(target_os = "linux")]
+    {
+        return ensure_sidecar_extracted(app);
+    }
+    #[cfg(not(target_os = "linux"))]
     Err(format!(
         "{} not found; checked {:?}",
         sidecar_binary_name(),
         candidates
     ))
+}
+
+#[cfg_attr(not(target_os = "linux"), allow(dead_code))]
+fn sidecar_archive_candidates(resource_dir: Option<&Path>, manifest_dir: &Path) -> Vec<PathBuf> {
+    let mut candidates = Vec::new();
+    if let Some(resource) = resource_dir {
+        candidates.push(resource.join("resources").join(SIDECAR_ARCHIVE_NAME));
+        candidates.push(resource.join(SIDECAR_ARCHIVE_NAME));
+    }
+    candidates.push(manifest_dir.join("resources").join(SIDECAR_ARCHIVE_NAME));
+    candidates
+}
+
+#[cfg_attr(not(target_os = "linux"), allow(dead_code))]
+fn runtime_sidecar_dir(data_root: &Path, version: &str) -> PathBuf {
+    data_root.join("runtime").join(version).join("singsong-server")
+}
+
+#[cfg(target_os = "linux")]
+fn extract_sidecar_archive(archive: &Path, target: &Path) -> Result<(), String> {
+    let file = fs::File::open(archive).map_err(|e| e.to_string())?;
+    let decoder = flate2::read::GzDecoder::new(std::io::BufReader::new(file));
+    let mut bundle = tar::Archive::new(decoder);
+    bundle.unpack(target).map_err(|e| e.to_string())
+}
+
+#[cfg(target_os = "linux")]
+fn ensure_sidecar_extracted(app: &AppHandle) -> Result<PathBuf, String> {
+    let resource = app.path().resource_dir().ok();
+    let manifest = Path::new(env!("CARGO_MANIFEST_DIR"));
+    let candidates = sidecar_archive_candidates(resource.as_deref(), manifest);
+    let archive = candidates
+        .iter()
+        .find(|candidate| candidate.is_file())
+        .cloned()
+        .ok_or_else(|| {
+            format!(
+                "{} not found; checked sidecar directory and archive candidates {:?}",
+                sidecar_binary_name(),
+                candidates
+            )
+        })?;
+    let root = data_root(app)?;
+    let version = app.package_info().version.to_string();
+    let runtime = root.join("runtime");
+    let target = runtime.join(&version);
+    let exe = runtime_sidecar_dir(&root, &version).join(sidecar_binary_name());
+    let marker = target.join(".extracted");
+
+    let meta = fs::metadata(&archive).map_err(|e| e.to_string())?;
+    let modified = meta
+        .modified()
+        .ok()
+        .and_then(|time| time.duration_since(std::time::UNIX_EPOCH).ok())
+        .map(|duration| duration.as_secs())
+        .unwrap_or(0);
+    let stamp = format!("{}:{}", meta.len(), modified);
+    let current = fs::read_to_string(&marker).unwrap_or_default();
+    if !exe.is_file() || current.trim() != stamp {
+        if target.exists() {
+            fs::remove_dir_all(&target).map_err(|e| e.to_string())?;
+        }
+        fs::create_dir_all(&target).map_err(|e| e.to_string())?;
+        extract_sidecar_archive(&archive, &target)?;
+        fs::write(&marker, &stamp).map_err(|e| e.to_string())?;
+        if let Ok(entries) = fs::read_dir(&runtime) {
+            for entry in entries.flatten() {
+                let path = entry.path();
+                if path != target && path.is_dir() {
+                    let _ = fs::remove_dir_all(&path);
+                }
+            }
+        }
+    }
+    if !exe.is_file() {
+        return Err(format!(
+            "bundled server archive did not contain {} (checked {})",
+            sidecar_binary_name(),
+            exe.display()
+        ));
+    }
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        if let Ok(meta) = fs::metadata(&exe) {
+            let mut permissions = meta.permissions();
+            if permissions.mode() & 0o111 == 0 {
+                permissions.set_mode(0o755);
+                let _ = fs::set_permissions(&exe, permissions);
+            }
+        }
+    }
+    Ok(exe)
 }
 
 struct UpdateSupport {
@@ -815,5 +914,69 @@ mod tests {
         assert_eq!(platform_label("windows"), "Windows");
         assert_eq!(platform_label("linux"), "Linux");
         assert_eq!(platform_label("macos"), "macOS");
+    }
+
+    #[test]
+    fn sidecar_archive_candidates_cover_resource_and_dev_paths() {
+        let resource = Path::new("/opt/singsong/resources");
+        let manifest = Path::new("/dev/singsong/desktop/src-tauri");
+        let candidates = sidecar_archive_candidates(Some(resource), manifest);
+        assert_eq!(candidates.len(), 3);
+        assert_eq!(candidates[0], resource.join("resources").join(SIDECAR_ARCHIVE_NAME));
+        assert_eq!(candidates[1], resource.join(SIDECAR_ARCHIVE_NAME));
+        assert_eq!(candidates[2], manifest.join("resources").join(SIDECAR_ARCHIVE_NAME));
+        assert_eq!(sidecar_archive_candidates(None, manifest).len(), 1);
+    }
+
+    #[test]
+    fn runtime_sidecar_dir_is_versioned_under_data_root() {
+        let root = Path::new("/home/user/.local/share/SingSongData");
+        let dir = runtime_sidecar_dir(root, "0.1.0");
+        assert_eq!(
+            dir,
+            root.join("runtime").join("0.1.0").join("singsong-server")
+        );
+    }
+
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn extract_sidecar_archive_unpacks_executables() {
+        use flate2::write::GzEncoder;
+        use flate2::Compression;
+        use std::io::Write;
+
+        let base = std::env::temp_dir().join(format!("singsong-archive-test-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&base);
+        fs::create_dir_all(&base).unwrap();
+        let archive_path = base.join(SIDECAR_ARCHIVE_NAME);
+        {
+            let file = fs::File::create(&archive_path).unwrap();
+            let encoder = GzEncoder::new(file, Compression::fast());
+            let mut builder = tar::Builder::new(encoder);
+            let source = base.join("singsong-server");
+            fs::create_dir_all(source.join("_internal")).unwrap();
+            let exe = source.join("singsong-server");
+            fs::write(&exe, b"#!/bin/sh\necho ok\n").unwrap();
+            let mut permissions = fs::metadata(&exe).unwrap().permissions();
+            use std::os::unix::fs::PermissionsExt;
+            permissions.set_mode(0o755);
+            fs::set_permissions(&exe, permissions).unwrap();
+            fs::write(source.join("_internal").join("marker.txt"), b"data").unwrap();
+            builder.append_dir_all("singsong-server", &source).unwrap();
+            builder.into_inner().unwrap().finish().unwrap();
+        }
+        let target = base.join("runtime");
+        fs::create_dir_all(&target).unwrap();
+        extract_sidecar_archive(&archive_path, &target).unwrap();
+        let extracted = target.join("singsong-server").join("singsong-server");
+        assert!(extracted.is_file());
+        let mode = fs::metadata(&extracted).unwrap().permissions().mode();
+        assert!(mode & 0o111 != 0, "extracted sidecar must stay executable");
+        assert_eq!(
+            fs::read_to_string(target.join("singsong-server").join("_internal").join("marker.txt"))
+                .unwrap(),
+            "data"
+        );
+        let _ = fs::remove_dir_all(&base);
     }
 }

@@ -10,6 +10,7 @@ desktop/node_modules/
 desktop/dist/
 desktop/src-tauri/target/
 desktop/src-tauri/resources/singsong-server/
+desktop/src-tauri/resources/singsong-server.tar.gz
 desktop/src-tauri/gen/
 packaging/ffmpeg/
 build/
