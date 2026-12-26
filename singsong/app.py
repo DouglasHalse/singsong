@@ -4,6 +4,8 @@ import asyncio
 import json
 import logging
 import mimetypes
+import shutil
+import sys
 import time
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -27,7 +29,16 @@ from .remover_install import RemoverInstaller
 from .qr import guest_url, make_qr_svg
 from .resources import resource_path
 from .room import DuplicateSongError, RoomStore
-from .setup import SetupStore, missing_setup_steps
+from .setup import SetupStore, missing_setup_steps, setup_needed
+from .support import (
+    AutostartManager,
+    ShellContext,
+    diagnostics_text,
+    open_folder,
+    os_name,
+    platform_label,
+    sidecar_label,
+)
 from .vocal_detect import VocalCache, WhisperVocalDetector
 from .youtube import YouTubeError, YouTubeGateway
 
@@ -61,6 +72,18 @@ class PlaybackReport(BaseModel):
     position_sec: float = Field(default=0.0, ge=0)
 
 
+class FolderRequest(BaseModel):
+    kind: str
+
+
+class CacheRequest(BaseModel):
+    kind: str
+
+
+class AutostartRequest(BaseModel):
+    enabled: bool
+
+
 LOCAL_CLIENTS = {"127.0.0.1", "::1", "::ffff:127.0.0.1", "testclient"}
 
 
@@ -89,6 +112,9 @@ def create_app(
     vocal_cache=None,
     remover=None,
     remover_installer=None,
+    shell: ShellContext | None = None,
+    autostart: AutostartManager | None = None,
+    folder_opener=None,
 ) -> FastAPI:
     store = store or RoomStore(settings.state_path)
     hub = hub or EventHub()
@@ -101,6 +127,10 @@ def create_app(
         if remover_installer is not None
         else RemoverInstaller(settings.data_dir)
     )
+    desktop_shell = shell is not None
+    shell = shell or ShellContext()
+    autostart = autostart or AutostartManager(shell.app_exe)
+    folder_opener = folder_opener or open_folder
     display_hub = EventHub()
     playback_state: dict | None = None
     youtube = youtube or YouTubeGateway(
@@ -129,6 +159,7 @@ def create_app(
             "qr_svg": qr,
             "room_code": store.state.room_code,
             "missing": missing_setup_steps(config),
+            "setup_needed": setup_needed(config),
             "firewall": firewall_info(settings.port),
             "vocal_remover": {
                 "available": remover_status.available,
@@ -250,17 +281,23 @@ def create_app(
     def sse_response(
         request: Request, feed: EventHub, initial: str, event_name: str
     ) -> StreamingResponse:
+        def shutting_down() -> bool:
+            return bool(getattr(app.state, "shutdown_requested", False))
+
         async def stream():
             queue = feed.subscribe()
             try:
                 yield f"event: {event_name}\ndata: {initial}\n\n"
+                last_keepalive = time.monotonic()
                 while True:
                     try:
-                        payload = await asyncio.wait_for(queue.get(), timeout=5.0)
+                        payload = await asyncio.wait_for(queue.get(), timeout=0.5)
                     except asyncio.TimeoutError:
-                        if await request.is_disconnected():
+                        if await request.is_disconnected() or shutting_down():
                             break
-                        yield ": keep-alive\n\n"
+                        if time.monotonic() - last_keepalive >= 5.0:
+                            last_keepalive = time.monotonic()
+                            yield ": keep-alive\n\n"
                         continue
                     yield f"event: {event_name}\ndata: {payload}\n\n"
             finally:
@@ -278,6 +315,7 @@ def create_app(
             "app": "singsong",
             "server_version": __version__,
             "setup_complete": setup_store.config.setup_complete,
+            "setup_needed": setup_needed(setup_store.config),
         }
 
     @app.get("/api/room")
@@ -291,6 +329,8 @@ def create_app(
             "qr_svg": qr,
             "state": store.state.model_dump(mode="json"),
             "setup_complete": config.setup_complete,
+            "setup_needed": setup_needed(config),
+            "server_version": __version__,
             "mic_device_ids": config.mic_device_ids,
             "cast_app_id": config.cast_app_id,
         }
@@ -362,6 +402,109 @@ def create_app(
             "command": " ".join(firewall_command(settings.port)),
             **firewall_info(settings.port),
         }
+
+    @app.get("/api/app")
+    def app_info(request: Request):
+        require_local(request)
+        autostart_state = autostart.state()
+        data_dir = settings.data_dir.resolve()
+        return {
+            "app_version": __version__,
+            "platform": platform_label(),
+            "os_name": os_name() if sys.platform == "linux" else None,
+            "desktop_shell": desktop_shell,
+            "data_dir": str(data_dir),
+            "logs_dir": str(data_dir / "logs"),
+            "chrome_path": shell.chrome_path,
+            "chrome_note": shell.chrome_note,
+            "chrome_profile": shell.chrome_profile,
+            "autostart": {
+                "supported": bool(autostart_state.get("supported")),
+                "enabled": bool(autostart_state.get("enabled")),
+            },
+        }
+
+    @app.post("/api/support/open-folder")
+    def support_open_folder(payload: FolderRequest, request: Request):
+        require_local(request)
+        folders = {
+            "data": settings.data_dir,
+            "logs": settings.data_dir / "logs",
+        }
+        path = folders.get(payload.kind)
+        if path is None:
+            raise HTTPException(status_code=400, detail="Unknown folder kind.")
+        try:
+            folder_opener(path)
+        except OSError as exc:
+            raise HTTPException(status_code=500, detail=str(exc)) from exc
+        return {"ok": True}
+
+    @app.post("/api/support/clear-cache")
+    def support_clear_cache(payload: CacheRequest, request: Request):
+        require_local(request)
+        caches = {
+            "audio": settings.audio_cache_dir,
+            "prep": settings.prep_cache_dir,
+        }
+        path = caches.get(payload.kind)
+        if path is None:
+            raise HTTPException(status_code=400, detail="Unknown cache kind.")
+        if path.exists():
+            shutil.rmtree(path)
+        return {"ok": True}
+
+    @app.post("/api/support/autostart")
+    def support_autostart(payload: AutostartRequest, request: Request):
+        require_local(request)
+        try:
+            if payload.enabled:
+                autostart.enable()
+            else:
+                autostart.disable()
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+        state = autostart.state()
+        return {
+            "supported": bool(state.get("supported")),
+            "enabled": bool(state.get("enabled")),
+        }
+
+    @app.get("/api/support/diagnostics")
+    def support_diagnostics(request: Request):
+        require_local(request)
+        config = setup_store.config
+        now = store.state.now_playing
+        data_dir = settings.data_dir.resolve()
+        return {
+            "text": diagnostics_text(
+                app_version=__version__,
+                server_version=__version__,
+                platform=platform_label(),
+                os_name_value=os_name() if sys.platform == "linux" else None,
+                desktop_shell=desktop_shell,
+                setup_complete=config.setup_complete,
+                setup_needed=setup_needed(config),
+                now_playing_title=now.title if now is not None else None,
+                queue_length=len(store.state.queue),
+                chrome_path=shell.chrome_path,
+                chrome_note=shell.chrome_note,
+                chrome_profile=shell.chrome_profile,
+                sidecar=sidecar_label(),
+                data_dir=str(data_dir),
+                logs_dir=str(data_dir / "logs"),
+            )
+        }
+
+    @app.post("/api/app/quit")
+    async def quit_app(request: Request):
+        require_local(request)
+        app.state.shutdown_requested = True
+        server = getattr(app.state, "uvicorn_server", None)
+        if server is not None:
+            loop = asyncio.get_running_loop()
+            loop.call_later(0.2, lambda: setattr(server, "should_exit", True))
+        return {"quitting": True}
 
     @app.get("/api/time")
     def server_time():
@@ -491,11 +634,6 @@ def create_app(
     @app.get("/")
     def guest_page():
         return page_response("index.html")
-
-    @app.get("/start")
-    def start_page(request: Request):
-        require_local(request)
-        return page_response("start.html")
 
     @app.get("/host")
     def host_page(request: Request):

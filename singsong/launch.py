@@ -41,7 +41,8 @@ def fetch_health(
 
 
 def target_path(health: dict | None) -> str:
-    return "/host" if health and health.get("setup_complete") else "/start"
+    # The host screen is the only screen; it shows the setup gate while setup is incomplete.
+    return "/host"
 
 
 def wait_for_health(

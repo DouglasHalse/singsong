@@ -12,8 +12,8 @@ Linux packages and a single combined `latest.json` updater manifest.
    npm run tauri -- signer generate -w "$HOME/.tauri/singsong.key"
    ```
 
-   Put the contents of `singsong.key.pub` in `desktop/src-tauri/tauri.conf.json` under `plugins.updater.pubkey`. Add `TAURI_SIGNING_PRIVATE_KEY` (contents of the private key file) and `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` as repository secrets in `DouglasHalse/singsong`. Never commit the private key or its password. The same key signs the Windows installer and the Linux AppImage.
-3. Confirm the updater endpoint is `https://github.com/DouglasHalse/singsong/releases/latest/download/latest.json`.
+   Add `TAURI_SIGNING_PRIVATE_KEY` (contents of the private key file) and `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` as repository secrets in `DouglasHalse/singsong`. Never commit the private key or its password. The same key signs the Windows installer and the Linux AppImage. The updater plugin is no longer bundled (the desktop shell is tray-only and updates go through the release page), so the public key is no longer embedded in `tauri.conf.json`; `bundle.createUpdaterArtifacts: true` keeps producing the `.sig` files and `latest.json` for release verification.
+3. The host screen's version widget reads `https://api.github.com/repos/DouglasHalse/singsong/releases/latest` (public, no token) and its update card opens the GitHub release page.
 
 ## Cut a release
 
@@ -36,9 +36,9 @@ Linux packages and a single combined `latest.json` updater manifest.
 
 | Asset | Platform | Notes |
 | --- | --- | --- |
-| `SingSong_<version>_x64-setup.exe` (+ `.sig`) | Windows | NSIS per-user installer; in-app update installs it |
-| `SingSong_<version>_amd64.AppImage` (+ `.AppImage.sig`) | Linux | Primary Linux package; in-app update replaces the AppImage |
-| `SingSong_<version>_amd64.deb` | Linux | Package-managed install (menu entry + icon); no in-app installer — upgrade with `sudo apt install ./SingSong_<version>_amd64.deb` |
+| `SingSong_<version>_x64-setup.exe` (+ `.sig`) | Windows | NSIS per-user installer |
+| `SingSong_<version>_amd64.AppImage` (+ `.AppImage.sig`) | Linux | Primary Linux package |
+| `SingSong_<version>_amd64.deb` | Linux | Package-managed install (menu entry + icon); upgrade with `sudo apt install ./SingSong_<version>_amd64.deb` |
 | `latest.json` | both | Combined manifest: `platforms.windows-x86_64` and `platforms.linux-x86_64`, each with `signature` and `url`; top-level `version`, `notes`, `pub_date` |
 
 The manifest is assembled from `manifest-windows.json` and `manifest-linux.json`; each
@@ -49,25 +49,24 @@ of the matching `.sig` file.
 
 1. Install the previous version from GitHub Releases (`DouglasHalse/singsong`).
 2. Publish the new version.
-3. Launch the old app; the control center update panel should show the new version and notes.
-4. Start a song/queue to make the party busy; the install button must disable and explain to finish first.
-5. Finish/clear the queue, click **Download & install**, accept restart.
-6. Verify About/status shows the new app + server versions and that `%LOCALAPPDATA%\SingSongData` (config, state, logs, chrome-profile) is preserved; app binaries live separately under `%LOCALAPPDATA%\SingSong`.
+3. Launch the old app; the host screen header version widget should highlight once the automatic check finds the new release (or click the widget → **Check now**). The update card shows `Update available: v<new>` and the release notes.
+4. Click **Download v<new>**; the GitHub release page opens in a new tab. Download the new installer there and run it.
+5. Verify **Setup → App** (`Show diagnostics` when needed) shows the new app + server versions and that `%LOCALAPPDATA%\SingSongData` (config, state, logs, chrome-profile) is preserved; app binaries live separately under `%LOCALAPPDATA%\SingSong`.
 
 ## Verify an update (Linux)
 
 AppImage:
 
-1. Download the previous AppImage, `chmod +x`, and launch it from the file (`./SingSong_<old>_amd64.AppImage`) so the AppImage runtime sets `APPIMAGE`.
+1. Download the previous AppImage, `chmod +x`, and launch it from the file (`./SingSong_<old>_amd64.AppImage`).
 2. Publish the new version.
-3. The control center should show the new version and notes; with a busy party the install button is disabled with the finish-first message.
-4. Clear the queue, click **Download & install**; the signed AppImage is downloaded, verified, replaced in place, and the app relaunches.
-5. Diagnostics should show the new app + server versions and `~/.local/share/SingSongData` (config, state, logs, chrome-profile) preserved.
+3. The host screen header version widget should highlight with the new version; click it to read the release notes.
+4. Click **Download v<new>** and download the new AppImage from the release page; replace the old file with it and launch it.
+5. **Setup → App → Show diagnostics** should show the new app + server versions and `~/.local/share/SingSongData` (config, state, logs, chrome-profile) preserved.
 
 `.deb`:
 
 1. `sudo apt install ./SingSong_<old>_amd64.deb`; launch SingSong from the menu.
-2. The update panel reports new versions but the install button is disabled and shows the package upgrade instruction (the app has no `APPIMAGE` path, so it refuses AppImage-only installs).
+2. The version widget reports the new version when it is published; the release page carries the new `.deb`.
 3. `sudo apt install ./SingSong_<new>_amd64.deb` upgrades; `~/.local/share/SingSongData` is preserved.
 
 ## Local manifest tooling

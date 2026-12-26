@@ -1,4 +1,3 @@
-use serde::Serialize;
 use std::collections::BTreeMap;
 use std::ffi::OsStr;
 use std::fs::{self, OpenOptions};
@@ -6,7 +5,6 @@ use std::io::Read;
 use std::path::{Path, PathBuf};
 use std::process::{Child, Command, Stdio};
 use std::sync::Mutex;
-#[cfg(unix)]
 use std::time::{Duration, Instant};
 use tauri::menu::{Menu, MenuItem, PredefinedMenuItem};
 use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
@@ -86,28 +84,6 @@ struct ServerState {
     last_error: Mutex<Option<String>>,
 }
 
-#[derive(Serialize)]
-struct DesktopStatus {
-    app_version: String,
-    platform: String,
-    os_name: Option<String>,
-    server_running: bool,
-    server_version: Option<String>,
-    setup_complete: bool,
-    busy: bool,
-    now_playing_title: Option<String>,
-    queue_length: usize,
-    chrome_path: Option<String>,
-    chrome_help: Option<String>,
-    chrome_profile: Option<String>,
-    sidecar_path: Option<String>,
-    can_self_update: bool,
-    update_hint: Option<String>,
-    data_dir: String,
-    logs_dir: String,
-    server_error: Option<String>,
-}
-
 fn current_platform() -> &'static str {
     if cfg!(windows) {
         "windows"
@@ -115,14 +91,6 @@ fn current_platform() -> &'static str {
         "macos"
     } else {
         "linux"
-    }
-}
-
-fn platform_label(platform: &str) -> &'static str {
-    match platform {
-        "windows" => "Windows",
-        "macos" => "macOS",
-        _ => "Linux",
     }
 }
 
@@ -450,73 +418,6 @@ fn ensure_sidecar_extracted(app: &AppHandle) -> Result<PathBuf, String> {
     Ok(exe)
 }
 
-struct UpdateSupport {
-    can_self_update: bool,
-    hint: Option<String>,
-}
-
-fn update_support(platform: &str, appimage: Option<&str>) -> UpdateSupport {
-    match platform {
-        "windows" => UpdateSupport {
-            can_self_update: true,
-            hint: None,
-        },
-        "linux" => {
-            let is_appimage = appimage.map(|value| !value.trim().is_empty()).unwrap_or(false);
-            if is_appimage {
-                UpdateSupport {
-                    can_self_update: true,
-                    hint: None,
-                }
-            } else {
-                UpdateSupport {
-                    can_self_update: false,
-                    hint: Some(
-                        "This SingSong was installed from a .deb package. In-app install only \
-                         supports the AppImage: download the latest .deb or AppImage from GitHub \
-                         Releases and install it with your package manager \
-                         (sudo apt install ./SingSong_<version>_amd64.deb)."
-                            .to_string(),
-                    ),
-                }
-            }
-        }
-        _ => UpdateSupport {
-            can_self_update: false,
-            hint: Some(
-                "In-app updates are supported on Windows and Linux AppImage builds only."
-                    .to_string(),
-            ),
-        },
-    }
-}
-
-fn current_update_support() -> UpdateSupport {
-    let appimage = std::env::var("APPIMAGE").ok();
-    update_support(current_platform(), appimage.as_deref())
-}
-
-#[cfg(target_os = "linux")]
-fn linux_distro_name(content: &str) -> Option<String> {
-    content.lines().find_map(|line| {
-        line.strip_prefix("PRETTY_NAME=")
-            .map(|value| value.trim().trim_matches('"').to_string())
-            .filter(|value| !value.is_empty())
-    })
-}
-
-fn os_name() -> Option<String> {
-    #[cfg(target_os = "linux")]
-    {
-        fs::read_to_string("/etc/os-release")
-            .ok()
-            .and_then(|content| linux_distro_name(&content))
-    }
-    #[cfg(not(target_os = "linux"))]
-    {
-        None
-    }
-}
 
 /// Environment for external children of the AppImage: the variables the AppImage runtime, its
 /// AppRun helper and the GTK hook export are removed and AppDir entries are filtered out of
@@ -592,7 +493,7 @@ fn apply_child_env_sanitization(command: &mut Command, env: &BTreeMap<String, St
     command.envs(sanitize_child_env(env));
 }
 
-/// Every external process the control center launches goes through here. On Linux the child
+/// Every external process the desktop shell launches goes through here. On Linux the child
 /// gets the sanitized environment; the app's own environment is left alone (WebKit and the
 /// AppImage self-update read `APPIMAGE`/`APPDIR` from it).
 fn sanitized_command(program: impl AsRef<OsStr>) -> Command {
@@ -608,6 +509,38 @@ fn sanitized_command(program: impl AsRef<OsStr>) -> Command {
     }
 }
 
+fn server_args(
+    data_root: &Path,
+    app_exe: Option<&Path>,
+    chrome: Option<&Path>,
+    chrome_profile: Option<&Path>,
+    chrome_note: Option<&str>,
+) -> Vec<String> {
+    let mut args: Vec<String> = vec![
+        "--data-dir".to_string(),
+        data_root.display().to_string(),
+        "--port".to_string(),
+        "8765".to_string(),
+    ];
+    if let Some(exe) = app_exe {
+        args.push("--app-exe".to_string());
+        args.push(exe.display().to_string());
+    }
+    if let Some(chrome) = chrome {
+        args.push("--chrome-path".to_string());
+        args.push(chrome.display().to_string());
+    }
+    if let Some(profile) = chrome_profile {
+        args.push("--chrome-profile".to_string());
+        args.push(profile.display().to_string());
+    }
+    if let Some(note) = chrome_note.filter(|note| !note.is_empty()) {
+        args.push("--chrome-note".to_string());
+        args.push(note.to_string());
+    }
+    args
+}
+
 fn spawn_server(app: &AppHandle) -> Result<Child, String> {
     let root = data_root(app)?;
     let exe = sidecar_executable(app)?;
@@ -617,12 +550,23 @@ fn spawn_server(app: &AppHandle) -> Result<Child, String> {
         .open(root.join("logs").join("server.log"))
         .map_err(|e| e.to_string())?;
     let log_err = log.try_clone().map_err(|e| e.to_string())?;
+    let chrome = chrome_path();
+    let home = app.path().home_dir().ok();
+    let chrome_profile = chrome
+        .as_ref()
+        .map(|path| chrome_profile_dir(&root, path, home.as_deref()));
+    let chrome_note = chrome_help(chrome.as_deref());
+    let app_exe = std::env::current_exe().ok();
+    let args = server_args(
+        &root,
+        app_exe.as_deref(),
+        chrome.as_deref(),
+        chrome_profile.as_deref(),
+        chrome_note.as_deref(),
+    );
     let mut command = sanitized_command(exe);
     command
-        .arg("--data-dir")
-        .arg(&root)
-        .arg("--port")
-        .arg("8765")
+        .args(&args)
         .stdin(Stdio::null())
         .stdout(Stdio::from(log))
         .stderr(Stdio::from(log_err));
@@ -672,17 +616,6 @@ fn stop_child(state: &ServerState) {
     }
 }
 
-fn open_folder(path: &Path) -> Result<(), String> {
-    fs::create_dir_all(path).map_err(|e| e.to_string())?;
-    #[cfg(windows)]
-    let result = sanitized_command("explorer").arg(path).spawn();
-    #[cfg(target_os = "macos")]
-    let result = sanitized_command("open").arg(path).spawn();
-    #[cfg(all(unix, not(target_os = "macos")))]
-    let result = sanitized_command("xdg-open").arg(path).spawn();
-    result.map(|_| ()).map_err(|e| e.to_string())
-}
-
 fn open_in_chrome(app: &AppHandle, page: &str) -> Result<(), String> {
     let chrome = chrome_path().ok_or_else(|| {
         chrome_help(None)
@@ -704,143 +637,81 @@ fn open_in_chrome(app: &AppHandle, page: &str) -> Result<(), String> {
     Ok(())
 }
 
-fn show_main(app: &AppHandle) {
-    if let Some(window) = app.get_webview_window("main") {
-        let _ = window.show();
-        let _ = window.set_focus();
+fn open_host_window(app: &AppHandle) -> Result<(), String> {
+    open_in_chrome(app, "/host")?;
+    if let Some(window) = app.get_webview_window("fallback") {
+        let _ = window.destroy();
+    }
+    Ok(())
+}
+
+fn try_open_host(app: &AppHandle) {
+    if let Err(message) = open_host_window(app) {
+        if app.get_webview_window("fallback").is_none() {
+            show_fallback_window(app, "chrome", &message);
+        }
     }
 }
 
-#[tauri::command]
-async fn desktop_status(
-    app: AppHandle,
-    state: State<'_, ServerState>,
-) -> Result<DesktopStatus, String> {
-    let root = data_root(&app)?;
-    let mut server_running = false;
-    let mut server_version = None;
-    let mut setup_complete = false;
-    let mut busy = false;
-    let mut now_playing_title = None;
-    let mut queue_length = 0usize;
-    let server_error = state.last_error.lock().ok().and_then(|g| g.clone());
+fn show_fallback_window(app: &AppHandle, kind: &str, message: &str) {
+    if let Some(existing) = app.get_webview_window("fallback") {
+        let _ = existing.destroy();
+        for _ in 0..40 {
+            if app.get_webview_window("fallback").is_none() {
+                break;
+            }
+            std::thread::sleep(Duration::from_millis(50));
+        }
+    }
+    let logs_dir = data_root(app)
+        .map(|root| root.join("logs").display().to_string())
+        .unwrap_or_default();
+    let payload = serde_json::json!({
+        "kind": kind,
+        "message": message,
+        "logsDir": logs_dir,
+    });
+    let script = format!("window.__SINGSONG_BOOT_ERROR__ = {payload};");
+    let result =
+        tauri::WebviewWindowBuilder::new(app, "fallback", tauri::WebviewUrl::App("index.html".into()))
+            .title("SingSong")
+            .inner_size(640.0, 460.0)
+            .resizable(false)
+            .initialization_script(script.as_str())
+            .build();
+    if let Err(err) = result {
+        eprintln!("SingSong fallback window unavailable: {err}");
+    }
+}
 
-    if let Ok(client) = reqwest::Client::builder()
-        .timeout(std::time::Duration::from_millis(800))
+fn wait_for_health(timeout: Duration) -> bool {
+    let client = match reqwest::blocking::Client::builder()
+        .timeout(Duration::from_millis(800))
         .build()
     {
-        if let Ok(response) = client.get("http://127.0.0.1:8765/api/health").send().await {
+        Ok(client) => client,
+        Err(_) => return false,
+    };
+    let deadline = Instant::now() + timeout;
+    loop {
+        if let Ok(response) = client.get("http://127.0.0.1:8765/api/health").send() {
             if response.status().is_success() {
-                if let Ok(health) = response.json::<serde_json::Value>().await {
-                    server_running =
-                        health.get("app").and_then(|v| v.as_str()) == Some("singsong");
-                    server_version = health
-                        .get("server_version")
-                        .and_then(|v| v.as_str())
-                        .map(str::to_string);
-                }
-            }
-        }
-        if server_running {
-            if let Ok(response) = client.get("http://127.0.0.1:8765/api/room").send().await {
-                if response.status().is_success() {
-                    if let Ok(room) = response.json::<serde_json::Value>().await {
-                        setup_complete = room
-                            .get("setup_complete")
-                            .and_then(|v| v.as_bool())
-                            .unwrap_or(false);
-                        if let Some(now) = room.pointer("/state/now_playing") {
-                            if !now.is_null() {
-                                busy = true;
-                                now_playing_title = now
-                                    .get("title")
-                                    .and_then(|v| v.as_str())
-                                    .map(str::to_string);
-                            }
-                        }
-                        queue_length = room
-                            .pointer("/state/queue")
-                            .and_then(|v| v.as_array())
-                            .map(|a| a.len())
-                            .unwrap_or(0);
-                        if queue_length > 0 {
-                            busy = true;
-                        }
+                if let Ok(health) = response.json::<serde_json::Value>() {
+                    if health.get("app").and_then(|value| value.as_str()) == Some("singsong") {
+                        return true;
                     }
                 }
             }
         }
+        if Instant::now() >= deadline {
+            return false;
+        }
+        std::thread::sleep(Duration::from_millis(250));
     }
-
-    let chrome = chrome_path();
-    let home = app.path().home_dir().ok();
-    let chrome_profile = chrome
-        .as_ref()
-        .map(|path| chrome_profile_dir(&root, path, home.as_deref()));
-    let support = current_update_support();
-    let platform = current_platform();
-    Ok(DesktopStatus {
-        app_version: app.package_info().version.to_string(),
-        platform: platform_label(platform).to_string(),
-        os_name: os_name(),
-        server_running,
-        server_version,
-        setup_complete,
-        busy,
-        now_playing_title,
-        queue_length,
-        chrome_path: chrome.as_ref().map(|p| p.display().to_string()),
-        chrome_help: chrome_help(chrome.as_deref()),
-        chrome_profile: chrome_profile.as_ref().map(|p| p.display().to_string()),
-        sidecar_path: sidecar_executable(&app)
-            .ok()
-            .map(|p| p.display().to_string()),
-        can_self_update: support.can_self_update,
-        update_hint: support.hint,
-        data_dir: root.display().to_string(),
-        logs_dir: root.join("logs").display().to_string(),
-        server_error,
-    })
 }
 
-#[tauri::command]
-fn open_host(app: AppHandle) -> Result<(), String> {
-    open_in_chrome(&app, "/host")
-}
-
-#[tauri::command]
-fn open_setup(app: AppHandle) -> Result<(), String> {
-    open_in_chrome(&app, "/start")
-}
-
-#[tauri::command]
-fn open_data_dir(app: AppHandle) -> Result<(), String> {
-    open_folder(&data_root(&app)?)
-}
-
-#[tauri::command]
-fn open_logs(app: AppHandle) -> Result<(), String> {
-    open_folder(&data_root(&app)?.join("logs"))
-}
-
-#[tauri::command]
-fn stop_server(state: State<'_, ServerState>) {
-    stop_child(&state);
-}
-
-#[tauri::command]
-fn start_server(app: AppHandle, state: State<'_, ServerState>) -> Result<(), String> {
-    if state.child.lock().map(|g| g.is_some()).unwrap_or(false) {
-        return Ok(());
-    }
-    let child = spawn_server(&app)?;
-    if let Ok(mut guard) = state.child.lock() {
-        *guard = Some(child);
-    }
-    if let Ok(mut err) = state.last_error.lock() {
-        *err = None;
-    }
-    Ok(())
+fn hidden_in_args() -> bool {
+    std::env::args().any(|arg| arg == "--hidden")
 }
 
 #[tauri::command]
@@ -849,83 +720,30 @@ fn quit_app(app: AppHandle, state: State<'_, ServerState>) {
     app.exit(0);
 }
 
-#[tauri::command]
-fn clear_cache(app: AppHandle, kind: String) -> Result<(), String> {
-    let name = match kind.as_str() {
-        "audio" => "audio_cache",
-        "prep" => "prep_cache",
-        _ => return Err("Unknown cache kind.".to_string()),
-    };
-    let dir = data_root(&app)?.join(name);
-    if dir.exists() {
-        fs::remove_dir_all(&dir).map_err(|e| e.to_string())?;
+#[tauri::command(async)]
+fn retry_host(app: AppHandle, state: State<'_, ServerState>) -> Result<(), String> {
+    let needs_start = state.child.lock().map(|guard| guard.is_none()).unwrap_or(false);
+    if needs_start {
+        let child = spawn_server(&app)?;
+        if let Ok(mut guard) = state.child.lock() {
+            *guard = Some(child);
+        }
+        if let Ok(mut error) = state.last_error.lock() {
+            *error = None;
+        }
+        if !wait_for_health(Duration::from_secs(20)) {
+            return Err("SingSong's local server did not start within 20 s.".to_string());
+        }
     }
-    Ok(())
-}
-
-#[tauri::command]
-async fn diagnostics(
-    app: AppHandle,
-    state: State<'_, ServerState>,
-) -> Result<String, String> {
-    let s = desktop_status(app, state).await?;
-    let platform_line = match s.os_name {
-        Some(ref os) => format!("{} ({})", s.platform, os),
-        None => s.platform.clone(),
-    };
-    let update_line = if s.can_self_update {
-        "in-app (signed GitHub Releases)".to_string()
-    } else {
-        "package-managed (install releases manually)".to_string()
-    };
-    Ok(format!(
-        "SingSong {}\nPlatform: {}\nServer running: {}\nServer version: {}\nSetup complete: {}\nParty busy: {}\nNow playing: {}\nQueue length: {}\nChrome: {}\nChrome note: {}\nChrome profile: {}\nSidecar: {}\nSelf-update: {}\nUpdate note: {}\nData: {}\nLogs: {}\nServer error: {}\n",
-        s.app_version,
-        platform_line,
-        s.server_running,
-        s.server_version.unwrap_or_else(|| "n/a".into()),
-        s.setup_complete,
-        s.busy,
-        s.now_playing_title.unwrap_or_else(|| "none".into()),
-        s.queue_length,
-        s.chrome_path.unwrap_or_else(|| "not found".into()),
-        s.chrome_help.unwrap_or_else(|| "none".into()),
-        s.chrome_profile.unwrap_or_else(|| "not found".into()),
-        s.sidecar_path.unwrap_or_else(|| "not found".into()),
-        update_line,
-        s.update_hint.unwrap_or_else(|| "none".into()),
-        s.data_dir,
-        s.logs_dir,
-        s.server_error.unwrap_or_else(|| "none".into()),
-    ))
+    open_host_window(&app)
 }
 
 pub fn run() {
     tauri::Builder::default()
-        .plugin(tauri_plugin_updater::Builder::new().build())
-        .plugin(tauri_plugin_process::init())
-        .plugin(tauri_plugin_autostart::init(
-            tauri_plugin_autostart::MacosLauncher::LaunchAgent,
-            Some(vec!["--hidden"]),
-        ))
         .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
-            if let Some(window) = app.get_webview_window("main") {
-                let _ = window.show();
-                let _ = window.set_focus();
-            }
+            try_open_host(app);
         }))
-        .invoke_handler(tauri::generate_handler![
-            desktop_status,
-            open_host,
-            open_setup,
-            open_data_dir,
-            open_logs,
-            stop_server,
-            start_server,
-            quit_app,
-            clear_cache,
-            diagnostics
-        ])
+        .invoke_handler(tauri::generate_handler![quit_app, retry_host])
         .setup(|app| {
             let handle = app.handle().clone();
             let (child, error) = match spawn_server(&handle) {
@@ -937,13 +755,11 @@ pub fn run() {
                 last_error: Mutex::new(error),
             });
 
-            let show = MenuItem::with_id(app, "show", "Open SingSong", true, None::<&str>)?;
-            let host = MenuItem::with_id(app, "host", "Start party", true, None::<&str>)?;
-            let setup = MenuItem::with_id(app, "setup", "Open setup", true, None::<&str>)?;
+            let open = MenuItem::with_id(app, "open", "Open SingSong", true, None::<&str>)?;
             let quit = MenuItem::with_id(app, "quit", "Quit SingSong", true, None::<&str>)?;
             let menu = Menu::with_items(
                 app,
-                &[&show, &host, &setup, &PredefinedMenuItem::separator(app)?, &quit],
+                &[&open, &PredefinedMenuItem::separator(app)?, &quit],
             )?;
             let icon = app
                 .default_window_icon()
@@ -956,13 +772,7 @@ pub fn run() {
                 .menu(&menu)
                 .show_menu_on_left_click(false)
                 .on_menu_event(|app, event| match event.id.as_ref() {
-                    "show" => show_main(app),
-                    "host" => {
-                        let _ = open_in_chrome(app, "/host");
-                    }
-                    "setup" => {
-                        let _ = open_in_chrome(app, "/start");
-                    }
+                    "open" => try_open_host(app),
                     "quit" => {
                         stop_child(app.state::<ServerState>().inner());
                         app.exit(0);
@@ -976,7 +786,7 @@ pub fn run() {
                         ..
                     } = event
                     {
-                        show_main(tray.app_handle());
+                        try_open_host(tray.app_handle());
                     }
                 })
                 .build(app);
@@ -984,11 +794,75 @@ pub fn run() {
                 eprintln!("SingSong tray icon unavailable: {err}");
             }
 
-            if std::env::args().any(|arg| arg == "--hidden") {
-                if let Some(window) = app.get_webview_window("main") {
-                    let _ = window.hide();
+            let hidden = hidden_in_args();
+            let launcher = handle.clone();
+            std::thread::spawn(move || {
+                let startup_error = launcher
+                    .state::<ServerState>()
+                    .last_error
+                    .lock()
+                    .ok()
+                    .and_then(|guard| guard.clone());
+                if let Some(message) = startup_error {
+                    show_fallback_window(&launcher, "server", &message);
+                    return;
                 }
-            }
+                if !wait_for_health(Duration::from_secs(60)) {
+                    show_fallback_window(
+                        &launcher,
+                        "server",
+                        "SingSong's local server did not start within 60 s.",
+                    );
+                    return;
+                }
+                if hidden {
+                    return;
+                }
+                if let Err(message) = open_host_window(&launcher) {
+                    show_fallback_window(&launcher, "chrome", &message);
+                }
+            });
+
+            let monitor = handle.clone();
+            std::thread::spawn(move || loop {
+                std::thread::sleep(Duration::from_millis(500));
+                let state = monitor.state::<ServerState>();
+                let outcome = {
+                    let mut guard = match state.child.lock() {
+                        Ok(guard) => guard,
+                        Err(_) => continue,
+                    };
+                    let status = match guard.as_mut() {
+                        Some(child) => child.try_wait(),
+                        None => continue,
+                    };
+                    match status {
+                        Ok(Some(status)) => {
+                            guard.take();
+                            Some(status.success())
+                        }
+                        Ok(None) => None,
+                        Err(_) => {
+                            guard.take();
+                            Some(false)
+                        }
+                    }
+                };
+                match outcome {
+                    None => {}
+                    Some(true) => {
+                        monitor.exit(0);
+                        break;
+                    }
+                    Some(false) => {
+                        show_fallback_window(
+                            &monitor,
+                            "server",
+                            "The SingSong server stopped unexpectedly.",
+                        );
+                    }
+                }
+            });
             Ok(())
         })
         .build(tauri::generate_context!())
@@ -1160,22 +1034,6 @@ mod tests {
         };
         assert!(index("/home/douglas/.local/bin/chromium") < index("/usr/bin/chromium"));
         assert!(index("/usr/bin/chromium") < index("/snap/bin/chromium"));
-    }
-
-    #[test]
-    fn update_support_distinguishes_appimage_and_deb() {
-        let appimage = update_support("linux", Some("/home/me/Downloads/SingSong.AppImage"));
-        assert!(appimage.can_self_update);
-        assert!(appimage.hint.is_none());
-        let deb = update_support("linux", None);
-        assert!(!deb.can_self_update);
-        let hint = deb.hint.unwrap_or_default();
-        assert!(hint.contains(".deb"));
-        assert!(hint.contains("AppImage"));
-        let empty = update_support("linux", Some("  "));
-        assert!(!empty.can_self_update);
-        let windows = update_support("windows", None);
-        assert!(windows.can_self_update);
     }
 
     #[test]
@@ -1417,17 +1275,6 @@ mod tests {
 
     #[cfg(target_os = "linux")]
     #[test]
-    fn linux_distro_name_reads_pretty_name() {
-        let content = "NAME=\"Ubuntu\"\nPRETTY_NAME=\"Ubuntu 24.04.3 LTS\"\nID=ubuntu\n";
-        assert_eq!(
-            linux_distro_name(content),
-            Some("Ubuntu 24.04.3 LTS".to_string())
-        );
-        assert_eq!(linux_distro_name("NAME=\"NoPretty\""), None);
-    }
-
-    #[cfg(target_os = "linux")]
-    #[test]
     fn chrome_help_warns_about_snap_chromium() {
         let help = chrome_help(Some(Path::new("/snap/bin/chromium"))).unwrap_or_default();
         assert!(help.contains("snap"), "snap note must mention the snap: {help}");
@@ -1439,13 +1286,6 @@ mod tests {
             help.contains("google-chrome-stable"),
             "snap note must still recommend Google Chrome: {help}"
         );
-    }
-
-    #[test]
-    fn platform_label_covers_known_platforms() {
-        assert_eq!(platform_label("windows"), "Windows");
-        assert_eq!(platform_label("linux"), "Linux");
-        assert_eq!(platform_label("macos"), "macOS");
     }
 
     #[test]
@@ -1510,5 +1350,48 @@ mod tests {
             "data"
         );
         let _ = fs::remove_dir_all(&base);
+    }
+
+    #[test]
+    fn server_args_include_shell_context() {
+        let root = Path::new("/home/user/.local/share/SingSongData");
+        let exe = Path::new("/opt/singsong/singsong");
+        let chrome = Path::new("/usr/bin/google-chrome");
+        let profile = Path::new("/home/user/.local/share/SingSongData/chrome-profile");
+        let args = server_args(root, Some(exe), Some(chrome), Some(profile), Some("snap note"));
+        assert_eq!(
+            args,
+            vec![
+                "--data-dir",
+                "/home/user/.local/share/SingSongData",
+                "--port",
+                "8765",
+                "--app-exe",
+                "/opt/singsong/singsong",
+                "--chrome-path",
+                "/usr/bin/google-chrome",
+                "--chrome-profile",
+                "/home/user/.local/share/SingSongData/chrome-profile",
+                "--chrome-note",
+                "snap note",
+            ]
+        );
+    }
+
+    #[test]
+    fn server_args_omit_missing_shell_context() {
+        let root = Path::new(r"C:\Users\me\AppData\Local\SingSongData");
+        let args = server_args(root, None, None, None, None);
+        assert_eq!(
+            args,
+            vec![
+                "--data-dir",
+                r"C:\Users\me\AppData\Local\SingSongData",
+                "--port",
+                "8765",
+            ]
+        );
+        let blank_note = server_args(root, None, None, None, Some(""));
+        assert_eq!(blank_note, args);
     }
 }

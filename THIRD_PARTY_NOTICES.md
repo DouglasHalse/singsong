@@ -100,7 +100,7 @@ releases at install time.
   (<https://github.com/rsms/inter>), licensed under the SIL Open Font License,
   Version 1.1. Latin-subset woff2 files are bundled with the web app
   (`singsong/web/static/fonts/`), the Cast receiver (`cast/receiver/fonts/`) and the
-  desktop control center (`desktop/src/fonts/`); the license text ships alongside them
+  desktop shell fallback window (`desktop/src/fonts/`); the license text ships alongside them
   as `OFL-Inter.txt`.
 - **JetBrains Mono** — Copyright 2020 The JetBrains Mono Project Authors
   (<https://github.com/JetBrains/JetBrainsMono>), licensed under the SIL Open Font

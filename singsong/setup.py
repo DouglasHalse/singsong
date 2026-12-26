@@ -30,6 +30,10 @@ def missing_setup_steps(config: SetupConfig) -> list[str]:
     return missing
 
 
+def setup_needed(config: SetupConfig) -> bool:
+    return (not config.setup_complete) or bool(missing_setup_steps(config))
+
+
 class SetupStore:
     def __init__(self, path: Path) -> None:
         self.path = Path(path)

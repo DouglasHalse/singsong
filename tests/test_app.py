@@ -16,6 +16,7 @@ from singsong.models import (
 )
 from singsong.room import RoomStore
 from singsong.setup import SetupStore
+from singsong.support import ShellContext
 from singsong.youtube import YouTubeError
 
 
@@ -124,6 +125,36 @@ class FakeFirewallInfo:
         }
 
 
+class FakeFolderOpener:
+    def __init__(self):
+        self.paths = []
+
+    def __call__(self, path):
+        self.paths.append(path)
+
+
+class FakeAutostart:
+    def __init__(self, supported=True, enabled=False):
+        self.supported = supported
+        self.enabled = enabled
+        self.calls = []
+
+    def state(self):
+        return {"supported": self.supported, "enabled": self.enabled}
+
+    def enable(self):
+        self.calls.append("enable")
+        if not self.supported:
+            raise ValueError("Start at login is only available in the installed desktop app.")
+        self.enabled = True
+
+    def disable(self):
+        self.calls.append("disable")
+        if not self.supported:
+            raise ValueError("Start at login is only available in the installed desktop app.")
+        self.enabled = False
+
+
 def song_json(video_id, title="Creep", artist="Radiohead"):
     return {
         "video_id": video_id,
@@ -135,7 +166,15 @@ def song_json(video_id, title="Creep", artist="Radiohead"):
 
 
 def make_app(
-    tmp_path, *, fail_search=False, seed_host="192.168.1.50", remover=None, install_runtime=False
+    tmp_path,
+    *,
+    fail_search=False,
+    seed_host="192.168.1.50",
+    remover=None,
+    install_runtime=False,
+    shell=None,
+    autostart=None,
+    folder_opener=None,
 ):
     ids = iter([f"s{i}" for i in range(1, 30)])
     store = RoomStore(
@@ -164,6 +203,9 @@ def make_app(
         firewall_info=firewall_info,
         remover=remover,
         remover_installer=FakeInstaller(),
+        shell=shell,
+        autostart=autostart,
+        folder_opener=folder_opener,
     )
     return app, prep, youtube, store, setup, firewall
 
@@ -177,6 +219,7 @@ def test_health_endpoint_reports_app_and_setup_state(tmp_path):
         "app": "singsong",
         "server_version": __version__,
         "setup_complete": False,
+        "setup_needed": True,
     }
 
 
@@ -191,6 +234,8 @@ def test_room_endpoint_has_qr_svg_and_guest_url(tmp_path):
     assert body["qr_svg"].lstrip().startswith("<svg")
     assert body["state"]["room_code"] == "ABCD"
     assert body["setup_complete"] is False
+    assert body["setup_needed"] is True
+    assert body["server_version"] == __version__
     assert body["mic_device_ids"] == []
 
 
@@ -202,11 +247,37 @@ def test_setup_endpoint_returns_defaults_and_join_info(tmp_path):
     body = response.json()
     assert body["config"]["setup_complete"] is False
     assert body["missing"] == ["youtube", "microphones", "network"]
+    assert body["setup_needed"] is True
     assert body["room_code"] == "ABCD"
     assert body["guest_url"] == f"http://192.168.1.50:8765/?room=ABCD&v={__version__}"
     assert body["qr_svg"].lstrip().startswith("<svg")
     assert isinstance(body["detected_ip"], str)
     assert isinstance(body["candidate_ips"], list) and body["candidate_ips"]
+
+
+def test_setup_needed_clears_on_complete_and_returns_when_a_step_is_missing(tmp_path):
+    app, *rest = make_app(tmp_path)
+    with TestClient(app) as client:
+        client.patch(
+            "/api/setup",
+            json={
+                "youtube_confirmed": True,
+                "mic_device_ids": ["mic-1"],
+                "network_confirmed": True,
+            },
+        )
+        assert client.get("/api/setup").json()["setup_needed"] is True
+        done = client.post("/api/setup/complete")
+        assert done.status_code == 200
+        assert done.json()["setup_needed"] is False
+        assert client.get("/api/health").json()["setup_needed"] is False
+        assert client.get("/api/room").json()["setup_needed"] is False
+
+        changed = client.patch("/api/setup", json={"advertise_host": "10.0.0.9"})
+        assert changed.status_code == 200
+        assert changed.json()["config"]["network_confirmed"] is False
+        assert changed.json()["setup_needed"] is True
+        assert client.get("/api/room").json()["setup_needed"] is True
 
 
 def test_patch_setup_persists_and_changes_guest_url(tmp_path):
@@ -333,9 +404,16 @@ def test_setup_and_host_endpoints_are_local_only(tmp_path):
         assert remote.post("/api/host/fallback?room=ABCD").status_code == 403
         assert remote.get("/api/room").status_code == 403
         assert remote.get("/api/state", params={"room": "ABCD"}).status_code == 403
-        assert remote.get("/start").status_code == 403
         assert remote.get("/host").status_code == 403
+        assert remote.get("/api/app").status_code == 403
+        assert remote.post("/api/support/open-folder", json={"kind": "data"}).status_code == 403
+        assert remote.post("/api/support/clear-cache", json={"kind": "audio"}).status_code == 403
+        assert remote.post("/api/support/autostart", json={"enabled": True}).status_code == 403
+        assert remote.get("/api/support/diagnostics").status_code == 403
+        assert remote.post("/api/app/quit").status_code == 403
         assert remote.get("/api/search", params={"room": "ABCD", "q": "Creep"}).status_code == 200
+    with TestClient(app) as local:
+        assert local.get("/start").status_code == 404
 
 
 def test_queue_add_promotes_first_queues_second_and_kicks_prep(tmp_path):
@@ -489,14 +567,164 @@ def test_search_timeout_returns_504(tmp_path, monkeypatch):
 def test_pages_use_versioned_assets_and_no_store(tmp_path):
     app, *rest = make_app(tmp_path)
     with TestClient(app) as client:
-        for path in ("/", "/host", "/start", "/display"):
+        for path in ("/", "/host", "/display"):
             response = client.get(path)
             assert response.status_code == 200
             assert f"/static/{__version__}/" in response.text
             assert response.headers["cache-control"] == "no-store"
+        assert client.get("/start").status_code == 404
         assert client.get(f"/static/{__version__}/js/guest.js").status_code == 200
         assert client.get(f"/static/{__version__}/cast/display-core.js").status_code == 200
         assert client.get("/static/js/guest.js").status_code == 200
+
+
+def test_app_endpoint_reports_versions_paths_and_shell_context(tmp_path):
+    shell = ShellContext(
+        app_exe="C:/Apps/SingSong/SingSong.exe",
+        chrome_path="C:/Chrome/chrome.exe",
+        chrome_profile="C:/Data/chrome-profile",
+        chrome_note="snap note",
+    )
+    autostart = FakeAutostart(supported=True, enabled=False)
+    app, *rest = make_app(tmp_path, shell=shell, autostart=autostart)
+    with TestClient(app) as client:
+        response = client.get("/api/app")
+    assert response.status_code == 200
+    body = response.json()
+    assert body["app_version"] == __version__
+    assert body["platform"] in {"Windows", "Linux", "macOS"}
+    assert "os_name" in body
+    assert body["desktop_shell"] is True
+    assert body["data_dir"] == str(tmp_path.resolve())
+    assert body["logs_dir"] == str((tmp_path / "logs").resolve())
+    assert body["chrome_path"] == "C:/Chrome/chrome.exe"
+    assert body["chrome_note"] == "snap note"
+    assert body["chrome_profile"] == "C:/Data/chrome-profile"
+    assert body["autostart"] == {"supported": True, "enabled": False}
+
+
+def test_app_endpoint_source_run_has_no_shell_context(tmp_path):
+    app, *rest = make_app(tmp_path)
+    with TestClient(app) as client:
+        body = client.get("/api/app").json()
+    assert body["desktop_shell"] is False
+    assert body["chrome_path"] is None
+    assert body["chrome_note"] is None
+    assert body["chrome_profile"] is None
+    assert body["autostart"] == {"supported": False, "enabled": False}
+
+
+def test_support_open_folder_calls_opener_and_validates_kind(tmp_path):
+    opener = FakeFolderOpener()
+    app, *rest = make_app(tmp_path, folder_opener=opener)
+    with TestClient(app) as client:
+        data = client.post("/api/support/open-folder", json={"kind": "data"})
+        assert data.status_code == 200
+        assert data.json() == {"ok": True}
+        assert opener.paths == [tmp_path]
+        logs = client.post("/api/support/open-folder", json={"kind": "logs"})
+        assert logs.status_code == 200
+        assert opener.paths == [tmp_path, tmp_path / "logs"]
+        assert client.post("/api/support/open-folder", json={"kind": "nope"}).status_code == 400
+
+
+def test_support_open_folder_maps_os_errors_to_500(tmp_path):
+    def failing(path):
+        raise OSError("no file manager")
+
+    app, *rest = make_app(tmp_path, folder_opener=failing)
+    with TestClient(app) as client:
+        response = client.post("/api/support/open-folder", json={"kind": "data"})
+    assert response.status_code == 500
+    assert "no file manager" in response.json()["detail"]
+
+
+def test_support_clear_cache_removes_requested_cache_and_keeps_vocal_cache(tmp_path):
+    app, *rest = make_app(tmp_path)
+    for name in ("audio_cache", "prep_cache", "vocal_cache", "models"):
+        (tmp_path / name).mkdir()
+        (tmp_path / name / "marker.bin").write_bytes(b"x")
+    with TestClient(app) as client:
+        audio = client.post("/api/support/clear-cache", json={"kind": "audio"})
+        assert audio.status_code == 200
+        assert audio.json() == {"ok": True}
+        assert not (tmp_path / "audio_cache").exists()
+        assert (tmp_path / "prep_cache").exists()
+        assert (tmp_path / "vocal_cache" / "marker.bin").exists()
+        prep = client.post("/api/support/clear-cache", json={"kind": "prep"})
+        assert prep.status_code == 200
+        assert not (tmp_path / "prep_cache").exists()
+        assert (tmp_path / "vocal_cache" / "marker.bin").exists()
+        assert (tmp_path / "models" / "marker.bin").exists()
+        assert client.post("/api/support/clear-cache", json={"kind": "models"}).status_code == 400
+
+
+def test_support_autostart_toggles_and_rejects_unsupported(tmp_path):
+    autostart = FakeAutostart(supported=True)
+    app, *rest = make_app(tmp_path, autostart=autostart)
+    with TestClient(app) as client:
+        on = client.post("/api/support/autostart", json={"enabled": True})
+        assert on.status_code == 200
+        assert on.json() == {"supported": True, "enabled": True}
+        off = client.post("/api/support/autostart", json={"enabled": False})
+        assert off.status_code == 200
+        assert off.json() == {"supported": True, "enabled": False}
+    assert autostart.calls == ["enable", "disable"]
+
+    unsupported = FakeAutostart(supported=False)
+    app2, *rest2 = make_app(tmp_path / "u", autostart=unsupported)
+    with TestClient(app2) as client:
+        response = client.post("/api/support/autostart", json={"enabled": True})
+    assert response.status_code == 400
+
+
+def test_support_diagnostics_lists_status_facts(tmp_path):
+    shell = ShellContext(
+        app_exe="C:/Apps/SingSong/SingSong.exe",
+        chrome_path="/usr/bin/google-chrome",
+        chrome_profile="/p/chrome",
+    )
+    app, *rest = make_app(tmp_path, shell=shell, autostart=FakeAutostart(supported=True))
+    with TestClient(app) as client:
+        response = client.get("/api/support/diagnostics")
+    assert response.status_code == 200
+    lines = response.json()["text"].splitlines()
+    assert lines[0] == f"SingSong {__version__}"
+    assert f"Server version: {__version__}" in lines
+    assert any(line.startswith("Platform: ") for line in lines)
+    assert "Desktop shell: yes" in lines
+    assert "Setup complete: False" in lines
+    assert "Setup needed: True" in lines
+    assert "Party busy: False" in lines
+    assert "Now playing: none" in lines
+    assert "Queue length: 0" in lines
+    assert "Chrome: /usr/bin/google-chrome" in lines
+    assert "Chrome note: none" in lines
+    assert "Chrome profile: /p/chrome" in lines
+    assert any(line.startswith("Sidecar: ") for line in lines)
+    assert f"Data: {tmp_path.resolve()}" in lines
+    assert f"Logs: {(tmp_path / 'logs').resolve()}" in lines
+
+
+def test_quit_endpoint_flags_uvicorn_server_and_is_noop_without_one(tmp_path):
+    app, *rest = make_app(tmp_path)
+    with TestClient(app) as client:
+        response = client.post("/api/app/quit")
+        assert response.status_code == 200
+        assert response.json() == {"quitting": True}
+    assert app.state.shutdown_requested is True
+
+    class FakeServer:
+        should_exit = False
+
+    app2, *rest2 = make_app(tmp_path / "b")
+    server = FakeServer()
+    app2.state.uvicorn_server = server
+    with TestClient(app2) as client:
+        assert client.post("/api/app/quit").json() == {"quitting": True}
+        time.sleep(0.4)
+    assert server.should_exit is True
+    assert app2.state.shutdown_requested is True
 
 
 def test_search_gateway_error_returns_502(tmp_path):

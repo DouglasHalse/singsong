@@ -264,3 +264,41 @@ video playing unless alignment and the T19 audio vocal check pass.
 Handed to Douglas for card T20: W7 (Linux build, `-m live` testset rerun) and W8 (Whisper check of
 the five From Nowhere candidates, real TV/Cast playback, unchanged). No defects remained open during
 this card.
+
+
+## Host screen consolidation — cards t_f45fa82a / t_0e97d45a (Control Center + Setup retired)
+
+- **Date:** 2026-12-27
+- **Spec:** `docs/host-screen-spec.md` (inventory C1–C31, S1–S35 and the target architecture)
+- **Scope of this section:** the host-screen consolidation (t_f45fa82a). The header version widget and automatic update check are card t_0e97d45a; manual QA, screenshots and the draft PR are card t_bf3095da.
+
+### What changed
+
+- `singsong/support.py` (new): `ShellContext`, `platform_label`, `os_name`, `open_folder`, `AutostartManager` (Windows `HKCU\…\Run` value `SingSong`; Linux `~/.config/autostart/SingSong.desktop`), `diagnostics_text`.
+- `singsong/app.py`: `/api/health`, `/api/room` (+`server_version`) and `/api/setup` expose `setup_needed`; new local-only endpoints `GET /api/app`, `POST /api/support/open-folder`, `POST /api/support/clear-cache`, `POST /api/support/autostart`, `GET /api/support/diagnostics`, `POST /api/app/quit`; `GET /start` removed. SSE streams close when a quit is requested and `timeout_graceful_shutdown=3.0` is the backstop, so the sidecar exits cleanly even with the host page's EventSource open.
+- `singsong/setup.py`: `setup_needed(config)` = `not setup_complete or missing_setup_steps(config)`.
+- `singsong/__main__.py`: `--app-exe/--chrome-path/--chrome-profile/--chrome-note`, `uvicorn.Server` on `app.state.uvicorn_server`. `singsong/launch.py`: `/host` is always the target.
+- `singsong/web/static/js/host-popup.js` (new): one `#host-popup` modal with Setup | Microphones | App tabs, one shared `MicMixer` for test + live, live propagation to the host (setup_needed, mics, Cast App ID, guest URL/QR, lobby re-render). `host.js`: Setup button `#setup-open` with `.attention` highlight, mic pill as a button, setup-needed gate variant, `#version-widget` slot, 5 s `/api/health` poll, quit overlay. `app.css`: popup/tabs/attention/version-widget/app-tab styles; drawer and old setup-page rules removed.
+- Tauri shell: tray-only (`Open SingSong` / `Quit SingSong`), launcher thread waits for `/api/health` (60 s) then opens `/host`, exit monitor (clean exit → quit, unexpected → fallback window), fallback page (`desktop/index.html`, `src/main.js`, `src/styles.css`) with Retry/Quit, sidecar context args, `retry_host`/`quit_app` IPC. Removed: updater/process/autostart plugins, `desktop_status`, `open_setup`, data/logs/clear-cache/diagnostics/stop-server/start-server commands, the control-center UI, `desktop/src/update-logic.js`.
+- Deleted: `singsong/web/start.html`, `static/js/setup.js`, `static/js/mic-panel.js`, `desktop/src/update-logic.js`, `tests/web/update-logic.test.mjs`.
+
+### Acceptance rows
+
+| # | Check | Result | Evidence |
+|---:|---|---|---|
+| H1 | Offline suites | **Verified** | `uv run pytest -q` → `436 passed, 50 deselected`; `node --test tests/web/*.test.mjs` → `tests 55, pass 55, fail 0`; `cargo test --release --lib` (`desktop/src-tauri`) → `20 passed`; `cd desktop && npm run build` → Vite build OK; `cargo check --release` clean. |
+| H2 | New backend endpoints | **Verified** | `tests/test_app.py` (`setup_needed` on health/room/setup; `/api/app`; open-folder; clear-cache leaving `vocal_cache`/`models`; autostart; diagnostics lines; quit no-op + `should_exit`; remote 403; `/start` 404), `tests/test_setup.py::test_setup_needed_*`, `tests/test_support.py` (AutostartManager Linux/Windows/unsupported, entries, diagnostics text), `tests/test_launch.py` (`/host` always). |
+| H3 | Host screen only screen + popup | **Partial — browser smoke on this host** | Real server (`python -m singsong`, port 8877, scratch data dir) + Chrome via the browser harness at 764×429: first launch shows the setup gate variant (`Set up SingSong` / `Open setup`) and the header Setup button carries `.attention` + `data-setup-needed="true"`; the gate button opens `#host-popup` on the Setup tab; tabs switch; `Esc`/Close close the popup and restore `aria-expanded="false"`; no JS errors. |
+| H4 | Setup highlight lifecycle | **Verified (browser smoke)** | Completing YouTube/microphones/network + **Finish setup** cleared `.attention` from the PATCH/POST response without reload and switched the gate to `Start the party`; changing the guest address reset `network_confirmed` and the highlight returned; an out-of-band PATCH was picked up by the 5 s `/api/health` poll (highlight cleared within 5 s). |
+| H5 | Migrated controls | **Verified (browser smoke + unit tests)** | YouTube confirm, mic jump/tab, guest address save (join hint + popup URL + lobby URL updated), Cast App ID save showed `#cast-open` live and clearing hid it, Finish setup, diagnostics text, clear audio cache, mic permission error visible, permission → enumerate → **Test selected mics** → **Save microphones** made the test selection live (`Microphones active (2).`, pill `Mics 1 + 2 live`), gate **Enable sound & microphones** started the session, mic pill opens the Microphones tab, the Quit overlay shows "SingSong has quit — you can close this window." and the sidecar exits cleanly (exit code 0, ~1 s, no traceback in the server log). |
+| H6 | Setup needed condition | **Verified** | `setup_needed` is false only with `setup_complete` + youtube + ≥1 mic + network confirmed; mic ids `[]` or a host change → true (`tests/test_setup.py`, `tests/test_app.py`). |
+| H7 | Control Center / Setup windows retired | **Verified (code + cargo check)** | `desktop_status`, `open_setup`, the `open_host` IPC, data/logs/cache/diagnostics commands, the updater/process/autostart plugins and the three old tray items are gone; `tauri.conf.json` has `windows: []` and no updater plugin; tray is Open SingSong / Quit SingSong. A grep for `/start`, `open_setup`, `desktop_status`, `start.html`, `setup.js`, `mic-panel.js`, `update-logic` leaves only historical notes and the kept `quit_app` IPC. |
+| H8 | Tauri runtime (tray + launcher + fallback window + `retry_host`) | **Unverified — handed to t_bf3095da** | Needs the built sidecar and a native run of the tray shell; `cargo test --release --lib` and `cargo check --release` pass, `npm run build` builds the fallback page. |
+| H9 | Version widget + automatic update check | **Deferred to t_0e97d45a** | The `#version-widget` slot and `.version-wrap`/`.version-widget` styles are in place; `host.js` sets `v<server_version>` from `/api/room`. The update-widget module (`update-widget.js`), update card and GitHub Releases check are card t_0e97d45a per the spec. |
+| H10 | Screenshots + draft PR | **Deferred to t_bf3095da** | Card t_bf3095da captures the five screenshots and opens the draft PR. |
+
+### Notes for the verifier
+
+- The header Setup button sits behind the session gate overlay while the gate is up (existing modal behavior); the gate's own `Open setup` button is the entry point at that point, and the header button is reachable once the gate is dismissed.
+- Server smoke runs used port 8877 because 8765 was occupied on this host; the packaged shell always uses 8765.
+- Mic flows in the smoke run used a stubbed `navigator.mediaDevices` (oscillator stream) since no USB microphones are attached to the build host; real hardware remains Douglas's check.

@@ -1,7 +1,7 @@
 import pytest
 from pydantic import ValidationError
 
-from singsong.setup import SetupConfig, SetupStore, missing_setup_steps
+from singsong.setup import SetupConfig, SetupStore, missing_setup_steps, setup_needed
 
 
 def test_defaults_and_updates_persist(tmp_path):
@@ -36,6 +36,25 @@ def test_missing_steps_and_complete_flag(tmp_path):
     assert missing_setup_steps(store.config) == []
     store.update(setup_complete=True)
     assert SetupStore(tmp_path / "config.json").config.setup_complete is True
+
+
+def test_setup_needed_requires_complete_flag_and_every_step():
+    assert setup_needed(SetupConfig()) is True
+    all_confirmed = SetupConfig(
+        youtube_confirmed=True, mic_device_ids=["mic-1"], network_confirmed=True
+    )
+    assert setup_needed(all_confirmed) is True
+    completed = SetupConfig(
+        setup_complete=True,
+        youtube_confirmed=True,
+        mic_device_ids=["mic-1"],
+        network_confirmed=True,
+    )
+    assert setup_needed(completed) is False
+    assert setup_needed(completed.model_copy(update={"youtube_confirmed": False})) is True
+    assert setup_needed(completed.model_copy(update={"mic_device_ids": []})) is True
+    assert setup_needed(completed.model_copy(update={"network_confirmed": False})) is True
+    assert setup_needed(completed.model_copy(update={"setup_complete": False})) is True
 
 
 def test_corrupt_config_file_falls_back_to_defaults(tmp_path):

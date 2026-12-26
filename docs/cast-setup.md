@@ -41,20 +41,19 @@ Unpublished receivers only run on Cast devices registered to the developer accou
 
 ## 4. Configure SingSong
 
-1. Open `http://localhost:8765/start?edit=1`.
-2. In **Cast display**, paste the Application ID and click **Save Cast App ID**.
-3. Reload the `/host` page. The **Cast display** button appears in the host header.
+1. Open the host screen (`http://localhost:8765/host`) and click **Setup** in the header.
+2. In **Cast display**, paste the Application ID and click **Save Cast App ID**. The **Cast display** button appears in the host header immediately.
 
 ## 5. Cast
 
-1. Start a party (`/host` → **Start the party**). Audio and microphones are now live on the laptop.
+1. Start a party (`/host` → **Enable sound & microphones**). Audio and microphones are now live on the laptop.
 2. Click **Cast display** and choose your Cast device. The TV shows “Waiting for SingSong…” and then the lobby QR/queue.
 3. Guests scan the TV QR and queue songs. When a song is ready, the TV lyric display advances from its own synced clock.
 4. The button reads **Stop casting** while connected. Click it to end the session.
 
 ## Notes and troubleshooting
 
-- **No Cast button**: Cast App ID not saved, host page not reloaded, or the browser has no Cast sender support (use Chrome on the host laptop).
+- **No Cast button**: Cast App ID not saved, or the browser has no Cast sender support (use Chrome on the host laptop). Saving the App ID in the Setup popup shows the button without a reload.
 - **Cast sender on localhost**: Google's Web Sender documentation requires HTTPS for production origins; `http://localhost` is treated as a secure context and is normally accepted. If Chrome exposes no Cast devices at all, first confirm casting works from another Cast-enabled page in the same browser, update Chrome, and remember the `/display` fallback and HDMI `/host` window do not depend on Cast sender support.
 - **No devices found**: same Wi-Fi? Multicast/AP isolation enabled? Cast device and Chrome must discover each other on the LAN. A VPN on the laptop can interfere.
 - **Receiver stuck on “Waiting for SingSong…”**: receiver URL must be HTTPS and registered; for an unpublished receiver the Cast device serial must be registered and the device rebooted after ~15 minutes.
