@@ -3,8 +3,9 @@ import {
   estimateServerOffset,
   isPlaybackStale,
   lyricFrame,
-  lyricsMarkup,
+  positionLyricsView,
   structureKey,
+  updateLyricsView,
 } from "../cast/display-core.js";
 
 const app = document.getElementById("app");
@@ -40,16 +41,23 @@ function renderAll() {
       stale,
       timeSec: frame.timeSec,
     });
+    const box = document.getElementById("disp-lyrics");
+    if (box) positionLyricsView(box, { animate: false });
     return;
   }
   if (
     snapshot.mode === "player" &&
     (frame.lineIdx !== lastLine || frame.wordIdx !== lastWord)
   ) {
+    const lineChanged = frame.lineIdx !== lastLine;
     lastLine = frame.lineIdx;
     lastWord = frame.wordIdx;
     const box = document.getElementById("disp-lyrics");
-    if (box) box.innerHTML = lyricsMarkup(snapshot, frame.lineIdx, frame.timeSec);
+    if (box) {
+      updateLyricsView(box, snapshot, frame.lineIdx, frame.timeSec, {
+        animate: lineChanged,
+      });
+    }
   }
 }
 
@@ -57,6 +65,11 @@ function tick() {
   requestAnimationFrame(tick);
   if (snapshot?.mode === "player") renderAll();
 }
+
+window.addEventListener("resize", () => {
+  const box = document.getElementById("disp-lyrics");
+  if (box) positionLyricsView(box, { animate: false });
+});
 
 async function boot() {
   if (!room) {

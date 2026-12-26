@@ -7,6 +7,7 @@
 - Vocal check results (verdict, word count, matched lyric words and bigrams, detector id) are cached per candidate video + detector version under `vocal_cache/` and keyed on the song's lyric lines, so the audio is not transcribed again for the same song and a lyrics change invalidates the entry. The model (~78 MB, MIT) is downloaded once from Hugging Face into `models/` under the data root; an already-cached model loads without touching the network.
 - Prep cache version bumped to 7 (0.1.5 used 6) so cached outcomes from versions without the audio vocal check are re-prepared; `audio_cache/`, `vocal_cache/` and `models/` are untouched by the bump.
 - Package changes: `faster-whisper>=1.2` added (CTranslate2, PyAV, tokenizers, huggingface_hub); the PyInstaller sidecar collects those packages and excludes `onnxruntime` (only faster-whisper's unused VAD filter needs it), `av` (PyAV's FFmpeg libs; the bundled ffmpeg decodes candidate audio) and `hf_xet` (Hugging Face falls back to plain HTTPS downloads).
+- Synced lyrics now render as a vertically scrolling track: every lyric line uses the same font size, weight and wrapping whether it is upcoming, current or past, so lines no longer reflow/re-wrap when they become active. The active line stays at a fixed focal position, the track glides up smoothly (~500 ms) as lines advance, past lines fade out above and several upcoming lines stay readable below. Host, `/display` and the Cast receiver share the layout; word/syllable token highlighting and plain/no-lyrics views are preserved.
 
 ## [0.1.5]
 

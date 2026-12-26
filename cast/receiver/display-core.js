@@ -190,20 +190,116 @@ function queueMarkup(queue) {
     .join("");
 }
 
-export function lyricsMarkup(snapshot, lineIdx, timeSec) {
+function displayLineMarkup(line, index, activeIdx, timeSec) {
+  const classes = ["lyrics-line"];
+  if (activeIdx >= 0 && index === activeIdx) classes.push("active");
+  else if (activeIdx >= 0 && index < activeIdx) classes.push("past");
+  const words = Array.isArray(line?.words) && line.words.length > 0 ? line.words : null;
+  const content = words
+    ? wordMarkup(words, index === activeIdx ? timeSec : Number.NaN)
+    : esc(line?.text ?? "");
+  return `<div class="${classes.join(" ")}" data-line="${index}">${content}</div>`;
+}
+
+export function lyricsMarkup(snapshot, lineIdx = -1, timeSec) {
   const doc = snapshot?.now?.lyrics;
   if (!doc) return `<div class="disp-no-lyrics">No lyrics for this song</div>`;
   if (!doc.synced) {
     return `<div class="disp-plain">${esc(doc.plain_text || "").replace(/\n/g, "<br>")}</div>`;
   }
-  const lines = doc.lines || [];
-  const current = lineIdx >= 0 && lineIdx < lines.length ? lines[lineIdx] : null;
-  const next = lineIdx + 1 < lines.length ? lines[lineIdx + 1] : null;
-  const words = Array.isArray(current?.words) && current.words.length > 0 ? current.words : null;
-  const currentMarkup = words
-    ? `<div class="disp-current has-words">${wordMarkup(words, timeSec)}</div>`
-    : `<div class="disp-current">${esc(current ? current.text : "♪")}</div>`;
-  return `<div class="disp-prev">${esc(lineIdx > 0 ? lines[lineIdx - 1].text : "")}</div>${currentMarkup}<div class="disp-next">${esc(next ? next.text : "")}</div>`;
+  const lines = Array.isArray(doc.lines) ? doc.lines : [];
+  const activeIdx = lineIdx >= 0 && lineIdx < lines.length ? lineIdx : -1;
+  const rows =
+    lines.length > 0
+      ? lines.map((line, index) => displayLineMarkup(line, index, activeIdx, timeSec)).join("")
+      : `<div class="lyrics-line">♪</div>`;
+  return `<div class="lyrics-track" data-active-line="${activeIdx}"><div class="lyrics-spacer lyrics-spacer-top"></div>${rows}<div class="lyrics-spacer lyrics-spacer-bottom"></div></div>`;
+}
+
+function applyDisplayWordStates(lineEl, words, timeSec) {
+  const wordIdx =
+    Array.isArray(words) && words.length > 0 ? activeWordIndex(words, timeSec) : -1;
+  lineEl.querySelectorAll(".lyric-word").forEach((span, index) => {
+    span.classList.toggle("active", index === wordIdx);
+    span.classList.toggle("past", index < wordIdx);
+  });
+  lineEl.dataset.activeWord = String(wordIdx);
+}
+
+export function positionLyricsView(container, { animate = false } = {}) {
+  if (!container) return;
+  const track = container.querySelector(".lyrics-track");
+  if (!track) return;
+  const lines = Array.from(track.querySelectorAll(".lyrics-line"));
+  if (lines.length === 0) return;
+  const viewportHeight = container.clientHeight;
+  if (!viewportHeight) return;
+  const focus = Math.max(96, Math.min(viewportHeight * 0.4, viewportHeight - 96));
+  const topSpacer = track.querySelector(".lyrics-spacer-top");
+  const bottomSpacer = track.querySelector(".lyrics-spacer-bottom");
+  if (topSpacer) topSpacer.style.height = `${focus}px`;
+  if (bottomSpacer) bottomSpacer.style.height = `${Math.max(0, viewportHeight - focus)}px`;
+  const activeIdx = Number(track.dataset.activeLine ?? "-1");
+  const targetLine =
+    activeIdx >= 0 && activeIdx < lines.length ? lines[activeIdx] : lines[0];
+  const target =
+    Math.round((focus - (targetLine.offsetTop + targetLine.offsetHeight / 2)) * 100) / 100;
+  if (!animate) {
+    track.classList.add("no-motion");
+    track.style.transform = `translateY(${target}px)`;
+    if (typeof requestAnimationFrame === "function") {
+      requestAnimationFrame(() => track.classList.remove("no-motion"));
+    } else {
+      track.classList.remove("no-motion");
+    }
+    return;
+  }
+  track.classList.remove("no-motion");
+  track.style.transform = `translateY(${target}px)`;
+}
+
+export function updateLyricsView(
+  container,
+  snapshot,
+  lineIdx = -1,
+  timeSec,
+  { animate = true } = {},
+) {
+  if (!container) return;
+  const track = container.querySelector(".lyrics-track");
+  if (!track) return;
+  const lines = Array.from(track.querySelectorAll(".lyrics-line"));
+  if (lines.length === 0) return;
+  const activeIdx = lineIdx >= 0 && lineIdx < lines.length ? lineIdx : -1;
+  const prevActive = Number(track.dataset.activeLine ?? "-1");
+  const activeChanged = prevActive !== activeIdx;
+  lines.forEach((lineEl, index) => {
+    lineEl.classList.toggle("active", index === activeIdx);
+    lineEl.classList.toggle("past", activeIdx >= 0 && index < activeIdx);
+  });
+  const doc = snapshot?.now?.lyrics;
+  if (activeChanged) {
+    if (prevActive >= 0 && prevActive < lines.length) {
+      lines[prevActive]
+        .querySelectorAll(".lyric-word")
+        .forEach((span) => span.classList.remove("active", "past"));
+      delete lines[prevActive].dataset.activeWord;
+    }
+    if (activeIdx >= 0) {
+      applyDisplayWordStates(lines[activeIdx], doc?.lines?.[activeIdx]?.words, timeSec);
+    }
+    track.dataset.activeLine = String(activeIdx);
+    positionLyricsView(container, { animate });
+    return;
+  }
+  if (activeIdx >= 0) {
+    const words = doc?.lines?.[activeIdx]?.words;
+    const wordIdx =
+      Array.isArray(words) && words.length > 0 ? activeWordIndex(words, timeSec) : -1;
+    if (lines[activeIdx].dataset.activeWord !== String(wordIdx)) {
+      applyDisplayWordStates(lines[activeIdx], words, timeSec);
+    }
+  }
 }
 
 export function stripWordTiming(snapshot) {

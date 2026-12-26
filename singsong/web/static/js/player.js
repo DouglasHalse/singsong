@@ -3,7 +3,10 @@ import {
   activeLineIndex,
   activeWordIndex,
   lyricsMarkup,
+  lyricsStructureKey,
   playerVideoId,
+  positionLyricsView,
+  updateLyricsView,
 } from "./lyrics-view.js";
 
 let ytApiPromise = null;
@@ -38,6 +41,9 @@ export class HostPlayer {
     this.errorKey = null;
     this.lastLine = -2;
     this.lastWord = -2;
+    this.lyricsBox = null;
+    this.lyricsKey = null;
+    this._lyricsObserver = null;
     this.clock = new PlaybackClock();
     this._raf = this._raf.bind(this);
     requestAnimationFrame(this._raf);
@@ -48,13 +54,16 @@ export class HostPlayer {
     if (!videoId) return;
     const key = `${item.id}:${videoId}`;
     if (key === this.videoKey) return;
+    const songChanged = this.item?.id !== item.id;
     this.item = item;
     this.videoKey = key;
     this.errorKey = null;
-    this.lastLine = -2;
-    this.lastWord = -2;
     this.clock.reset(0);
-    this._paintLyrics(-1);
+    if (songChanged) {
+      this.lastLine = -2;
+      this.lastWord = -2;
+      this._paintLyrics(-1, 0, { animate: false });
+    }
 
     try {
       await loadYouTubeApi();
@@ -102,9 +111,28 @@ export class HostPlayer {
     }
   }
 
-  _paintLyrics(idx, timeSec) {
+  _paintLyrics(idx, timeSec, { animate = true } = {}) {
     const box = document.getElementById("lyrics");
-    if (box && this.item) box.innerHTML = lyricsMarkup(this.item, idx, timeSec);
+    if (!box || !this.item) return;
+    const key = lyricsStructureKey(this.item);
+    if (box !== this.lyricsBox || key !== this.lyricsKey) {
+      this.lyricsBox = box;
+      this.lyricsKey = key;
+      box.innerHTML = lyricsMarkup(this.item, idx, timeSec);
+      positionLyricsView(box, { animate: false });
+      this._observeLyrics(box);
+      return;
+    }
+    updateLyricsView(box, this.item, idx, timeSec, { animate });
+  }
+
+  _observeLyrics(box) {
+    this._lyricsObserver?.disconnect?.();
+    if (typeof ResizeObserver === "undefined") return;
+    this._lyricsObserver = new ResizeObserver(() => {
+      if (this.lyricsBox === box) positionLyricsView(box, { animate: false });
+    });
+    this._lyricsObserver.observe(box);
   }
 
   _handleError() {
@@ -128,6 +156,10 @@ export class HostPlayer {
     this.videoKey = null;
     this.errorKey = null;
     this.pendingVideoId = null;
+    this.lyricsBox = null;
+    this.lyricsKey = null;
+    this._lyricsObserver?.disconnect?.();
+    this._lyricsObserver = null;
     try {
       this.player?.stopVideo?.();
     } catch {}

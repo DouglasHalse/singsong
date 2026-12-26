@@ -57,7 +57,7 @@ test("playerVideoId prefers the instrumental only when present", () => {
   );
 });
 
-test("lyricsMarkup renders three-line synced view and escapes text", () => {
+test("lyricsMarkup renders a scrolling track with active/past lines and escapes text", () => {
   const item = {
     lyrics: {
       synced: true,
@@ -65,12 +65,17 @@ test("lyricsMarkup renders three-line synced view and escapes text", () => {
     },
   };
   const html = lyricsMarkup(item, 1);
-  assert.ok(html.includes('class="lyric-prev">first<'));
-  assert.ok(html.includes('class="lyric-current">&lt;b&gt; &amp; c<'));
-  assert.ok(html.includes('class="lyric-next">last<'));
+  assert.ok(html.includes('<div class="lyrics-track" data-active-line="1">'));
+  assert.ok(html.includes('class="lyrics-spacer lyrics-spacer-top"'));
+  assert.ok(html.includes('<div class="lyrics-line past" data-line="0">first</div>'));
+  assert.ok(html.includes('<div class="lyrics-line active" data-line="1">&lt;b&gt; &amp; c</div>'));
+  assert.ok(html.includes('<div class="lyrics-line" data-line="2">last</div>'));
+  assert.ok(html.includes('class="lyrics-spacer lyrics-spacer-bottom"'));
   const before = lyricsMarkup(item, -1);
-  assert.ok(before.includes('class="lyric-current">♪<'));
-  assert.ok(before.includes('class="lyric-next">first<'));
+  assert.ok(before.includes('data-active-line="-1"'));
+  assert.ok(!before.includes("lyrics-line active"));
+  assert.ok(!before.includes("lyrics-line past"));
+  assert.ok(before.includes('<div class="lyrics-line" data-line="0">first</div>'));
 });
 
 test("lyricsMarkup handles plain text and missing lyrics", () => {
@@ -117,8 +122,8 @@ test("lyricsMarkup renders word spans with active and past classes, escaping tex
     },
   };
   const html = lyricsMarkup(item, 0, 12.6);
-  assert.ok(html.includes('class="lyric-prev"></div>'));
-  assert.ok(html.includes('class="lyric-current has-words"'));
+  assert.ok(html.includes('data-active-line="0"'));
+  assert.ok(html.includes('class="lyrics-line active" data-line="0"'));
   assert.ok(html.includes('<span class="lyric-word past">All </span>'));
   assert.ok(html.includes('<span class="lyric-word active">my </span>'));
   assert.ok(html.includes('<span class="lyric-word">&lt;b&gt;&amp; c</span>'));
@@ -126,7 +131,7 @@ test("lyricsMarkup renders word spans with active and past classes, escaping tex
     html.includes('<span class="lyric-word">&lt;img src=x onerror=&quot;x&quot;&gt;</span>'),
   );
   assert.ok(!html.includes("<img"));
-  assert.ok(html.includes('class="lyric-next">next &lt;line&gt;</div>'));
+  assert.ok(html.includes('<div class="lyrics-line" data-line="1">next &lt;line&gt;</div>'));
 
   const before = lyricsMarkup(item, 0, 9);
   assert.ok(before.includes('<span class="lyric-word">All </span>'));
@@ -138,7 +143,7 @@ test("lyricsMarkup renders word spans with active and past classes, escaping tex
   assert.equal(after.match(/lyric-word past/g).length, 3);
 });
 
-test("lyricsMarkup stays byte-compatible for lines without words", () => {
+test("lyricsMarkup renders every line as a uniform scrollable row", () => {
   const item = {
     lyrics: {
       synced: true,
@@ -150,14 +155,14 @@ test("lyricsMarkup stays byte-compatible for lines without words", () => {
   };
   assert.equal(
     lyricsMarkup(item, 0, 1.5),
-    '<div class="lyric-prev"></div><div class="lyric-current">a</div><div class="lyric-next">b</div>',
+    '<div class="lyrics-track" data-active-line="0"><div class="lyrics-spacer lyrics-spacer-top"></div><div class="lyrics-line active" data-line="0">a</div><div class="lyrics-line" data-line="1">b</div><div class="lyrics-spacer lyrics-spacer-bottom"></div></div>',
   );
   assert.equal(
     lyricsMarkup(item, 1, 2.5),
-    '<div class="lyric-prev">a</div><div class="lyric-current">b</div><div class="lyric-next"></div>',
+    '<div class="lyrics-track" data-active-line="1"><div class="lyrics-spacer lyrics-spacer-top"></div><div class="lyrics-line past" data-line="0">a</div><div class="lyrics-line active" data-line="1">b</div><div class="lyrics-spacer lyrics-spacer-bottom"></div></div>',
   );
   assert.equal(
     lyricsMarkup({ lyrics: { synced: true, lines: [] } }, -1),
-    '<div class="lyric-prev"></div><div class="lyric-current">♪</div><div class="lyric-next"></div>',
+    '<div class="lyrics-track" data-active-line="-1"><div class="lyrics-spacer lyrics-spacer-top"></div><div class="lyrics-line">♪</div><div class="lyrics-spacer lyrics-spacer-bottom"></div></div>',
   );
 });

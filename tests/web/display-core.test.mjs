@@ -227,16 +227,18 @@ test("lyricsMarkup highlights active and past words and escapes tokens", () => {
     playback: { song_id: "s1", playing: false, position_sec: 17, at_ms: 1000 },
   });
   const html = lyricsMarkup(paused, 1, 12);
-  assert.ok(html.includes('class="disp-prev">first words</div>'));
-  assert.ok(html.includes('class="disp-current has-words"'));
+  assert.ok(html.includes('<div class="lyrics-track" data-active-line="1">'));
+  assert.ok(html.includes('<div class="lyrics-line past" data-line="0">'));
+  assert.ok(html.includes('class="lyrics-line active" data-line="1"'));
   assert.ok(html.includes('<span class="lyric-word past">second </span>'));
   assert.ok(html.includes('<span class="lyric-word active">&lt;line&gt;</span>'));
-  assert.ok(html.includes('class="disp-next">third line only</div>'));
+  assert.ok(html.includes('<div class="lyrics-line" data-line="2">third line only</div>'));
   assert.ok(!html.includes("lyric-word active\">second"));
-  // Lines without words keep the previous line-level markup exactly.
-  assert.equal(
-    lyricsMarkup(s, 2, 20),
-    '<div class="disp-prev">second &lt;line&gt;</div><div class="disp-current">third line only</div><div class="disp-next"></div>',
+  // Line-only lines are plain rows in the same track.
+  assert.ok(
+    lyricsMarkup(s, 2, 20).includes(
+      '<div class="lyrics-line active" data-line="2">third line only</div>',
+    ),
   );
 });
 
