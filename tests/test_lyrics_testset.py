@@ -124,16 +124,20 @@ def test_live_verified_instrumental_candidate_is_found(song):
     with tempfile.TemporaryDirectory(prefix="singsong-testset-") as tmp:
         gateway = YouTubeGateway(Path(tmp))
         found = {}
-        for query in build_queries(song["artist"], song["title"]):
-            try:
-                results = gateway.search(query, 6)
-            except Exception:
-                continue
-            for result in results:
-                found.setdefault(result.video_id, result)
+        for attempt in range(2):
+            for query in build_queries(song["artist"], song["title"]):
+                try:
+                    results = gateway.search(query, 6)
+                except Exception:
+                    continue
+                for result in results:
+                    found.setdefault(result.video_id, result)
+                if candidate_id in found:
+                    break
+                time.sleep(0.25)
             if candidate_id in found:
                 break
-            time.sleep(0.25)
+            time.sleep(1.0)
     assert candidate_id in found, f"verified instrumental {candidate_id} was not returned by YouTube search"
     original = SongInput(
         video_id=song["video_id"],
