@@ -141,22 +141,29 @@ function renderBacking(config) {
     available: false,
     reason: "Vocal remover status unavailable.",
     llm: false,
+    installable: false,
+    install: { state: "idle", percent: 0, stage: "", error: null },
   };
+  const install = remover.install || { state: "idle", percent: 0, stage: "", error: null };
+  const installing = install.state === "installing";
   const mode = config.backing_mode || "instrumental_search";
   const searchInput = $("#backing-search");
   const removerInput = $("#backing-remover");
   if (searchInput) searchInput.checked = mode === "instrumental_search";
   if (removerInput) {
     removerInput.checked = mode === "vocal_remover";
-    removerInput.disabled = !remover.available;
+    removerInput.disabled = !remover.available || installing;
   }
-  $("#backing-option-remover")?.classList.toggle("is-disabled", !remover.available);
+  $("#backing-option-remover")?.classList.toggle("is-disabled", !remover.available || installing);
   const state = $("#state-backing");
   state.textContent = mode === "vocal_remover" ? "Vocal remover" : "Instrumental search";
   state.classList.toggle("done", mode === "vocal_remover" && remover.available);
+  renderInstallPanel(remover);
   const status = $("#backing-status");
   if (!remover.available) {
-    status.textContent = `Vocal remover is unavailable on this PC: ${remover.reason || "PoC environment missing"}`;
+    status.textContent = remover.installable
+      ? "Vocal remover is not installed yet: install it here once (it stays in the SingSong data folder)."
+      : `Vocal remover is unavailable on this PC: ${remover.reason || "environment missing"}`;
   } else if (mode === "vocal_remover" && !remover.llm) {
     status.textContent =
       "Vocal remover is on. No text-prediction LLM is configured (SINGSONG_LLM_BASE_URL / SINGSONG_LLM_MODEL), so generated lyrics stay as the raw Whisper transcript.";
@@ -168,6 +175,84 @@ function renderBacking(config) {
       "Instrumental search is on: SingSong looks for a karaoke or instrumental video on YouTube.";
   }
 }
+
+let installPoll = null;
+let installWasRunning = false;
+
+function renderInstallPanel(remover) {
+  const install = remover.install || { state: "idle", percent: 0, stage: "", error: null };
+  const box = $("#backing-install");
+  const canInstall = Boolean(remover.installable) && !remover.available;
+  if (box) box.hidden = !canInstall;
+  if (canInstall) {
+    const running = install.state === "installing";
+    const percent = Math.max(0, Math.min(100, Number(install.percent) || 0));
+    const button = $("#backing-install-btn");
+    const hint = $("#backing-install-hint");
+    const progress = $("#backing-install-progress");
+    const fill = $("#backing-install-fill");
+    const bar = $("#backing-install-bar");
+    const stage = $("#backing-install-stage");
+    if (button) {
+      button.hidden = running;
+      button.disabled = running;
+      button.textContent = install.state === "error" ? "Retry install" : "Install vocal remover";
+    }
+    if (hint) hint.hidden = running || install.state === "error";
+    if (progress) progress.hidden = !running && install.state !== "error";
+    if (fill) fill.style.width = `${percent}%`;
+    if (bar) bar.setAttribute("aria-valuenow", String(percent));
+    if (stage) {
+      stage.textContent = running
+        ? `${install.stage || "Installing…"} · ${percent}%`
+        : install.state === "error"
+          ? `Install failed: ${install.error || "unknown error"}`
+          : "";
+    }
+  }
+  pollRemoverInstall(canInstall && install.state === "installing");
+}
+
+function pollRemoverInstall(running) {
+  if (running) {
+    installWasRunning = true;
+    if (!installPoll) installPoll = setInterval(refreshRemoverState, 1200);
+    return;
+  }
+  if (!installPoll) return;
+  clearInterval(installPoll);
+  installPoll = null;
+  if (!installWasRunning) return;
+  installWasRunning = false;
+  const remover = info?.vocal_remover;
+  if (remover?.available && info.config.backing_mode !== "vocal_remover") {
+    patchSetup({ backing_mode: "vocal_remover" }, "#backing-status").then((saved) => {
+      if (saved) render();
+    });
+  }
+}
+
+async function refreshRemoverState() {
+  try {
+    info = await api("/api/setup");
+    renderBacking(info.config);
+  } catch {
+    /* transient fetch error: keep polling */
+  }
+}
+
+$("#backing-install-btn")?.addEventListener("click", async () => {
+  const button = $("#backing-install-btn");
+  if (button) button.disabled = true;
+  try {
+    info = await api("/api/remover/install", { method: "POST" });
+    render();
+  } catch (error) {
+    const stage = $("#backing-install-stage");
+    if (stage) stage.textContent = error.message || "Could not start the install.";
+    if (button) button.disabled = false;
+  }
+});
 
 for (const input of document.querySelectorAll('input[name="backing-mode"]')) {
   input.addEventListener("change", async () => {

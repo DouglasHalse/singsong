@@ -8,8 +8,9 @@ from singsong.backing_remover import (
     BackingRemovalError,
     NeuralBackingRemover,
     backing_audio_url,
-    default_poc_paths,
+    default_remover_paths,
     parse_progress_percent,
+    runtime_remover_dir,
 )
 from singsong.models import LyricLine, LyricsDoc, SongInput, SongItem
 
@@ -158,7 +159,7 @@ def test_missing_report_or_instrumental_is_an_error(tmp_path):
         remover.generate(make_item(), lyrics_known=False)
 
 
-def test_status_reports_missing_poc_environment(tmp_path):
+def test_status_reports_missing_install(tmp_path):
     remover = NeuralBackingRemover(
         python=None,
         script=tmp_path / "run.py",
@@ -168,9 +169,25 @@ def test_status_reports_missing_poc_environment(tmp_path):
     )
     status = remover.status()
     assert status.available is False
-    assert "uv sync --project poc/neural_karaoke" in (status.reason or "")
+    assert status.reason == "Vocal remover is not installed yet."
     with pytest.raises(BackingRemovalError, match="not available"):
         remover.generate(make_item(), lyrics_known=False)
+
+
+def test_status_reports_environment_without_interpreter(tmp_path):
+    script = tmp_path / "run.py"
+    script.write_text("# cli", encoding="utf-8")
+    remover = NeuralBackingRemover(
+        python=None,
+        script=script,
+        data_dir=tmp_path / "data",
+        models_dir=tmp_path / "models",
+        audio_cache_dir=tmp_path / "cache",
+    )
+    status = remover.status()
+    assert status.available is False
+    assert "no interpreter" in (status.reason or "")
+    assert "reinstall" in (status.reason or "")
 
 
 def test_status_requires_the_cli_script(tmp_path):
@@ -196,29 +213,106 @@ def test_parse_progress_percent_clamps_and_rejects_malformed():
     assert parse_progress_percent('{"stage": "x"}') is None
 
 
-def test_default_poc_paths_uses_env_override_and_repo_venv(tmp_path, monkeypatch):
-    (tmp_path / "poc" / "neural_karaoke").mkdir(parents=True)
-    script = tmp_path / "poc" / "neural_karaoke" / "run.py"
+def test_default_remover_paths_uses_env_override_and_repo_venv(tmp_path, monkeypatch):
+    (tmp_path / "neural_karaoke").mkdir(parents=True)
+    script = tmp_path / "neural_karaoke" / "run.py"
     script.write_text("# cli", encoding="utf-8")
     monkeypatch.delenv("SINGSONG_NEURAL_KARAOKE_PYTHON", raising=False)
     monkeypatch.delenv("SINGSONG_NEURAL_KARAOKE_DIR", raising=False)
-    python, found = default_poc_paths(tmp_path)
+    python, found = default_remover_paths(tmp_path)
     assert python is None and found == script
 
-    venv_python = tmp_path / "poc" / "neural_karaoke" / ".venv" / "bin" / "python"
+    venv_python = tmp_path / "neural_karaoke" / ".venv" / "bin" / "python"
     venv_python.parent.mkdir(parents=True)
     venv_python.write_bytes(b"")
-    python, found = default_poc_paths(tmp_path)
+    python, found = default_remover_paths(tmp_path)
     assert python == venv_python and found == script
 
     override = tmp_path / "custom-python"
     override.write_bytes(b"")
     monkeypatch.setenv("SINGSONG_NEURAL_KARAOKE_PYTHON", str(override))
-    python, found = default_poc_paths(tmp_path)
+    python, found = default_remover_paths(tmp_path)
     assert python == override
 
 
-def test_default_poc_paths_uses_poc_directory_override(tmp_path, monkeypatch):
+def test_default_remover_paths_prefers_the_installed_runtime_over_checkout(tmp_path, monkeypatch):
+    monkeypatch.delenv("SINGSONG_NEURAL_KARAOKE_PYTHON", raising=False)
+    monkeypatch.delenv("SINGSONG_NEURAL_KARAOKE_DIR", raising=False)
+    repo = tmp_path / "repo"
+    data = tmp_path / "data"
+    installed = runtime_remover_dir(data)
+    installed.mkdir(parents=True)
+    installed_script = installed / "run.py"
+    installed_script.write_text("# cli", encoding="utf-8")
+    installed_python = installed / ".venv" / "Scripts" / "python.exe"
+    installed_python.parent.mkdir(parents=True)
+    installed_python.write_bytes(b"")
+
+    # No checkout: the app-installed copy is found.
+    python, script = default_remover_paths(repo, runtime_dir=data)
+    assert python == installed_python and script == installed_script
+
+    # A usable checkout wins over the installed copy.
+    checkout = repo / "neural_karaoke"
+    checkout.mkdir(parents=True)
+    checkout_script = checkout / "run.py"
+    checkout_script.write_text("# cli", encoding="utf-8")
+    checkout_python = checkout / ".venv" / "bin" / "python"
+    checkout_python.parent.mkdir(parents=True)
+    checkout_python.write_bytes(b"")
+    python, script = default_remover_paths(repo, runtime_dir=data)
+    assert python == checkout_python and script == checkout_script
+
+
+def test_refresh_picks_up_a_newly_installed_runtime(tmp_path, monkeypatch):
+    monkeypatch.delenv("SINGSONG_NEURAL_KARAOKE_PYTHON", raising=False)
+    monkeypatch.delenv("SINGSONG_NEURAL_KARAOKE_DIR", raising=False)
+    data = tmp_path / "data"
+    repo = tmp_path / "repo"
+    remover = NeuralBackingRemover(
+        python=None,
+        script=repo / "neural_karaoke" / "run.py",
+        data_dir=data,
+        models_dir=tmp_path / "models",
+        audio_cache_dir=tmp_path / "cache",
+        root=repo,
+    )
+    assert remover.status().available is False
+
+    installed = runtime_remover_dir(data)
+    installed.mkdir(parents=True)
+    (installed / "run.py").write_text("# cli", encoding="utf-8")
+    installed_python = installed / ".venv" / "Scripts" / "python.exe"
+    installed_python.parent.mkdir(parents=True)
+    installed_python.write_bytes(b"")
+    remover.refresh()
+    assert remover.python == installed_python
+    assert remover.script == installed / "run.py"
+    assert remover.status().available is True
+
+
+def test_stale_env_override_falls_back_to_the_installed_runtime(tmp_path, monkeypatch):
+    data = tmp_path / "data"
+    repo = tmp_path / "repo"
+    monkeypatch.setenv("SINGSONG_NEURAL_KARAOKE_DIR", str(tmp_path / "gone" / "neural_karaoke"))
+    monkeypatch.delenv("SINGSONG_NEURAL_KARAOKE_PYTHON", raising=False)
+
+    # Nothing usable yet: the stale override path is reported for diagnostics.
+    python, script = default_remover_paths(repo, runtime_dir=data)
+    assert python is None
+    assert script == tmp_path / "gone" / "neural_karaoke" / "run.py"
+
+    installed = runtime_remover_dir(data)
+    installed.mkdir(parents=True)
+    (installed / "run.py").write_text("# cli", encoding="utf-8")
+    installed_python = installed / ".venv" / "Scripts" / "python.exe"
+    installed_python.parent.mkdir(parents=True)
+    installed_python.write_bytes(b"")
+    python, script = default_remover_paths(repo, runtime_dir=data)
+    assert python == installed_python and script == installed / "run.py"
+
+
+def test_default_remover_paths_uses_project_directory_override(tmp_path, monkeypatch):
     custom = tmp_path / "elsewhere" / "neural_karaoke"
     custom.mkdir(parents=True)
     script = custom / "run.py"
@@ -226,19 +320,19 @@ def test_default_poc_paths_uses_poc_directory_override(tmp_path, monkeypatch):
     monkeypatch.setenv("SINGSONG_NEURAL_KARAOKE_DIR", str(custom))
     monkeypatch.delenv("SINGSONG_NEURAL_KARAOKE_PYTHON", raising=False)
 
-    python, found = default_poc_paths(tmp_path)
+    python, found = default_remover_paths(tmp_path)
     assert found == script and python is None
 
     win_python = custom / ".venv" / "Scripts" / "python.exe"
     win_python.parent.mkdir(parents=True)
     win_python.write_bytes(b"")
-    python, found = default_poc_paths(tmp_path)
+    python, found = default_remover_paths(tmp_path)
     assert python == win_python and found == script
 
     override = tmp_path / "custom-python"
     override.write_bytes(b"")
     monkeypatch.setenv("SINGSONG_NEURAL_KARAOKE_PYTHON", str(override))
-    python, found = default_poc_paths(tmp_path)
+    python, found = default_remover_paths(tmp_path)
     assert python == override and found == script
 
 

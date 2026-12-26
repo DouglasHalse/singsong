@@ -1,6 +1,7 @@
-"""Neural karaoke PoC: vocal removal, vocal transcription and LLM lyric prediction.
+"""Neural karaoke: vocal removal, vocal transcription and LLM lyric prediction.
 
-For a queued song that has no lyrics and no usable instrumental, generate both:
+Backing and lyrics generator for the "Vocal remover" backing mode (singsong/backing_remover.py).
+For a queued song that has no usable instrumental, generate both:
 
 1. separate the downloaded audio into vocals and instrumental with a neural
    source-separation model (audio-separator: Mel-Band RoFormer on CUDA, public
@@ -10,9 +11,9 @@ For a queued song that has no lyrics and no usable instrumental, generate both:
 3. repair the transcript with an OpenAI-compatible LLM ("text prediction"),
    keeping the Whisper line timings, and emit a line-synced LyricsDoc + LRC.
 
-The module is a proof of concept and is not wired into the app server: heavy
-dependencies (torch, audio-separator, numpy) are imported lazily inside the
-backends so it stays importable in the production sidecar environment.
+Heavy dependencies (torch, audio-separator, numpy) are imported lazily inside the
+backends so this module stays importable in the app's sidecar environment; the CLI
+runs from the project's own uv environment (`neural_karaoke/`).
 """
 
 from __future__ import annotations
@@ -1334,8 +1335,8 @@ class NeuralKaraokePipeline:
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        prog="neural-karaoke-poc",
-        description="Neural karaoke PoC: separate vocals, transcribe them and predict lyric text.",
+        prog="neural-karaoke",
+        description="Neural karaoke: separate vocals, transcribe them and predict lyric text.",
     )
     source = parser.add_argument_group("song")
     source.add_argument("--video-id", help="YouTube video id of the queued song")
@@ -1440,7 +1441,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                 config=config,
             )
     except Exception as exc:
-        logger.error("neural karaoke PoC failed: %s", exc)
+        logger.error("neural karaoke failed: %s", exc)
         return 1
 
     summary = {

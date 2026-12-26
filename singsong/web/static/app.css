@@ -1061,6 +1061,10 @@ label { display: flex; flex-direction: column; gap: 6px; font-size: 0.8rem; colo
 .backing-option strong { display: block; font-size: 0.95rem; }
 .backing-option .small { display: block; margin-top: 2px; }
 .backing-option.is-disabled { opacity: 0.55; cursor: not-allowed; }
+.remover-install { display: flex; flex-direction: column; gap: 10px; margin-top: 4px; }
+.remover-install .prep-bar { width: 100%; margin-top: 2px; }
+.remover-install #backing-install-progress { display: flex; flex-direction: column; gap: 6px; }
+.remover-install #backing-install-progress[hidden] { display: none; }
 .setup-network { display: flex; flex-direction: column; gap: 10px; }
 .setup-finish { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding-top: 2px; }
 .setup-banner {

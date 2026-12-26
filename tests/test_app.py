@@ -58,9 +58,41 @@ class FakeRemover:
     def __init__(self, available=True, reason=None, llm=False):
         self.status_value = FakeRemoverStatus(available=available, reason=reason, llm=llm)
         self.generate_calls = []
+        self.refreshed = 0
 
     def status(self):
         return self.status_value
+
+    def refresh(self):
+        self.refreshed += 1
+
+
+class FakeInstaller:
+    def __init__(self, installable=True, status=None):
+        self.installable_value = installable
+        self.status_value = status or {
+            "state": "idle",
+            "percent": 0,
+            "stage": "",
+            "error": None,
+        }
+        self.starts = []
+
+    def installable(self):
+        return self.installable_value
+
+    def status(self):
+        return dict(self.status_value)
+
+    def start(self, on_done=None):
+        self.starts.append(on_done)
+        self.status_value = {
+            "state": "installing",
+            "percent": 5,
+            "stage": "Starting…",
+            "error": None,
+        }
+        return True
 
     def generate(self, item, *, lyrics_known, on_progress=None):
         raise AssertionError("generate should not run in app tests")
@@ -102,7 +134,9 @@ def song_json(video_id, title="Creep", artist="Radiohead"):
     }
 
 
-def make_app(tmp_path, *, fail_search=False, seed_host="192.168.1.50", remover=None):
+def make_app(
+    tmp_path, *, fail_search=False, seed_host="192.168.1.50", remover=None, install_runtime=False
+):
     ids = iter([f"s{i}" for i in range(1, 30)])
     store = RoomStore(
         tmp_path / "state.json",
@@ -129,6 +163,7 @@ def make_app(tmp_path, *, fail_search=False, seed_host="192.168.1.50", remover=N
         firewall_requester=firewall,
         firewall_info=firewall_info,
         remover=remover,
+        remover_installer=FakeInstaller(),
     )
     return app, prep, youtube, store, setup, firewall
 
@@ -497,21 +532,87 @@ def test_cast_app_id_can_be_saved_and_is_exposed_to_host(tmp_path):
 
 
 def test_setup_payload_reports_vocal_remover_availability(tmp_path):
-    remover = FakeRemover(available=False, reason="PoC env missing", llm=True)
+    remover = FakeRemover(available=False, reason="Vocal remover is not installed yet.", llm=True)
     app, *rest = make_app(tmp_path, remover=remover)
     with TestClient(app) as client:
         body = client.get("/api/setup").json()
     assert body["config"]["backing_mode"] == "instrumental_search"
     assert body["vocal_remover"] == {
         "available": False,
-        "reason": "PoC env missing",
+        "reason": "Vocal remover is not installed yet.",
         "llm": True,
+        "installable": True,
+        "install": {"state": "idle", "percent": 0, "stage": "", "error": None},
     }
 
     app2, *rest2 = make_app(tmp_path / "b")
     with TestClient(app2) as client:
         body2 = client.get("/api/setup").json()
-    assert body2["vocal_remover"] == {"available": True, "reason": None, "llm": False}
+    assert body2["vocal_remover"] == {
+        "available": True,
+        "reason": None,
+        "llm": False,
+        "installable": False,
+        "install": {"state": "idle", "percent": 0, "stage": "", "error": None},
+    }
+
+
+def test_remover_install_endpoint_starts_install_and_reports_progress(tmp_path):
+    remover = FakeRemover(available=False, reason="Vocal remover is not installed yet.")
+    installer = FakeInstaller()
+    app = create_app(
+        Settings(data_dir=tmp_path, port=8765),
+        setup_store=SetupStore(tmp_path / "config.json"),
+        prep=FakePrep(),
+        remover=remover,
+        remover_installer=installer,
+    )
+    with TestClient(app) as client:
+        response = client.post("/api/remover/install")
+        assert response.status_code == 200
+        body = response.json()
+        assert body["vocal_remover"]["install"]["state"] == "installing"
+        assert body["vocal_remover"]["install"]["percent"] == 5
+        assert installer.starts == [remover.refresh]
+
+        again = client.post("/api/remover/install")
+        assert again.status_code == 200
+        assert len(installer.starts) == 2
+
+
+def test_remover_install_endpoint_requires_installable_build_and_missing_remover(tmp_path):
+    remover = FakeRemover(available=False, reason="Vocal remover is not installed yet.")
+    installer = FakeInstaller(installable=False)
+    app = create_app(
+        Settings(data_dir=tmp_path, port=8765),
+        store=RoomStore(tmp_path / "state.json", room_code="ABCD"),
+        setup_store=SetupStore(tmp_path / "config.json"),
+        prep=FakePrep(),
+        remover=remover,
+        remover_installer=installer,
+    )
+    with TestClient(app) as client:
+        response = client.post("/api/remover/install")
+    assert response.status_code == 409
+    assert installer.starts == []
+
+
+def test_remover_install_endpoint_is_a_noop_when_already_available(tmp_path):
+    remover = FakeRemover(available=True)
+    installer = FakeInstaller()
+    app = create_app(
+        Settings(data_dir=tmp_path, port=8765),
+        store=RoomStore(tmp_path / "state.json", room_code="ABCD"),
+        setup_store=SetupStore(tmp_path / "config.json"),
+        prep=FakePrep(),
+        remover=remover,
+        remover_installer=installer,
+    )
+    with TestClient(app) as client:
+        response = client.post("/api/remover/install")
+    assert response.status_code == 200
+    assert response.json()["vocal_remover"]["available"] is True
+    assert installer.starts == []
 
 
 def test_patch_backing_mode_requeues_waiting_songs_and_kicks_prep(tmp_path):

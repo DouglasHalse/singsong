@@ -111,15 +111,14 @@ song's own audio: neural vocal separation (Mel-Band RoFormer on CUDA GPUs with 4
 MDX-Net ONNX on CPU / small GPUs), faster-whisper `large-v3-turbo` transcription of the isolated vocal
 stem, and LLM text prediction that turns the word-timed transcript into corrected, line-synced lyrics
 when no lyrics are found. While a song is prepared its compatibility badge shows the 0–100% progress.
-Details, measurements and limits: [docs/neural-karaoke-poc.md](docs/neural-karaoke-poc.md).
+Details, measurements and limits: [docs/neural-karaoke.md](docs/neural-karaoke.md).
 
-The vocal remover runs from its own project environment (`uv sync --project poc/neural_karaoke`);
-the packaged app does not bundle it, so the option is disabled there unless you point the app at a
-synced checkout with `SINGSONG_NEURAL_KARAOKE_DIR` (the `poc/neural_karaoke` folder). From a repo
-checkout:
+The vocal remover runs from its own environment in the SingSong data folder. In the installed app,
+Setup → Backing track → **Install vocal remover** downloads and sets it up once (no repo checkout or
+Python needed; about 4 GB). From a repo checkout you can sync it directly:
 
 ```sh
-uv sync --project poc/neural_karaoke
+uv sync --project neural_karaoke
 SINGSONG_LLM_BASE_URL=http://127.0.0.1:8081/v1 SINGSONG_LLM_MODEL=Qwen4-35B-A3B-UD-IQ4_XS \
   SINGSONG_LLM_DISABLE_THINKING=1 uv run python -m singsong
 ```

@@ -23,6 +23,7 @@ from .lyrics import LyricsService
 from .models import Phase, RoomState, SongInput, Tier
 from .network import candidate_lan_ips, detect_lan_ip
 from .prep import PrepCache, PrepManager
+from .remover_install import RemoverInstaller
 from .qr import guest_url, make_qr_svg
 from .resources import resource_path
 from .room import DuplicateSongError, RoomStore
@@ -87,6 +88,7 @@ def create_app(
     vocal_detector=None,
     vocal_cache=None,
     remover=None,
+    remover_installer=None,
 ) -> FastAPI:
     store = store or RoomStore(settings.state_path)
     hub = hub or EventHub()
@@ -94,6 +96,11 @@ def create_app(
     firewall_requester = firewall_requester or request_firewall_rule
     firewall_info = firewall_info or firewall_status
     remover = remover if remover is not None else NeuralBackingRemover.autodetect(settings)
+    installer = (
+        remover_installer
+        if remover_installer is not None
+        else RemoverInstaller(settings.data_dir)
+    )
     display_hub = EventHub()
     playback_state: dict | None = None
     youtube = youtube or YouTubeGateway(
@@ -113,6 +120,7 @@ def create_app(
         if config.advertise_host and config.advertise_host not in candidates:
             candidates = [config.advertise_host, *candidates]
         remover_status = remover.status()
+        install = installer.status() if installer is not None else None
         return {
             "config": config.model_dump(mode="json"),
             "detected_ip": detect_lan_ip(),
@@ -126,6 +134,12 @@ def create_app(
                 "available": remover_status.available,
                 "reason": remover_status.reason,
                 "llm": remover_status.llm,
+                "installable": bool(
+                    installer is not None and installer.installable()
+                )
+                and not remover_status.available,
+                "install": install
+                or {"state": "idle", "percent": 0, "stage": "", "error": None},
             },
         }
 
@@ -313,6 +327,18 @@ def create_app(
             store.requeue_queue_outcomes()
             await broadcast(store.state)
             prep.kick()
+        return setup_payload()
+
+    @app.post("/api/remover/install")
+    def install_remover(request: Request):
+        require_local(request)
+        if not remover.status().available:
+            if installer is None or not installer.installable():
+                raise HTTPException(
+                    status_code=409,
+                    detail="The vocal remover cannot be installed automatically on this build.",
+                )
+            installer.start(on_done=remover.refresh)
         return setup_payload()
 
     @app.post("/api/setup/complete")

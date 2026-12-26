@@ -1,9 +1,10 @@
 """Neural vocal-remover backend for the vocal-remover backing mode.
 
-The neural karaoke PoC runs in its own uv project (`poc/neural_karaoke`): its
-audio-separator/torch environment cannot be installed in the app's environment
-(audio-separator needs numpy>=2, the app pins numpy<2 via audio-offset-finder).
-This module runs `poc/neural_karaoke/run.py` as a subprocess for a queued song:
+The neural karaoke feature runs in its own uv project (`<repo>/neural_karaoke`, or the copy
+the app installs under `<data_dir>/neural_karaoke`): its audio-separator/torch environment
+cannot be installed in the app's own environment (audio-separator needs numpy>=2, the app
+pins numpy<2 via audio-offset-finder). This module runs its `run.py` as a subprocess for a
+queued song:
 
 - `--instrumental-only` when synced lyrics are already known (separation only);
 - otherwise the full pipeline (separation + Whisper transcript + LLM prediction);
@@ -35,6 +36,14 @@ MEDIA_NAME_RE = re.compile(r"^[A-Za-z0-9_-]{11}\.mp3$")
 PROGRESS_PREFIX = "@@progress "
 ENV_REMOVER_PYTHON = "SINGSONG_NEURAL_KARAOKE_PYTHON"
 ENV_REMOVER_DIR = "SINGSONG_NEURAL_KARAOKE_DIR"
+REMOVER_PROJECT_DIRNAME = "neural_karaoke"
+REMOVER_SOURCE_MODULES = (
+    "__init__.py",
+    "models.py",
+    "quality.py",
+    "vocal_detect.py",
+    "neural_karaoke.py",
+)
 _WAV_STEMS = ("source.wav", "vocals.wav", "instrumental.wav")
 
 
@@ -70,22 +79,55 @@ def repo_root() -> Path:
     return Path(__file__).resolve().parent.parent
 
 
-def default_poc_paths(root: Path | None = None) -> tuple[Path | None, Path]:
-    """PoC interpreter and CLI: env overrides, else `<root>/poc/neural_karaoke`."""
+def remover_venv_python(project_dir: Path) -> Path | None:
+    venv = project_dir / ".venv"
+    for candidate in (venv / "Scripts" / "python.exe", venv / "bin" / "python"):
+        if candidate.is_file():
+            return candidate
+    return None
+
+
+def runtime_remover_dir(data_dir: Path) -> Path:
+    """Where the app installs the neural karaoke project: `<data_dir>/neural_karaoke`."""
+    return Path(data_dir) / REMOVER_PROJECT_DIRNAME
+
+
+def default_remover_paths(
+    root: Path | None = None, *, runtime_dir: Path | None = None
+) -> tuple[Path | None, Path]:
+    """Interpreter and CLI of the neural karaoke project.
+
+    Precedence: `SINGSONG_NEURAL_KARAOKE_DIR` / `SINGSONG_NEURAL_KARAOKE_PYTHON` overrides,
+    then a source checkout (`<root>/neural_karaoke`), then the app-installed copy under
+    `<runtime_dir>/neural_karaoke`.
+    """
     root = Path(root) if root is not None else repo_root()
-    poc_dir = root / "poc" / "neural_karaoke"
+    repo_project = root / REMOVER_PROJECT_DIRNAME
+    override_python = os.environ.get(ENV_REMOVER_PYTHON, "").strip()
     override_dir = os.environ.get(ENV_REMOVER_DIR, "").strip()
+    candidates: list[tuple[Path | None, Path]] = []
     if override_dir:
-        poc_dir = Path(override_dir).expanduser()
-    script = poc_dir / "run.py"
-    override = os.environ.get(ENV_REMOVER_PYTHON, "").strip()
-    if override:
-        python: Path | None = Path(override).expanduser()
-    else:
-        venv = poc_dir / ".venv"
-        candidates = [venv / "Scripts" / "python.exe", venv / "bin" / "python"]
-        python = next((path for path in candidates if path.is_file()), None)
-    return (python if python is not None and python.is_file() else None), script
+        project = Path(override_dir).expanduser()
+        python = (
+            Path(override_python).expanduser()
+            if override_python
+            else remover_venv_python(project)
+        )
+        candidates.append((python, project / "run.py"))
+    elif override_python:
+        candidates.append((Path(override_python).expanduser(), repo_project / "run.py"))
+    # A stale override must not hide a usable checkout or app-installed runtime.
+    candidates.append((remover_venv_python(repo_project), repo_project / "run.py"))
+    if runtime_dir is not None:
+        installed = runtime_remover_dir(runtime_dir)
+        candidates.append((remover_venv_python(installed), installed / "run.py"))
+    for python, script in candidates:
+        if python is not None and python.is_file() and script.is_file():
+            return python, script
+    python, script = candidates[0]
+    if python is not None and not python.is_file():
+        python = None
+    return python, script
 
 
 def parse_progress_percent(payload: str) -> int | None:
@@ -145,7 +187,7 @@ def _tail(path: Path, limit: int = 400) -> str:
 
 
 class NeuralBackingRemover:
-    """Runs the neural karaoke PoC CLI for a queued song."""
+    """Runs the neural karaoke CLI for a queued song."""
 
     def __init__(
         self,
@@ -174,7 +216,7 @@ class NeuralBackingRemover:
 
     @classmethod
     def autodetect(cls, settings: Any) -> "NeuralBackingRemover":
-        python, script = default_poc_paths()
+        python, script = default_remover_paths(runtime_dir=getattr(settings, "data_dir", None))
         return cls(
             python=python,
             script=script,
@@ -183,6 +225,10 @@ class NeuralBackingRemover:
             audio_cache_dir=settings.audio_cache_dir,
             timeout_sec=getattr(settings, "remover_timeout_sec", 300.0),
         )
+
+    def refresh(self) -> None:
+        """Re-resolve interpreter and CLI after the runtime was installed into the data dir."""
+        self.python, self.script = default_remover_paths(self._root, runtime_dir=self.data_dir)
 
     @property
     def backing_dir(self) -> Path:
@@ -195,13 +241,13 @@ class NeuralBackingRemover:
 
     def status(self) -> RemoverStatus:
         if self.python is None or not self.python.is_file():
+            if not self.script.is_file():
+                return RemoverStatus(available=False, reason="Vocal remover is not installed yet.")
             return RemoverStatus(
                 available=False,
                 reason=(
-                    "Neural karaoke environment not found: run "
-                    "`uv sync --project poc/neural_karaoke` in a repo checkout and set "
-                    f"{ENV_REMOVER_DIR} to that poc/neural_karaoke folder (or set "
-                    f"{ENV_REMOVER_PYTHON} to its venv python)."
+                    f"Neural karaoke environment has no interpreter for {self.script}; "
+                    "reinstall the vocal remover."
                 ),
             )
         if not self.script.is_file():
@@ -209,7 +255,7 @@ class NeuralBackingRemover:
                 available=False,
                 reason=(
                     f"Neural karaoke CLI missing: {self.script} "
-                    f"({ENV_REMOVER_DIR} must point at the poc/neural_karaoke folder)."
+                    f"({ENV_REMOVER_DIR} must point at the neural_karaoke folder)."
                 ),
             )
         env = self._environment()

@@ -873,7 +873,7 @@ async def test_vocal_remover_failure_falls_back_to_instrumental_search(tmp_path)
 
 
 async def test_vocal_remover_unavailable_falls_back_to_instrumental_search(tmp_path):
-    remover = FakeRemover(removal(), available=False, reason="PoC env missing")
+    remover = FakeRemover(removal(), available=False, reason="Vocal remover is not installed yet.")
     manager, store, lyrics, youtube, aligner, events = build(
         tmp_path,
         remover=remover,

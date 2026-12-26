@@ -1,6 +1,6 @@
-# Neural karaoke PoC — generated backing track and generated lyrics
+# Neural karaoke — generated backing track and generated lyrics
 
-Proof of concept for a different approach to the songs SingSong currently gives up on: a queued
+SingSong's generated-backing path for the songs the search flow gives up on: a queued
 song with **no lyrics from LRCLIB/Better Lyrics** (`no_lyrics`, `skip_suggested`) and **no
 usable instrumental**. Instead of searching for a backing video and synced lyrics, generate
 both from the song itself:
@@ -11,13 +11,15 @@ both from the song itself:
 4. predict the lyric text and line structure with an LLM over the word-timed transcript;
 5. emit a line-synced `LyricsDoc` + LRC that passes the app's own quality gate.
 
-Status: wired into the app as an **opt-in backing source**. Setup → Playback → Backing track
-offers **Instrumental search** (default, unchanged) or **Vocal remover** (this pipeline). It
-lives in `singsong/neural_karaoke.py` (pure-Python orchestration, heavy imports lazy),
-`poc/neural_karaoke/` (its own uv environment) and `singsong/backing_remover.py` (the
-app-side subprocess runner). The packaged sidecar has no PoC environment, so the option is
-shown disabled there with the reason. Tests: `tests/test_neural_karaoke.py`,
-`tests/test_backing_remover.py`, `tests/test_prep.py`, `tests/web/player.test.mjs`.
+Status: a feature of the app, selected in Setup → Playback → Backing track: **Instrumental
+search** (default) or **Vocal remover** (this pipeline). It lives in
+`singsong/neural_karaoke.py` (pure-Python orchestration, heavy imports lazy), `neural_karaoke/`
+(the project's own uv environment, run as a subprocess by `singsong/backing_remover.py`) and
+`singsong/remover_install.py` (the in-app installer). The packaged sidecar bundles the project
+files so Setup can install the environment in one click (see Installing the vocal remover) —
+no repo checkout or environment variable is needed. Tests: `tests/test_neural_karaoke.py`,
+`tests/test_backing_remover.py`, `tests/test_remover_install.py`, `tests/test_prep.py`,
+`tests/web/player.test.mjs`.
 
 ## Demo song
 
@@ -69,18 +71,16 @@ instrumental.
 
 Setup (`/start`) gains a **Playback → Backing track** panel backed by `SetupConfig.backing_mode`
 (`instrumental_search` | `vocal_remover`, default `instrumental_search`; `PATCH /api/setup`).
-The vocal-remover radio is disabled with a reason when `/api/setup` reports
-`vocal_remover: {available: false, reason, llm}` — availability means the PoC environment was
-found: `SINGSONG_NEURAL_KARAOKE_DIR` (a `poc/neural_karaoke` folder, typically a repo checkout;
-its `.venv` or `SINGSONG_NEURAL_KARAOKE_PYTHON` supplies the interpreter), else
-`<repo>/poc/neural_karaoke/.venv` + `run.py` in a source checkout. The packaged sidecar has no
-PoC folder of its own, so in the installed app the option is enabled only when
-`SINGSONG_NEURAL_KARAOKE_DIR` (and optionally the `SINGSONG_LLM_*` variables) are set in its
-environment; otherwise it stays disabled with that reason.
+`/api/setup` reports `vocal_remover: {available, reason, llm, installable, install}`. The
+environment is resolved in this order: `SINGSONG_NEURAL_KARAOKE_DIR` (a `neural_karaoke` folder;
+its `.venv`, or `SINGSONG_NEURAL_KARAOKE_PYTHON`, supplies the interpreter), a source checkout
+(`<repo>/neural_karaoke` with `.venv`), then the app-installed copy `<data_dir>/neural_karaoke`.
+When none is usable the radio stays disabled: if the build can install it (`installable: true`)
+the panel shows the Install button, otherwise it shows the reason.
 
 With `backing_mode = vocal_remover`, `PrepManager` looks up lyrics as before and then runs
 `NeuralBackingRemover.generate()` (`singsong/backing_remover.py`), which executes
-`poc/neural_karaoke/run.py` in the PoC environment as a subprocess:
+`neural_karaoke/run.py` in the project environment as a subprocess:
 
 - `--instrumental-only` when synced lyrics were found (separation only, ~8 s on the 3080 Ti);
   otherwise the full pipeline (separation + Whisper + LLM), and the generated synced lyrics
@@ -109,6 +109,37 @@ used without synced lyrics (`instrumental_audio` stays unset for plain/no lyrics
 Caching and invalidation: `prep_cache_key()` includes the backing mode and `PREP_VERSION` is 9.
 Switching `backing_mode` in Setup requeues waiting songs (resets them to `queued`, progress 0)
 and kicks prep; the song that is currently playing is left alone.
+
+### Installing the vocal remover
+
+`POST /api/remover/install` (Setup's **Install vocal remover** button,
+`singsong/remover_install.py`) needs no repository checkout and no Python on the machine:
+
+1. It stages the bundled `neural_karaoke/` project (`run.py`, `pyproject.toml`, `uv.lock`) and
+   the `singsong` modules its CLI imports (`__init__.py`, `models.py`, `quality.py`,
+   `vocal_detect.py`, `neural_karaoke.py`; bundled in the sidecar under `remover_src/`) into
+   `<data_dir>/neural_karaoke/`.
+2. It locates `uv`: on PATH, then `<data_dir>/tools/uv/uv(.exe)`, else downloads the official
+   standalone release (`uv-x86_64-pc-windows-msvc.zip` or `uv-x86_64-unknown-linux-gnu.tar.gz`,
+   checksum verified against the published `.sha256`).
+3. It runs `uv sync --project <data_dir>/neural_karaoke --frozen --no-progress`; uv fetches its
+   own CPython 3.12 and installs the locked environment (torch cu132, audio-separator,
+   faster-whisper, NVIDIA cu12 libs) into `<data_dir>/neural_karaoke/.venv`.
+4. `NeuralBackingRemover.refresh()` re-resolves the paths. The Setup page polls `/api/setup`
+   (`vocal_remover.install: {state, percent, stage, error}`), shows the stage and 0–100%
+   progress, then enables the radio and switches `backing_mode` to `vocal_remover`.
+
+One-time cost: ~15 MB for uv plus ~4 GB of packages (5.2 GB venv). Measured end-to-end on the
+3080 Ti host (2026-12-27, fresh data dir, uv 0.14.0 downloaded by the installer): 450 s to
+`state: done` with a cold uv cache, including the uv download and `uv sync`; the installed tree
+imports torch 2.16.0+cu132, `run.py --help` runs from the staged copy, and `/api/setup` flips
+to `available: true` without a restart. Models download on first use into `<data_dir>/models`
+(~0.9 GB Mel-Band RoFormer + ~1.6 GB Whisper turbo on the CUDA tier); that download happens
+inside the separation stage, so the song progress holds at 5% while a model downloads. LLM text
+prediction still needs `SINGSONG_LLM_BASE_URL` / `SINGSONG_LLM_MODEL` (and
+`SINGSONG_LLM_DISABLE_THINKING=1` for the local Qwen4 router) in the sidecar's environment;
+without them the pipeline keeps the raw Whisper transcript with heuristic line breaks. A
+failure records `state: "error"` with the message and leaves the button as "Retry install".
 
 ### Progress instead of the compatibility badge
 
@@ -150,7 +181,7 @@ milestones for the search flow: lyrics 2, searching instrumentals 8–38 (per qu
 | device | separation model | whisper | notes |
 | --- | --- | --- | --- |
 | CUDA, >= 4 GB VRAM (`auto` on the 3080 Ti) | `vocals_mel_band_roformer.ckpt` (Mel-Band RoFormer, Kim) | `large-v3-turbo`, `int8_float16` | vocals SDR 12.6 in audio-separator's list; weights MIT (`KimberleyJSN/melbandroformer`); PyTorch model |
-| CUDA, < 4 GB VRAM | `UVR-MDX-NET-Voc_FT.onnx` (public MDX-Net) | `large-v3-turbo`, `int8_float16` | separation runs on onnxruntime CPU unless `onnxruntime-gpu` is installed (CUDA provider not present in this PoC env) |
+| CUDA, < 4 GB VRAM | `UVR-MDX-NET-Voc_FT.onnx` (public MDX-Net) | `large-v3-turbo`, `int8_float16` | separation runs on onnxruntime CPU unless `onnxruntime-gpu` is installed (no CUDA provider in this environment) |
 | CPU (`--device cpu` or no CUDA) | `UVR-MDX-NET-Voc_FT.onnx` | `large-v3-turbo`, `int8` | `--whisper-model small` is 3.4x faster with visibly worse lyrics |
 
 Overrides: `--separation-model`, `--whisper-model`, `--whisper-compute-type`, `--device
@@ -162,15 +193,15 @@ are a public UVR model whose licence the distributor does not state (see
 `THIRD_PARTY_NOTICES.md`); `faster-whisper`/CTranslate2 MIT with OpenAI Whisper MIT weights;
 PyTorch BSD-3 (CUDA wheels `2.16.0+cu132` from `download.pytorch.org/whl/cu132`). CTranslate2
 needs **CUDA 12** cuBLAS/cuDNN, which the cu13 libraries PyTorch installs do not provide:
-`nvidia-cublas-cu12` + `nvidia-cudnn-cu12` are in the PoC dependencies and
+`nvidia-cublas-cu12` + `nvidia-cudnn-cu12` are in the project dependencies and
 `_ensure_cuda_libraries()` puts their DLL folders on the loader path before the first CUDA
 transcription.
 
 Why a separate project: `audio-separator` requires `numpy>=2`, while the app's
-`audio-offset-finder==0.5.5` requires `numpy<2`; the PoC project pins its own environment and
-imports `singsong` from the repo root. Integrating into the app needs that conflict resolved
-(or a separate sidecar/worker process) plus a model-download story (~1 GB Mel-Band RoFormer,
-~1.6 GB Whisper turbo, plus torch).
+`audio-offset-finder==0.5.5` requires `numpy<2`; `neural_karaoke/` pins its own environment and
+its `run.py` imports `singsong` from the checkout (or from the staged copy under
+`<data_dir>/neural_karaoke/singsong`), which is why the app installs and runs it as a separate
+uv environment rather than adding torch/audio-separator to its own dependency graph.
 
 ## Measured on Bad Suns — "Twenty Years" (2:41, 215 Whisper words)
 
@@ -211,11 +242,11 @@ router on `127.0.0.1:8081` (`--llm-disable-thinking`).
 ## Run
 
 ```bash
-# one-time: GPU/CUDA 12 PoC environment (torch cu132, audio-separator, faster-whisper, nvidia cu12 libs)
-uv sync --project poc/neural_karaoke
+# one-time: GPU/CUDA 12 environment (torch cu132, audio-separator, faster-whisper, nvidia cu12 libs)
+uv sync --project neural_karaoke
 
 # GPU tier, with local LLM text prediction
-uv run --project poc/neural_karaoke python poc/neural_karaoke/run.py \
+uv run --project neural_karaoke python neural_karaoke/run.py \
   --video-id wi1zMj-RXlU --artist "Bad Suns" --title "Twenty Years" --duration 161 \
   --out build/neural-karaoke/twenty-years \
   --llm-base-url http://127.0.0.1:8081/v1 --llm-model Qwen4-35B-A3B-UD-IQ4_XS --llm-disable-thinking
@@ -257,11 +288,11 @@ audio in `data/audio_cache` (both gitignored). Outputs: `source.wav`, `vocals.wa
   non-English lyrics quality, other LLM endpoints (response_format `json_schema` and
   `enable_thinking` are llama.cpp-tested; OpenAI-compatible servers that reject json_schema
   fall back to the raw transcript).
-- **Packaged app:** the frozen sidecar has no PoC environment (audio-separator/torch/venv are
-  not bundled), so Backing track → Vocal remover is disabled there unless
-  `SINGSONG_NEURAL_KARAOKE_DIR` points at a synced `poc/neural_karaoke` checkout (plus its
-  `.venv`, and `SINGSONG_LLM_*` for text prediction). Bundling the runtime in the installer
-  still needs a model/runtime story on top of the numpy conflict.
+- **Packaged app:** the sidecar bundles the project files (`remover_src/`), not torch; the
+  vocal remover becomes available after Setup → **Install vocal remover** (one-time ~4 GB
+  download, above) or via `SINGSONG_NEURAL_KARAOKE_DIR` / `SINGSONG_NEURAL_KARAOKE_PYTHON`.
+  The install was exercised end-to-end on Windows with the real uv download and sync
+  (2026-12-26); the Linux install path was not exercised here.
 - **Generated backing is the original timeline** — no alignment/shift; a generated
   instrumental is tied to its video id, and stale `backing/<video_id>.mp3` files are not yet
   pruned.

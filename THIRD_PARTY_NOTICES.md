@@ -44,11 +44,14 @@ Rust dependencies are available from their upstream projects and from the lockfi
   <https://github.com/openai/whisper>) is downloaded at runtime into the user's data folder
   (`models/`), not redistributed inside SingSong's installers, and runs on CPU only.
 
-## Neural karaoke PoC (optional, not bundled)
+## Neural karaoke (optional, installed from the app)
 
-The experimental PoC in `singsong/neural_karaoke.py` runs from the separate `poc/neural_karaoke`
-project; none of the packages or models below are installed by the app's `uv sync`, bundled in the
-sidecar or shipped in installers.
+The neural karaoke feature in `singsong/neural_karaoke.py` runs from the separate `neural_karaoke`
+project (`singsong/remover_install.py` installs it into the app data folder on request); none of
+the packages or models below are installed by the app's own `uv sync`, bundled in the sidecar or
+shipped in installers. The sidecar only carries the project files (`run.py`, `pyproject.toml`,
+`uv.lock`) and the `singsong` modules the CLI imports; `uv` is downloaded from its official
+releases at install time.
 
 - **audio-separator** — MIT (<https://github.com/nomadkaraoke/python-audio-separator>), with
   **PyTorch** (BSD-3-Clause, <https://github.com/pytorch/pytorch>), **onnxruntime** (MIT,
