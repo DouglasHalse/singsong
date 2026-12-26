@@ -5,6 +5,9 @@ from pathlib import Path
 
 
 def main() -> None:
+    # Git Bash on Windows may default stdout to cp1252; workflow files are read as UTF-8.
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")
     if len(sys.argv) != 2:
         raise SystemExit("usage: release-notes.py <version-without-v>")
     version = sys.argv[1].lstrip("v")
