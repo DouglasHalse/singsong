@@ -1,0 +1,58 @@
+# Third-party notices
+
+SingSong is a private, non-commercial personal project. It bundles and depends on the
+following third-party components and services. Each remains under its own license or
+terms; nothing below is original SingSong work. Full license texts for the Python and
+Rust dependencies are available from their upstream projects and from the lockfiles in
+<https://github.com/DouglasHalse/singsong>.
+
+## Bundled binaries
+
+- **FFmpeg and FFprobe** — bundled into the desktop sidecar from BtbN's LGPL Windows
+  build (`ffmpeg-master-latest-win64-lgpl.zip` from
+  <https://github.com/BtbN/FFmpeg-Builds/releases>). FFmpeg is Copyright (c) the FFmpeg
+  developers and is licensed under the GNU Lesser General Public License, version 2.1 or
+  later (LGPL-2.1-or-later), with the build scripts/configuration published at
+  <https://github.com/BtbN/FFmpeg-Builds>; FFmpeg source is at
+  <https://ffmpeg.org/download.html> and <https://github.com/FFmpeg/FFmpeg>. The release
+  workflow downloads the LGPL build; a GPL-enabled FFmpeg build must not be bundled
+  without complying with GPL redistribution obligations. FFmpeg is invoked as a separate
+  executable; its license text and corresponding source are available from the links
+  above and will be provided on request.
+
+## Python dependencies
+
+- **yt-dlp** — Unlicense (<https://github.com/yt-dlp/yt-dlp>).
+- **audio-offset-finder** — Apache-2.0 (<https://github.com/bbc/audio-offset-finder>).
+- **librosa** — ISC (<https://github.com/librosa/librosa>), with dependencies including
+  **NumPy** and **SciPy** (BSD-3-Clause), **Numba** (BSD-2-Clause), **soundfile**
+  (BSD-3-Clause), **audioread** (MIT), **click** (BSD-3-Clause).
+- **FastAPI** (MIT), **Starlette** (BSD-3-Clause), **Pydantic** (MIT), **uvicorn**
+  (BSD-3-Clause), **httpx** (BSD-3-Clause).
+- **Segno** — BSD-3-Clause (<https://github.com/heuer/segno>).
+
+## Desktop shell
+
+- **Tauri** and the official Tauri plugins (updater, process, single-instance,
+  autostart, tray) — Apache-2.0 / MIT (<https://github.com/tauri-apps/tauri>). The
+  WebView2 runtime on Windows is distributed by Microsoft under its own terms.
+- **Chromium / Google Chrome** — SingSong opens the karaoke host windows in a local
+  Chrome installation with a dedicated profile; Chrome is licensed under its own terms
+  and is not redistributed with SingSong.
+- **Google Cast SDK** — the Cast sender and Custom Web Receiver use Google Cast SDK
+  assets and are subject to the Google Cast SDK Additional Developer Terms and Google
+  APIs Terms of Service.
+
+## Third-party services and content
+
+- **Better Lyrics API**, **LRCLIB**, **YouTube** — SingSong queries these services at
+  runtime under their own terms of service. Their availability, rate limits and content
+  are outside the project's control.
+- **Lyrics, songs and other media** played through SingSong remain the property of their
+  copyright holders and are not distributed with SingSong.
+
+## Responsibility
+
+This is a private, non-commercial personal project. Users are responsible for complying
+with the terms of service of any service they connect to and with applicable copyright
+law when using the app.

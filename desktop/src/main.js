@@ -1,4 +1,6 @@
 import { invoke } from "@tauri-apps/api/core";
+import { getCurrentWindow } from "@tauri-apps/api/window";
+import { disable, enable, isEnabled } from "@tauri-apps/plugin-autostart";
 import { check } from "@tauri-apps/plugin-updater";
 import { relaunch } from "@tauri-apps/plugin-process";
 import { canInstallUpdate, formatBytes, progressPercent } from "./update-logic.js";
@@ -125,7 +127,7 @@ async function checkForUpdates() {
     update.error = `Update check failed: ${String(error)}`;
   } finally {
     update.checking = false;
-    update.checked = true;
+    update.checked = !update.error;
     renderUpdate();
   }
 }
@@ -195,4 +197,59 @@ window.setTimeout(checkForUpdates, 5000);
 window.setInterval(() => {
   if (!update.downloading) checkForUpdates();
 }, 6 * 60 * 60 * 1000);
+
+const appWindow = getCurrentWindow();
+appWindow.onCloseRequested(async (event) => {
+  event.preventDefault();
+  await appWindow.hide();
+});
+
+async function syncAutostart() {
+  try {
+    $("#autostart-toggle").checked = await isEnabled();
+  } catch {}
+}
+
+$("#autostart-toggle").addEventListener("change", async (event) => {
+  try {
+    if (event.target.checked) await enable();
+    else await disable();
+  } catch (error) {
+    event.target.checked = !event.target.checked;
+    showError(`Could not change startup setting: ${String(error)}`);
+  }
+});
+
+$("#clear-audio").addEventListener("click", async () => {
+  if (!window.confirm("Delete the cached analysis audio? Songs will analyze again when needed.")) return;
+  try {
+    await invoke("clear_cache", { kind: "audio" });
+    await refresh();
+  } catch (error) {
+    showError(String(error));
+  }
+});
+
+$("#clear-prep").addEventListener("click", async () => {
+  if (!window.confirm("Delete prepared-song results? Queued songs will be prepared again.")) return;
+  try {
+    await invoke("clear_cache", { kind: "prep" });
+    await refresh();
+  } catch (error) {
+    showError(String(error));
+  }
+});
+
+$("#show-diagnostics").addEventListener("click", async () => {
+  try {
+    const text = await invoke("diagnostics");
+    const node = $("#diagnostics");
+    node.textContent = text;
+    node.hidden = false;
+  } catch (error) {
+    showError(String(error));
+  }
+});
+
+syncAutostart();
 refresh();

@@ -61,3 +61,8 @@ h2 { margin: 3px 0 0; font-size: 1.1rem; letter-spacing: -0.02em; }
 .update-notes { white-space: pre-wrap; max-height: 140px; overflow-y: auto; }
 .progress { height: 8px; border-radius: 999px; background: #0a0d17; border: 1px solid var(--line); overflow: hidden; }
 .progress span { display: block; height: 100%; width: 0; background: var(--accent); transition: width 0.12s linear; }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+.check-row { display: flex; align-items: center; gap: 8px; font-size: 0.88rem; color: var(--text); }
+.check-row input { accent-color: var(--accent); width: 16px; height: 16px; }
+pre { margin: 0; padding: 12px; background: #0a0d17; border: 1px solid var(--line); border-radius: 10px; color: var(--text); font-family: var(--mono); font-size: 0.76rem; white-space: pre-wrap; max-height: 220px; overflow: auto; }
+.about p { margin: 0; line-height: 1.5; }

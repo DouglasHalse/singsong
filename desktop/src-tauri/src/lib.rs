@@ -3,6 +3,8 @@ use std::fs::{self, OpenOptions};
 use std::path::{Path, PathBuf};
 use std::process::{Child, Command, Stdio};
 use std::sync::Mutex;
+use tauri::menu::{Menu, MenuItem, PredefinedMenuItem};
+use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
 use tauri::{AppHandle, Manager, State};
 
 struct ServerState {
@@ -143,6 +145,13 @@ fn open_in_chrome(app: &AppHandle, page: &str) -> Result<(), String> {
     Ok(())
 }
 
+fn show_main(app: &AppHandle) {
+    if let Some(window) = app.get_webview_window("main") {
+        let _ = window.show();
+        let _ = window.set_focus();
+    }
+}
+
 #[tauri::command]
 async fn desktop_status(
     app: AppHandle,
@@ -265,10 +274,50 @@ fn quit_app(app: AppHandle, state: State<'_, ServerState>) {
     app.exit(0);
 }
 
+#[tauri::command]
+fn clear_cache(app: AppHandle, kind: String) -> Result<(), String> {
+    let name = match kind.as_str() {
+        "audio" => "audio_cache",
+        "prep" => "prep_cache",
+        _ => return Err("Unknown cache kind.".to_string()),
+    };
+    let dir = data_root(&app)?.join(name);
+    if dir.exists() {
+        fs::remove_dir_all(&dir).map_err(|e| e.to_string())?;
+    }
+    Ok(())
+}
+
+#[tauri::command]
+async fn diagnostics(
+    app: AppHandle,
+    state: State<'_, ServerState>,
+) -> Result<String, String> {
+    let s = desktop_status(app, state).await?;
+    Ok(format!(
+        "SingSong {}\nServer running: {}\nServer version: {}\nSetup complete: {}\nParty busy: {}\nNow playing: {}\nQueue length: {}\nChrome: {}\nData: {}\nLogs: {}\nServer error: {}\n",
+        s.app_version,
+        s.server_running,
+        s.server_version.unwrap_or_else(|| "n/a".into()),
+        s.setup_complete,
+        s.busy,
+        s.now_playing_title.unwrap_or_else(|| "none".into()),
+        s.queue_length,
+        s.chrome_path.unwrap_or_else(|| "not found".into()),
+        s.data_dir,
+        s.logs_dir,
+        s.server_error.unwrap_or_else(|| "none".into()),
+    ))
+}
+
 pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_updater::Builder::new().build())
         .plugin(tauri_plugin_process::init())
+        .plugin(tauri_plugin_autostart::init(
+            tauri_plugin_autostart::MacosLauncher::LaunchAgent,
+            Some(vec!["--hidden"]),
+        ))
         .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
             if let Some(window) = app.get_webview_window("main") {
                 let _ = window.show();
@@ -283,7 +332,9 @@ pub fn run() {
             open_logs,
             stop_server,
             start_server,
-            quit_app
+            quit_app,
+            clear_cache,
+            diagnostics
         ])
         .setup(|app| {
             let handle = app.handle().clone();
@@ -295,6 +346,55 @@ pub fn run() {
                 child: Mutex::new(child),
                 last_error: Mutex::new(error),
             });
+
+            let show = MenuItem::with_id(app, "show", "Open SingSong", true, None::<&str>)?;
+            let host = MenuItem::with_id(app, "host", "Start party", true, None::<&str>)?;
+            let setup = MenuItem::with_id(app, "setup", "Open setup", true, None::<&str>)?;
+            let quit = MenuItem::with_id(app, "quit", "Quit SingSong", true, None::<&str>)?;
+            let menu = Menu::with_items(
+                app,
+                &[&show, &host, &setup, &PredefinedMenuItem::separator(app)?, &quit],
+            )?;
+            let icon = app
+                .default_window_icon()
+                .cloned()
+                .ok_or("missing application icon")?;
+            TrayIconBuilder::with_id("main-tray")
+                .icon(icon)
+                .tooltip("SingSong")
+                .menu(&menu)
+                .show_menu_on_left_click(false)
+                .on_menu_event(|app, event| match event.id.as_ref() {
+                    "show" => show_main(app),
+                    "host" => {
+                        let _ = open_in_chrome(app, "/host");
+                    }
+                    "setup" => {
+                        let _ = open_in_chrome(app, "/start");
+                    }
+                    "quit" => {
+                        stop_child(app.state::<ServerState>().inner());
+                        app.exit(0);
+                    }
+                    _ => {}
+                })
+                .on_tray_icon_event(|tray, event| {
+                    if let TrayIconEvent::Click {
+                        button: MouseButton::Left,
+                        button_state: MouseButtonState::Up,
+                        ..
+                    } = event
+                    {
+                        show_main(tray.app_handle());
+                    }
+                })
+                .build(app)?;
+
+            if std::env::args().any(|arg| arg == "--hidden") {
+                if let Some(window) = app.get_webview_window("main") {
+                    let _ = window.hide();
+                }
+            }
             Ok(())
         })
         .build(tauri::generate_context!())
