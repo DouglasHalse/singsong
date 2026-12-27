@@ -18,6 +18,7 @@ let renderedNowCardKey = "";
 let renderedJoinKey = "";
 let forcedPlayFor = null;
 let advancing = false;
+let reportingPlayback = false;
 let fallingBack = false;
 let sessionStarted = false;
 let setupNeeded = false;
@@ -117,7 +118,8 @@ $("#host-pause").addEventListener("click", () => {
 function syncPauseLabel() {
   const button = $("#host-pause");
   if (!button) return;
-  button.textContent = player.playbackState().playing ? "Pause" : "Resume";
+  const label = player.playbackState().playing ? "Pause" : "Resume";
+  if (button.textContent !== label) button.textContent = label;
 }
 $("#setup-open").addEventListener("click", () => popup.open());
 $("#mic-pill").addEventListener("click", () => popup.open("microphones"));
@@ -153,9 +155,11 @@ function startSession() {
   });
   reportPlayback();
   window.clearInterval(playbackTimer);
+  // 4 Hz: the /display extrapolates lyric timing from the newest report, and a 1 s gap left it
+  // up to a second behind whenever its page was not painting frames (hidden/occluded window).
   playbackTimer = window.setInterval(() => {
     if (sessionStarted) reportPlayback();
-  }, 1000);
+  }, 250);
   requestWakeLock();
 }
 
@@ -171,10 +175,11 @@ function showToast(message) {
 
 async function reportPlayback() {
   const now = state?.now_playing;
-  if (!room || !now) return;
-  const playback = player.playbackState();
-  syncPauseLabel();
+  if (!room || !now || reportingPlayback) return;
+  reportingPlayback = true;
   try {
+    const playback = player.playbackState();
+    syncPauseLabel();
     const response = await fetch(`/api/host/playback?room=${encodeURIComponent(room)}`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -185,7 +190,10 @@ async function reportPlayback() {
       }),
     });
     if (response.ok) await pushCastDisplay();
-  } catch {}
+  } catch {
+  } finally {
+    reportingPlayback = false;
+  }
 }
 
 async function pushCastDisplay() {

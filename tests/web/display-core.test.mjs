@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {
   activeWordIndex,
   clockOffsetFromPong,
+  createDisplaySurface,
   currentLineIndex,
   displayMarkup,
   estimateServerOffset,
@@ -13,8 +14,16 @@ import {
   lyricTimeSec,
   lyricsMarkup,
   playbackTimeSec,
+  prepPhaseLabel,
+  prepProgress,
+  progressStructureKey,
+  queueMarkup,
+  queueStructureKey,
+  stageStructureKey,
   stripWordTiming,
   structureKey,
+  updatePreparingView,
+  updateQueueView,
 } from "../../cast/receiver/display-core.js";
 
 function snapshot(overrides = {}) {
@@ -211,7 +220,29 @@ test("join rail is omitted without QR or URL and never replaces the lobby QR", (
     }),
     -1,
   );
-  assert.ok(!preparing.includes("disp-side"));
+  // Preparing and prompt keep the join rail beside the text so the QR stays scannable while
+  // a song is being prepared.
+  assert.ok(preparing.includes('<aside class="disp-side">'));
+  assert.ok(preparing.includes('<div class="disp-join-qr"><svg'));
+  assert.ok(preparing.includes('<div class="disp-join-room">Room ABCD</div>'));
+  const prompt = displayMarkup(
+    snapshot({
+      mode: "prompt",
+      now: { ...snapshot().now, phase: "ready", tier: "no_lyrics", lyrics: null },
+    }),
+    -1,
+  );
+  assert.ok(prompt.includes('<aside class="disp-side">'));
+  const noQr = displayMarkup(
+    snapshot({
+      mode: "preparing",
+      qr_svg: "",
+      guest_url: "",
+      now: { ...snapshot().now, phase: "aligning", tier: null, lyrics: null },
+    }),
+    -1,
+  );
+  assert.ok(!noQr.includes("disp-side"));
 });
 
 function wordSnapshot(overrides = {}) {
@@ -350,4 +381,162 @@ test("itemStatus shows processing progress on the display while preparing", () =
   const generated = itemStatus({ phase: "ready", tier: "instrumental_generated" });
   assert.equal(generated.cls, "tier-generated");
   assert.equal(generated.short, "Neural");
+});
+
+function preparingSnapshot(overrides = {}) {
+  return {
+    ...snapshot({
+      mode: "preparing",
+      now: {
+        id: "s1",
+        title: "Creep",
+        artist: "Radiohead",
+        phase: "separating_vocals",
+        tier: null,
+        shift_sec: 0,
+        progress: 42,
+        lyrics: null,
+      },
+      playback: null,
+    }),
+    ...overrides,
+  };
+}
+
+test("preparing screen renders a determinate progress bar and the phase label", () => {
+  const html = displayMarkup(preparingSnapshot(), -1);
+  assert.ok(
+    html.includes(
+      '<div class="disp-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="42"><span class="disp-bar-fill" style="width:42%"></span></div>',
+    ),
+  );
+  assert.ok(html.includes('<div class="disp-phase">Removing vocals… · 42%</div>'));
+  assert.equal(prepProgress({ progress: 187 }), 100);
+  assert.equal(prepProgress({ progress: -5 }), 0);
+  assert.equal(prepProgress(null), 0);
+  assert.equal(prepPhaseLabel({ phase: "queued", progress: 0 }), "Waiting · 0%");
+  assert.equal(prepPhaseLabel({ phase: "aligning", progress: 45 }), "Checking sync… · 45%");
+});
+
+test("progress-only changes keep the stage key but move the progress key", () => {
+  const before = preparingSnapshot();
+  const after = preparingSnapshot({ now: { ...before.now, progress: 71 } });
+  assert.equal(stageStructureKey(before), stageStructureKey(after));
+  assert.notEqual(progressStructureKey(before), progressStructureKey(after));
+
+  const queued = preparingSnapshot({
+    queue: [{ id: "q1", title: "Next", artist: "X", phase: "aligning", tier: null, progress: 10 }],
+  });
+  const queuedLater = preparingSnapshot({
+    queue: [{ id: "q1", title: "Next", artist: "X", phase: "aligning", tier: null, progress: 55 }],
+  });
+  assert.equal(stageStructureKey(queued), stageStructureKey(queuedLater));
+  assert.notEqual(progressStructureKey(queued), progressStructureKey(queuedLater));
+});
+
+test("queue changes re-key the queue part but not the stage part", () => {
+  const base = snapshot();
+  const withQueue = snapshot({
+    queue: [{ id: "q1", title: "Next", artist: "X", phase: "aligning", tier: null, progress: 40 }],
+  });
+  assert.equal(stageStructureKey(base), stageStructureKey(withQueue));
+  assert.notEqual(queueStructureKey(base), queueStructureKey(withQueue));
+  assert.notEqual(structureKey(base), structureKey(withQueue));
+  const queueHtml = queueMarkup(withQueue);
+  assert.ok(queueHtml.includes('data-id="q1"'));
+  assert.ok(queueHtml.includes('<span class="disp-q-badge badge tier-wait">40%</span>'));
+});
+
+test("updatePreparingView and updateQueueView patch existing nodes in place", () => {
+  const barValue = { value: "42" };
+  const bar = {
+    getAttribute: () => barValue.value,
+    setAttribute: (_name, value) => {
+      barValue.value = value;
+    },
+  };
+  const fill = { style: {}, parentElement: bar };
+  const phase = { textContent: "Removing vocals… · 42%" };
+  const badge = { textContent: "40%", className: "disp-q-badge badge tier-wait" };
+  const card = {
+    className: "disp-q-card tier-wait",
+    dataset: { id: "q1" },
+    querySelector: (selector) => (selector === ".disp-q-badge" ? badge : null),
+  };
+  const root = {
+    querySelector: (selector) => ({ ".disp-bar-fill": fill, ".disp-phase": phase })[selector] ?? null,
+    querySelectorAll: (selector) => (selector === ".disp-q-card" ? [card] : []),
+  };
+  const base = preparingSnapshot();
+  const snap = preparingSnapshot({
+    now: { ...base.now, progress: 71 },
+    queue: [
+      { id: "q1", title: "Next", artist: "X", phase: "separating_vocals", tier: null, progress: 71 },
+    ],
+  });
+  updatePreparingView(root, snap);
+  updateQueueView(root, snap);
+  assert.equal(fill.style.width, "71%");
+  assert.equal(barValue.value, "71");
+  assert.equal(phase.textContent, "Removing vocals… · 71%");
+  assert.equal(badge.textContent, "71%");
+  assert.equal(card.className, "disp-q-card tier-wait");
+});
+
+function fakeSurfaceRoot() {
+  const footer = { innerHTML: "", querySelectorAll: () => [] };
+  const bar = { value: "", getAttribute() { return this.value; }, setAttribute(_n, v) { this.value = v; } };
+  const fill = { style: {}, parentElement: bar };
+  const phase = { textContent: "" };
+  const root = {
+    innerHTML: "",
+    classList: { removed: [], remove(name) { this.removed.push(name); } },
+    querySelector: (selector) =>
+      ({ ".disp-queue": footer, ".disp-bar-fill": fill, ".disp-phase": phase })[selector] ?? null,
+    querySelectorAll: () => [],
+  };
+  return { root, footer, fill, phase };
+}
+
+test("display surface patches the queue and prep progress without rebuilding the stage", () => {
+  const { root, footer, fill, phase } = fakeSurfaceRoot();
+  const surface = createDisplaySurface(root);
+  const prep = preparingSnapshot();
+  surface.draw(prep, 1000);
+  assert.ok(root.innerHTML.includes("Preparing song"));
+  assert.ok(root.innerHTML.includes("disp-bar-fill"));
+  root.innerHTML = "";
+
+  const withQueue = preparingSnapshot({
+    queue: [{ id: "q1", title: "Next", artist: "X", phase: "aligning", tier: null, progress: 12 }],
+  });
+  surface.draw(withQueue, 1200);
+  assert.equal(root.innerHTML, "");
+  assert.ok(footer.innerHTML.includes("Next"));
+
+  surface.draw({ ...withQueue, now: { ...withQueue.now, progress: 64 } }, 1400);
+  assert.equal(root.innerHTML, "");
+  assert.equal(fill.style.width, "64%");
+  assert.equal(phase.textContent, "Removing vocals… · 64%");
+
+  surface.draw({ ...withQueue, now: { ...withQueue.now, phase: "aligning", progress: 45 } }, 1600);
+  assert.ok(root.innerHTML.includes("Checking sync… · 45%"));
+  assert.equal(root.innerHTML.includes("disp-bar-fill\" style=\"width:45%\""), true);
+});
+
+test("display surface marks a paused player without touching a running song", () => {
+  const playing = snapshot({ playback: { song_id: "s1", playing: true, position_sec: 7, at_ms: 1000 } });
+  const paused = snapshot({ playback: { song_id: "s1", playing: false, position_sec: 87, at_ms: 1000 } });
+  assert.ok(!displayMarkup(playing, -1).includes(">Paused<"));
+  assert.ok(displayMarkup(paused, -1, { paused: true }).includes('<div class="disp-stale">Paused</div>'));
+
+  const { root } = fakeSurfaceRoot();
+  const surface = createDisplaySurface(root);
+  surface.draw(playing, 3000);
+  assert.ok(!root.innerHTML.includes(">Paused<"));
+  surface.draw(paused, 3000);
+  assert.ok(root.innerHTML.includes('<div class="disp-stale">Paused</div>'));
+  // A paused playback at position 0 is the gap before play starts, not a pause.
+  surface.draw(snapshot({ playback: { song_id: "s1", playing: false, position_sec: 0, at_ms: 1000 } }), 3000);
+  assert.ok(!root.innerHTML.includes(">Paused<"));
 });

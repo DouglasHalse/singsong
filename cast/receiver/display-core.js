@@ -193,13 +193,9 @@ export function estimateServerOffset(samples) {
   return best.serverMs - (best.t0 + best.t1) / 2;
 }
 
-export function structureKey(snapshot) {
+export function stageStructureKey(snapshot) {
   const now = snapshot?.now;
-  const queue = (snapshot?.queue || [])
-    .map((item) => `${item.id}:${item.phase}:${item.tier || ""}`)
-    .join(",");
   const lines = now?.lyrics?.lines || [];
-  const lyricCount = lines.length;
   const wordCount = lines.reduce((total, line) => total + (line?.words?.length || 0), 0);
   return [
     snapshot?.mode || "lobby",
@@ -211,19 +207,51 @@ export function structureKey(snapshot) {
     now?.lyrics?.synced ? "s" : "u",
     now?.lyrics?.timing || "",
     wordCount,
-    lyricCount,
-    queue,
+    lines.length,
   ].join("|");
 }
 
-function queueMarkup(queue) {
-  if (!queue || queue.length === 0) {
+export function queueStructureKey(snapshot) {
+  return (snapshot?.queue || [])
+    .map((item) => `${item.id}:${item.phase}:${item.tier || ""}`)
+    .join(",");
+}
+
+// The stage key leaves the queue out: a guest adding/removing a song or a waiting song
+// changing prep phase only re-renders the footer, never the stage (rebuilding the stage
+// would replace #disp-lyrics and reset the lyric scroll transition mid-line).
+export function structureKey(snapshot) {
+  return `${stageStructureKey(snapshot)}|${queueStructureKey(snapshot)}`;
+}
+
+export function progressStructureKey(snapshot) {
+  const now = snapshot?.now;
+  const queue = (snapshot?.queue || [])
+    .map((item) => `${item.id}:${item.phase}:${item.tier || ""}:${prepProgress(item)}`)
+    .join(",");
+  return `${now?.id || ""}:${now?.phase || ""}:${prepProgress(now)}|${queue}`;
+}
+
+export function prepProgress(item) {
+  const value = Number(item?.progress);
+  return Number.isFinite(value) ? Math.max(0, Math.min(100, Math.round(value))) : 0;
+}
+
+export function prepPhaseLabel(item) {
+  const pct = prepProgress(item);
+  const phase = PHASE_LABEL[item?.phase] || item?.phase || "";
+  return phase ? `${phase} · ${pct}%` : `${pct}%`;
+}
+
+export function queueMarkup(snapshot) {
+  const queue = snapshot?.queue || [];
+  if (queue.length === 0) {
     return `<div class="disp-empty">Queue is empty — scan the QR code to add songs.</div>`;
   }
   return queue
     .map((item, index) => {
       const meta = itemStatus(item);
-      return `<article class="disp-q-card ${meta.cls}">
+      return `<article class="disp-q-card ${meta.cls}" data-id="${esc(item.id)}">
         <span class="disp-q-index">${index + 1}</span>
         <span class="disp-q-main"><span class="disp-q-title"><span class="marquee-text">${esc(item.title)}</span></span><span class="disp-q-artist"><span class="marquee-text">${esc(item.artist)}</span></span></span>
         <span class="disp-q-badge badge ${meta.cls}">${esc(meta.short)}</span>
@@ -378,7 +406,7 @@ export function joinRailMarkup(snapshot) {
     </aside>`;
 }
 
-export function displayMarkup(snapshot, lineIdx = -1, { stale = false, timeSec } = {}) {
+export function displayMarkup(snapshot, lineIdx = -1, { stale = false, paused = false, timeSec } = {}) {
   const mode = snapshot?.mode || "lobby";
   const now = snapshot?.now;
   const meta = itemStatus(now);
@@ -394,17 +422,29 @@ export function displayMarkup(snapshot, lineIdx = -1, { stale = false, timeSec }
       </div>
     </section>`;
   } else if (mode === "preparing") {
-    stage = `<section class="disp-stage disp-center">
-      <div class="disp-eyebrow">Preparing song</div>
-      <h1>${esc(now?.title || "")}</h1>
-      <div class="disp-sub">${esc(now?.artist || "")}</div>
-      <div class="disp-phase">${esc(meta.label)}</div>
+    const pct = prepProgress(now);
+    stage = `<section class="disp-stage disp-player disp-preparing">
+      <div class="disp-player-body">
+        <div class="disp-center disp-prep-main">
+          <div class="disp-eyebrow">Preparing song</div>
+          <h1>${esc(now?.title || "")}</h1>
+          <div class="disp-sub">${esc(now?.artist || "")}</div>
+          <div class="disp-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><span class="disp-bar-fill" style="width:${pct}%"></span></div>
+          <div class="disp-phase">${esc(prepPhaseLabel(now))}</div>
+        </div>
+        ${joinRailMarkup(snapshot)}
+      </div>
     </section>`;
   } else if (mode === "prompt") {
-    stage = `<section class="disp-stage disp-center">
-      <div class="disp-eyebrow">No lyrics found</div>
-      <h1>${esc(now?.title || "")}</h1>
-      <div class="disp-sub">The host will skip it or play it from memory.</div>
+    stage = `<section class="disp-stage disp-player">
+      <div class="disp-player-body">
+        <div class="disp-center disp-prep-main">
+          <div class="disp-eyebrow">No lyrics found</div>
+          <h1>${esc(now?.title || "")}</h1>
+          <div class="disp-sub">The host will skip it or play it from memory.</div>
+        </div>
+        ${joinRailMarkup(snapshot)}
+      </div>
     </section>`;
   } else {
     stage = `<section class="disp-stage disp-player">
@@ -415,5 +455,114 @@ export function displayMarkup(snapshot, lineIdx = -1, { stale = false, timeSec }
       </div>
     </section>`;
   }
-  return `<div class="display-shell${stale ? " stale" : ""}">${stale ? `<div class="disp-stale">Waiting for the host…</div>` : ""}${stage}<footer class="disp-queue">${queueMarkup(snapshot?.queue || [])}</footer></div>`;
+  const notice = stale
+    ? `<div class="disp-stale">Waiting for the host…</div>`
+    : paused
+      ? `<div class="disp-stale">Paused</div>`
+      : "";
+  return `<div class="display-shell${stale ? " stale" : ""}">${notice}${stage}<footer class="disp-queue">${queueMarkup(snapshot)}</footer></div>`;
+}
+
+export function updatePreparingView(root, snapshot) {
+  const now = snapshot?.now;
+  if (!root || !now) return;
+  const pct = prepProgress(now);
+  const fill = root.querySelector(".disp-bar-fill");
+  if (fill && fill.style.width !== `${pct}%`) fill.style.width = `${pct}%`;
+  const bar = fill?.parentElement;
+  if (bar && bar.getAttribute("aria-valuenow") !== String(pct)) {
+    bar.setAttribute("aria-valuenow", String(pct));
+  }
+  const phase = root.querySelector(".disp-phase");
+  const label = prepPhaseLabel(now);
+  if (phase && phase.textContent !== label) phase.textContent = label;
+}
+
+export function updateQueueView(root, snapshot) {
+  if (!root?.querySelectorAll) return;
+  const items = new Map((snapshot?.queue || []).map((item) => [item.id, item]));
+  root.querySelectorAll(".disp-q-card").forEach((card) => {
+    const item = items.get(card.dataset?.id);
+    if (!item) return;
+    const meta = itemStatus(item);
+    const cardClass = `disp-q-card ${meta.cls}`;
+    if (card.className !== cardClass) card.className = cardClass;
+    const badge = card.querySelector(".disp-q-badge");
+    if (!badge) return;
+    if (badge.textContent !== meta.short) badge.textContent = meta.short;
+    const badgeClass = `disp-q-badge badge ${meta.cls}`;
+    if (badge.className !== badgeClass) badge.className = badgeClass;
+  });
+}
+
+function songIsPaused(snapshot) {
+  const playback = snapshot?.playback;
+  if (snapshot?.mode !== "player" || !playback || playback.playing) return false;
+  return (Number(playback.position_sec) || 0) > 0.75;
+}
+
+export function createDisplaySurface(root) {
+  let lastStageKey = "";
+  let lastQueueKey = "";
+  let lastProgressKey = "";
+  let lastLine = -2;
+  let lastWord = -2;
+
+  function draw(snapshot, hostNowMs) {
+    if (!snapshot || !root) return;
+    const stale = isPlaybackStale(snapshot, hostNowMs);
+    const paused = songIsPaused(snapshot);
+    const frame = lyricFrame(snapshot, hostNowMs);
+    const stageKey = `${stageStructureKey(snapshot)}|${stale ? "s" : ""}${paused ? "p" : ""}`;
+    if (stageKey !== lastStageKey) {
+      lastStageKey = stageKey;
+      lastQueueKey = queueStructureKey(snapshot);
+      lastProgressKey = progressStructureKey(snapshot);
+      lastLine = frame.lineIdx;
+      lastWord = frame.wordIdx;
+      root.classList.remove("display-missing");
+      root.innerHTML = displayMarkup(snapshot, frame.lineIdx, {
+        stale,
+        paused,
+        timeSec: frame.timeSec,
+      });
+      const box = root.querySelector("#disp-lyrics");
+      if (box) positionLyricsView(box, { animate: false });
+      setupMarquees(root);
+      globalThis.document?.fonts?.ready?.then(() => setupMarquees(root));
+      return;
+    }
+    const queueKey = queueStructureKey(snapshot);
+    if (queueKey !== lastQueueKey) {
+      lastQueueKey = queueKey;
+      const footer = root.querySelector(".disp-queue");
+      if (footer) {
+        footer.innerHTML = queueMarkup(snapshot);
+        setupMarquees(footer);
+        globalThis.document?.fonts?.ready?.then(() => setupMarquees(footer));
+      }
+    }
+    const progressKey = progressStructureKey(snapshot);
+    if (progressKey !== lastProgressKey) {
+      lastProgressKey = progressKey;
+      if (snapshot.mode === "preparing") updatePreparingView(root, snapshot);
+      updateQueueView(root, snapshot);
+    }
+    if (
+      snapshot.mode === "player" &&
+      (frame.lineIdx !== lastLine || frame.wordIdx !== lastWord)
+    ) {
+      const lineChanged = frame.lineIdx !== lastLine;
+      lastLine = frame.lineIdx;
+      lastWord = frame.wordIdx;
+      const box = root.querySelector("#disp-lyrics");
+      if (box) {
+        updateLyricsView(box, snapshot, frame.lineIdx, frame.timeSec, {
+          animate: lineChanged,
+        });
+      }
+    }
+  }
+
+  return { draw };
 }

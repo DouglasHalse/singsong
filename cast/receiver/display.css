@@ -153,6 +153,27 @@ body {
   text-wrap: balance;
 }
 .disp-phase { font-size: clamp(1rem, 1.2vw, 1.375rem); font-weight: 500; color: var(--ss-text); }
+.disp-prep-main { display: flex; flex-direction: column; flex: 1 1 0; min-width: 0; }
+.disp-bar {
+  position: relative;
+  width: min(560px, 72%);
+  height: 4px;
+  margin-top: 6px;
+  border-radius: var(--ss-radius-pill);
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+.disp-bar-fill {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0%;
+  height: 100%;
+  border-radius: var(--ss-radius-pill);
+  background: var(--ss-accent);
+  box-shadow: 0 0 24px rgba(232, 235, 239, 0.45);
+  transition: width 0.35s var(--ss-ease);
+}
 
 .disp-player { align-items: center; gap: clamp(16px, 2.4vh, 28px); }
 .disp-player-body {
