@@ -54,7 +54,7 @@ class FakeProcess:
 
 
 def make_remover(tmp_path, *, lines=(), returncode=0, report=None, write_instrumental=True,
-                 write_stderr="", env=None, llm_base_url=None, llm_model=None):
+                 write_stderr="", env=None, llm_base_url=None, llm_model=None, audio_fetcher=None):
     tmp_path.mkdir(parents=True, exist_ok=True)
     (tmp_path / "python.exe").write_bytes(b"")
     (tmp_path / "run.py").write_text("# cli", encoding="utf-8")
@@ -86,6 +86,7 @@ def make_remover(tmp_path, *, lines=(), returncode=0, report=None, write_instrum
         env=env,
         llm_base_url=llm_base_url,
         llm_model=llm_model,
+        audio_fetcher=audio_fetcher,
     )
     return remover, calls
 
@@ -446,3 +447,49 @@ def test_default_remover_paths_uses_project_directory_override(tmp_path, monkeyp
 
 def test_backing_audio_url_shape():
     assert backing_audio_url("wi1zMj-RXlU") == "/media/backing/wi1zMj-RXlU.mp3"
+
+
+def _plain_report():
+    return {"lyrics": None, "separation": {"model": "m", "instrumental_path": ""}, "device": {"device": "cpu"}}
+
+
+def test_generate_passes_prefetched_audio_to_the_cli(tmp_path):
+    audio = tmp_path / "cache" / "wi1zMj-RXlU.webm"
+    audio.parent.mkdir(parents=True)
+    audio.write_bytes(b"webm")
+    seen = {}
+
+    def fetcher(video_id):
+        seen["video_id"] = video_id
+        return audio
+
+    remover, calls = make_remover(tmp_path, report=_plain_report(), audio_fetcher=fetcher)
+    remover.generate(make_item(), lyrics_known=True)
+    assert seen["video_id"] == "wi1zMj-RXlU"
+    cmd = calls["cmd"]
+    assert cmd[cmd.index("--audio") + 1] == str(audio)
+    assert cmd[cmd.index("--video-id") + 1] == "wi1zMj-RXlU"
+    assert "--instrumental-only" in cmd
+
+
+def test_generate_without_a_fetcher_lets_the_cli_download(tmp_path):
+    remover, calls = make_remover(tmp_path, report=_plain_report())
+    remover.generate(make_item(), lyrics_known=True)
+    assert "--audio" not in calls["cmd"]
+
+
+def test_generate_fails_when_the_audio_prefetch_fails(tmp_path):
+    def fetcher(video_id):
+        raise RuntimeError("Audio download failed for wi1zMj-RXlU: HTTP Error 403")
+
+    remover, calls = make_remover(tmp_path, audio_fetcher=fetcher)
+    with pytest.raises(BackingRemovalError, match="could not fetch audio for wi1zMj-RXlU"):
+        remover.generate(make_item(), lyrics_known=True)
+    assert calls == {}
+
+
+def test_generate_rejects_a_missing_prefetched_file(tmp_path):
+    remover, calls = make_remover(tmp_path, audio_fetcher=lambda video_id: tmp_path / "missing.webm")
+    with pytest.raises(BackingRemovalError, match="fetched audio file is missing"):
+        remover.generate(make_item(), lyrics_known=True)
+    assert calls == {}

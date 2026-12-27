@@ -301,3 +301,11 @@ def test_sidecar_spec_bundles_every_remover_source_module():
     match = re.search(r"\(([^()]*\"neural_karaoke\.py\"[^()]*)\)", spec)
     assert match is not None
     assert ast.literal_eval("(" + match.group(1) + ")") == REMOVER_SOURCE_MODULES
+
+
+def test_sidecar_spec_bundles_the_quickjs_runtime():
+    spec = (Path(__file__).resolve().parent.parent / "packaging" / "singsong-server.spec").read_text(
+        encoding="utf-8"
+    )
+    assert 'if (SPEC_DIR / "jsrt").is_dir():' in spec
+    assert 'datas.append((str(SPEC_DIR / "jsrt"), "jsrt"))' in spec

@@ -45,3 +45,33 @@ def test_bundled_ffmpeg_dir_is_none_without_binaries(tmp_path, monkeypatch):
     monkeypatch.setattr(resources, "resource_path", lambda *parts: tmp_path)
     assert resources.bundled_ffmpeg_dir() is None
     assert resources.configure_bundled_ffmpeg() is None
+
+
+def test_bundled_js_runtime_finds_windows_and_unix_binaries(tmp_path, monkeypatch):
+    jsrt = tmp_path / "jsrt"
+    jsrt.mkdir()
+    monkeypatch.setattr(resources, "resource_path", lambda *parts: jsrt)
+    assert resources.bundled_js_runtime() is None
+    assert resources.configure_bundled_js_runtime() is None
+    (jsrt / "qjs").write_bytes(b"")
+    assert resources.bundled_js_runtime() == jsrt / "qjs"
+
+
+def test_configure_bundled_js_runtime_sets_the_gateway_env(tmp_path, monkeypatch):
+    jsrt = tmp_path / "jsrt"
+    jsrt.mkdir()
+    exe = jsrt / "qjs.exe"
+    exe.write_bytes(b"")
+    monkeypatch.setattr(resources, "resource_path", lambda *parts: jsrt)
+    monkeypatch.delenv(resources.ENV_JS_RUNTIME_PATH, raising=False)
+    assert resources.configure_bundled_js_runtime() == exe
+    assert os.environ[resources.ENV_JS_RUNTIME_PATH] == str(exe)
+    monkeypatch.setenv(resources.ENV_JS_RUNTIME_PATH, "/custom/qjs")
+    assert resources.configure_bundled_js_runtime() == exe
+    assert os.environ[resources.ENV_JS_RUNTIME_PATH] == "/custom/qjs"
+
+
+def test_js_runtime_env_var_name_matches_youtube():
+    import singsong.youtube as youtube
+
+    assert resources.ENV_JS_RUNTIME_PATH == youtube.ENV_JS_RUNTIME_PATH

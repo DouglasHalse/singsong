@@ -8,6 +8,9 @@ queued song:
 
 - `--instrumental-only` when synced lyrics are already known (separation only);
 - otherwise the full pipeline (separation + Whisper transcript + LLM prediction);
+- the app fetches the song audio into its cache first and passes it as `--audio`, so the
+  CLI does not run its own yt-dlp download (the CLI still falls back to `--video-id`
+  downloading when used standalone);
 - `--progress-stdout` streams `@@progress {"fraction": ..., "stage": ...}` lines
   that become the 0-100% song progress shown while preparing;
 - the instrumental WAV is encoded to `<data_dir>/backing/<video_id>.mp3` and
@@ -207,6 +210,7 @@ class NeuralBackingRemover:
         root: Path | None = None,
         llm_base_url: Callable[[], str | None] | None = None,
         llm_model: Callable[[], str | None] | None = None,
+        audio_fetcher: Callable[[str], Path] | None = None,
     ) -> None:
         self.python = Path(python) if python is not None else None
         self.script = Path(script)
@@ -220,6 +224,7 @@ class NeuralBackingRemover:
         self._root = Path(root) if root is not None else repo_root()
         self._llm_base_url = llm_base_url
         self._llm_model = llm_model
+        self._audio_fetcher = audio_fetcher
 
     @classmethod
     def autodetect(
@@ -228,6 +233,7 @@ class NeuralBackingRemover:
         *,
         llm_base_url: Callable[[], str | None] | None = None,
         llm_model: Callable[[], str | None] | None = None,
+        audio_fetcher: Callable[[str], Path] | None = None,
     ) -> "NeuralBackingRemover":
         python, script = default_remover_paths(runtime_dir=getattr(settings, "data_dir", None))
         return cls(
@@ -239,6 +245,7 @@ class NeuralBackingRemover:
             timeout_sec=getattr(settings, "remover_timeout_sec", 1800.0),
             llm_base_url=llm_base_url,
             llm_model=llm_model,
+            audio_fetcher=audio_fetcher,
         )
 
     def refresh(self) -> None:
@@ -303,6 +310,7 @@ class NeuralBackingRemover:
         *,
         lyrics_known: bool,
         lyrics_source: str = LYRICS_SOURCE_LLM_REFINE,
+        audio_path: Path | None = None,
     ) -> list[str]:
         assert self.python is not None
         cmd = [
@@ -324,6 +332,8 @@ class NeuralBackingRemover:
             str(self.audio_cache_dir),
             "--progress-stdout",
         ]
+        if audio_path is not None:
+            cmd.extend(["--audio", str(audio_path)])
         if lyrics_known:
             cmd.append("--instrumental-only")
         else:
@@ -347,9 +357,21 @@ class NeuralBackingRemover:
         work_dir = self.backing_dir / item.video_id
         work_dir.mkdir(parents=True, exist_ok=True)
         started = time.monotonic()
+        audio_path: Path | None = None
+        if self._audio_fetcher is not None:
+            try:
+                audio_path = Path(self._audio_fetcher(item.video_id))
+            except Exception as exc:
+                raise BackingRemovalError(f"could not fetch audio for {item.video_id}: {exc}") from exc
+            if not audio_path.is_file():
+                raise BackingRemovalError(f"fetched audio file is missing: {audio_path}")
         stderr_path = work_dir / "remover.stderr.log"
         cmd = self.command(
-            item, work_dir, lyrics_known=lyrics_known, lyrics_source=lyrics_source
+            item,
+            work_dir,
+            lyrics_known=lyrics_known,
+            lyrics_source=lyrics_source,
+            audio_path=audio_path,
         )
         with open(stderr_path, "w", encoding="utf-8") as stderr_file:
             process = self._popen(

@@ -132,10 +132,15 @@ def create_app(
     setup_store = setup_store or SetupStore(settings.config_path)
     firewall_requester = firewall_requester or request_firewall_rule
     firewall_info = firewall_info or firewall_status
+    youtube = youtube or YouTubeGateway(
+        settings.audio_cache_dir,
+        cookies_from_browser=settings.cookies_from_browser,
+    )
     remover = remover if remover is not None else NeuralBackingRemover.autodetect(
         settings,
         llm_base_url=lambda: setup_store.config.llm_base_url,
         llm_model=lambda: setup_store.config.llm_model,
+        audio_fetcher=getattr(youtube, "fetch_audio", None),
     )
     installer = (
         remover_installer
@@ -153,10 +158,6 @@ def create_app(
             logger.warning("could not refresh the installed vocal remover sources", exc_info=True)
     display_hub = EventHub()
     playback_state: dict | None = None
-    youtube = youtube or YouTubeGateway(
-        settings.audio_cache_dir,
-        cookies_from_browser=settings.cookies_from_browser,
-    )
 
     def current_guest() -> tuple[str, str]:
         host = setup_store.config.advertise_host or detect_lan_ip()

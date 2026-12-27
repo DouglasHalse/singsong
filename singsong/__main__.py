@@ -8,12 +8,13 @@ import uvicorn
 from .app import create_app
 from .config import Settings
 from .logging_config import build_log_config
-from .resources import configure_bundled_ffmpeg
+from .resources import configure_bundled_ffmpeg, configure_bundled_js_runtime
 from .support import ShellContext
 
 
 def main(argv: list[str] | None = None) -> None:
     configure_bundled_ffmpeg()
+    configure_bundled_js_runtime()
     parser = argparse.ArgumentParser(prog="singsong")
     parser.add_argument("--data-dir", type=Path, default=Path("data"))
     parser.add_argument("--host", default="0.0.0.0")

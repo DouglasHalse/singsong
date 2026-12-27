@@ -13,6 +13,7 @@ desktop/src-tauri/resources/singsong-server/
 desktop/src-tauri/resources/singsong-server.tar.gz
 desktop/src-tauri/gen/
 packaging/ffmpeg/
+packaging/jsrt/
 build/
 dist/
 .superdesign/tmp/

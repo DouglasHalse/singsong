@@ -841,7 +841,7 @@ def test_setup_payload_llm_flag_tracks_saved_llm_settings(tmp_path, monkeypatch)
     (folder / "python.exe").write_bytes(b"")
     (folder / "run.py").write_text("# cli", encoding="utf-8")
 
-    def fake_autodetect(settings, *, llm_base_url=None, llm_model=None):
+    def fake_autodetect(settings, *, llm_base_url=None, llm_model=None, audio_fetcher=None):
         return NeuralBackingRemover(
             python=folder / "python.exe",
             script=folder / "run.py",
@@ -852,6 +852,7 @@ def test_setup_payload_llm_flag_tracks_saved_llm_settings(tmp_path, monkeypatch)
             root=folder,
             llm_base_url=llm_base_url,
             llm_model=llm_model,
+            audio_fetcher=audio_fetcher,
         )
 
     monkeypatch.setattr(NeuralBackingRemover, "autodetect", staticmethod(fake_autodetect))

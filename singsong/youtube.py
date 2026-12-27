@@ -2,8 +2,10 @@ from __future__ import annotations
 
 import json
 import logging
+import os
 import re
 import subprocess
+import time
 from pathlib import Path
 from typing import Any, Callable
 
@@ -15,6 +17,22 @@ from .models import SearchResult
 logger = logging.getLogger(__name__)
 MIN_SUNG_CAPTION_WORDS = 15
 MAX_DESCRIPTION_CHARS = 200
+# Same name as `singsong.resources.ENV_JS_RUNTIME_PATH`; this module is also staged
+# standalone into the vocal remover project, which does not ship `resources.py`.
+ENV_JS_RUNTIME_PATH = "SINGSONG_JS_RUNTIME_PATH"
+AUDIO_DOWNLOAD_ATTEMPTS = 2
+AUDIO_RETRY_DELAY_SEC = 1.5
+
+
+def configured_js_runtimes() -> dict[str, dict[str, str]]:
+    """yt-dlp JS runtimes: the app-bundled QuickJS first, then system Deno/Node."""
+    runtimes: dict[str, dict[str, str]] = {}
+    bundled = os.environ.get(ENV_JS_RUNTIME_PATH, "").strip()
+    if bundled:
+        runtimes["quickjs"] = {"path": bundled}
+    runtimes["deno"] = {}
+    runtimes["node"] = {}
+    return runtimes
 
 
 class YouTubeError(RuntimeError):
@@ -120,9 +138,10 @@ class YouTubeGateway:
             "no_warnings": True,
             "logger": _SilentLogger(),
             "noplaylist": True,
-            # yt-dlp 2026+ solves YouTube's JS player challenges through a
-            # runtime; without both of these, media downloads 403 without cookies.
-            "js_runtimes": {"deno": {}, "node": {}},
+            # yt-dlp 2026+ solves YouTube's JS player challenges through a runtime
+            # (QuickJS ships in the app's sidecar; Deno/Node are system fallbacks);
+            # without one, media downloads 403 without cookies.
+            "js_runtimes": configured_js_runtimes(),
             "remote_components": ["ejs:github"],
         }
         if self._cookies_from_browser:
@@ -168,14 +187,22 @@ class YouTubeGateway:
             "retries": 2,
             "fragment_retries": 2,
         }
-        try:
-            with self._ydl_factory(opts) as ydl:
-                ydl.extract_info(
-                    f"https://www.youtube.com/watch?v={video_id}",
-                    download=True,
-                )
-        except Exception as exc:
-            raise YouTubeError(f"Audio download failed for {video_id}: {exc}") from exc
+        url = f"https://www.youtube.com/watch?v={video_id}"
+        last_error: Exception | None = None
+        for attempt in range(AUDIO_DOWNLOAD_ATTEMPTS):
+            try:
+                with self._ydl_factory(opts) as ydl:
+                    ydl.extract_info(url, download=True)
+            except Exception as exc:
+                last_error = exc
+                if attempt + 1 < AUDIO_DOWNLOAD_ATTEMPTS:
+                    # YouTube answers transient 403s for single attempts; one retry recovers.
+                    time.sleep(AUDIO_RETRY_DELAY_SEC)
+                continue
+            last_error = None
+            break
+        if last_error is not None:
+            raise YouTubeError(f"Audio download failed for {video_id}: {last_error}") from last_error
         found = self._cached_audio(video_id)
         if found is None:
             raise YouTubeError(f"Audio download produced no file for {video_id}")
