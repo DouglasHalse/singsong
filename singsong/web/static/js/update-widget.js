@@ -2,6 +2,9 @@ const RELEASES_URL = "https://api.github.com/repos/DouglasHalse/singsong/release
 const REQUEST_TIMEOUT_MS = 8000;
 const CHECK_DELAY_MS = 3000;
 const CHECK_INTERVAL_MS = 6 * 60 * 60 * 1000;
+const INSTALL_POLL_MS = 700;
+const INSTALL_POLL_MAX_FAILURES = 30;
+const INSTALL_ACTIVE_STATES = new Set(["requested", "downloading", "installing", "restarting"]);
 const BASE_TITLE = "SingSong version";
 
 function parseVersionParts(value) {
@@ -55,7 +58,14 @@ function formatCheckedAt(value) {
   return `${hours}:${minutes}`;
 }
 
-export function updateView({ status = "idle", current = "", release = null, checkedAt = null } = {}) {
+export function updateView({
+  status = "idle",
+  current = "",
+  release = null,
+  checkedAt = null,
+  shell = false,
+  install = null,
+} = {}) {
   const version = typeof current === "string" ? current.trim().replace(/^[vV]/, "") : "";
   const known = Boolean(parseVersionParts(version));
   const pillLabel = known ? `v${version}` : "v—";
@@ -64,6 +74,10 @@ export function updateView({ status = "idle", current = "", release = null, chec
   const currentMeta = known ? `Current ${pillLabel}` : "";
   const latest = release && typeof release.version === "string" ? release.version : "";
   const newer = known && latest ? compareVersions(latest, version) > 0 : false;
+  const canInstall = shell === true;
+  const installState = install && typeof install === "object" && typeof install.state === "string" ? install.state : "";
+  const installing = canInstall && INSTALL_ACTIVE_STATES.has(installState);
+  const idle = { actionKind: "none", busy: false, canInstall, installError: "" };
 
   if (status === "checking") {
     return {
@@ -75,20 +89,51 @@ export function updateView({ status = "idle", current = "", release = null, chec
       notes: "",
       actionLabel: "",
       actionUrl: "",
+      ...idle,
     };
   }
 
   // A failed check never retracts an update that was already announced.
   if ((status === "ok" || status === "error") && newer) {
+    const notes = typeof release.notes === "string" ? release.notes : "";
+    const actionUrl = typeof release.url === "string" ? release.url : "";
+    if (installing) {
+      return {
+        level: "available",
+        highlight: true,
+        pillLabel,
+        title: installTitle(latest, installState, install),
+        meta: checkedMeta || currentMeta,
+        notes,
+        actionLabel: "",
+        actionUrl: "",
+        actionKind: "none",
+        busy: true,
+        canInstall,
+        installError: "",
+      };
+    }
+    const installError =
+      canInstall && installState === "error"
+        ? String((install && install.error) || "The update failed.")
+        : "";
     return {
       level: "available",
       highlight: true,
       pillLabel,
       title: `Update available: v${latest}`,
       meta: checkedMeta || currentMeta,
-      notes: typeof release.notes === "string" ? release.notes : "",
-      actionLabel: `Download v${latest}`,
-      actionUrl: typeof release.url === "string" ? release.url : "",
+      notes,
+      actionLabel: canInstall
+        ? installError
+          ? `Retry update v${latest}`
+          : `Install v${latest}`
+        : `Download v${latest}`,
+      actionUrl,
+      actionKind: canInstall ? "install" : "link",
+      busy: false,
+      canInstall,
+      installError,
     };
   }
 
@@ -102,6 +147,7 @@ export function updateView({ status = "idle", current = "", release = null, chec
       notes: "",
       actionLabel: "",
       actionUrl: "",
+      ...idle,
     };
   }
 
@@ -114,7 +160,27 @@ export function updateView({ status = "idle", current = "", release = null, chec
     notes: "",
     actionLabel: "",
     actionUrl: "",
+    ...idle,
   };
+}
+
+function progressPercent(install) {
+  const downloaded = Number(install && install.downloaded);
+  const total = Number(install && install.total);
+  if (!Number.isFinite(downloaded) || !Number.isFinite(total) || total <= 0) return null;
+  return Math.max(0, Math.min(100, Math.round((downloaded / total) * 100)));
+}
+
+function installTitle(latest, installState, install) {
+  const label = latest ? `v${latest}` : "the update";
+  if (installState === "requested") return "Starting update…";
+  if (installState === "downloading") {
+    const percent = progressPercent(install);
+    return percent === null ? `Downloading ${label}…` : `Downloading ${label}… ${percent}%`;
+  }
+  if (installState === "installing") return `Installing ${label}…`;
+  if (installState === "restarting") return "Restarting SingSong…";
+  return "";
 }
 
 export async function checkLatestRelease({
@@ -160,6 +226,7 @@ export function mountVersionWidget(root, options = {}) {
     fetchImpl = globalThis.fetch,
     checkDelayMs = CHECK_DELAY_MS,
     intervalMs = CHECK_INTERVAL_MS,
+    installPollMs = INSTALL_POLL_MS,
   } = options;
   const pill = resolvePill(root);
   if (!pill) return inertController();
@@ -171,6 +238,7 @@ export function mountVersionWidget(root, options = {}) {
   const titleNode = card.querySelector("#update-title");
   const metaNode = card.querySelector("#update-meta");
   const notesNode = card.querySelector("#update-notes");
+  const errorNode = card.querySelector("#update-error");
   const checkButton = card.querySelector("#update-check");
   const actionButton = card.querySelector("#update-action");
 
@@ -179,17 +247,22 @@ export function mountVersionWidget(root, options = {}) {
     current: resolveCurrent(current),
     release: null,
     checkedAt: null,
+    shell: false,
+    install: null,
   };
   let open = false;
   let destroyed = false;
   let lastCompletedAt = 0;
   let firstTimer = 0;
   let intervalTimer = 0;
+  let installTimer = 0;
+  let installFailures = 0;
 
   function getState() {
     return {
       ...state,
       release: state.release ? { ...state.release } : null,
+      install: state.install ? { ...state.install } : null,
     };
   }
 
@@ -205,20 +278,123 @@ export function mountVersionWidget(root, options = {}) {
     metaNode.hidden = !view.meta;
     notesNode.textContent = view.notes;
     notesNode.hidden = !view.notes;
+    errorNode.textContent = view.installError;
+    errorNode.hidden = !view.installError;
     checkButton.disabled = view.level === "checking";
     actionButton.hidden = !view.actionLabel;
     actionButton.textContent = view.actionLabel || "Download";
+    actionButton.disabled = view.busy === true;
   }
 
   function setOpen(next) {
     open = next;
     card.hidden = !open;
     render();
+    if (next) void refreshUpdateStatus();
+  }
+
+  function applyUpdateStatus(data) {
+    if (!data || typeof data !== "object") return;
+    if (typeof data.shell === "boolean") state.shell = data.shell;
+    const nextState = typeof data.state === "string" ? data.state : "idle";
+    if (nextState === "idle") {
+      state.install = null;
+      return;
+    }
+    state.install = {
+      state: nextState,
+      version: typeof data.version === "string" ? data.version : null,
+      downloaded: Number.isFinite(Number(data.downloaded)) ? Number(data.downloaded) : 0,
+      total: Number.isFinite(Number(data.total)) ? Number(data.total) : 0,
+      error: typeof data.error === "string" ? data.error : null,
+    };
+  }
+
+  async function refreshUpdateStatus() {
+    try {
+      const response = await fetchImpl("/api/update", { cache: "no-store" });
+      if (!response || response.ok !== true) return;
+      const data = await response.json();
+      if (destroyed) return;
+      applyUpdateStatus(data);
+      render();
+    } catch {
+      /* no /api/update (older server or running without the desktop shell): keep the release-page fallback */
+    }
+  }
+
+  function stopInstallPoll() {
+    if (installTimer) {
+      clearInterval(installTimer);
+      installTimer = 0;
+    }
+  }
+
+  function startInstallPoll() {
+    if (installTimer) return;
+    installFailures = 0;
+    installTimer = setInterval(async () => {
+      if (destroyed) {
+        stopInstallPoll();
+        return;
+      }
+      try {
+        const response = await fetchImpl("/api/update", { cache: "no-store" });
+        if (!response || response.ok !== true) throw new Error("no update status");
+        const data = await response.json();
+        installFailures = 0;
+        applyUpdateStatus(data);
+        const next = typeof data.state === "string" ? data.state : "idle";
+        if (next === "error" || next === "idle") stopInstallPoll();
+        render();
+      } catch {
+        // The server goes down while the app restarts: keep trying for a while, then stop.
+        installFailures += 1;
+        if (installFailures >= INSTALL_POLL_MAX_FAILURES) stopInstallPoll();
+      }
+    }, installPollMs);
+  }
+
+  async function startInstall() {
+    stopInstallPoll();
+    if (updateView(state).busy) return;
+    const version =
+      state.release && typeof state.release.version === "string" ? state.release.version : undefined;
+    let data = null;
+    try {
+      const response = await fetchImpl("/api/update/install", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ version }),
+      });
+      if (response && response.ok === true) {
+        data = await response.json();
+      } else {
+        let detail = "";
+        try {
+          const body = response && typeof response.json === "function" ? await response.json() : null;
+          detail = body && typeof body.detail === "string" ? body.detail : "";
+        } catch {
+          detail = "";
+        }
+        data = { state: "error", error: detail || "The update was refused." };
+      }
+    } catch (error) {
+      data = {
+        state: "error",
+        error: (error && error.message) || "Could not reach SingSong's local server.",
+      };
+    }
+    if (destroyed) return;
+    applyUpdateStatus({ shell: true, ...data });
+    render();
+    if (state.install && INSTALL_ACTIVE_STATES.has(state.install.state)) startInstallPoll();
   }
 
   async function checkNow() {
     if (destroyed || state.status === "checking") return getState();
     if (!parseVersionParts(state.current)) return getState();
+    if (state.install && INSTALL_ACTIVE_STATES.has(state.install.state)) return getState();
     state.status = "checking";
     render();
     const result = await checkLatestRelease({ current: state.current, fetchImpl });
@@ -253,6 +429,11 @@ export function mountVersionWidget(root, options = {}) {
 
   function onActionClick() {
     const view = updateView(state);
+    if (view.busy) return;
+    if (view.actionKind === "install") {
+      void startInstall();
+      return;
+    }
     if (view.actionUrl) window.open(view.actionUrl, "_blank", "noopener");
   }
 
@@ -272,6 +453,7 @@ export function mountVersionWidget(root, options = {}) {
     destroyed = true;
     clearTimeout(firstTimer);
     clearInterval(intervalTimer);
+    stopInstallPoll();
     window.removeEventListener("online", onOnline);
     document.removeEventListener("click", onOutsideClick);
     document.removeEventListener("keydown", onKeydown);
@@ -291,6 +473,9 @@ export function mountVersionWidget(root, options = {}) {
   window.addEventListener("online", onOnline);
   document.addEventListener("click", onOutsideClick);
   document.addEventListener("keydown", onKeydown);
+
+  // Learn whether the desktop shell can install updates (and adopt an install already running).
+  void refreshUpdateStatus();
 
   if (parseVersionParts(state.current)) {
     firstTimer = setTimeout(() => {
@@ -354,6 +539,11 @@ function buildCard() {
   notes.className = "update-notes";
   notes.hidden = true;
 
+  const error = document.createElement("div");
+  error.id = "update-error";
+  error.className = "update-error small";
+  error.hidden = true;
+
   const actions = document.createElement("div");
   actions.className = "update-actions";
 
@@ -370,7 +560,7 @@ function buildCard() {
   action.hidden = true;
 
   actions.append(check, action);
-  card.append(title, meta, notes, actions);
+  card.append(title, meta, notes, error, actions);
   return card;
 }
 

@@ -328,3 +328,98 @@ test("checkLatestRelease swallows failures silently", async () => {
   }
   assert.deepEqual(logged, []);
 });
+
+test("updateView offers an in-app install when the desktop shell is available", () => {
+  const view = updateView({
+    status: "ok",
+    current: "0.3.0",
+    release: release({ version: "0.3.1" }),
+    checkedAt: new Date(2026, 11, 27, 9, 5),
+    shell: true,
+  });
+  assert.equal(view.level, "available");
+  assert.equal(view.canInstall, true);
+  assert.equal(view.actionKind, "install");
+  assert.equal(view.actionLabel, "Install v0.3.1");
+  assert.equal(view.actionUrl, "https://github.com/DouglasHalse/singsong/releases/tag/v0.3.0");
+  assert.equal(view.busy, false);
+  assert.equal(view.installError, "");
+});
+
+test("updateView keeps the release-page link without the desktop shell", () => {
+  const view = updateView({ status: "ok", current: "0.3.0", release: release({ version: "0.3.1" }) });
+  assert.equal(view.canInstall, false);
+  assert.equal(view.actionKind, "link");
+  assert.equal(view.actionLabel, "Download v0.3.1");
+});
+
+test("updateView reports install progress titles while an update is in flight", () => {
+  const base = { status: "ok", current: "0.3.0", release: release({ version: "0.3.1" }), shell: true };
+  const requested = updateView({ ...base, install: { state: "requested" } });
+  assert.equal(requested.title, "Starting update…");
+  assert.equal(requested.busy, true);
+  assert.equal(requested.actionLabel, "");
+  assert.equal(requested.highlight, true);
+
+  const downloading = updateView({
+    ...base,
+    install: { state: "downloading", downloaded: 500, total: 1000 },
+  });
+  assert.equal(downloading.title, "Downloading v0.3.1… 50%");
+  assert.equal(downloading.busy, true);
+  assert.equal(updateView({ ...base, install: { state: "downloading" } }).title, "Downloading v0.3.1…");
+  assert.equal(
+    updateView({ ...base, install: { state: "downloading", downloaded: 9, total: 0 } }).title,
+    "Downloading v0.3.1…",
+  );
+  assert.equal(updateView({ ...base, install: { state: "installing" } }).title, "Installing v0.3.1…");
+  assert.equal(updateView({ ...base, install: { state: "restarting" } }).title, "Restarting SingSong…");
+});
+
+test("updateView shows an install error with a retry action", () => {
+  const view = updateView({
+    status: "ok",
+    current: "0.3.0",
+    release: release({ version: "0.3.1" }),
+    shell: true,
+    install: { state: "error", error: "signature verification failed" },
+  });
+  assert.equal(view.level, "available");
+  assert.equal(view.title, "Update available: v0.3.1");
+  assert.equal(view.installError, "signature verification failed");
+  assert.equal(view.actionKind, "install");
+  assert.equal(view.actionLabel, "Retry update v0.3.1");
+  assert.equal(view.busy, false);
+  assert.equal(
+    updateView({
+      status: "ok",
+      current: "0.3.0",
+      release: release({ version: "0.3.1" }),
+      shell: true,
+      install: { state: "error", error: "" },
+    }).installError,
+    "The update failed.",
+  );
+  // Without the desktop shell an install error is irrelevant (no install can be requested).
+  assert.equal(
+    updateView({
+      status: "ok",
+      current: "0.3.0",
+      release: release({ version: "0.3.1" }),
+      install: { state: "error", error: "x" },
+    }).installError,
+    "",
+  );
+});
+
+test("updateView ignores install progress when the shell cannot install", () => {
+  const view = updateView({
+    status: "ok",
+    current: "0.3.0",
+    release: release({ version: "0.3.1" }),
+    install: { state: "downloading", downloaded: 1, total: 2 },
+  });
+  assert.equal(view.actionKind, "link");
+  assert.equal(view.actionLabel, "Download v0.3.1");
+  assert.equal(view.busy, false);
+});

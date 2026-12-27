@@ -7,9 +7,11 @@ import mimetypes
 import os
 import shutil
 import sys
+import threading
 import time
 from contextlib import asynccontextmanager
 from pathlib import Path
+from typing import Any
 
 from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.responses import FileResponse, Response, StreamingResponse
@@ -96,6 +98,18 @@ class RemoteRemoverTestRequest(BaseModel):
     token: str | None = None
 
 
+class UpdateInstallRequest(BaseModel):
+    version: str | None = None
+
+
+class UpdateReportRequest(BaseModel):
+    state: str
+    version: str | None = None
+    downloaded: int | None = None
+    total: int | None = None
+    error: str | None = None
+
+
 class FolderRequest(BaseModel):
     kind: str
 
@@ -176,6 +190,38 @@ def create_app(
     desktop_shell = shell is not None
     shell = shell or ShellContext()
     autostart = autostart or AutostartManager(shell.app_exe)
+    # In-app update bridge: the host page requests an install, the desktop shell picks the
+    # request up (it polls GET /api/update) and reports progress back to POST /api/update/report.
+    UPDATE_ACTIVE_STATES = {"requested", "downloading", "installing", "restarting"}
+    UPDATE_STALE_SEC = 600.0
+    update_lock = threading.Lock()
+    update_state: dict[str, Any] = {
+        "state": "idle",
+        "version": None,
+        "downloaded": 0,
+        "total": 0,
+        "error": None,
+        "updated_at": time.time(),
+    }
+
+    def _updates_installable() -> bool:
+        if not desktop_shell:
+            return False
+        # The Tauri updater replaces AppImage files; a .deb install is upgraded with apt instead.
+        if sys.platform.startswith("linux") and not os.environ.get("APPIMAGE"):
+            return False
+        return True
+
+    def _update_snapshot() -> dict[str, Any]:
+        """Caller holds update_lock."""
+        state = update_state["state"]
+        if state in UPDATE_ACTIVE_STATES and time.time() - update_state["updated_at"] > UPDATE_STALE_SEC:
+            update_state.update(state="error", error="The update did not finish.", updated_at=time.time())
+        data = dict(update_state)
+        data.pop("updated_at", None)
+        data["shell"] = _updates_installable()
+        data["current"] = __version__
+        return data
     folder_opener = folder_opener or open_folder
     if installer is not None:
         try:
@@ -556,6 +602,58 @@ def create_app(
                 "enabled": bool(autostart_state.get("enabled")),
             },
         }
+
+    @app.get("/api/update")
+    def update_status(request: Request):
+        require_local(request)
+        with update_lock:
+            return _update_snapshot()
+
+    @app.post("/api/update/install")
+    def update_install(request: Request, payload: UpdateInstallRequest | None = None):
+        require_local(request)
+        if not _updates_installable():
+            raise HTTPException(
+                status_code=409,
+                detail="In-app updates are only available in the packaged SingSong desktop app.",
+            )
+        with update_lock:
+            if update_state["state"] not in UPDATE_ACTIVE_STATES:
+                version = ((payload.version if payload else None) or "").strip() or None
+                update_state.update(
+                    state="requested",
+                    version=version,
+                    downloaded=0,
+                    total=0,
+                    error=None,
+                    updated_at=time.time(),
+                )
+            return _update_snapshot()
+
+    @app.post("/api/update/report")
+    def update_report(report: UpdateReportRequest, request: Request):
+        require_local(request)
+        if report.state not in UPDATE_ACTIVE_STATES | {"idle", "error"}:
+            raise HTTPException(status_code=422, detail=f"Unknown update state: {report.state}")
+        with update_lock:
+            update_state["state"] = report.state
+            update_state["updated_at"] = time.time()
+            if report.version is not None and report.version.strip():
+                update_state["version"] = report.version.strip()
+            if report.downloaded is not None:
+                update_state["downloaded"] = max(0, int(report.downloaded))
+            if report.total is not None:
+                update_state["total"] = max(0, int(report.total))
+            if report.state == "error":
+                update_state["error"] = report.error or "The update failed."
+            elif report.state == "idle":
+                update_state["error"] = None
+                update_state["version"] = None
+                update_state["downloaded"] = 0
+                update_state["total"] = 0
+            else:
+                update_state["error"] = None
+            return _update_snapshot()
 
     @app.post("/api/support/open-folder")
     def support_open_folder(payload: FolderRequest, request: Request):

@@ -1392,3 +1392,111 @@ def test_create_app_wraps_the_local_and_remote_removers_in_a_choice(tmp_path):
         "url": "https://singsong.example.com",
     }
     assert "available" in body["vocal_remover"]["local"]
+
+
+def test_update_endpoints_need_the_desktop_shell(tmp_path):
+    app, prep, youtube, store, setup, firewall = make_app(tmp_path)
+    with TestClient(app) as client:
+        assert client.get("/api/update").json() == {
+            "state": "idle",
+            "version": None,
+            "downloaded": 0,
+            "total": 0,
+            "error": None,
+            "shell": False,
+            "current": __version__,
+        }
+        refused = client.post("/api/update/install", json={})
+        assert refused.status_code == 409
+        assert "desktop app" in refused.json()["detail"]
+        assert client.post("/api/update/report", json={"state": "idle"}).status_code == 200
+    with TestClient(app, client=("192.168.1.20", 50000)) as remote:
+        assert remote.get("/api/update").status_code == 403
+        assert remote.post("/api/update/install", json={}).status_code == 403
+        assert remote.post("/api/update/report", json={"state": "idle"}).status_code == 403
+
+
+def test_update_bridge_roundtrip_with_desktop_shell(tmp_path):
+    shell = ShellContext(app_exe="/home/douglas/Applications/SingSong.AppImage")
+    app, prep, youtube, store, setup, firewall = make_app(tmp_path, shell=shell)
+    with TestClient(app) as client:
+        status = client.get("/api/update").json()
+        assert status["shell"] is True
+        assert status["state"] == "idle"
+
+        started = client.post("/api/update/install", json={"version": "0.3.2"}).json()
+        assert started["state"] == "requested"
+        assert started["version"] == "0.3.2"
+        assert started["downloaded"] == 0 and started["total"] == 0
+        # Clicking again while a request is active does not restart the sequence.
+        assert client.post("/api/update/install", json={"version": "0.3.2"}).json()["state"] == "requested"
+
+        downloading = client.post(
+            "/api/update/report",
+            json={"state": "downloading", "version": "0.3.2", "downloaded": 1000, "total": 4000},
+        ).json()
+        assert downloading["state"] == "downloading"
+        assert downloading["downloaded"] == 1000 and downloading["total"] == 4000
+        assert downloading["error"] is None
+
+        installing = client.post("/api/update/report", json={"state": "installing"}).json()
+        assert installing["state"] == "installing"
+        restarting = client.post("/api/update/report", json={"state": "restarting"}).json()
+        assert restarting["state"] == "restarting"
+        assert client.get("/api/update").json()["state"] == "restarting"
+        # An active request is never re-queued by another install click.
+        assert client.post("/api/update/install", json={}).json()["state"] == "restarting"
+        # Another report without counters keeps the last progress numbers.
+        assert client.post("/api/update/report", json={"state": "downloading"}).json()["downloaded"] == 1000
+
+
+def test_update_report_errors_and_reset(tmp_path):
+    shell = ShellContext(app_exe="/opt/singsong/singsong")
+    app, prep, youtube, store, setup, firewall = make_app(tmp_path, shell=shell)
+    with TestClient(app) as client:
+        client.post("/api/update/install", json={"version": "0.3.2"})
+        failed = client.post(
+            "/api/update/report",
+            json={"state": "error", "error": "signature verification failed"},
+        ).json()
+        assert failed["state"] == "error"
+        assert failed["error"] == "signature verification failed"
+        # After a failure a new install request is accepted again.
+        retry = client.post("/api/update/install", json={"version": "0.3.2"}).json()
+        assert retry["state"] == "requested"
+        assert retry["error"] is None
+
+        default_error = client.post("/api/update/report", json={"state": "error", "error": ""}).json()
+        assert default_error["error"] == "The update failed."
+        idle = client.post("/api/update/report", json={"state": "idle"}).json()
+        assert idle["state"] == "idle"
+        assert idle["error"] is None and idle["version"] is None
+        assert idle["downloaded"] == 0 and idle["total"] == 0
+
+        assert client.post("/api/update/report", json={"state": "flying"}).status_code == 422
+
+
+def test_update_install_accepts_an_empty_body(tmp_path):
+    shell = ShellContext(app_exe="/opt/singsong/singsong")
+    app, prep, youtube, store, setup, firewall = make_app(tmp_path, shell=shell)
+    with TestClient(app) as client:
+        body = client.post("/api/update/install").json()
+        assert body["state"] == "requested"
+        assert body["version"] is None
+
+
+def test_update_install_needs_an_appimage_on_linux(tmp_path, monkeypatch):
+    import sys
+
+    shell = ShellContext(app_exe="/usr/bin/singsong")
+    app, prep, youtube, store, setup, firewall = make_app(tmp_path, shell=shell)
+    monkeypatch.setattr(sys, "platform", "linux")
+    monkeypatch.delenv("APPIMAGE", raising=False)
+    with TestClient(app) as client:
+        assert client.get("/api/update").json()["shell"] is False
+        refused = client.post("/api/update/install", json={})
+        assert refused.status_code == 409
+    monkeypatch.setenv("APPIMAGE", "/home/douglas/Applications/SingSong.AppImage")
+    with TestClient(app) as client:
+        assert client.get("/api/update").json()["shell"] is True
+        assert client.post("/api/update/install", json={}).json()["state"] == "requested"
