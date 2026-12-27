@@ -802,6 +802,8 @@ PREDICTION_SYSTEM_PROMPT = (
 )
 
 PREDICTION_WORD_BATCH = 300
+PREDICTION_MAX_TOKENS_PER_WORD = 8
+PREDICTION_MAX_TOKENS_BASE = 128
 
 
 def parse_predicted_lines(content: str, *, word_count: int) -> list[PredictedLine]:
@@ -947,6 +949,11 @@ class OpenAICompatiblePredictor:
         payload: dict[str, Any] = {
             "model": self.model,
             "temperature": 0,
+            # Bounded so a model that falls into a repetition loop fails fast instead of hitting
+            # the HTTP timeout; a real answer for ≤300 words needs well under this budget.
+            "max_tokens": max(
+                256, PREDICTION_MAX_TOKENS_PER_WORD * len(words) + PREDICTION_MAX_TOKENS_BASE
+            ),
             "messages": [
                 {"role": "system", "content": PREDICTION_SYSTEM_PROMPT},
                 {"role": "user", "content": user_content},
@@ -972,7 +979,10 @@ class OpenAICompatiblePredictor:
         if response.status_code >= 400:
             detail = " ".join(response.text.split())[:200]
             raise RuntimeError(f"LLM endpoint returned HTTP {response.status_code}: {detail}")
-        content = response.json()["choices"][0]["message"]["content"]
+        choice = response.json()["choices"][0]
+        content = choice["message"]["content"]
+        if choice.get("finish_reason") == "length":
+            raise RuntimeError("LLM response hit the max_tokens limit before finishing")
         return parse_predicted_lines(content, word_count=len(words))
 
     def predict(

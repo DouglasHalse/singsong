@@ -30,6 +30,17 @@ Wubs" playlist. `LyricsService.lookup("Bad Suns", "Twenty Years", 162)` returns 
 before = original, after = generated instrumental, plus the vocal stem and the CPU-tier
 instrumental.
 
+## Generated lyrics accuracy benchmark
+
+Raw Whisper transcripts and LLM refinement are measured against the Jam-ALT verified-lyrics
+benchmark (79 songs: 20 English, 20 German, 20 Spanish, 19 French; 12 genres). The fixture
+`tests/fixtures/lyrics_benchmark/jam_alt_raw_whisper.json` stores Jam-ALT's reference text, the
+selected Whisper word stream and the heuristic `raw_lines`; `scripts/lyrics_benchmark.py` sends
+those words through `OpenAICompatiblePredictor` and scores raw vs refined with the official
+`alt-eval` metrics. Qwen4-35B-A3B results: WER 27.3% → 25.0%, line-break F1 0.473 → 0.742,
+64/79 songs refined, 15 raw fallbacks. Full tables, per-language/genre breakdown, caveats and
+the command for trying another model: [docs/lyrics-benchmark.md](lyrics-benchmark.md).
+
 ## Pipeline
 
 `singsong/neural_karaoke.py`:
@@ -57,8 +68,10 @@ instrumental.
    the word timestamps of the first/last word — the LLM never produces timestamps.
    Validation is strict (complete ordered coverage, string text, JSON only); any HTTP error,
    timeout, malformed JSON or bad coverage falls back to the raw transcript with heuristic line
-   breaks (`gap >= 0.8 s`, sentence punctuation, 14 words, 9 s). `--no-llm` keeps the raw
-   transcript.
+   breaks (`gap >= 0.8 s`, sentence punctuation, 14 words, 9 s). Each request also caps
+   `max_tokens` at `8 × words + 128` (minimum 256): a model that falls into a repetition loop
+   hits the cap (`finish_reason: length`) and is rejected quickly instead of waiting out the
+   HTTP timeout. `--no-llm` keeps the raw transcript.
    - llama.cpp's `chat_template_kwargs: {"enable_thinking": false}` is sent only with
      `--llm-disable-thinking` (needed for the Qwen4 thinking model; other servers may reject it).
 5. **Output** — `lyrics.json` (`LyricsDoc`, `source="neural-karaoke"`, `synced=true`,
@@ -373,15 +386,19 @@ audio in `data/audio_cache` (both gitignored). Outputs: `source.wav`, `vocals.wa
   "parlay", "eyes on shine" on this song) and the LLM guesses plausible words without ground
   truth; it fixes spelling, punctuation, line breaks and chorus consistency. It does not
   translate. Songs with long instrumental sections yield no lines there (silence gate) and
-  fewer than 8 lines downgrades the document to plain lyrics via the app's own gate.
+  fewer than 8 lines downgrades the document to plain lyrics via the app's own gate. The
+  Jam-ALT benchmark ([docs/lyrics-benchmark.md](lyrics-benchmark.md)) quantifies this: Qwen4
+  cut WER 27.3% → 25.0% and raised line-break F1 0.473 → 0.742 on 79 songs across four
+  languages, and left 15/79 on the raw transcript (13 capped repetition loops).
 - **One song measured.** Thresholds (0.8 s gap, 14 words, 9 s, `-50 dB` / 40 dB gate, 4 GB
   VRAM cut-off) come from this song's word timings and Whisper's known hallucination behaviour
-  (`tests/fixtures/vocal_detector_recorded.json`); a testset run across the 37 graded songs
-  is the obvious next validation, including non-English songs.
+  (`tests/fixtures/vocal_detector_recorded.json`); the Jam-ALT benchmark exercises 79 songs in
+  four languages for lyrics accuracy, but separation/alignment thresholds are still tuned on
+  this song.
 - **Not verified here:** Linux CUDA (only Windows used), GPU tiers other than the 3080 Ti and
-  the 940MX, `onnxruntime-gpu` / DirectML separation paths, non-English lyrics quality, other
-  LLM endpoints (response_format `json_schema` and `enable_thinking` are llama.cpp-tested;
-  OpenAI-compatible servers that reject json_schema fall back to the raw transcript).
+  the 940MX, `onnxruntime-gpu` / DirectML separation paths, other LLM endpoints (response_format
+  `json_schema` and `enable_thinking` are llama.cpp-tested; OpenAI-compatible servers that
+  reject json_schema fall back to the raw transcript).
 - **Packaged app:** the sidecar bundles the project files (`remover_src/`), not torch; the
   vocal remover becomes available after Setup → **Install vocal remover** (one-time ~4 GB
   download, above) or via `SINGSONG_NEURAL_KARAOKE_DIR` / `SINGSONG_NEURAL_KARAOKE_PYTHON`.
