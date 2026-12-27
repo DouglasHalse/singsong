@@ -134,7 +134,15 @@ pipeline.
   song.
 - `POST /api/remover/remote/test` (Test connection) returned
   `{"ok": true, "message": "Remote vocal remover ready (0.2.2; …)"}` from the running worker.
-- Not verified yet: laptop → gaming PC over Tailscale (the Windows firewall drops inbound 8790
-  until a TCP 8790 allow rule exists — the same gate as any reverse-proxied port), HTTPS through
-  a reverse proxy, the bearer-token flow against the real worker, and a no-lyrics song through
-  the remote worker (remote Whisper/LLM text prediction).
+- **Laptop → gaming PC over Tailscale**: the laptop (100.87.89.33) reached the worker at
+  `http://100.98.113.89:8790` (health 200 in 47 ms; worker log shows the request sources as
+  100.87.89.33) and ran "Turn" (3,328,938-byte cached audio) through the API: upload accepted,
+  progress 0→100, job `96704fe0cf83435a` `done` in 25.0 s on `device cuda`
+  (`vocals_mel_band_roformer.ckpt`), `result.seconds=25.03`; the instrumental MP3 came back
+  4,529,765 bytes `audio/mpeg` (206.25 s, 175 kb/s, mean volume −17.5 dB), total wall 27.2 s.
+  This required the one-time Windows firewall rule `New-NetFirewallRule -DisplayName "SingSong
+  remover server (TCP 8790)" -Direction Inbound -Protocol TCP -LocalPort 8790 -Action Allow
+  -Profile Any` on the gaming PC.
+- Not verified yet: HTTPS through a reverse proxy (Caddy for `singsong.douglashalse.com`), the
+  bearer-token flow against the real worker, and a no-lyrics song through the remote worker
+  (remote Whisper/LLM text prediction).
