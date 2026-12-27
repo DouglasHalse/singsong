@@ -1,11 +1,13 @@
 # Changelog
 
-## [Unreleased]
+## [0.2.2]
 
 - Fix the vocal remover failing after an in-app install on 0.2.1 with `No module named 'singsong.youtube'`: `singsong/youtube.py` is now in `REMOVER_SOURCE_MODULES` and in the sidecar's `remover_src/`; `RemoverInstaller.sync_sources()` refreshes the staged project and modules of an existing install on every app start (the environment is left untouched), so an install from an earlier build heals after updating; tests assert the module list covers the CLI's relative-import closure and matches the PyInstaller spec.
 - GPUs without kernels in the installed PyTorch build (Maxwell GeForce 940MX, CC 5.0, with torch 2.16.0+cu132) no longer fail with `CUDA error: no kernel image is available for execution on the device`: `cuda_kernels_available()` compares the compute capability with `torch.cuda.get_arch_list()` before CUDA is initialized, and `auto` hides the GPU (`CUDA_VISIBLE_DEVICES=-1`) so separation, transcription and the app take the CPU tier.
 - Songs record `prep_version`; on startup `RoomStore.reset_in_progress(PREP_VERSION)` requeues ready songs prepared by an older `PREP_VERSION`, so an outcome cached before a fix (a failed vocal-removal fallback) is prepared again automatically after updating.
 - Vocal remover timeout raised from 300 s to 1800 s (`remover_timeout_sec`): the CPU tier takes minutes per song on a laptop and the badge shows progress while it runs.
+- Host screen consolidation (PR #15): the Control Center and Setup windows are retired — `/host` is the app's single screen. A header **Setup** button opens one Setup & settings popup with **Setup** (YouTube Premium, Microphones, Phones and network, Backing track incl. **Install vocal remover**, Cast display App ID, Finish setup), **Microphones** (mic test, live mix) and **App** (versions, folders, Clear audio cache, Clear prep cache, Show diagnostics, Start SingSong at login, Quit SingSong) tabs; a header **v<version>** widget checks GitHub Releases shortly after mount, every 6 h and when back online, highlights when a newer release exists and its card links to the release page (the in-app signed update download/install is removed). New localhost-only `/api/app` and `/api/support/*` endpoints (`singsong/support.py`), `setup_needed` on `/api/health`/`/api/room`/`/api/setup`, graceful sidecar shutdown on quit; the Tauri shell is tray-only (Open SingSong / Quit) and opens `/host` after `/api/health` answers. `/start`, `setup.js`, `mic-panel.js` and the old desktop Control Center UI are gone.
+
 
 ## [0.2.1]
 
