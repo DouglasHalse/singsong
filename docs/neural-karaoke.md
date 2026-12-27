@@ -163,7 +163,7 @@ instrumental search) before any GPU/CPU time is spent. `fetch_audio()` retries a
 download once (`AUDIO_DOWNLOAD_ATTEMPTS = 2`, 1.5 s apart): these 403s are usually
 single-attempt and recover on retry.
 Caching and invalidation: `prep_cache_key()` includes the backing mode, the lyrics source and
-(for `llm_refine`) the LLM URL/model signature; `PREP_VERSION` is 10. Each prepared song records
+(for `llm_refine`) the LLM URL/model signature; `PREP_VERSION` is 11. Each prepared song records
 `prep_version`; on startup `RoomStore.reset_in_progress(PREP_VERSION)` requeues ready songs whose
 `prep_version` is missing or older, so outcomes cached before a fix (a failed vocal-removal
 fallback, say) are prepared again after an app update without the user re-queuing them. Switching `backing_mode`,

@@ -49,11 +49,11 @@ def test_parse_ttml_handles_seconds_and_colon_times():
     ]
 
 
-def test_better_lyrics_is_used_first():
+def test_better_lyrics_is_used_when_lrclib_misses():
     calls = []
 
     def handler(request: httpx.Request) -> httpx.Response:
-        calls.append(str(request.url))
+        calls.append(request)
         if request.url.host == "api.betterlyrics.org":
             return httpx.Response(200, json={"ttml": TTML_TWO_LINES})
         return httpx.Response(500)
@@ -63,8 +63,10 @@ def test_better_lyrics_is_used_first():
     assert doc is not None
     assert doc.source == "betterlyrics" and doc.synced is True
     assert [line.text for line in doc.lines] == ["Hello", "World"]
-    assert calls and all("api.betterlyrics.org" in url for url in calls)
-    assert "d=239" in calls[0]
+    better_calls = [r for r in calls if r.url.host == "api.betterlyrics.org"]
+    assert better_calls and better_calls[0].url.params.get("d") == "239"
+    assert better_calls[0].url.params.get("al") is None
+    assert calls[0].url.host == "lrclib.net"
 
 
 def test_lrclib_synced_is_used_when_better_lyrics_misses():
@@ -337,7 +339,7 @@ def test_ranked_track_search_filters_other_artists():
     assert best is not None and best["artistName"] == "Iggy Pop"
 
 
-def test_lookup_retries_better_lyrics_with_lrclib_album():
+def test_lookup_uses_lrclib_album_for_better_lyrics():
     calls = []
     plain = dict(fixture("iggy_pop_private_hell_get.json"))
     plain["syncedLyrics"] = None
@@ -361,9 +363,8 @@ def test_lookup_retries_better_lyrics_with_lrclib_album():
     assert doc is not None
     assert doc.source == "betterlyrics" and doc.synced is True
     assert [line.text for line in doc.lines] == ["Hello", "World"]
-    assert calls[0].url.params.get("al") is None
-    assert calls[0].url.params.get("d") == "171"
-    hit = calls[-1]
+    assert len(calls) == 1
+    hit = calls[0]
     assert hit.url.params.get("s") == "Private Hell"
     assert hit.url.params.get("a") == "Iggy Pop"
     assert hit.url.params.get("al") == "Skull Ring"
@@ -436,7 +437,7 @@ def test_lookup_uses_itunes_album_when_lrclib_misses():
     assert doc.source == "betterlyrics" and doc.synced is True
     assert len(itunes_calls) == 1
     albums = [r.url.params.get("al") for r in better_lyrics_calls]
-    assert albums == [None, "Skull Ring"]
+    assert albums == ["Skull Ring"]
 
 
 def test_lookup_logs_provider_outcomes(caplog):
@@ -759,7 +760,7 @@ def test_better_lyrics_word_ttml_returns_word_timing_and_wins_over_lrclib():
     doc = _mock_lyrics(handler).lookup("Example Artist", "Test Signal", 100)
     assert doc is not None and doc.source == "betterlyrics" and doc.timing == "word"
     assert len(doc.lines[0].words) == 3
-    assert lrclib_calls == []
+    assert any(r.url.path == "/api/get" for r in lrclib_calls)
 
 
 def test_lrclib_word_sync_wins_over_better_lyrics_line_hit():
@@ -900,3 +901,155 @@ def test_models_default_and_roundtrip_word_timing():
     plain = LyricsDoc(source="lrclib", synced=True, lines=[LyricLine(start_sec=1, text="x")])
     assert plain.model_dump()["timing"] is None
     assert plain.model_dump()["lines"][0]["words"] is None
+
+
+# --- album-scoped Better Lyrics and lyric text agreement ---------------------
+
+TTML_EVIL_WORD = """<tt xmlns="http://www.w3.org/ns/ttml" xmlns:itunes="http://music.apple.com/lyric-ttml-internal" itunes:timing="Word"><body><div>
+<p begin="8.376" end="13.406"><span begin="8.376" end="8.679">You</span> <span begin="8.679" end="9.036">called</span> <span begin="9.036" end="9.358">the</span> <span begin="9.358" end="9.988">other</span> <span begin="9.988" end="11.297">day,</span> <span begin="11.297" end="12.118">I</span> <span begin="12.118" end="12.900">stayed</span> <span begin="12.900" end="13.406">away</span></p>
+<p begin="14.230" end="19.400"><span begin="14.230" end="14.500">I</span> <span begin="14.500" end="14.900">left</span> <span begin="14.900" end="15.200">your</span> <span begin="15.200" end="15.900">shit</span> <span begin="15.900" end="16.200">on</span> <span begin="16.200" end="16.700">read</span> <span begin="16.700" end="17.300">four</span> <span begin="17.300" end="18.100">times</span> <span begin="18.100" end="19.400">today</span></p>
+</div></body></tt>"""
+
+TTML_VOID_WORD = """<tt xmlns="http://www.w3.org/ns/ttml" xmlns:itunes="http://music.apple.com/lyric-ttml-internal" itunes:timing="Word"><body><div>
+<p begin="18.959" end="20.575"><span begin="18.959" end="19.265">Ba</span><span begin="19.265" end="20.575">by</span></p>
+<p begin="22.244" end="25.471"><span begin="22.244" end="22.601">I'm</span> <span begin="22.601" end="23.202">spinning</span> <span begin="23.202" end="23.690">'round</span> <span begin="23.690" end="23.865">the</span> <span begin="23.865" end="25.471">corner</span></p>
+</div></body></tt>"""
+
+
+def _evil_lrclib_record(**overrides):
+    record = _word_record(
+        fixture("word_sync_get.json")["lyricsfile"],
+        artistName="Melanie Martinez",
+        trackName="EVIL",
+        albumName="PORTALS",
+        duration=246.0,
+    )
+    record.update(overrides)
+    return record
+
+
+def test_lookup_prefers_album_scoped_better_lyrics_over_album_less_cache_hit():
+    # EVIL's album-less Better Lyrics cache entry holds VOID's TTML; the album-scoped
+    # key (album=PORTALS) answers EVIL itself.
+    better_calls = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        if request.url.host == "api.betterlyrics.org":
+            better_calls.append(request)
+            if request.url.params.get("al") == "PORTALS":
+                return httpx.Response(200, json={"ttml": TTML_EVIL_WORD})
+            return httpx.Response(200, json={"ttml": TTML_VOID_WORD})
+        if request.url.host == "itunes.apple.com":
+            return httpx.Response(200, json={"results": []})
+        if request.url.path == "/api/get":
+            return httpx.Response(200, json=_evil_lrclib_record())
+        return httpx.Response(200, json=[])
+
+    doc = _mock_lyrics(handler).lookup("Melanie Martinez", "EVIL", 247)
+    assert doc is not None and doc.source == "betterlyrics" and doc.timing == "word"
+    assert [line.text for line in doc.lines] == [
+        "You called the other day, I stayed away",
+        "I left your shit on read four times today",
+    ]
+    assert [r.url.params.get("al") for r in better_calls] == ["PORTALS"]
+
+
+def test_lookup_rejects_album_less_better_lyrics_that_disagrees_with_lrclib(caplog):
+    better_calls = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        if request.url.host == "api.betterlyrics.org":
+            better_calls.append(request)
+            if request.url.params.get("al") == "PORTALS":
+                return httpx.Response(401, json={"error": "API key required"})
+            return httpx.Response(200, json={"ttml": TTML_VOID_WORD})
+        if request.url.host == "itunes.apple.com":
+            return httpx.Response(200, json={"results": []})
+        if request.url.path == "/api/get":
+            return httpx.Response(200, json=_evil_lrclib_record())
+        return httpx.Response(200, json=[])
+
+    with caplog.at_level(logging.WARNING, logger="singsong.lyrics"):
+        doc = _mock_lyrics(handler).lookup("Melanie Martinez", "EVIL", 247)
+    assert doc is not None and doc.source == "lrclib" and doc.timing == "word"
+    assert [r.url.params.get("al") for r in better_calls] == ["PORTALS", None]
+    assert any("album-less hit disagrees with lrclib" in r.getMessage() for r in caplog.records)
+
+
+def test_lookup_accepts_album_less_better_lyrics_that_agrees_with_lrclib():
+    record = _line_record(
+        record_id=2,
+        duration=246.0,
+        artistName="Melanie Martinez",
+        trackName="EVIL",
+        albumName="PORTALS",
+        syncedLyrics=(
+            "[00:08.24] You called the other day, I stayed away\n"
+            "[00:14.23] I left your shit on read four times today"
+        ),
+        plainLyrics="You called the other day, I stayed away\nI left your shit on read four times today",
+    )
+    better_calls = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        if request.url.host == "api.betterlyrics.org":
+            better_calls.append(request)
+            if request.url.params.get("al") == "PORTALS":
+                return httpx.Response(401, json={"error": "API key required"})
+            return httpx.Response(200, json={"ttml": TTML_EVIL_WORD})
+        if request.url.host == "itunes.apple.com":
+            return httpx.Response(200, json={"results": []})
+        if request.url.path == "/api/get":
+            return httpx.Response(200, json=record)
+        return httpx.Response(200, json=[])
+
+    doc = _mock_lyrics(handler).lookup("Melanie Martinez", "EVIL", 247)
+    assert doc is not None and doc.source == "betterlyrics" and doc.timing == "word"
+    assert [r.url.params.get("al") for r in better_calls] == ["PORTALS", None]
+
+
+def test_lyrics_docs_agree_uses_content_words_across_line_splits_and_plain_text():
+    from singsong.lyrics import lyrics_docs_agree
+    from singsong.models import LyricLine, LyricsDoc
+
+    better = LyricsDoc(
+        source="betterlyrics",
+        synced=True,
+        timing="word",
+        lines=[
+            LyricLine(start_sec=1.0, text="You called the other day, I stayed away"),
+            LyricLine(start_sec=2.0, text="I left your shit on read four times today"),
+        ],
+    )
+    lrclib = LyricsDoc(
+        source="lrclib",
+        synced=True,
+        timing="line",
+        lines=[
+            LyricLine(start_sec=0.5, text="You called the other day I stayed away I left your shit"),
+            LyricLine(start_sec=5.0, text="on read four times today"),
+        ],
+    )
+    void = LyricsDoc(
+        source="betterlyrics",
+        synced=True,
+        timing="word",
+        lines=[
+            LyricLine(start_sec=1.0, text="Baby, I'm spinning 'round the corner"),
+            LyricLine(start_sec=2.0, text="It's tasting kinda lonely and my mind wants to control me"),
+        ],
+    )
+    plain = LyricsDoc(
+        source="lrclib",
+        synced=False,
+        plain_text="You called the other day, I stayed away\nI left your shit on read four times today",
+    )
+    empty = LyricsDoc(
+        source="lrclib",
+        synced=True,
+        lines=[LyricLine(start_sec=1.0, text="oh oh yeah")],
+    )
+    assert lyrics_docs_agree(better, lrclib)
+    assert lyrics_docs_agree(better, plain)
+    assert not lyrics_docs_agree(better, void)
+    assert not lyrics_docs_agree(better, empty)

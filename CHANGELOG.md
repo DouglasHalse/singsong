@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- Lyrics lookup no longer serves another track of the same artist when Better Lyrics' album-less cache entry is wrong (EVIL showed VOID's lyrics): LRCLIB is queried first for album and canonical metadata, Better Lyrics is requested with the album in the cache key, and an album-less Better Lyrics hit is only a fallback that must agree with the LRCLIB text. `PREP_VERSION` is 11, so cached songs are prepared again on update.
 - `/display` and the Cast receiver show a join QR card beside the lyrics while a song plays (the same QR, URL and room code as the host sidebar), so guests can scan and keep queueing mid-song.
 - The Setup button and popup are now **Settings**: a categorized dialog with a sidebar (Get started, Playback, Microphones, Guests, Display, App) instead of stacked setup steps. **Get started** is a short three-step checklist that appears first only while setup is incomplete and links into the categories: YouTube Premium sign-in under Playback, microphones under Microphones, the join QR, guest address, firewall and phone check under Guests, and status, folders, maintenance, startup and quit under App; the sidebar badge counts the remaining steps and **Finish setup** closes the guide and lands on Playback.
 - Configuration details collapse once they are done: the Get started guide disappears after setup, the YouTube Premium sign-in copy hides once confirmed, the Microphone instructions hide once microphones are saved, and the setup banner is no longer shown for a completed setup.
