@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## [0.3.8]
 
 - Host page layout fits any window size and aspect ratio: the Now singing / join QR sidebar scales type, spacing and QR with both viewport width and height, wraps long titles, artist names, tier badges and the backing row inside the card (no more clipped "Use original" or long badges), and scrolls only as a last resort; the queue rail keeps a readable minimum card width and scrolls horizontally instead of squeezing titles to a few letters, and sizes to its cards instead of a fixed height.
 - Narrow (≤900 px) and short (≤680 px) host windows: the sidebar becomes a side-by-side row (Now singing + join QR), the header keeps every action on screen (Pause now reads Pause/Resume with playback state instead of "Pause / Resume"), the update card fits narrow windows, and short windows use a compact sidebar.
