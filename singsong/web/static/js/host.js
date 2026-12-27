@@ -32,7 +32,7 @@ app.innerHTML = `
       <div class="join-hint" id="join-hint"></div>
       <div class="top-actions">
         <button class="mic-pill off" id="mic-pill" type="button" hidden><i></i><span id="mic-pill-text"></span></button>
-        <button class="btn ghost" id="host-pause" hidden>Pause / Resume</button>
+        <button class="btn ghost" id="host-pause" hidden>Pause</button>
         <button class="btn ghost" id="host-skip" hidden>Skip</button>
         <button class="btn ghost" id="cast-open" hidden>Cast display</button>
         <button class="btn ghost" id="setup-open" type="button" aria-haspopup="dialog" aria-controls="host-popup" aria-expanded="false">Setup</button>
@@ -102,8 +102,15 @@ $("#now-card").addEventListener("click", (event) => {
 $("#host-skip").addEventListener("click", () => advance());
 $("#host-pause").addEventListener("click", () => {
   player.togglePause();
+  syncPauseLabel();
   window.setTimeout(reportPlayback, 200);
 });
+
+function syncPauseLabel() {
+  const button = $("#host-pause");
+  if (!button) return;
+  button.textContent = player.playbackState().playing ? "Pause" : "Resume";
+}
 $("#setup-open").addEventListener("click", () => popup.open("setup"));
 $("#mic-pill").addEventListener("click", () => popup.open("microphones"));
 $("#cast-open").addEventListener("click", async () => {
@@ -158,6 +165,7 @@ async function reportPlayback() {
   const now = state?.now_playing;
   if (!room || !now) return;
   const playback = player.playbackState();
+  syncPauseLabel();
   try {
     const response = await fetch(`/api/host/playback?room=${encodeURIComponent(room)}`, {
       method: "POST",
@@ -437,6 +445,7 @@ function render() {
     $("#host-pause").hidden = false;
     renderNowCard(now);
     renderJoinCard(now, true);
+    syncPauseLabel();
   }
 
   if (stageKey !== renderedStageKey) {

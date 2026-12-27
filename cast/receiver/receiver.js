@@ -26,6 +26,7 @@ function renderAll() {
     lastKey = key;
     lastLine = frame.lineIdx;
     lastWord = frame.wordIdx;
+    app.classList.remove("display-missing");
     app.innerHTML = displayMarkup(snapshot, frame.lineIdx, {
       stale,
       timeSec: frame.timeSec,
