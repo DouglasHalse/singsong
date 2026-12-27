@@ -101,6 +101,31 @@ export function removerLocationView(config, remover) {
   };
 }
 
+// Props for the header remote-processing pill, derived from the same state the Setup status pill
+// paints: the `/api/setup` remote config plus the latest `POST /api/remover/remote/test` probe.
+// Remote processing only runs for Vocal remover, so the pill stays hidden until Vocal remover,
+// Remote processing and a server URL are all saved — the mic pill's hidden-until-configured rule.
+export function remotePillView(config, remover, probe) {
+  const mode = config?.backing_mode || "instrumental_search";
+  const location = config?.remover_location === "remote" ? "remote" : "local";
+  const remote = remover?.remote || {};
+  const url = (remote.url ?? config?.remover_remote_url ?? "").trim();
+  const token = (config?.remover_remote_token || "").trim();
+  if (mode !== "vocal_remover" || location !== "remote" || !url) {
+    return { hidden: true, state: "idle", url: "", message: "", version: "" };
+  }
+  const key = `${url}\n${token}`;
+  // An unkeyed probe is a failed save; a probe for another server is stale.
+  const current = probe && (probe.key === key || !probe.key) ? probe : null;
+  return {
+    hidden: false,
+    state: current?.state || "checking",
+    url,
+    message: current?.message || "",
+    version: current?.version || "",
+  };
+}
+
 export function removerLocationHtml() {
   return `<div class="eyebrow">Processing</div>
   <div class="backing-options" role="radiogroup" aria-label="Vocal remover processing">
@@ -369,12 +394,17 @@ function appPaneHtml() {
 }
 
 export class HostPopup {
-  constructor(root, { onMicStateChange, onSetupChange, onOpenChange, onQuit } = {}) {
+  constructor(
+    root,
+    { onMicStateChange, onSetupChange, onRemoteStateChange, onOpenChange, onQuit } = {},
+  ) {
     this.root = root;
     this.onMicStateChange = onMicStateChange;
     this.onSetupChange = onSetupChange;
+    this.onRemoteStateChange = onRemoteStateChange;
     this.onOpenChange = onOpenChange;
     this.onQuit = onQuit;
+    this.lastRemotePill = null;
     this.mixer = new MicMixer();
     this.info = null;
     this.devices = [];
@@ -508,14 +538,28 @@ export class HostPopup {
     $("#quit-app").addEventListener("click", () => this.quitApp());
   }
 
-  open(tab = "setup") {
+  async open(tab = "setup", { reveal } = {}) {
     if (!this.isOpen) this.returnFocus = document.activeElement;
     this.root.hidden = false;
     this.selectTab(TABS.includes(tab) ? tab : "setup");
     this.onOpenChange?.(true);
     const activeTab = this.root.querySelector('.tab[aria-selected="true"]');
     if (activeTab) activeTab.focus();
-    void this.loadSetup();
+    try {
+      await this.loadSetup();
+    } finally {
+      if (reveal) this.reveal(reveal);
+    }
+  }
+
+  // Scrolls a rendered settings section into view and focuses its selected control, e.g. the
+  // header remote pill clicking through to Processing (#remover-location in the Backing track step).
+  reveal(selector) {
+    const target = this.root.querySelector?.(selector) || $(selector);
+    if (!target) return;
+    target.scrollIntoView?.({ block: "start" });
+    const control = target.querySelector?.("input:checked") || target;
+    control.focus?.({ preventScroll: true });
   }
 
   close() {
@@ -682,10 +726,16 @@ export class HostPopup {
 
   renderRemoverLocation(view) {
     const box = $("#remover-location");
-    if (!box) return;
+    if (!box) {
+      this.remoteProbe = null;
+      this.notifyRemoteState();
+      return;
+    }
     box.hidden = !view.visible;
     if (!view.visible) {
       if (box.firstChild) box.innerHTML = "";
+      this.remoteProbe = null;
+      this.notifyRemoteState();
       return;
     }
     if (!box.firstChild) box.innerHTML = removerLocationHtml();
@@ -710,7 +760,23 @@ export class HostPopup {
       this.renderRemoteStatus(view);
     } else {
       this.remoteProbe = null;
+      this.notifyRemoteState();
     }
+  }
+
+  remotePillState() {
+    return remotePillView(this.info?.config, this.info?.vocal_remover, this.remoteProbe);
+  }
+
+  // Single source of truth for the header pill: the popup's remote config + probe result, pushed
+  // whenever either changes so the header updates live without polling.
+  notifyRemoteState() {
+    if (!this.onRemoteStateChange) return;
+    const view = this.remotePillState();
+    const key = JSON.stringify(view);
+    if (key === this.lastRemotePill) return;
+    this.lastRemotePill = key;
+    this.onRemoteStateChange(view);
   }
 
   renderRemoteStatus(view) {
@@ -749,6 +815,7 @@ export class HostPopup {
       label.textContent = "No server configured";
       box.title = "";
     }
+    this.notifyRemoteState();
   }
 
   async probeRemoteServer(key, url, token) {

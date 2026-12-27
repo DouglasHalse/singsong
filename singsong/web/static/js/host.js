@@ -4,6 +4,7 @@ import { HostPlayer } from "./player.js";
 import { HostPopup } from "./host-popup.js";
 import { CastSender } from "./cast-sender.js";
 import { mountVersionWidget } from "./update-widget.js";
+import { mountRemoteStatusPill } from "./remote-status-pill.js";
 
 const $ = (selector) => document.querySelector(selector);
 const app = $("#app");
@@ -31,6 +32,7 @@ app.innerHTML = `
       <div class="brand">SingSong <span class="room-chip" id="room-chip"></span></div>
       <div class="join-hint" id="join-hint"></div>
       <div class="top-actions">
+        <button class="remote-pill" id="remote-pill" type="button" hidden></button>
         <button class="mic-pill off" id="mic-pill" type="button" hidden><i></i><span id="mic-pill-text"></span></button>
         <button class="btn ghost" id="host-pause" hidden>Pause</button>
         <button class="btn ghost" id="host-skip" hidden>Skip</button>
@@ -70,11 +72,17 @@ app.innerHTML = `
 const popup = new HostPopup($("#host-popup"), {
   onMicStateChange: renderMicPill,
   onSetupChange: applySetupPayload,
+  onRemoteStateChange: (state) => remotePill?.update(state),
   onOpenChange: (open) => $("#setup-open").setAttribute("aria-expanded", String(open)),
   onQuit: () => {
     popup.close();
     $("#quit-overlay").hidden = false;
   },
+});
+// The header pill reads the popup's remote-processing state (setup payload + connection probe);
+// activating it opens Setup on the Backing track → Processing section.
+const remotePill = mountRemoteStatusPill($("#remote-pill"), {
+  onActivate: () => popup.open("setup", { reveal: "#remover-location" }),
 });
 const player = new HostPlayer({
   onEnded: () => advance(),
@@ -256,10 +264,15 @@ function renderMicPill() {
   $("#mic-pill-text").textContent = popup.active ? `${label} live` : label;
 }
 
+let castConfiguredAppId = null;
+
 function syncCast(castAppId) {
-  roomInfo.cast_app_id = castAppId || null;
+  const next = castAppId || null;
   const button = $("#cast-open");
-  if (castAppId) {
+  roomInfo.cast_app_id = next;
+  if (next === castConfiguredAppId) return;
+  castConfiguredAppId = next;
+  if (next) {
     if (!castSender) {
       castSender = new CastSender({
         onStateChange: (connected) => {
@@ -269,7 +282,7 @@ function syncCast(castAppId) {
       });
     }
     button.hidden = false;
-    castSender.prepare(castAppId).catch(() => {});
+    castSender.prepare(next).catch(() => {});
   } else {
     if (castSender?.connected) void castSender.disconnect();
     castSender = null;
@@ -545,6 +558,8 @@ async function boot() {
   });
   render();
   window.setInterval(pollSetupNeeded, 5000);
+  // Seeds the header remote-processing pill with the saved server and its connection probe.
+  void popup.loadSetup();
 }
 
 document.addEventListener("visibilitychange", () => {

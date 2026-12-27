@@ -5,6 +5,7 @@
 - Vocal remover processing options are now **Local processing** and **Remote processing** (was This PC / Another PC); the server-sharing section is now **Host processing** (was Share this PC) and its checkbox explains that this PC accepts remote processing requests; the redundant status lines under Backing track are gone; the **Port** field uses the standard input style at a compact width. Remote processing drops the **Save server** and **Test connection** buttons: the server URL and token save when the field is left, and a status pill shows the connection with the server's version (Connected · v0.3.8) or the failure reason.
 - **Host processing** section drops **Save share settings** too: Port and Token save when the field is left, the status is a pill (Serving on http://<ip>:<port> / the error text), and firewall feedback sits beside the firewall button.
 - The Vocal remover description drops its "Takes a little longer while preparing." sentence.
+- The host header gains a remote-processing status pill immediately left of the mic pill: it shows the server URL colored by the live connection state (connected, checking, unreachable with the failure reason in the tooltip), stays hidden unless **Vocal remover** uses **Remote processing** with a saved server URL, and clicking it opens Setup on the Backing track → Processing section.
 
 ## [0.3.8]
 
