@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## [0.4.0]
 
 - Lyrics lookup no longer serves another track of the same artist when Better Lyrics' album-less cache entry is wrong (EVIL showed VOID's lyrics): LRCLIB is queried first for album and canonical metadata, Better Lyrics is requested with the album in the cache key, and an album-less Better Lyrics hit is only a fallback that must agree with the LRCLIB text. `PREP_VERSION` is 11, so cached songs are prepared again on update.
 - `/display` and the Cast receiver show a join QR card beside the lyrics while a song plays (the same QR, URL and room code as the host sidebar), so guests can scan and keep queueing mid-song.
