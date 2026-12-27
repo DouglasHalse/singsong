@@ -50,7 +50,7 @@ of the matching `.sig` file.
 1. Install the previous version from GitHub Releases (`DouglasHalse/singsong`).
 2. Publish the new version.
 3. Launch the old app; the host screen header version widget should highlight once the automatic check finds the new release (or click the widget → **Check now**). The update card shows `Update available: v<new>` and the release notes.
-4. Click **Download v<new>**; the GitHub release page opens in a new tab. Download the new installer there and run it.
+4. Click **Install v<new>**: the card shows `Downloading v<new>… n%`, then `Installing…` and `Restarting SingSong…`; the Tauri updater verifies the signature against `latest.json`, runs the NSIS installer and the app restarts into the new version. (Without the desktop shell the button is **Download v<new>** and opens the release page.)
 5. Verify **Setup → App** (`Show diagnostics` when needed) shows the new app + server versions and that `%LOCALAPPDATA%\SingSongData` (config, state, logs, chrome-profile) is preserved; app binaries live separately under `%LOCALAPPDATA%\SingSong`.
 
 ## Verify an update (Linux)
@@ -60,13 +60,13 @@ AppImage:
 1. Download the previous AppImage, `chmod +x`, and launch it from the file (`./SingSong_<old>_amd64.AppImage`).
 2. Publish the new version.
 3. The host screen header version widget should highlight with the new version; click it to read the release notes.
-4. Click **Download v<new>** and download the new AppImage from the release page; replace the old file with it and launch it.
+4. Click **Install v<new>**: the card shows download progress, the updater replaces the running AppImage file in place (the desktop entry keeps pointing at it) and the app restarts into the new version. Without the desktop shell the button opens the release page instead.
 5. **Setup → App → Show diagnostics** should show the new app + server versions and `~/.local/share/SingSongData` (config, state, logs, chrome-profile) preserved.
 
 `.deb`:
 
 1. `sudo apt install ./SingSong_<old>_amd64.deb`; launch SingSong from the menu.
-2. The version widget reports the new version when it is published; the release page carries the new `.deb`.
+2. The version widget reports the new version when it is published; the card keeps **Download v<new>** (the updater cannot replace a `.deb`; the server only enables the Install button inside an AppImage) and the release page carries the new `.deb`.
 3. `sudo apt install ./SingSong_<new>_amd64.deb` upgrades; `~/.local/share/SingSongData` is preserved.
 
 ## Local manifest tooling

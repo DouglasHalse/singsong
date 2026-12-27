@@ -1,5 +1,9 @@
 # Changelog
 
+## [Unreleased]
+
+- - In-app updates are back in the desktop app: with an update available the version card's **Install v<new>** button asks the local server (`POST /api/update/install`), the Tauri shell picks the request up (`GET /api/update`), runs the signed Tauri updater against `latest.json`, reports `Downloading … n%` / `Installing…` / `Restarting…` back through `POST /api/update/report` and restarts SingSong (AppImage replaced in place on Linux, NSIS installer on Windows). Running the server alone (`python -m singsong`) or a `.deb` install keeps the **Download v<new>** release-page link.
+
 ## [0.3.0]
 
 - Generated lyrics setting for Vocal remover (Setup → Backing track → **Generated lyrics**): choose **LLM refine** (`lyrics_source=llm_refine`, default — the configured LLM polishes the Whisper transcript into corrected, line-synced lyrics) or **Raw Whisper transcript** (`raw_whisper`, Whisper’s transcript kept verbatim, no LLM request). With LLM refine the block shows LLM URL and Model name fields (`llm_base_url`, `llm_model` in `config.json`; Enter or **Save LLM settings** saves) plus **Test connection** (`POST /api/llm/test` probes the typed or saved pair), and an amber notice appears while URL and model are incomplete; changing the lyrics source or the LLM settings requeues waiting songs and `prep_cache_key()` includes both.

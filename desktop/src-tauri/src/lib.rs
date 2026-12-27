@@ -4,13 +4,18 @@ use std::fs::{self, OpenOptions};
 use std::io::Read;
 use std::path::{Path, PathBuf};
 use std::process::{Child, Command, Stdio};
-use std::sync::Mutex;
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 use tauri::menu::{Menu, MenuItem, PredefinedMenuItem};
 use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
 use tauri::{AppHandle, Manager, State};
+use tauri_plugin_updater::UpdaterExt;
 
 const DATA_DIR_NAME: &str = "SingSongData";
+const UPDATE_API: &str = "http://127.0.0.1:8765/api/update";
+const UPDATE_POLL_INTERVAL: Duration = Duration::from_millis(500);
+const UPDATE_PROGRESS_INTERVAL: Duration = Duration::from_millis(300);
 const SIDECAR_BINARY_NAME: &str = if cfg!(windows) {
     "singsong-server.exe"
 } else {
@@ -714,6 +719,135 @@ fn hidden_in_args() -> bool {
     std::env::args().any(|arg| arg == "--hidden")
 }
 
+fn update_http_client() -> Option<reqwest::blocking::Client> {
+    reqwest::blocking::Client::builder()
+        .timeout(Duration::from_secs(2))
+        .build()
+        .ok()
+}
+
+fn update_state(client: &reqwest::blocking::Client) -> Option<serde_json::Value> {
+    let response = client.get(UPDATE_API).send().ok()?;
+    if !response.status().is_success() {
+        return None;
+    }
+    response.json::<serde_json::Value>().ok()
+}
+
+fn report_update(client: &reqwest::blocking::Client, body: serde_json::Value) {
+    let _ = client
+        .post(format!("{UPDATE_API}/report"))
+        .json(&body)
+        .send();
+}
+
+fn update_failed(client: &reqwest::blocking::Client, busy: &AtomicBool, message: String) {
+    report_update(client, serde_json::json!({ "state": "error", "error": message }));
+    busy.store(false, Ordering::SeqCst);
+}
+
+/// Picks up a pending `/api/update/install` request from the sidecar (the host page's update
+/// card writes it), runs the signed Tauri update, reports progress back through the sidecar and
+/// restarts the app when the install succeeded.
+fn spawn_update(
+    app: AppHandle,
+    client: Arc<reqwest::blocking::Client>,
+    busy: Arc<AtomicBool>,
+) {
+    if busy.swap(true, Ordering::SeqCst) {
+        return;
+    }
+    tauri::async_runtime::spawn(async move {
+        let updater = match app.updater() {
+            Ok(updater) => updater,
+            Err(err) => {
+                update_failed(&client, &busy, format!("Could not prepare the updater: {err}"));
+                return;
+            }
+        };
+        let update = match updater.check().await {
+            Ok(Some(update)) => update,
+            Ok(None) => {
+                update_failed(&client, &busy, "SingSong is already up to date.".to_string());
+                return;
+            }
+            Err(err) => {
+                update_failed(&client, &busy, format!("Could not check for updates: {err}"));
+                return;
+            }
+        };
+        report_update(
+            &client,
+            serde_json::json!({
+                "state": "downloading",
+                "version": update.version,
+                "downloaded": 0,
+                "total": 0,
+            }),
+        );
+        let chunk_client = client.clone();
+        let finish_client = client.clone();
+        let mut last_report = Instant::now()
+            .checked_sub(UPDATE_PROGRESS_INTERVAL)
+            .unwrap_or_else(Instant::now);
+        let mut downloaded: u64 = 0;
+        let result = update
+            .download_and_install(
+                move |chunk_length, content_length| {
+                    downloaded += chunk_length as u64;
+                    if last_report.elapsed() >= UPDATE_PROGRESS_INTERVAL {
+                        last_report = Instant::now();
+                        report_update(
+                            &chunk_client,
+                            serde_json::json!({
+                                "state": "downloading",
+                                "downloaded": downloaded,
+                                "total": content_length.unwrap_or(0),
+                            }),
+                        );
+                    }
+                },
+                move || {
+                    report_update(&finish_client, serde_json::json!({ "state": "installing" }));
+                },
+            )
+            .await;
+        match result {
+            Ok(()) => {
+                report_update(&client, serde_json::json!({ "state": "restarting" }));
+                stop_child(app.state::<ServerState>().inner());
+                app.restart();
+            }
+            Err(err) => update_failed(&client, &busy, format!("Update failed: {err}")),
+        }
+    });
+}
+
+fn watch_update_requests(app: AppHandle) {
+    std::thread::spawn(move || {
+        let Some(client) = update_http_client() else {
+            return;
+        };
+        let client = Arc::new(client);
+        let busy = Arc::new(AtomicBool::new(false));
+        loop {
+            std::thread::sleep(UPDATE_POLL_INTERVAL);
+            if busy.load(Ordering::SeqCst) {
+                continue;
+            }
+            let Some(state) = update_state(&client) else {
+                continue;
+            };
+            if state.get("shell").and_then(|value| value.as_bool()) != Some(true) {
+                continue;
+            }
+            if state.get("state").and_then(|value| value.as_str()) == Some("requested") {
+                spawn_update(app.clone(), client.clone(), busy.clone());
+            }
+        }
+    });
+}
+
 #[tauri::command]
 fn quit_app(app: AppHandle, state: State<'_, ServerState>) {
     stop_child(&state);
@@ -743,6 +877,7 @@ pub fn run() {
         .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
             try_open_host(app);
         }))
+        .plugin(tauri_plugin_updater::Builder::new().build())
         .invoke_handler(tauri::generate_handler![quit_app, retry_host])
         .setup(|app| {
             let handle = app.handle().clone();
@@ -863,6 +998,7 @@ pub fn run() {
                     }
                 }
             });
+            watch_update_requests(handle.clone());
             Ok(())
         })
         .build(tauri::generate_context!())
