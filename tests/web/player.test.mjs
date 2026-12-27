@@ -164,3 +164,29 @@ test("switching from a generated backing to the original video stops the audio e
   player.stop();
   delete globalThis.window.YT;
 });
+
+test("lyrics repaint into a rebuilt stage box when the same song keeps playing", async () => {
+  const originalGet = globalThis.document.getElementById;
+  let box = { innerHTML: "", querySelector: () => null };
+  globalThis.document.getElementById = (id) => {
+    if (id === "lyrics") return box;
+    return originalGet(id);
+  };
+  try {
+    const player = new HostPlayer({});
+    const item = generatedItem({ id: "song-repaint" });
+    audio.paused = true;
+    audio.currentTime = 0;
+    await player.setSong(item);
+    assert.match(box.innerHTML, /first line/);
+
+    // A stage rebuild swaps in an empty #lyrics while the song keeps playing.
+    box = { innerHTML: "", querySelector: () => null };
+    await player.setSong(item);
+    assert.match(box.innerHTML, /first line/);
+    assert.match(box.innerHTML, /second line/);
+    assert.equal(audio.src, "/media/backing/vidAAAAAAAA.mp3");
+  } finally {
+    globalThis.document.getElementById = originalGet;
+  }
+});
