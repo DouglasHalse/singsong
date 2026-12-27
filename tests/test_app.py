@@ -1416,7 +1416,8 @@ def test_update_endpoints_need_the_desktop_shell(tmp_path):
         assert remote.post("/api/update/report", json={"state": "idle"}).status_code == 403
 
 
-def test_update_bridge_roundtrip_with_desktop_shell(tmp_path):
+def test_update_bridge_roundtrip_with_desktop_shell(tmp_path, monkeypatch):
+    monkeypatch.setenv("APPIMAGE", "/home/douglas/Applications/SingSong.AppImage")
     shell = ShellContext(app_exe="/home/douglas/Applications/SingSong.AppImage")
     app, prep, youtube, store, setup, firewall = make_app(tmp_path, shell=shell)
     with TestClient(app) as client:
@@ -1450,7 +1451,8 @@ def test_update_bridge_roundtrip_with_desktop_shell(tmp_path):
         assert client.post("/api/update/report", json={"state": "downloading"}).json()["downloaded"] == 1000
 
 
-def test_update_report_errors_and_reset(tmp_path):
+def test_update_report_errors_and_reset(tmp_path, monkeypatch):
+    monkeypatch.setenv("APPIMAGE", "/opt/singsong/SingSong.AppImage")
     shell = ShellContext(app_exe="/opt/singsong/singsong")
     app, prep, youtube, store, setup, firewall = make_app(tmp_path, shell=shell)
     with TestClient(app) as client:
@@ -1476,7 +1478,8 @@ def test_update_report_errors_and_reset(tmp_path):
         assert client.post("/api/update/report", json={"state": "flying"}).status_code == 422
 
 
-def test_update_install_accepts_an_empty_body(tmp_path):
+def test_update_install_accepts_an_empty_body(tmp_path, monkeypatch):
+    monkeypatch.setenv("APPIMAGE", "/opt/singsong/SingSong.AppImage")
     shell = ShellContext(app_exe="/opt/singsong/singsong")
     app, prep, youtube, store, setup, firewall = make_app(tmp_path, shell=shell)
     with TestClient(app) as client:
