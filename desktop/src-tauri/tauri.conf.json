@@ -24,5 +24,13 @@
     ],
     "createUpdaterArtifacts": true,
     "windows": { "nsis": { "installMode": "currentUser" } }
+  },
+  "plugins": {
+    "updater": {
+      "endpoints": [
+        "https://github.com/DouglasHalse/singsong/releases/latest/download/latest.json"
+      ],
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEM2NTUyRjFEM0ZERUUzQzUKUldURjQ5NC9IUzlWeHFJUWJrdzNqdytta3dmWmc4d0VCb3luUE42RmF2OGZEODg4dWFRY1hGeDMK"
+    }
   }
 }
