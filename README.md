@@ -115,6 +115,32 @@ is prepared its compatibility badge shows the 0–100% progress.
 Details, measurements and limits: [docs/neural-karaoke.md](docs/neural-karaoke.md).
 
 **Remote processing (“Another PC”)**: while Vocal remover is selected, the **Processing** choice under Backing track runs the remover on this PC (**This PC**, the default) or on a **SingSong remover server** on another machine — for example a gaming PC on the same Tailscale network — while microphones, playback and display stay here. Enter the server URL (e.g. `https://singsong.douglashalse.com`), optionally a token, and **Test connection**. Details: [docs/remote-processing.md](docs/remote-processing.md). Another SingSong host needs no command line to become that worker: under the same Processing section turn on **Share this PC**, then enter the shown `http://<this-pc-ip>:<port>` URL on the other host (open the firewall for the port if the button offers it).
+
+### Generated lyrics quality (measured)
+
+Songs without synced lyrics have only the audio, so their lyrics are whatever the vocal-remover
+pipeline generates. On the 79-song [Jam-ALT benchmark](docs/lyrics-benchmark.md) (verified
+lyrics: 20 English, 20 German, 20 Spanish, 19 French; 12 genres) with raw Whisper transcripts
+from SingSong's own CUDA pipeline, LLM refinement with the local Qwen4-35B-A3B model (thinking
+off, 300-word chunks) gives:
+
+| Jam-ALT generated lyrics (79 songs) | Raw Whisper | LLM refine (Qwen4-35B-A3B) |
+|---|---:|---:|
+| Word error rate, lower is better | 27.3% | 25.0% |
+| Case-aware WER, lower is better | 32.0% | 30.2% |
+| Line-break F1, higher is better | 0.473 | 0.742 |
+| Punctuation F1, higher is better | 0.353 | 0.313 |
+| Songs with lower WER | — | 35/79 |
+| Songs refined / kept raw | — | 64 / 15 |
+
+Refinement cuts WER by 8.3% relative overall (11.9% on the 64 songs it refined; 35 songs
+improved, 16 worse) and turns Whisper's pause-based fragments into lyric lines (line-break F1
+0.473 → 0.742). French benefits most (39.0% → 30.5% WER); English is roughly flat (27.6% →
+27.8%), and punctuation F1 drops under Jam-ALT's no-trailing-period style (0.410 with its
+optional `normalize_lyrics()`). 15 songs fell back to the raw transcript because of capped
+repetition loops (13) or coverage validation (2). The fixture (verified lyrics + raw Whisper
+words and lines), harness (`scripts/lyrics_benchmark.py`) and full breakdown including
+per-language/genre tables are in [docs/lyrics-benchmark.md](docs/lyrics-benchmark.md).
 
 The vocal remover runs from its own environment in the SingSong data folder. In the installed app,
 Setup → Backing track → **Install vocal remover** downloads and sets it up once (no repo checkout or
@@ -149,8 +175,8 @@ uv run pytest -q
 node --test tests/web/*.test.mjs
 ```
 
-- `uv run pytest -q` runs the offline Python suite and prints `506 passed, 50 deselected`. It does not touch the network.
-- `node --test tests/web/*.test.mjs` runs the pure browser/desktop-helper tests (escaping, metadata parsing, playback clock, lyric lookup/markup including word-token highlighting and escaping, host backing-source/fallback markup, queue marquee metrics, microphone constraints/mixer logic, display/Cast clock sync, word-timing stripping and snapshots, setup popup banner copy, remover install panel view and lyrics-source/LLM settings gating and LLM connection test, firewall setup helpers, cross-surface design-token parity) and prints `# pass 88`.
+- `uv run pytest -q` runs the offline Python suite and prints `567 passed, 50 deselected`. It does not touch the network.
+- `node --test tests/web/*.test.mjs` runs the pure browser/desktop-helper tests (escaping, metadata parsing, playback clock, lyric lookup/markup including word-token highlighting and escaping, host backing-source/fallback markup, queue marquee metrics, microphone constraints/mixer logic, display/Cast clock sync, word-timing stripping and snapshots, setup popup banner copy, remover install panel view and lyrics-source/LLM settings gating and LLM connection test, firewall setup helpers, cross-surface design-token parity) and prints `# pass 109`.
 - Live diagnostics, network required: `uv run pytest -o addopts="" -m live -q`.
 - Labeled lyrics/instrumental testset: `tests/fixtures/lyrics_testset.json` holds 37 songs sampled from the "Undemanding Wubs" YouTube Music playlist, with verified `expected_lyrics` (`synced`/`plain`/`none`), `expected_word_sync`, and manually reviewed `instrumental_available` labels plus evidence. Run its live checks with `uv run pytest -o addopts="" -m live -q tests/test_lyrics_testset.py`.
 - Instrumental ranking fixtures: `tests/fixtures/instrumental_search/` holds the recorded YouTube search metadata (queries, titles, channels, durations, view counts, descriptions; no audio) for the 37-song testset plus the two known hard cases (Grouplove "Welcome To Your Life", Caesars "Jerk It Out"), annotated with manual review labels in `manifest.json`; `tests/test_instrumental_search.py` reproduces the ranking offline and checks the recorded baseline-versus-current metrics.

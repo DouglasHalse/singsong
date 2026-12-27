@@ -438,6 +438,7 @@ def test_predictor_posts_word_timed_transcript_and_returns_segmented_lines():
     body = seen["body"]
     assert body["model"] == "local-model"
     assert body["temperature"] == 0
+    assert body["max_tokens"] == 256
     assert body["chat_template_kwargs"] == {"enable_thinking": False}
     schema = body["response_format"]["json_schema"]["schema"]
     item_schema = schema["properties"]["lines"]["items"]
@@ -514,6 +515,31 @@ def test_predictor_timeout_falls_back():
     outcome = predictor.predict(PREDICTION_WORDS, artist="a", title="t", language=None)
     assert outcome.applied is False and outcome.lines == []
     assert "ReadTimeout" in (outcome.error or "")
+
+
+def test_predictor_caps_max_tokens_and_reports_truncated_generation():
+    seen = {}
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen["body"] = json.loads(request.content)
+        return httpx.Response(
+            200,
+            json={
+                "choices": [
+                    {"finish_reason": "length", "message": {"content": '{"lines": [{"first": 0'}}
+                ]
+            },
+        )
+
+    transcript = words(*[(f"w{index}", index * 0.1, index * 0.1 + 0.05) for index in range(300)])
+    predictor = OpenAICompatiblePredictor("http://x/v1", "m", transport=httpx.MockTransport(handler))
+    assert predictor._payload(transcript, artist="a", title="t", language="en")["max_tokens"] == (
+        8 * 300 + 128
+    )
+    outcome = predictor.predict(transcript, artist="a", title="t", language="en")
+    assert seen["body"]["max_tokens"] == 8 * 300 + 128
+    assert outcome.applied is False and outcome.lines == []
+    assert "max_tokens" in (outcome.error or "")
 
 
 def test_predictor_without_api_key_sends_no_authorization_header():
