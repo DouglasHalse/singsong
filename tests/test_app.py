@@ -253,7 +253,7 @@ def test_room_endpoint_has_qr_svg_and_guest_url(tmp_path):
     assert response.status_code == 200
     body = response.json()
     assert body["room_code"] == "ABCD"
-    assert body["guest_url"] == f"http://192.168.1.50:8765/?room=ABCD&v={__version__}"
+    assert body["guest_url"] == "http://192.168.1.50:8765/?room=ABCD"
     assert body["qr_svg"].lstrip().startswith("<svg")
     assert body["state"]["room_code"] == "ABCD"
     assert body["setup_complete"] is False
@@ -272,7 +272,7 @@ def test_setup_endpoint_returns_defaults_and_join_info(tmp_path):
     assert body["missing"] == ["youtube", "microphones", "network"]
     assert body["setup_needed"] is True
     assert body["room_code"] == "ABCD"
-    assert body["guest_url"] == f"http://192.168.1.50:8765/?room=ABCD&v={__version__}"
+    assert body["guest_url"] == "http://192.168.1.50:8765/?room=ABCD"
     assert body["qr_svg"].lstrip().startswith("<svg")
     assert isinstance(body["detected_ip"], str)
     assert isinstance(body["candidate_ips"], list) and body["candidate_ips"]
@@ -317,7 +317,7 @@ def test_patch_setup_persists_and_changes_guest_url(tmp_path):
         )
         assert response.status_code == 200
         body = response.json()
-        assert body["guest_url"] == f"http://10.0.0.7:8765/?room=ABCD&v={__version__}"
+        assert body["guest_url"] == "http://10.0.0.7:8765/?room=ABCD"
         assert body["display_url"] == "http://10.0.0.7:8765/display?room=ABCD"
         assert body["config"]["mic_device_ids"] == ["mic-1", "mic-2"]
         assert body["missing"] == []

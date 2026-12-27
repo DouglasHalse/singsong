@@ -259,7 +259,7 @@ def create_app(
 
     def current_guest() -> tuple[str, str]:
         host = setup_store.config.advertise_host or detect_lan_ip()
-        url = guest_url(host, settings.port, store.state.room_code, __version__)
+        url = guest_url(host, settings.port, store.state.room_code)
         return url, make_qr_svg(url)
 
     def current_display_url() -> str:

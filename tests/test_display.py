@@ -1,6 +1,5 @@
 from fastapi.testclient import TestClient
 
-from singsong import __version__
 from singsong.app import create_app
 from singsong.config import Settings
 from singsong.events import EventHub
@@ -86,7 +85,7 @@ def test_display_snapshot_lobby_and_lan_access(tmp_path):
     body = response.json()
     assert body["mode"] == "lobby"
     assert body["room_code"] == "ABCD"
-    assert body["guest_url"] == f"http://192.168.1.50:8765/?room=ABCD&v={__version__}"
+    assert body["guest_url"] == "http://192.168.1.50:8765/?room=ABCD"
     assert body["qr_svg"].lstrip().startswith("<svg")
     assert body["now"] is None
     assert body["playback"] is None
