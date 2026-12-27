@@ -1098,6 +1098,54 @@ test("Show diagnostics turns into Close diagnostics and closes the panel", async
   }
 });
 
+test("App tab cache buttons show cache sizes and refresh after clearing", async () => {
+  const popup = resetDom();
+  const requests = [];
+  let sizes = { audio: 12345678, prep: 69632 };
+  globalThis.fetch = async (path, options = {}) => {
+    const method = options.method || "GET";
+    requests.push(`${method} ${path}`);
+    if (path === "/api/support/clear-cache") {
+      sizes = { ...sizes, audio: 0 };
+      return { ok: true, json: async () => ({ ok: true }) };
+    }
+    if (path === "/api/app") {
+      return {
+        ok: true,
+        json: async () => ({
+          app_version: "1.0.0",
+          platform: "Windows",
+          os_name: null,
+          data_dir: "D:/data",
+          logs_dir: "D:/data/logs",
+          chrome_path: null,
+          chrome_note: null,
+          chrome_profile: null,
+          autostart: { supported: true, enabled: false },
+          caches: sizes,
+        }),
+      };
+    }
+    return { ok: true, json: async () => ({}) };
+  };
+  try {
+    await popup.loadApp();
+    assert.equal(el("clear-audio").textContent, "Clear audio cache - 11.8 MB");
+    assert.equal(el("clear-prep").textContent, "Clear processing cache - 68 KB");
+    el("clear-audio").emit("click", {});
+    await nextTick();
+    assert.deepEqual(requests, [
+      "GET /api/app",
+      "POST /api/support/clear-cache",
+      "GET /api/app",
+    ]);
+    assert.equal(el("clear-audio").textContent, "Clear audio cache - 0 B");
+    assert.equal(el("clear-prep").textContent, "Clear processing cache - 68 KB");
+  } finally {
+    delete globalThis.fetch;
+  }
+});
+
 test("About shows only the GitHub repository link", () => {
   const popup = resetDom();
   const html = popup.root.innerHTML;

@@ -22,6 +22,27 @@ export function setupBannerText(config, missing = []) {
   return config?.setup_complete ? "" : "Everything is ready. Press Finish setup.";
 }
 
+export function formatCacheSize(bytes) {
+  const value = Math.max(0, Number(bytes) || 0);
+  if (value < 1024) return `${Math.round(value)} B`;
+  const units = ["KB", "MB", "GB", "TB"];
+  let size = value / 1024;
+  let index = 0;
+  while (size >= 1024 && index < units.length - 1) {
+    size /= 1024;
+    index += 1;
+  }
+  const rounded = size >= 100 ? Math.round(size) : Math.round(size * 10) / 10;
+  return `${rounded} ${units[index]}`;
+}
+
+export function cacheButtonLabels(caches) {
+  return {
+    audio: `Clear audio cache - ${formatCacheSize(caches?.audio)}`,
+    prep: `Clear processing cache - ${formatCacheSize(caches?.prep)}`,
+  };
+}
+
 export function removerInstallView(remover) {
   const install = remover?.install || { state: "idle", percent: 0, stage: "", error: null };
   const canInstall = Boolean(remover?.installable) && !remover?.available;
@@ -476,7 +497,7 @@ function appPaneHtml() {
     </div>
     <div class="step-actions">
       <button class="btn ghost" id="clear-audio" type="button">Clear audio cache</button>
-      <button class="btn ghost" id="clear-prep" type="button">Clear prep cache</button>
+      <button class="btn ghost" id="clear-prep" type="button">Clear processing cache</button>
       <button class="btn ghost" id="show-diagnostics" type="button">Show diagnostics</button>
     </div>
     <pre id="diagnostics" hidden></pre>
@@ -1628,6 +1649,9 @@ export class HostPopup {
     toggle.checked = Boolean(autostart.enabled);
     toggle.disabled = !autostart.supported;
     $("#autostart-hint").hidden = Boolean(autostart.supported);
+    const labels = cacheButtonLabels(data.caches);
+    $("#clear-audio").textContent = labels.audio;
+    $("#clear-prep").textContent = labels.prep;
   }
 
   setAppError(message) {
@@ -1652,6 +1676,7 @@ export class HostPopup {
     this.setAppError("");
     try {
       await api("/api/support/clear-cache", jsonOptions("POST", { kind }));
+      await this.loadApp();
     } catch (error) {
       this.setAppError(error.message || "Could not clear the cache.");
     }

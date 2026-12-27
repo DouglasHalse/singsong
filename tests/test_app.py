@@ -616,6 +616,22 @@ def test_app_endpoint_reports_versions_paths_and_shell_context(tmp_path):
     assert body["chrome_note"] == "snap note"
     assert body["chrome_profile"] == "C:/Data/chrome-profile"
     assert body["autostart"] == {"supported": True, "enabled": False}
+    assert body["caches"] == {"audio": 0, "prep": 0}
+
+
+def test_app_endpoint_reports_cache_sizes_and_clearing_resets_them(tmp_path):
+    app, *rest = make_app(tmp_path)
+    audio = tmp_path / "audio_cache"
+    prep = tmp_path / "prep_cache"
+    audio.mkdir()
+    (audio / "clip.webm").write_bytes(b"x" * 1536)
+    (prep / "nested").mkdir(parents=True)
+    (prep / "nested" / "entry.json").write_bytes(b"y" * 100)
+    with TestClient(app) as client:
+        assert client.get("/api/app").json()["caches"] == {"audio": 1536, "prep": 100}
+        cleared = client.post("/api/support/clear-cache", json={"kind": "prep"})
+        assert cleared.status_code == 200
+        assert client.get("/api/app").json()["caches"] == {"audio": 1536, "prep": 0}
 
 
 def test_app_endpoint_source_run_has_no_shell_context(tmp_path):
