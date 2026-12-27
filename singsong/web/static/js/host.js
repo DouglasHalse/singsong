@@ -480,7 +480,6 @@ async function advance() {
     );
     if (!response.ok) throw new Error("advance failed");
     state = await response.json();
-    renderedStageKey = "";
     render();
     window.setTimeout(reportPlayback, 250);
   } catch {

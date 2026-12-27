@@ -85,7 +85,10 @@ export class HostPlayer {
 
   async _playLocal(item, src) {
     const key = `${item.id}:generated:${src}`;
-    if (key === this.videoKey) return;
+    if (key === this.videoKey) {
+      this._refreshLyrics();
+      return;
+    }
     const songChanged = this.item?.id !== item.id;
     this.mode = "local";
     this.item = item;
@@ -127,7 +130,10 @@ export class HostPlayer {
       this._stopLocal();
     }
     const key = `${item.id}:${videoId}`;
-    if (key === this.videoKey) return;
+    if (key === this.videoKey) {
+      this._refreshLyrics();
+      return;
+    }
     const songChanged = this.item?.id !== item.id;
     this.item = item;
     this.videoKey = key;
@@ -198,6 +204,23 @@ export class HostPlayer {
       return;
     }
     updateLyricsView(box, this.item, idx, timeSec, { animate });
+  }
+
+  // The stage (with its #lyrics box) can be rebuilt while the same song keeps
+  // playing. setSong() then short-circuits on the matching video key, so repaint
+  // the lyrics here or the fresh box stays empty until the next lyric line change.
+  _refreshLyrics() {
+    const box = document.getElementById("lyrics");
+    if (!box || !this.item || box === this.lyricsBox) return;
+    const item = this.item;
+    const lyricTime = this.clock.time() - (Number(item.shift_sec) || 0);
+    const idx =
+      item.lyrics?.synced && Array.isArray(item.lyrics.lines)
+        ? activeLineIndex(item.lyrics.lines, lyricTime)
+        : -1;
+    this.lastLine = idx;
+    this.lastWord = -2;
+    this._paintLyrics(idx, lyricTime, { animate: false });
   }
 
   _observeLyrics(box) {
