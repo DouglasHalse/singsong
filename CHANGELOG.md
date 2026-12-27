@@ -5,6 +5,7 @@
 - Vocal remover is now the default **Backing track** source and is listed above Instrumental search in Settings → Playback; a saved Instrumental search choice is kept.
 - Settings → App: **Show diagnostics** turns into **Close diagnostics** while the diagnostics text is open, so the panel can be closed again.
 - Settings → App → About now shows only a link to the GitHub repository (github.com/DouglasHalse/singsong).
+- Settings → App → Maintenance buttons now read **Clear audio cache - <size>** and **Clear processing cache - <size>** with the space each cache takes; the size refreshes after clearing.
 
 ## [0.4.0]
 

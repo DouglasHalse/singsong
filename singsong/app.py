@@ -45,6 +45,7 @@ from .support import (
     AutostartManager,
     ShellContext,
     diagnostics_text,
+    directory_size,
     open_folder,
     os_name,
     platform_label,
@@ -671,6 +672,10 @@ def create_app(
             "autostart": {
                 "supported": bool(autostart_state.get("supported")),
                 "enabled": bool(autostart_state.get("enabled")),
+            },
+            "caches": {
+                "audio": directory_size(settings.audio_cache_dir),
+                "prep": directory_size(settings.prep_cache_dir),
             },
         }
 

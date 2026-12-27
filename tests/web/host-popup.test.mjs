@@ -1,6 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
+  cacheButtonLabels,
+  formatCacheSize,
   LLM_REFINE_WARNING,
   lyricsSourceHtml,
   lyricsSourceView,
@@ -333,4 +335,26 @@ test("removerLocationHtml renders the share block with port, token and firewall 
   assert.match(html, /class="status-pill" id="remover-share-status" data-state="idle"/);
   assert.match(html, /id="remover-share-status-text"/);
   assert.doesNotMatch(html, /remover-share-save|Save share settings/);
+});
+
+test("formatCacheSize renders byte sizes with one decimal below 100", () => {
+  assert.equal(formatCacheSize(0), "0 B");
+  assert.equal(formatCacheSize(undefined), "0 B");
+  assert.equal(formatCacheSize(1023), "1023 B");
+  assert.equal(formatCacheSize(1024), "1 KB");
+  assert.equal(formatCacheSize(1536), "1.5 KB");
+  assert.equal(formatCacheSize(69632), "68 KB");
+  assert.equal(formatCacheSize(12345678), "11.8 MB");
+  assert.equal(formatCacheSize(5 * 1024 ** 3), "5 GB");
+});
+
+test("cacheButtonLabels names both caches with their sizes", () => {
+  assert.deepEqual(cacheButtonLabels({ audio: 12 * 1024 * 1024, prep: 68 * 1024 }), {
+    audio: "Clear audio cache - 12 MB",
+    prep: "Clear processing cache - 68 KB",
+  });
+  assert.deepEqual(cacheButtonLabels(undefined), {
+    audio: "Clear audio cache - 0 B",
+    prep: "Clear processing cache - 0 B",
+  });
 });

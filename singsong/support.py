@@ -50,6 +50,18 @@ def os_name(path: Path = Path("/etc/os-release")) -> str | None:
     return linux_distro_name(content)
 
 
+def directory_size(path: str | Path) -> int:
+    """Total bytes of the files under `path`, 0 when it does not exist."""
+    total = 0
+    for dirpath, _dirnames, filenames in os.walk(path):
+        for name in filenames:
+            try:
+                total += os.path.getsize(os.path.join(dirpath, name))
+            except OSError:
+                continue
+    return total
+
+
 def open_folder(path: str | Path) -> None:
     """Create the folder if missing and open it with the OS file manager, detached."""
     target = Path(path)
