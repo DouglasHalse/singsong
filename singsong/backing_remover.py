@@ -36,6 +36,8 @@ MEDIA_NAME_RE = re.compile(r"^[A-Za-z0-9_-]{11}\.mp3$")
 PROGRESS_PREFIX = "@@progress "
 ENV_REMOVER_PYTHON = "SINGSONG_NEURAL_KARAOKE_PYTHON"
 ENV_REMOVER_DIR = "SINGSONG_NEURAL_KARAOKE_DIR"
+LYRICS_SOURCE_RAW_WHISPER = "raw_whisper"
+LYRICS_SOURCE_LLM_REFINE = "llm_refine"
 REMOVER_PROJECT_DIRNAME = "neural_karaoke"
 REMOVER_SOURCE_MODULES = (
     "__init__.py",
@@ -263,7 +265,14 @@ class NeuralBackingRemover:
         llm = bool(env.get("SINGSONG_LLM_BASE_URL") and env.get("SINGSONG_LLM_MODEL"))
         return RemoverStatus(available=True, reason=None, llm=llm)
 
-    def command(self, item: SongItem, work_dir: Path, *, lyrics_known: bool) -> list[str]:
+    def command(
+        self,
+        item: SongItem,
+        work_dir: Path,
+        *,
+        lyrics_known: bool,
+        lyrics_source: str = LYRICS_SOURCE_LLM_REFINE,
+    ) -> list[str]:
         assert self.python is not None
         cmd = [
             str(self.python),
@@ -286,6 +295,8 @@ class NeuralBackingRemover:
         ]
         if lyrics_known:
             cmd.append("--instrumental-only")
+        else:
+            cmd.extend(["--lyrics-source", lyrics_source])
         return cmd
 
     def generate(
@@ -293,6 +304,7 @@ class NeuralBackingRemover:
         item: SongItem,
         *,
         lyrics_known: bool,
+        lyrics_source: str = LYRICS_SOURCE_LLM_REFINE,
         on_progress: Callable[[int], None] | None = None,
     ) -> BackingRemoval:
         if self.python is None or not self.python.is_file():
@@ -301,7 +313,9 @@ class NeuralBackingRemover:
         work_dir.mkdir(parents=True, exist_ok=True)
         started = time.monotonic()
         stderr_path = work_dir / "remover.stderr.log"
-        cmd = self.command(item, work_dir, lyrics_known=lyrics_known)
+        cmd = self.command(
+            item, work_dir, lyrics_known=lyrics_known, lyrics_source=lyrics_source
+        )
         with open(stderr_path, "w", encoding="utf-8") as stderr_file:
             process = self._popen(
                 cmd,

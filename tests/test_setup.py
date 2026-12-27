@@ -61,3 +61,19 @@ def test_corrupt_config_file_falls_back_to_defaults(tmp_path):
     path = tmp_path / "config.json"
     path.write_text("{not json", encoding="utf-8")
     assert SetupStore(path).config == SetupConfig()
+
+
+def test_lyrics_source_defaults_to_llm_refine_and_persists(tmp_path):
+    path = tmp_path / "config.json"
+    store = SetupStore(path)
+    assert store.config.lyrics_source == "llm_refine"
+    updated = store.update(lyrics_source="raw_whisper")
+    assert updated.lyrics_source == "raw_whisper"
+    assert SetupStore(path).config.lyrics_source == "raw_whisper"
+    assert store.update(lyrics_source="llm_refine").lyrics_source == "llm_refine"
+
+
+def test_unknown_lyrics_source_rejected(tmp_path):
+    store = SetupStore(tmp_path / "config.json")
+    with pytest.raises(ValidationError):
+        store.update(lyrics_source="whisper-plus")

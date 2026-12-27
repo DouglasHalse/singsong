@@ -376,3 +376,30 @@ this card.
 ### QA harness (worker scratch, not committed)
 
 `qa1.py` (fresh-config setup flow, highlight lifecycle, screenshots a–d), `qa2.py` (update widget: available stub, offline stub, restored live check, screenshot e + cards), `qa3.py` (vocal-remover install panel with a fetch stub + popup tab screenshots), `qa4.py` (5 s `/api/health` poll with out-of-band PATCH), `qa_pr.py` (loads PR #15 and checks image pixels), all driving headless Chromium over CDP against the real sidecar on port 8877; microphone flows use Chrome's fake audio device plus a `enumerateDevices` stub for a second input. Chrome logs: DCL 35–36 ms throughout, zero page errors.
+
+## Raw transcript vs LLM refine setting — card t_254fd7b8
+
+- **Date:** 2026-12-27
+- **Branch:** `wt/t_254fd7b8`, based on `main` (`1b7f85a`, after PR #15 merged).
+- **Default:** `lyrics_source = "llm_refine"`. Today's behaviour is kept: when `SINGSONG_LLM_BASE_URL` / `SINGSONG_LLM_MODEL` are configured the transcript is refined; when they are not, the pipeline still keeps the raw Whisper transcript (same output as before, now with an inline warning in Setup instead of the old hardcoded status sentence).
+
+### What changed
+
+- `singsong/setup.py`: `LyricsSource = Literal["raw_whisper", "llm_refine"]`, `SetupConfig.lyrics_source` (persisted in `config.json` next to `backing_mode`).
+- `singsong/app.py`: `SetupUpdate.lyrics_source` (validated by `SetupConfig`, 422 on unknown values); changing it requeues waiting songs and kicks prep like `backing_mode`; `PrepManager` reads it from the setup store.
+- `singsong/prep.py`: passes `lyrics_source` to `NeuralBackingRemover.generate()`; `prep_cache_key()` includes it so raw and refined outcomes cache separately.
+- `singsong/backing_remover.py`: non-instrumental runs pass `--lyrics-source <value>` to the CLI; `--instrumental-only` runs do not.
+- `singsong/neural_karaoke.py`: `PipelineConfig.lyrics_source`, `--lyrics-source {raw_whisper,llm_refine}` CLI flag (`--no-llm` still forces `raw_whisper`); `raw_whisper` builds no predictor, so no LLM request is made and the raw transcript is kept.
+- `singsong/web/static/js/host-popup.js` + `app.css`: **Generated lyrics** block (`#lyrics-source`, `lyricsSourceView()`, `lyricsSourceHtml()`) under Backing track, shown only while Vocal remover is selected; the block is hidden and emptied (radios removed from the DOM) when Instrumental search is selected; **LLM refine** (default) / **Raw Whisper transcript** radios PATCH `lyrics_source`; amber inline warning when `llm_refine` is selected and `vocal_remover.llm` is false. The retired hardcoded status sentence about an unconfigured LLM is gone from the tree.
+- `docs/neural-karaoke.md`, `README.md`: setting, `--lyrics-source`, cache key, test counts (464 pytest, 83 node).
+
+### Acceptance rows
+
+| # | Check | Result | Evidence |
+|---:|---|---|---|
+| L1 | Offline suites | **Verified** | `uv run pytest -q` → `464 passed, 50 deselected` (453 before; 11 new); `node --test tests/web/*.test.mjs` → `tests 83, pass 83, fail 0` (80 before; 3 new). |
+| L2 | Toggling vocal remover shows/hides the setting | **Verified (browser)** | Real server (`uv run python -m singsong --port 8766`, `SINGSONG_NEURAL_KARAOKE_DIR` = repo `neural_karaoke`) + `/host` in Chromium: Instrumental search → `#lyrics-source` hidden, 0 child nodes, 0 `input[name="lyrics-source"]` in the DOM; Vocal remover → block visible with `llm_refine` checked; back to Instrumental search → hidden and radios gone; Vocal remover again → radios back with the persisted selection (`raw_whisper`). |
+| L3 | Raw vs refined actually changes generated lyrics | **Verified (unit + CLI)** | Pipeline tests with a fake predictor: `lyrics_source="raw_whisper"` → predictor never called, `prediction.applied=False`, lines `word0…`; `llm_refine` → predictor called once, lines `WORD0…` (changed). `backing_remover` tests: full run passes `--lyrics-source raw_whisper` / `llm_refine`, `--instrumental-only` never does. `neural_karaoke/run.py --help` shows the flag. `prep` tests: setting reaches `remover.generate()` and raw/refined cache entries differ; `PATCH /api/setup {lyrics_source}` requeues waiting songs. |
+| L4 | Inline warning when llm_refine has no LLM | **Verified (browser)** | Server without LLM env (`vocal_remover.llm: false`): `llm_refine` selected → `#lyrics-source-warning` visible with "LLM refine is selected, but SINGSONG_LLM_BASE_URL and SINGSONG_LLM_MODEL are not set: generated lyrics stay as the raw Whisper transcript. Set both variables on this PC, or choose Raw Whisper transcript."; `raw_whisper` → warning hidden. Server with `SINGSONG_LLM_BASE_URL` / `SINGSONG_LLM_MODEL` set (`llm: true`): `llm_refine` → warning hidden. |
+| L5 | Old hardcoded sentence removed | **Verified** | Full-tree case-insensitive grep for the retired status copy (the old "Vocal remover is on. …" LLM sentence) → 0 matches; it is not referenced in code, tests or docs. The status line now says "Vocal remover is on: queued songs are prepared from the song's own audio." |
+| L6 | Default preserves current behaviour | **Verified** | `SetupConfig().lyrics_source == "llm_refine"` (`test_setup.py`); `config_from_args` with no flag and LLM env set → `llm_refine` + env endpoint, no flag and no env → `llm_refine` with no predictor (raw transcript kept); `--no-llm` → `raw_whisper`. |

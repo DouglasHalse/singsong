@@ -7,6 +7,7 @@ from typing import Literal
 from pydantic import BaseModel, Field
 
 BackingMode = Literal["instrumental_search", "vocal_remover"]
+LyricsSource = Literal["raw_whisper", "llm_refine"]
 
 
 class SetupConfig(BaseModel):
@@ -17,6 +18,8 @@ class SetupConfig(BaseModel):
     advertise_host: str | None = None
     cast_app_id: str | None = None
     backing_mode: BackingMode = "instrumental_search"
+    # llm_refine keeps today's behaviour: refine when an LLM is configured, raw transcript otherwise.
+    lyrics_source: LyricsSource = "llm_refine"
 
 
 def missing_setup_steps(config: SetupConfig) -> list[str]:

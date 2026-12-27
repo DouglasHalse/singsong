@@ -140,6 +140,29 @@ def test_full_pipeline_without_known_lyrics_omits_instrumental_only_and_parses_l
     assert removal.instrumental_audio == "/media/backing/wi1zMj-RXlU.mp3"
 
 
+def test_full_pipeline_passes_lyrics_source_to_the_cli(tmp_path):
+    report = {"lyrics": None, "separation": {"model": "m", "instrumental_path": ""}, "device": {"device": "cpu"}}
+    remover, calls = make_remover(tmp_path, report=report)
+    remover.generate(make_item(), lyrics_known=False, lyrics_source="raw_whisper")
+    cmd = calls["cmd"]
+    assert cmd[cmd.index("--lyrics-source") + 1] == "raw_whisper"
+
+    other = tmp_path / "other"
+    other.mkdir()
+    remover2, calls2 = make_remover(other, report=report)
+    remover2.generate(make_item(), lyrics_known=False)
+    cmd2 = calls2["cmd"]
+    assert cmd2[cmd2.index("--lyrics-source") + 1] == "llm_refine"
+
+
+def test_instrumental_only_runs_never_pass_a_lyrics_source(tmp_path):
+    remover, calls = make_remover(tmp_path, report={"lyrics": None})
+    remover.generate(make_item(), lyrics_known=True, lyrics_source="raw_whisper")
+    cmd = calls["cmd"]
+    assert "--instrumental-only" in cmd
+    assert "--lyrics-source" not in cmd
+
+
 def test_failure_raises_with_stderr_tail_and_keeps_existing_lyrics(tmp_path):
     remover, calls = make_remover(
         tmp_path, returncode=1, report={"lyrics": None}, write_stderr="boom: model missing\n"
