@@ -42,10 +42,15 @@ jobs:
         shell: bash
         run: uv run python scripts/fetch_ffmpeg.py --dest build/ffmpeg
 
+      - name: Download QuickJS runtime
+        shell: bash
+        run: uv run python scripts/fetch_js_runtime.py --dest build/jsrt
+
       - name: Build bundled sidecar
         shell: powershell
         run: |
           $env:FFMPEG_BIN_DIR = Join-Path (Get-Location) "build\ffmpeg"
+          $env:JS_RUNTIME_BIN_DIR = Join-Path (Get-Location) "build\jsrt"
           ./scripts/build-sidecar.ps1
 
       - name: Install desktop dependencies and build frontend
@@ -133,8 +138,11 @@ jobs:
       - name: Download LGPL FFmpeg
         run: uv run python scripts/fetch_ffmpeg.py --dest build/ffmpeg
 
+      - name: Download QuickJS runtime
+        run: uv run python scripts/fetch_js_runtime.py --dest build/jsrt
+
       - name: Build bundled sidecar
-        run: FFMPEG_BIN_DIR="$PWD/build/ffmpeg" bash scripts/build-sidecar.sh
+        run: FFMPEG_BIN_DIR="$PWD/build/ffmpeg" JS_RUNTIME_BIN_DIR="$PWD/build/jsrt" bash scripts/build-sidecar.sh
 
       - name: Install desktop dependencies and build frontend
         working-directory: desktop

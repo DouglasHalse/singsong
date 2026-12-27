@@ -20,6 +20,9 @@ if (remover_project / "run.py").is_file():
         datas.append((str(ROOT / "singsong" / name), "remover_src/singsong"))
 if (SPEC_DIR / "ffmpeg").is_dir():
     datas.append((str(SPEC_DIR / "ffmpeg"), "ffmpeg"))
+# QuickJS for yt-dlp's YouTube JS challenge solver (`singsong/youtube.py`).
+if (SPEC_DIR / "jsrt").is_dir():
+    datas.append((str(SPEC_DIR / "jsrt"), "jsrt"))
 
 binaries = []
 hiddenimports = [

@@ -18,6 +18,7 @@ def load_script(filename):
 
 build_sidecar = load_script("build_sidecar.py")
 fetch_ffmpeg = load_script("fetch_ffmpeg.py")
+fetch_js_runtime = load_script("fetch_js_runtime.py")
 
 
 def test_sidecar_binary_name_matches_host_platform():
@@ -160,7 +161,7 @@ def test_build_sidecar_script_compiles():
     import py_compile
     import sys
 
-    for script in ("build_sidecar.py", "fetch_ffmpeg.py"):
+    for script in ("build_sidecar.py", "fetch_ffmpeg.py", "fetch_js_runtime.py"):
         py_compile.compile(str(ROOT / "scripts" / script), doraise=True)
     result = subprocess.run(
         [sys.executable, str(ROOT / "scripts" / "build_sidecar.py"), "--help"],
@@ -169,3 +170,97 @@ def test_build_sidecar_script_compiles():
     )
     assert result.returncode == 0, result.stderr
     assert "--ffmpeg-bin-dir" in result.stdout
+    assert "--js-runtime-bin-dir" in result.stdout
+    js_result = subprocess.run(
+        [sys.executable, str(ROOT / "scripts" / "fetch_js_runtime.py"), "--help"],
+        capture_output=True,
+        text=True,
+    )
+    assert js_result.returncode == 0, js_result.stderr
+    assert "--dest" in js_result.stdout
+
+
+def test_resolve_js_runtime_bin_dir_prefers_explicit_then_env(tmp_path, monkeypatch):
+    explicit = tmp_path / "explicit"
+    explicit.mkdir()
+    (explicit / "qjs").write_bytes(b"")
+    env_dir = tmp_path / "env"
+    env_dir.mkdir()
+    (env_dir / "qjs").write_bytes(b"")
+    monkeypatch.setenv("JS_RUNTIME_BIN_DIR", str(env_dir))
+    assert build_sidecar.resolve_js_runtime_bin_dir(str(explicit), platform_name="linux") == explicit
+    assert build_sidecar.resolve_js_runtime_bin_dir(None, platform_name="linux") == env_dir
+    monkeypatch.delenv("JS_RUNTIME_BIN_DIR")
+    monkeypatch.setattr(build_sidecar.shutil, "which", lambda name: str(explicit / name))
+    assert build_sidecar.resolve_js_runtime_bin_dir(None, platform_name="linux") == explicit
+
+
+def test_resolve_js_runtime_bin_dir_reports_missing_tool(monkeypatch):
+    monkeypatch.delenv("JS_RUNTIME_BIN_DIR", raising=False)
+    monkeypatch.setattr(build_sidecar.shutil, "which", lambda name: None)
+    try:
+        build_sidecar.resolve_js_runtime_bin_dir(None, platform_name="linux")
+    except SystemExit as exc:
+        assert "fetch_js_runtime.py" in str(exc)
+    else:
+        raise AssertionError("expected SystemExit")
+
+
+def test_stage_js_runtime_copies_binary_and_license(tmp_path, monkeypatch):
+    source = tmp_path / "bin"
+    source.mkdir()
+    (source / "qjs").write_bytes(b"elf-qjs")
+    (source / "LICENSE.txt").write_text("MIT", encoding="utf-8")
+    staged_dir = tmp_path / "packaging-jsrt"
+    monkeypatch.setattr(build_sidecar, "JS_RUNTIME_DIR", staged_dir)
+    staged = build_sidecar.stage_js_runtime(source, platform_name="linux")
+    assert [path.name for path in staged] == ["qjs"]
+    assert (staged_dir / "qjs").read_bytes() == b"elf-qjs"
+    assert (staged_dir / "LICENSE.txt").read_text(encoding="utf-8") == "MIT"
+
+
+def test_stage_js_runtime_rejects_a_missing_binary(tmp_path, monkeypatch):
+    source = tmp_path / "bin"
+    source.mkdir()
+    monkeypatch.setattr(build_sidecar, "JS_RUNTIME_DIR", tmp_path / "packaging-jsrt")
+    try:
+        build_sidecar.stage_js_runtime(source, platform_name="linux")
+    except SystemExit as exc:
+        assert "qjs" in str(exc)
+    else:
+        raise AssertionError("expected SystemExit")
+
+
+def test_fetch_js_runtime_asset_and_binary_names_per_platform():
+    assert fetch_js_runtime.platform_key("win32") == "win32"
+    assert fetch_js_runtime.platform_key("linux") == "linux"
+    assert fetch_js_runtime.binary_name("win32") == "qjs.exe"
+    assert fetch_js_runtime.binary_name("linux") == "qjs"
+    for key in ("win32", "linux"):
+        assert fetch_js_runtime.ASSETS[key] in fetch_js_runtime.SHA256
+
+
+def test_fetch_js_runtime_reuses_an_existing_binary_without_downloading(tmp_path, monkeypatch):
+    existing = tmp_path / "qjs"
+    existing.write_bytes(b"present")
+
+    def fail_download(url, dest):
+        raise AssertionError("should not download")
+
+    monkeypatch.setattr(fetch_js_runtime, "download", fail_download)
+    assert fetch_js_runtime.fetch(tmp_path, platform_name="linux") == existing
+
+
+def test_fetch_js_runtime_rejects_a_corrupted_download(tmp_path, monkeypatch):
+    def fake_download(url, dest):
+        dest.write_bytes(b"tampered")
+
+    monkeypatch.setattr(fetch_js_runtime, "download", fake_download)
+    try:
+        fetch_js_runtime.fetch(tmp_path, platform_name="linux")
+    except SystemExit as exc:
+        assert "Checksum mismatch" in str(exc)
+    else:
+        raise AssertionError("expected SystemExit")
+    assert not (tmp_path / "qjs").exists()
+    assert not list(tmp_path.glob("*.download"))

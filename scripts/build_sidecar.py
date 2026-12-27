@@ -15,6 +15,7 @@ ROOT = Path(__file__).resolve().parent.parent
 PACKAGING = ROOT / "packaging"
 SPEC = PACKAGING / "singsong-server.spec"
 FFMPEG_DIR = PACKAGING / "ffmpeg"
+JS_RUNTIME_DIR = PACKAGING / "jsrt"
 DIST_DIR = PACKAGING / "dist" / "singsong-server"
 DEST = ROOT / "desktop" / "src-tauri" / "resources" / "singsong-server"
 
@@ -64,6 +65,43 @@ def stage_ffmpeg(source_dir: Path, *, platform_name: str | None = None) -> list[
     return staged
 
 
+def resolve_js_runtime_bin_dir(explicit: str | None = None, *, platform_name: str | None = None) -> Path:
+    candidates: list[Path] = []
+    if explicit:
+        candidates.append(Path(explicit))
+    env_dir = os.environ.get("JS_RUNTIME_BIN_DIR")
+    if env_dir:
+        candidates.append(Path(env_dir))
+    for candidate in candidates:
+        if (candidate / platform_binary_name("qjs", platform_name)).exists():
+            return candidate.resolve()
+    found = shutil.which("qjs")
+    if found:
+        return Path(found).resolve().parent
+    raise SystemExit(
+        "QuickJS was not found. Run scripts/fetch_js_runtime.py or set JS_RUNTIME_BIN_DIR to a "
+        "directory containing qjs."
+    )
+
+
+def stage_js_runtime(source_dir: Path, *, platform_name: str | None = None) -> list[Path]:
+    if JS_RUNTIME_DIR.exists():
+        shutil.rmtree(JS_RUNTIME_DIR)
+    JS_RUNTIME_DIR.mkdir(parents=True, exist_ok=True)
+    name = platform_binary_name("qjs", platform_name)
+    source = source_dir / name
+    if not source.exists():
+        raise SystemExit(f"{name} is missing from {source_dir}")
+    target = JS_RUNTIME_DIR / name
+    shutil.copy2(source, target)
+    if os.name != "nt":
+        target.chmod(target.stat().st_mode | stat.S_IXUSR | stat.S_IXGRP | stat.S_IXOTH)
+    staged = [target]
+    for notice in sorted(source_dir.glob("LICENSE*")):
+        shutil.copy2(notice, JS_RUNTIME_DIR / notice.name)
+    return staged
+
+
 def run_pyinstaller() -> None:
     import importlib.util
 
@@ -91,12 +129,11 @@ def run_pyinstaller() -> None:
         raise SystemExit(result.returncode)
 
 
-def ensure_bundled_ffmpeg_executable() -> None:
+def ensure_bundled_executables() -> None:
     if os.name == "nt":
         return
-    internal = DIST_DIR / "_internal" / "ffmpeg"
-    for tool in ("ffmpeg", "ffprobe"):
-        binary = internal / tool
+    for relative in (("ffmpeg", "ffmpeg"), ("ffmpeg", "ffprobe"), ("jsrt", "qjs")):
+        binary = DIST_DIR / "_internal" / relative[0] / relative[1]
         if binary.exists():
             binary.chmod(binary.stat().st_mode | stat.S_IXUSR | stat.S_IXGRP | stat.S_IXOTH)
 
@@ -153,6 +190,9 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--ffmpeg-bin-dir", default=None, help="Directory with ffmpeg and ffprobe")
     parser.add_argument(
+        "--js-runtime-bin-dir", default=None, help="Directory with the QuickJS qjs binary"
+    )
+    parser.add_argument(
         "--skip-pyinstaller",
         action="store_true",
         help="Reuse the existing packaging/dist output and only re-stage it",
@@ -161,9 +201,12 @@ def main() -> None:
     source = resolve_ffmpeg_bin_dir(args.ffmpeg_bin_dir)
     staged = stage_ffmpeg(source)
     print("Staged FFmpeg:", ", ".join(str(path) for path in staged))
+    js_runtime = resolve_js_runtime_bin_dir(args.js_runtime_bin_dir)
+    staged_js = stage_js_runtime(js_runtime)
+    print("Staged QuickJS:", ", ".join(str(path) for path in staged_js))
     if not args.skip_pyinstaller:
         run_pyinstaller()
-    ensure_bundled_ffmpeg_executable()
+    ensure_bundled_executables()
     dest = stage_sidecar()
     if os.name != "nt":
         print(f"AppImage archive ready at {dest.parent / 'singsong-server.tar.gz'}")

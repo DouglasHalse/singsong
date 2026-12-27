@@ -1,5 +1,10 @@
 # Changelog
 
+## [Unreleased]
+
+- YouTube audio downloads no longer fail with `HTTP Error 403: Forbidden` on machines without Deno or Node on PATH: the sidecar bundles the MIT-licensed QuickJS-ng `v0.19.0` runtime (`scripts/fetch_js_runtime.py`, sha256-pinned; `packaging/jsrt/` -> `_internal/jsrt/`), the app exports it as `SINGSONG_JS_RUNTIME_PATH` and `YouTubeGateway` hands it to yt-dlp via `js_runtimes` (system Deno/Node remain fallbacks); `fetch_audio()` also retries a failed download once.
+- The vocal remover no longer runs its own yt-dlp download: the app prefetches the song audio with `YouTubeGateway.fetch_audio()` (reusing `audio_cache/`) and passes it to the CLI as `--audio`, so a 403 on the fetch falls back to instrumental search before any separation time is spent.
+
 ## [0.2.2]
 
 - Fix the vocal remover failing after an in-app install on 0.2.1 with `No module named 'singsong.youtube'`: `singsong/youtube.py` is now in `REMOVER_SOURCE_MODULES` and in the sidecar's `remover_src/`; `RemoverInstaller.sync_sources()` refreshes the staged project and modules of an existing install on every app start (the environment is left untouched), so an install from an earlier build heals after updating; tests assert the module list covers the CLI's relative-import closure and matches the PyInstaller spec.

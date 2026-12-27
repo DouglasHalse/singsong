@@ -174,3 +174,60 @@ def test_search_failure_is_wrapped(tmp_path):
     gateway = YouTubeGateway(tmp_path, ydl_factory=YDLFactory(fail=True))
     with pytest.raises(YouTubeError):
         gateway.search("anything", 3)
+
+
+def test_base_opts_use_bundled_quickjs_runtime_when_configured(tmp_path, monkeypatch):
+    monkeypatch.setenv("SINGSONG_JS_RUNTIME_PATH", "/opt/singsong/jsrt/qjs")
+    factory = YDLFactory(entries=[])
+    gateway = YouTubeGateway(tmp_path, ydl_factory=factory)
+    gateway.search("Creep", 1)
+    assert factory.opts[0]["js_runtimes"] == {
+        "quickjs": {"path": "/opt/singsong/jsrt/qjs"},
+        "deno": {},
+        "node": {},
+    }
+
+
+def test_base_opts_fall_back_to_system_js_runtimes(tmp_path, monkeypatch):
+    monkeypatch.delenv("SINGSONG_JS_RUNTIME_PATH", raising=False)
+    factory = YDLFactory(entries=[])
+    gateway = YouTubeGateway(tmp_path, ydl_factory=factory)
+    gateway.search("Creep", 1)
+    assert factory.opts[0]["js_runtimes"] == {"deno": {}, "node": {}}
+
+
+class FlakyDownloadFactory(YDLFactory):
+    def __init__(self, *, failures, write_path):
+        super().__init__(write_path=write_path)
+        self.failures = failures
+
+    def extract_info(self, url, download=False):
+        self.urls.append(url)
+        if self.failures > 0:
+            self.failures -= 1
+            raise RuntimeError("unable to download video data: HTTP Error 403: Forbidden")
+        if download and self.write_path:
+            self.write_path.write_bytes(b"fake audio")
+        return {"entries": self.entries}
+
+
+def test_fetch_audio_retries_a_transient_download_failure(tmp_path, monkeypatch):
+    import singsong.youtube as youtube_module
+
+    monkeypatch.setattr(youtube_module, "AUDIO_RETRY_DELAY_SEC", 0.0)
+    target = tmp_path / "flakyAAAAAA.m4a"
+    factory = FlakyDownloadFactory(failures=1, write_path=target)
+    gateway = YouTubeGateway(tmp_path, ydl_factory=factory)
+    assert gateway.fetch_audio("flakyAAAAAA") == target
+    assert len(factory.urls) == 2
+
+
+def test_fetch_audio_gives_up_after_the_configured_attempts(tmp_path, monkeypatch):
+    import singsong.youtube as youtube_module
+
+    monkeypatch.setattr(youtube_module, "AUDIO_RETRY_DELAY_SEC", 0.0)
+    factory = FlakyDownloadFactory(failures=5, write_path=tmp_path / "never.webm")
+    gateway = YouTubeGateway(tmp_path, ydl_factory=factory)
+    with pytest.raises(YouTubeError, match="Audio download failed for flakyAAAAAA"):
+        gateway.fetch_audio("flakyAAAAAA")
+    assert len(factory.urls) == youtube_module.AUDIO_DOWNLOAD_ATTEMPTS

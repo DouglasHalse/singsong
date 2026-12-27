@@ -112,6 +112,7 @@ the song's own timeline). The app encodes `instrumental.wav` to MP3 (`libmp3lame
 `<data_dir>/backing/<video_id>/` (keeping `report.json`, `lyrics.json`, `lyrics.lrc`,
 `transcript_raw.txt`, `remover.stderr.log`) and serves the MP3 at
 `GET /media/backing/<video_id>.mp3` (host-local only, Range supported, `no-store`).
+
 The host player (`player.js`) plays a generated backing through an `<audio id="local-audio">`
 element instead of the YouTube IFrame: same pause/resume/skip, same lyric clock and
 active-line highlight (shift 0), ended → advance, error → "use original". The header and now
@@ -120,6 +121,30 @@ original video and clears `instrumental_audio`. A remover that is unavailable, e
 times out falls back to the instrumental-search flow for that song; generated audio is never
 used without synced lyrics (`instrumental_audio` stays unset for plain/no lyrics).
 
+### YouTube audio fetch: bundled QuickJS and the app prefetch
+
+yt-dlp 2026.12.12 solves YouTube's JS player challenge through a JavaScript runtime
+(`js_runtimes`); without one, a subset of videos fails every audio download with
+`HTTP Error 403: Forbidden` (`unable to download video data`), which used to fail the vocal
+remover on machines without Deno or Node on PATH. The sidecar now bundles **QuickJS-ng
+v0.19.0** (`qjs`/`qjs.exe`, ~2 MB, MIT): `scripts/fetch_js_runtime.py` downloads the pinned
+release asset and verifies its sha256, `scripts/build_sidecar.py` stages it into
+`packaging/jsrt/` (PyInstaller `_internal/jsrt/`, AppImage archive included), and
+`singsong/__main__.py` exports its path as `SINGSONG_JS_RUNTIME_PATH`.
+`YouTubeGateway._base_opts()` then passes
+`{"quickjs": {"path": <bundled>}, "deno": {}, "node": {}}` (system Deno/Node remain
+fallbacks; a repo checkout without the bundled binary keeps the old `{"deno", "node"}`
+behaviour). Verified: with the app's own PATH (no Node), the video that 403'd on the laptop
+(`-RAh2MWQD0s`) downloads with the bundled `qjs`.
+
+The app also prefetches the song audio before starting the vocal remover:
+`create_app()` passes `YouTubeGateway.fetch_audio` to `NeuralBackingRemover`, which downloads
+(or reuses) `audio_cache/<video_id>.*` and passes it to the CLI as `--audio` (the CLI still
+accepts `--video-id` alone when used standalone). The remover subprocess therefore never runs
+its own yt-dlp download, and a fetch failure is reported as a remover failure (fallback to
+instrumental search) before any GPU/CPU time is spent. `fetch_audio()` retries a failed
+download once (`AUDIO_DOWNLOAD_ATTEMPTS = 2`, 1.5 s apart): these 403s are usually
+single-attempt and recover on retry.
 Caching and invalidation: `prep_cache_key()` includes the backing mode, the lyrics source and
 (for `llm_refine`) the LLM URL/model signature; `PREP_VERSION` is 10. Each prepared song records
 `prep_version`; on startup `RoomStore.reset_in_progress(PREP_VERSION)` requeues ready songs whose
@@ -330,6 +355,8 @@ uv run --project neural_karaoke python neural_karaoke/run.py \
 # LLM settings also come from SINGSONG_LLM_BASE_URL / SINGSONG_LLM_MODEL / SINGSONG_LLM_API_KEY
 # and SINGSONG_LLM_DISABLE_THINKING=1 (needed for the local Qwen4 thinking model); the app passes
 # the Setup-saved URL/model as --llm-base-url / --llm-model on full-pipeline runs
+# SINGSONG_JS_RUNTIME_PATH=/path/to/qjs gives yt-dlp the QuickJS runtime (fetch one with
+#   scripts/fetch_js_runtime.py) when no Deno/Node is on PATH
 ```
 
 Models cache in `data/models` (shared with the app's Whisper detector) and the downloaded

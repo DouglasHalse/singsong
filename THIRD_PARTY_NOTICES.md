@@ -22,6 +22,14 @@ Rust dependencies are available from their upstream projects and from the lockfi
   executable; its license text and corresponding source are available from the links
   above and will be provided on request.
 
+- **QuickJS-ng (`qjs`)** — the JavaScript runtime bundled into the desktop sidecar for
+  yt-dlp's YouTube player-challenge solver, built from quickjs-ng `v0.19.0`
+  (<https://github.com/quickjs-ng/quickjs>; the build helper downloads `qjs-windows-x86_64.exe`
+  / `qjs-linux-x86_64` and verifies the pinned sha256). QuickJS-ng is Copyright (c) 2017-2026
+  Fabrice Bellard, Charlie Gordon, Ben Noordhuis and Saúl Ibarra Corretgé, licensed under the
+  MIT License; the license text (`LICENSE.txt`) ships inside the bundled sidecar's `jsrt/`
+  folder. It runs as a separate executable invoked by yt-dlp.
+
 ## Python dependencies
 
 - **yt-dlp** — Unlicense (<https://github.com/yt-dlp/yt-dlp>).
