@@ -11,6 +11,7 @@ import yaml
 
 from .metadata import normalize_album, normalize_artist, normalize_title, token_scores, tokenize
 from .models import LyricLine, LyricsDoc, LyricWord
+from .vocal_detect import lyric_reference
 
 logger = logging.getLogger(__name__)
 
@@ -30,6 +31,11 @@ MIN_TOKEN_RECALL = 0.5
 WORD_SYNC_MAX_DURATION_DELTA_SEC = 3.0
 WORD_TIME_TOLERANCE_SEC = 0.25
 WORD_TIMINGS = frozenset({"word", "syllable"})
+# Two lyric documents of the same song share most of their content words even when the
+# providers split lines or punctuate differently; different songs of one artist share
+# almost none. Used to verify an album-less Better Lyrics cache hit.
+MIN_AGREEMENT_WORDS = 8
+MIN_AGREEMENT_RECALL = 0.5
 # Extra words in a record title that mark a different recording of the song.
 VERSION_TOKENS = frozenset(
     {
@@ -452,6 +458,28 @@ class _LrclibOutcome:
     strategy: str | None = None
 
 
+def _doc_lines(doc: LyricsDoc) -> list[str]:
+    if doc.lines:
+        return [line.text for line in doc.lines]
+    return [doc.plain_text] if doc.plain_text else []
+
+
+def lyrics_docs_agree(
+    first: LyricsDoc,
+    second: LyricsDoc,
+    *,
+    min_shared: int = MIN_AGREEMENT_WORDS,
+    min_recall: float = MIN_AGREEMENT_RECALL,
+) -> bool:
+    """True when two lyric documents are the same song by content-word overlap."""
+    first_vocab, _ = lyric_reference(_doc_lines(first))
+    second_vocab, _ = lyric_reference(_doc_lines(second))
+    if not first_vocab or not second_vocab:
+        return False
+    shared = len(first_vocab & second_vocab)
+    return shared >= min_shared and shared >= min_recall * min(len(first_vocab), len(second_vocab))
+
+
 class LyricsService:
     def __init__(self, client: httpx.Client | None = None, *, timeout: float = 8.0) -> None:
         self._owns_client = client is None
@@ -482,11 +510,29 @@ class LyricsService:
                 title,
             )
 
-        better = None
+        # LRCLIB first: its record names the album that makes a Better Lyrics cache
+        # key specific to one track, and its own hit can be returned when Better
+        # Lyrics has nothing better.
         try:
-            better = self._fetch_better_lyrics(artist, title, duration_sec)
+            lrclib = self._fetch_lrclib(artist, title, duration_sec)
         except Exception:
-            logger.warning("lyrics provider betterlyrics failed", exc_info=True)
+            logger.warning("lyrics provider lrclib failed", exc_info=True)
+            lrclib = _LrclibOutcome()
+        canonical_artist, canonical_title = _canonical_names(lrclib.record, artist, title)
+        albums = list(lrclib.albums)
+        if not albums:
+            try:
+                albums = self._itunes_album_candidates(canonical_artist, canonical_title)
+            except Exception:
+                logger.warning("lyrics album lookup via itunes failed", exc_info=True)
+                albums = []
+
+        better = self._better_lyrics_with_albums(
+            canonical_artist, canonical_title, duration_sec, albums
+        )
+        if better is None:
+            better = self._better_lyrics_without_album(artist, title, duration_sec, lrclib.doc)
+
         if better is not None and (not better.synced or better.timing in WORD_TIMINGS):
             logger.info(
                 "lyrics lookup artist=%r title=%r -> source=%s synced=%s timing=%s",
@@ -498,11 +544,6 @@ class LyricsService:
             )
             return better
 
-        try:
-            lrclib = self._fetch_lrclib(artist, title, duration_sec)
-        except Exception:
-            logger.warning("lyrics provider lrclib failed", exc_info=True)
-            lrclib = _LrclibOutcome()
         if lrclib.doc is not None and lrclib.doc.synced and (
             better is None or lrclib.doc.timing in WORD_TIMINGS
         ):
@@ -526,37 +567,51 @@ class LyricsService:
                 better.timing,
             )
             return better
+        if lrclib.doc is not None:
+            logger.info("lyrics lookup artist=%r title=%r -> source=%s synced=False", artist, title, lrclib.doc.source)
+            return lrclib.doc
+        logger.info("lyrics lookup artist=%r title=%r -> no lyrics found", artist, title)
+        return None
 
-        canonical_artist, canonical_title = _canonical_names(lrclib.record, artist, title)
-        albums = list(lrclib.albums)
-        if not albums:
-            try:
-                albums = self._itunes_album_candidates(canonical_artist, canonical_title)
-            except Exception:
-                logger.warning("lyrics album lookup via itunes failed", exc_info=True)
-                albums = []
+    def _better_lyrics_with_albums(
+        self, artist: str, title: str, duration_sec: int, albums: list[str]
+    ) -> LyricsDoc | None:
+        # The album is part of the cache key, so another track of the same artist with a
+        # similar duration cannot be served for this title (a no-album EVIL lookup once
+        # answered VOID's TTML).
         for album in albums[:MAX_BETTER_LYRICS_ALBUMS]:
             try:
-                doc = self._fetch_better_lyrics(
-                    canonical_artist, canonical_title, duration_sec, album=album
-                )
+                doc = self._fetch_better_lyrics(artist, title, duration_sec, album=album)
             except Exception:
                 logger.warning("lyrics provider betterlyrics failed album=%r", album, exc_info=True)
                 doc = None
             if doc is not None:
                 logger.info(
                     "lyrics lookup artist=%r title=%r album=%r -> source=%s synced=True",
-                    canonical_artist,
-                    canonical_title,
+                    artist,
+                    title,
                     album,
                     doc.source,
                 )
                 return doc
-        if lrclib.doc is not None:
-            logger.info("lyrics lookup artist=%r title=%r -> source=%s synced=False", artist, title, lrclib.doc.source)
-            return lrclib.doc
-        logger.info("lyrics lookup artist=%r title=%r -> no lyrics found", artist, title)
         return None
+
+    def _better_lyrics_without_album(
+        self, artist: str, title: str, duration_sec: int, lrclib_doc: LyricsDoc | None
+    ) -> LyricsDoc | None:
+        try:
+            doc = self._fetch_better_lyrics(artist, title, duration_sec)
+        except Exception:
+            logger.warning("lyrics provider betterlyrics failed", exc_info=True)
+            return None
+        if doc is not None and lrclib_doc is not None and not lyrics_docs_agree(doc, lrclib_doc):
+            logger.warning(
+                "lyrics betterlyrics album-less hit disagrees with lrclib artist=%r title=%r",
+                artist,
+                title,
+            )
+            return None
+        return doc
 
     def _fetch_better_lyrics(
         self, artist: str, title: str, duration_sec: int, *, album: str | None = None

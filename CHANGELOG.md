@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- Lyrics lookup no longer serves another track of the same artist when Better Lyrics' album-less cache entry is wrong (EVIL showed VOID's lyrics): LRCLIB is queried first for album and canonical metadata, Better Lyrics is requested with the album in the cache key, and an album-less Better Lyrics hit is only a fallback that must agree with the LRCLIB text. `PREP_VERSION` is 11, so cached songs are prepared again on update.
 - `/display` and the Cast receiver show a join QR card beside the lyrics while a song plays (the same QR, URL and room code as the host sidebar), so guests can scan and keep queueing mid-song.
 - Vocal remover processing options are now **Local processing** and **Remote processing** (was This PC / Another PC); the server-sharing section is now **Host processing** (was Share this PC) and its checkbox explains that this PC accepts remote processing requests; the redundant status lines under Backing track are gone; the **Port** field uses the standard input style at a compact width. Remote processing drops the **Save server** and **Test connection** buttons: the server URL and token save when the field is left, and a status pill shows the connection with the server's version (Connected · v0.3.8) or the failure reason.
 - **Host processing** section drops **Save share settings** too: Port and Token save when the field is left, the status is a pill (Serving on http://<ip>:<port> / the error text), and firewall feedback sits beside the firewall button.

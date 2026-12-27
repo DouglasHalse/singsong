@@ -206,3 +206,29 @@ uv run --group benchmark python scripts/lyrics_benchmark.py \
 songs. Current results: [`docs/lyrics-benchmark-qwen4.json`](lyrics-benchmark-qwen4.json)
 (`Qwen4-35B-A3B`, full 79 songs) and [`docs/lyrics-benchmark-models.json`](lyrics-benchmark-models.json)
 (smaller-model sweep on the 16-song probe).
+
+## Transcript agreement as a wrong-lyrics check
+
+Would comparing a Whisper transcript of the song against the lyrics on screen identify a
+wrong-song provider match (e.g. Better Lyrics serving VOID's lyrics for EVIL)? Using the 79
+raw Jam-ALT transcripts as stand-ins for the song's audio and each song's verified lyrics as
+the served doc, with `vocal_detect.analyze_transcript`:
+
+| Pair (transcript vs served lyrics) | Pairs | matched words (median / min) | recall (median / min) | pass `>=8 words or >=4 bigrams` |
+|---|---:|---|---|---:|
+| same song | 79 | 76 / 11 | 0.898 / 0.164 | 79/79 (100%) |
+| other song, all languages | 6,162 | 1 / 0 | 0.010 / 0.000 | 1,207/6,162 (19.6%) |
+| other song, same language | 1,482 | 13 / 0 | 0.151 / 0.000 | 1,120/1,482 (75.6%) |
+
+The vocal-presence thresholds alone are not an identity test: same-language songs share common
+content words, so 75.6% of other-song pairs pass them. Adding a recall floor
+(`matched_words >= 8 AND matched_words >= 0.5 * smaller content vocabulary`) separates the
+fixture: 74/79 same-song pairs pass, 0/6,162 other-song pairs pass (at recall >= 0.4: 76/79
+same-song, 7/6,162 other-song). The 5 same-song misses are weak transcripts (recall 0.164–0.461; 3 German, 1 French,
+1 English) — a failed agreement is evidence against the doc, not proof.
+
+On the live case, the vocal-remover pipeline transcribed EVIL's audio (large-v3-turbo, 453
+words, 3.1 s on the RTX 3080 Ti after 11.4 s separation): the transcript matches the correct
+EVIL lyrics with 95/112 content words (recall 0.85, 173 bigrams) and the wrong VOID lyrics the
+app served with 6/80 content words (recall 0.08, 1 bigram). Reproduce the fixture table with
+`uv run python scripts/lyrics_agreement_probe.py`.
