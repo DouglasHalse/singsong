@@ -1,3 +1,5 @@
+import json
+
 import pytest
 from pydantic import ValidationError
 
@@ -77,3 +79,22 @@ def test_unknown_lyrics_source_rejected(tmp_path):
     store = SetupStore(tmp_path / "config.json")
     with pytest.raises(ValidationError):
         store.update(lyrics_source="whisper-plus")
+
+
+def test_config_without_lyrics_source_keeps_the_previous_default(tmp_path):
+    path = tmp_path / "config.json"
+    path.write_text(
+        json.dumps(
+            {
+                "setup_complete": True,
+                "youtube_confirmed": True,
+                "network_confirmed": True,
+                "mic_device_ids": ["mic-1"],
+                "backing_mode": "vocal_remover",
+            }
+        ),
+        encoding="utf-8",
+    )
+    config = SetupStore(path).config
+    assert config.backing_mode == "vocal_remover"
+    assert config.lyrics_source == "llm_refine"

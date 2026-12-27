@@ -163,6 +163,24 @@ def test_instrumental_only_runs_never_pass_a_lyrics_source(tmp_path):
     assert "--lyrics-source" not in cmd
 
 
+def test_status_llm_flag_requires_both_llm_env_vars(tmp_path):
+    cases = [
+        ({}, False),
+        ({"SINGSONG_LLM_BASE_URL": "http://127.0.0.1:8081/v1"}, False),
+        ({"SINGSONG_LLM_MODEL": "Qwen4"}, False),
+        ({"SINGSONG_LLM_BASE_URL": "", "SINGSONG_LLM_MODEL": "Qwen4"}, False),
+        ({"SINGSONG_LLM_MODEL": ""}, False),
+        ({"SINGSONG_LLM_BASE_URL": "http://127.0.0.1:8081/v1", "SINGSONG_LLM_MODEL": "Qwen4"}, True),
+    ]
+    for index, (env, expected) in enumerate(cases):
+        folder = tmp_path / f"case{index}"
+        folder.mkdir()
+        remover, _ = make_remover(folder, env=env)
+        status = remover.status()
+        assert status.available is True, env
+        assert status.llm is expected, env
+
+
 def test_failure_raises_with_stderr_tail_and_keeps_existing_lyrics(tmp_path):
     remover, calls = make_remover(
         tmp_path, returncode=1, report={"lyrics": None}, write_stderr="boom: model missing\n"

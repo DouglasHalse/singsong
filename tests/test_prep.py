@@ -991,3 +991,25 @@ async def test_vocal_remover_lyrics_source_outcomes_are_cached_separately(tmp_pa
     await manager2.drain()
     assert remover2.calls == [(item2.video_id, False)]
     assert remover2.lyrics_sources == ["llm_refine"]
+
+
+async def test_vocal_remover_defaults_to_llm_refine_without_a_configured_source(tmp_path):
+    seen_kwargs = []
+
+    class RecordingRemover:
+        def status(self):
+            return RemoverStatus(available=True, reason=None, llm=False)
+
+        def generate(self, item, **kwargs):
+            seen_kwargs.append(kwargs)
+            return removal(lyrics=generated())
+
+    manager, store, lyrics, youtube, aligner, events = build(
+        tmp_path,
+        docs={"Creep": None},
+        remover=RecordingRemover(),
+        backing_mode=lambda: "vocal_remover",
+    )
+    store.add_song(make_song())
+    await manager.drain()
+    assert seen_kwargs[0]["lyrics_source"] == "llm_refine"

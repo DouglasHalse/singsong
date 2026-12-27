@@ -790,6 +790,48 @@ def test_setup_payload_reports_vocal_remover_availability(tmp_path):
     }
 
 
+def test_setup_payload_llm_flag_reflects_the_llm_env_behind_the_inline_warning(tmp_path):
+    from singsong.backing_remover import NeuralBackingRemover
+
+    def real_remover(folder, env):
+        folder.mkdir(parents=True, exist_ok=True)
+        (folder / "python.exe").write_bytes(b"")
+        (folder / "run.py").write_text("# cli", encoding="utf-8")
+        return NeuralBackingRemover(
+            python=folder / "python.exe",
+            script=folder / "run.py",
+            data_dir=folder / "data",
+            models_dir=folder / "models",
+            audio_cache_dir=folder / "cache",
+            env=env,
+            root=folder,
+        )
+
+    app, *rest = make_app(
+        tmp_path / "no-llm", remover=real_remover(tmp_path / "no-llm-remover", {})
+    )
+    with TestClient(app) as client:
+        body = client.get("/api/setup").json()
+    assert body["config"]["lyrics_source"] == "llm_refine"
+    assert body["vocal_remover"]["available"] is True
+    assert body["vocal_remover"]["llm"] is False
+
+    app2, *rest2 = make_app(
+        tmp_path / "llm",
+        remover=real_remover(
+            tmp_path / "llm-remover",
+            {
+                "SINGSONG_LLM_BASE_URL": "http://127.0.0.1:8081/v1",
+                "SINGSONG_LLM_MODEL": "Qwen4",
+            },
+        ),
+    )
+    with TestClient(app2) as client:
+        body2 = client.get("/api/setup").json()
+    assert body2["config"]["lyrics_source"] == "llm_refine"
+    assert body2["vocal_remover"]["llm"] is True
+
+
 def test_remover_install_endpoint_starts_install_and_reports_progress(tmp_path):
     remover = FakeRemover(available=False, reason="Vocal remover is not installed yet.")
     installer = FakeInstaller()
