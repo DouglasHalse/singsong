@@ -1,7 +1,11 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { backingMarkup, backingStatus } from "../../singsong/web/static/js/shared.js";
-import { nowCardMarkup, playerHeadMarkup } from "../../singsong/web/static/js/host-view.js";
+import {
+  joinCardMarkup,
+  nowCardMarkup,
+  playerHeadMarkup,
+} from "../../singsong/web/static/js/host-view.js";
 
 const VERIFIED_INSTRUMENTAL = {
   id: "s1",
@@ -109,4 +113,32 @@ test("backingStatus reports the generated vocal-removed backing", () => {
   assert.ok(markup.includes('data-backing="generated"'));
   assert.ok(markup.includes("Backing: <strong>vocal removed</strong>"));
   assert.ok(markup.includes('data-action="use-original"'));
+});
+
+test("joinCardMarkup shows the QR under the now card with the join URL and room", () => {
+  const html = joinCardMarkup({
+    qr_svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 222 222"></svg>',
+    guest_url: "http://192.168.1.29:8765/?room=QDVJ&v=0.3.5",
+    room_code: "QDVJ",
+  });
+  assert.match(html, /class="join-qr"/);
+  assert.match(html, /<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg" viewBox="0 0 222 222"><\/svg>/);
+  assert.match(html, /Join the queue/);
+  assert.match(html, /192\.168\.1\.29:8765\/\?room=QDVJ&amp;v=0\.3\.5/);
+  assert.match(html, /Room QDVJ/);
+});
+
+test("joinCardMarkup escapes text and drops non-svg QR payloads", () => {
+  const html = joinCardMarkup({
+    qr_svg: "<script>alert(1)</script>",
+    guest_url: "https://example.test/?room=<b>",
+    room_code: "<i>X</i>",
+  });
+  assert.doesNotMatch(html, /<script>/);
+  assert.doesNotMatch(html, /<b>/);
+  assert.match(html, /example\.test\/\?room=&lt;b&gt;/);
+  assert.match(html, /Room &lt;i&gt;X&lt;\/i&gt;/);
+  assert.equal(joinCardMarkup({}), "");
+  assert.equal(joinCardMarkup(), "");
+  assert.equal(joinCardMarkup({ qr_svg: "", guest_url: "", room_code: "QDVJ" }), "");
 });

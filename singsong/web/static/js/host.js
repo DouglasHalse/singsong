@@ -1,5 +1,5 @@
 import { esc, itemStatus, PHASE_LABEL, setupMarquees } from "./shared.js";
-import { nowCardMarkup, playerHeadMarkup } from "./host-view.js";
+import { joinCardMarkup, nowCardMarkup, playerHeadMarkup } from "./host-view.js";
 import { HostPlayer } from "./player.js";
 import { HostPopup } from "./host-popup.js";
 import { CastSender } from "./cast-sender.js";
@@ -14,6 +14,7 @@ let state = null;
 let renderedStageKey = "";
 let renderedHeadKey = "";
 let renderedNowCardKey = "";
+let renderedJoinKey = "";
 let forcedPlayFor = null;
 let advancing = false;
 let fallingBack = false;
@@ -45,6 +46,7 @@ app.innerHTML = `
       <div class="video-frame hidden" id="video-frame"><div id="yt-player"></div></div>
       <audio id="local-audio" preload="auto" hidden></audio>
       <div class="now-card" id="now-card" hidden></div>
+      <div class="join-card" id="join-card" hidden></div>
     </aside>
     <section class="queue-rail" id="queue-rail"></section>
   </div>
@@ -228,9 +230,12 @@ function applySetupPayload(payload) {
   syncCast(config.cast_app_id);
   $("#room-chip").textContent = room;
   $("#join-hint").textContent = String(roomInfo.guest_url || "").replace(/^https?:\/\//, "");
+  renderedJoinKey = "";
   if (renderedStageKey === "lobby") {
     renderedStageKey = "";
     render();
+  } else {
+    renderJoinCard(state?.now_playing, Boolean(state?.now_playing));
   }
 }
 
@@ -379,6 +384,25 @@ function renderNowCard(now) {
   $("#now-card").innerHTML = nowCardMarkup(now);
 }
 
+function renderJoinCard(now, visible) {
+  const card = $("#join-card");
+  if (!card) return;
+  if (!visible || !roomInfo) {
+    card.hidden = true;
+    return;
+  }
+  const key = `${roomInfo.guest_url || ""}|${room || ""}`;
+  if (key !== renderedJoinKey) {
+    renderedJoinKey = key;
+    card.innerHTML = joinCardMarkup({
+      qr_svg: roomInfo.qr_svg,
+      guest_url: roomInfo.guest_url,
+      room_code: room,
+    });
+  }
+  card.hidden = !card.innerHTML;
+}
+
 function render() {
   if (!state) return;
   const now = state.now_playing;
@@ -404,6 +428,7 @@ function render() {
     player.stop();
     $("#video-frame").classList.add("hidden");
     $("#now-card").hidden = true;
+    renderJoinCard(now, false);
     $("#host-pause").hidden = true;
   } else {
     $(".host-shell")?.classList.add("is-playing");
@@ -411,6 +436,7 @@ function render() {
     $("#now-card").hidden = false;
     $("#host-pause").hidden = false;
     renderNowCard(now);
+    renderJoinCard(now, true);
   }
 
   if (stageKey !== renderedStageKey) {

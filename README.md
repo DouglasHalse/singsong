@@ -74,7 +74,7 @@ The host header shows the running version as a version widget. Three seconds aft
 
 ## Using it
 
-- The TV lobby shows a QR code, the guest URL, and a room code. Phones scan the QR (or type the URL) and land on the guest page.
+- The TV lobby shows a QR code, the guest URL, and a room code. Phones scan the QR (or type the URL) and land on the guest page. While a song is playing, the host's **Now singing** card carries the same join QR underneath it, so late arrivals can scan and add songs without interrupting playback.
 - A guest searches, taps a result, checks/edits **Artist** and **Song title**, and taps **Add to queue**. The first added song becomes the current song; later ones wait in order. Adding the same video twice while it is active returns "already in the queue".
 - While a song is prepared, the TV shows **Preparing song** with the current phase and a Skip button. Waiting songs are prepared in the background and their cards show either the current phase or the final tier.
 - Quality tiers, from lowest to highest:

@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.3.6]
+
+- The host page keeps a QR join card under the **Now singing** card while a song plays, so guests can scan and keep queueing mid-song (the lobby QR still fills the stage when nothing is playing).
+
 ## [0.3.5]
 
 - Maintenance release with no code changes: 0.3.4 installs it in place from the version card (signed in-app update with automatic restart on Windows and Linux AppImage).
