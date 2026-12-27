@@ -1,21 +1,15 @@
 import {
-  displayMarkup,
+  createDisplaySurface,
   estimateServerOffset,
-  isPlaybackStale,
-  lyricFrame,
   positionLyricsView,
   setupMarquees,
-  structureKey,
-  updateLyricsView,
 } from "../cast/display-core.js";
 
 const app = document.getElementById("app");
 const room = new URLSearchParams(location.search).get("room") || "";
 let snapshot = null;
 let serverOffsetMs = 0;
-let lastKey = "";
-let lastLine = -2;
-let lastWord = -2;
+const surface = createDisplaySurface(app);
 
 async function syncClock() {
   const samples = [];
@@ -30,50 +24,27 @@ async function syncClock() {
 
 function renderAll() {
   if (!snapshot) return;
-  const hostNow = Date.now() + serverOffsetMs;
-  const stale = isPlaybackStale(snapshot, hostNow);
-  const frame = lyricFrame(snapshot, hostNow);
-  const key = `${structureKey(snapshot)}|${stale}`;
-  if (key !== lastKey) {
-    lastKey = key;
-    lastLine = frame.lineIdx;
-    lastWord = frame.wordIdx;
-    app.classList.remove("display-missing");
-    app.innerHTML = displayMarkup(snapshot, frame.lineIdx, {
-      stale,
-      timeSec: frame.timeSec,
-    });
-    const box = document.getElementById("disp-lyrics");
-    if (box) positionLyricsView(box, { animate: false });
-    setupMarquees(app);
-    document.fonts?.ready?.then(() => setupMarquees(app));
-    return;
-  }
-  if (
-    snapshot.mode === "player" &&
-    (frame.lineIdx !== lastLine || frame.wordIdx !== lastWord)
-  ) {
-    const lineChanged = frame.lineIdx !== lastLine;
-    lastLine = frame.lineIdx;
-    lastWord = frame.wordIdx;
-    const box = document.getElementById("disp-lyrics");
-    if (box) {
-      updateLyricsView(box, snapshot, frame.lineIdx, frame.timeSec, {
-        animate: lineChanged,
-      });
-    }
-  }
+  surface.draw(snapshot, Date.now() + serverOffsetMs);
 }
 
 function tick() {
   requestAnimationFrame(tick);
-  if (snapshot?.mode === "player") renderAll();
+  renderAll();
 }
 
 window.addEventListener("resize", () => {
   const box = document.getElementById("disp-lyrics");
   if (box) positionLyricsView(box, { animate: false });
   setupMarquees(app);
+});
+
+// A display that slept or sat on another screen re-anchors its clock when it comes back.
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible") {
+    syncClock()
+      .then(renderAll)
+      .catch(() => {});
+  }
 });
 
 async function boot() {

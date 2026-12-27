@@ -10,6 +10,7 @@ const displayCss = readFileSync("cast/receiver/display.css", "utf8");
 const displayHtml = readFileSync("singsong/web/display.html", "utf8");
 const receiverHtml = readFileSync("cast/receiver/index.html", "utf8");
 const displayJs = readFileSync("singsong/web/static/js/display.js", "utf8");
+const displayCoreJs = readFileSync("cast/receiver/display-core.js", "utf8");
 const popupJs = readFileSync("singsong/web/static/js/host-popup.js", "utf8");
 const hostJs = readFileSync("singsong/web/static/js/host.js", "utf8");
 
@@ -57,8 +58,21 @@ test("TV display fills the viewport and never relies on :has for placeholder pad
   assert.doesNotMatch(displayCss, /\.display-missing\s*\{/);
   assert.match(displayHtml, /class="display-status"/);
   assert.match(receiverHtml, /class="display-status"/);
-  assert.match(displayJs, /classList\.remove\("display-missing"\)/);
+  assert.match(displayCoreJs, /classList\.remove\("display-missing"\)/);
   assert.match(displayJs, /class="display-status">Could not load/);
+});
+
+test("TV display preparing screen has a determinate progress bar like the host", () => {
+  assert.match(block(displayCss, ".disp-bar"), /height: 4px/);
+  assert.match(block(displayCss, ".disp-bar"), /overflow: hidden/);
+  const fill = block(displayCss, ".disp-bar-fill");
+  assert.match(fill, /width: 0%/);
+  assert.match(fill, /transition: width 0\.35s/);
+  assert.match(displayCoreJs, /class="disp-bar" role="progressbar"/);
+  assert.match(displayCoreJs, /class="disp-bar-fill"/);
+  assert.match(block(displayCss, ".disp-prep-main"), /display: flex/);
+  assert.match(block(displayCss, ".disp-prep-main"), /flex: 1 1 0/);
+  assert.match(displayCoreJs, /class="disp-center disp-prep-main"/);
 });
 
 test("TV display shows the join QR rail beside the lyrics and stacks it on narrow screens", () => {

@@ -6,6 +6,9 @@
 - Settings → App: **Show diagnostics** turns into **Close diagnostics** while the diagnostics text is open, so the panel can be closed again.
 - Settings → App → About now shows only a link to the GitHub repository (github.com/DouglasHalse/singsong).
 - Settings → App → Maintenance buttons now read **Clear audio cache - <size>** and **Clear processing cache - <size>** with the space each cache takes; the size refreshes after clearing.
+- /display and the Cast receiver show a determinate loading bar, the phase name and the live percent while the next song is prepared, keep the join QR rail beside the preparing and no-lyrics prompt screens, and keep the queue footer badges' 0-100% progress current. A paused song shows a Paused pill instead of silently freezing.
+- The display patches the queue footer and prep progress in place instead of rebuilding the whole screen, so a guest queueing, a waiting song changing phase or a lyric line advancing no longer resets the lyric scroll on the TV.
+- The host reports playback position four times a second instead of once, keeping the display's lyric timing in step when its browser window is hidden or not painting frames.
 
 ## [0.4.0]
 
