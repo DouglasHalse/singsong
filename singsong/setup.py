@@ -3,11 +3,31 @@ from __future__ import annotations
 import os
 from pathlib import Path
 from typing import Literal
+from urllib.parse import urlsplit
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 BackingMode = Literal["instrumental_search", "vocal_remover"]
 LyricsSource = Literal["raw_whisper", "llm_refine"]
+RemoverLocation = Literal["local", "remote"]
+REMOVER_LOCATION_LOCAL = "local"
+REMOVER_LOCATION_REMOTE = "remote"
+
+
+def normalize_remote_url(value: object) -> str | None:
+    """`singsong.example.com/` -> `https://singsong.example.com`; empty -> None."""
+    if value is None:
+        return None
+    text = str(value).strip()
+    if not text:
+        return None
+    if "://" not in text:
+        text = f"https://{text}"
+    text = text.rstrip("/")
+    parts = urlsplit(text)
+    if parts.scheme not in {"http", "https"} or not parts.netloc:
+        raise ValueError("Enter a URL like https://singsong.example.com")
+    return text
 
 
 class SetupConfig(BaseModel):
@@ -23,6 +43,24 @@ class SetupConfig(BaseModel):
     # OpenAI-compatible endpoint used for LLM-refined lyrics; the SINGSONG_LLM_* env vars remain a fallback.
     llm_base_url: str | None = None
     llm_model: str | None = None
+    # Where the vocal remover runs: this PC, or a remote SingSong remover server on the
+    # tailnet (see singsong/remover_server.py).
+    remover_location: RemoverLocation = REMOVER_LOCATION_LOCAL
+    remover_remote_url: str | None = None
+    remover_remote_token: str | None = None
+
+    @field_validator("remover_remote_url", mode="before")
+    @classmethod
+    def _normalize_remover_remote_url(cls, value: object) -> str | None:
+        return normalize_remote_url(value)
+
+    @field_validator("remover_remote_token", mode="before")
+    @classmethod
+    def _strip_remover_remote_token(cls, value: object) -> str | None:
+        if value is None:
+            return None
+        text = str(value).strip()
+        return text or None
 
 
 def missing_setup_steps(config: SetupConfig) -> list[str]:
@@ -78,7 +116,7 @@ class SetupStore:
         payload["cast_app_id"] = (
             None if cast_id is None else (str(cast_id).strip() or None)
         )
-        for key in ("llm_base_url", "llm_model"):
+        for key in ("llm_base_url", "llm_model", "remover_remote_url", "remover_remote_token"):
             value = payload.get(key)
             payload[key] = None if value is None else (str(value).strip() or None)
         config = SetupConfig.model_validate(payload)

@@ -18,7 +18,11 @@ from pydantic import BaseModel, Field, ValidationError
 
 from . import __version__
 from .align import AudioAligner
-from .backing_remover import MEDIA_NAME_RE, NeuralBackingRemover
+from .backing_remover import (
+    MEDIA_NAME_RE,
+    BackingRemoverChoice,
+    NeuralBackingRemover,
+)
 from .config import Settings
 from .events import EventHub
 from .firewall import firewall_command, firewall_status, request_firewall_rule
@@ -28,6 +32,7 @@ from .models import Phase, RoomState, SongInput, Tier
 from .network import candidate_lan_ips, detect_lan_ip
 from .prep import PrepCache, PrepManager
 from .quality import PREP_VERSION
+from .remote_remover import RemoteBackingRemover, check_remote_remover
 from .remover_install import RemoverInstaller
 from .qr import guest_url, make_qr_svg
 from .resources import resource_path
@@ -70,6 +75,9 @@ class SetupUpdate(BaseModel):
     lyrics_source: str | None = None
     llm_base_url: str | None = None
     llm_model: str | None = None
+    remover_location: str | None = None
+    remover_remote_url: str | None = None
+    remover_remote_token: str | None = None
 
 
 class PlaybackReport(BaseModel):
@@ -81,6 +89,11 @@ class PlaybackReport(BaseModel):
 class LlmTestRequest(BaseModel):
     base_url: str | None = None
     model: str | None = None
+
+
+class RemoteRemoverTestRequest(BaseModel):
+    url: str | None = None
+    token: str | None = None
 
 
 class FolderRequest(BaseModel):
@@ -136,12 +149,25 @@ def create_app(
         settings.audio_cache_dir,
         cookies_from_browser=settings.cookies_from_browser,
     )
-    remover = remover if remover is not None else NeuralBackingRemover.autodetect(
+    local_remover = remover if remover is not None else NeuralBackingRemover.autodetect(
         settings,
         llm_base_url=lambda: setup_store.config.llm_base_url,
         llm_model=lambda: setup_store.config.llm_model,
         audio_fetcher=getattr(youtube, "fetch_audio", None),
     )
+    remote_remover = RemoteBackingRemover(
+        url_getter=lambda: setup_store.config.remover_remote_url,
+        token_getter=lambda: setup_store.config.remover_remote_token,
+        data_dir=settings.data_dir,
+        audio_fetcher=getattr(youtube, "fetch_audio", None),
+        overall_timeout_sec=settings.remover_timeout_sec,
+    )
+    if remover is None:
+        remover = BackingRemoverChoice(
+            local=local_remover,
+            remote=remote_remover,
+            location=lambda: setup_store.config.remover_location,
+        )
     installer = (
         remover_installer
         if remover_installer is not None
@@ -171,6 +197,7 @@ def create_app(
         if config.advertise_host and config.advertise_host not in candidates:
             candidates = [config.advertise_host, *candidates]
         remover_status = remover.status()
+        local_status = local_remover.status() if local_remover is not None else remover_status
         install = installer.status() if installer is not None else None
         return {
             "config": config.model_dump(mode="json"),
@@ -189,9 +216,17 @@ def create_app(
                 "installable": bool(
                     installer is not None and installer.installable()
                 )
-                and not remover_status.available,
+                and not local_status.available,
                 "install": install
                 or {"state": "idle", "percent": 0, "stage": "", "error": None},
+                "local": {
+                    "available": local_status.available,
+                    "reason": local_status.reason,
+                },
+                "remote": {
+                    "configured": bool(config.remover_remote_url),
+                    "url": config.remover_remote_url,
+                },
             },
         }
 
@@ -367,12 +402,28 @@ def create_app(
         require_local(request)
         changes = update.model_dump(exclude_unset=True)
         for key, value in changes.items():
-            if key not in {"advertise_host", "cast_app_id", "llm_base_url", "llm_model"} and value is None:
+            if (
+                key
+                not in {
+                    "advertise_host",
+                    "cast_app_id",
+                    "llm_base_url",
+                    "llm_model",
+                    "remover_remote_url",
+                    "remover_remote_token",
+                }
+                and value is None
+            ):
                 raise HTTPException(status_code=422, detail=f"{key} cannot be null")
         previous_host = setup_store.config.advertise_host
         previous_mode = setup_store.config.backing_mode
         previous_source = setup_store.config.lyrics_source
         previous_llm = (setup_store.config.llm_base_url, setup_store.config.llm_model)
+        previous_remover = (
+            setup_store.config.remover_location,
+            setup_store.config.remover_remote_url,
+            setup_store.config.remover_remote_token,
+        )
         if (
             "advertise_host" in changes
             and changes["advertise_host"] != previous_host
@@ -382,7 +433,13 @@ def create_app(
         try:
             setup_store.update(**changes)
         except ValidationError as exc:
-            raise HTTPException(status_code=422, detail=exc.errors()) from exc
+            errors = exc.errors(include_url=False)
+            first = errors[0] if errors else {}
+            field = ".".join(str(part) for part in first.get("loc", ()) if part != "body")
+            message = str(first.get("msg", "Invalid value."))
+            raise HTTPException(
+                status_code=422, detail=f"{field}: {message}" if field else message
+            ) from exc
         if (
             ("backing_mode" in changes and setup_store.config.backing_mode != previous_mode)
             or (
@@ -393,8 +450,17 @@ def create_app(
                 (setup_store.config.llm_base_url, setup_store.config.llm_model)
                 != previous_llm
             )
+            or (
+                (
+                    setup_store.config.remover_location,
+                    setup_store.config.remover_remote_url,
+                    setup_store.config.remover_remote_token,
+                )
+                != previous_remover
+            )
         ):
-            # Waiting songs carry outcomes from the old backing source, lyrics mode or LLM: prepare them again.
+            # Waiting songs carry outcomes from the old backing source, lyrics mode, LLM or
+            # processing location: prepare them again.
             store.requeue_queue_outcomes()
             await broadcast(store.state)
             prep.kick()
@@ -428,16 +494,24 @@ def create_app(
         )
         return result.as_dict()
 
+    @app.post("/api/remover/remote/test")
+    def test_remote_remover(payload: RemoteRemoverTestRequest, request: Request):
+        require_local(request)
+        config = setup_store.config
+        url = (payload.url or "").strip() or config.remover_remote_url
+        token = (payload.token or "").strip() or config.remover_remote_token
+        return check_remote_remover(url, token or None)
+
     @app.post("/api/remover/install")
     def install_remover(request: Request):
         require_local(request)
-        if not remover.status().available:
+        if local_remover is not None and not local_remover.status().available:
             if installer is None or not installer.installable():
                 raise HTTPException(
                     status_code=409,
                     detail="The vocal remover cannot be installed automatically on this build.",
                 )
-            installer.start(on_done=remover.refresh)
+            installer.start(on_done=local_remover.refresh)
         return setup_payload()
 
     @app.post("/api/setup/complete")

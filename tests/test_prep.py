@@ -1068,3 +1068,48 @@ async def test_vocal_remover_defaults_to_llm_refine_without_a_configured_source(
     store.add_song(make_song())
     await manager.drain()
     assert seen_kwargs[0]["lyrics_source"] == "llm_refine"
+
+
+def test_prep_cache_key_appends_an_optional_remover_signature():
+    item = SongItem(**make_song().model_dump(), id="seed")
+    base = prep_cache_key(item, "vocal_remover")
+    assert prep_cache_key(item, "vocal_remover", remover_signature="") == base
+    remote_a = prep_cache_key(item, "vocal_remover", remover_signature="remote:https://a.example")
+    remote_b = prep_cache_key(item, "vocal_remover", remover_signature="remote:https://b.example")
+    assert remote_a != base
+    assert remote_a != remote_b
+    # The default (local) cache keys are unchanged by the new parameter.
+    assert prep_cache_key(item, "vocal_remover", "llm_refine", "http://a/v1|m1") == prep_cache_key(
+        item, "vocal_remover", "llm_refine", "http://a/v1|m1", ""
+    )
+
+
+class RemoteSignatureRemover(FakeRemover):
+    def __init__(self, *args, signature="remote:https://a.example", **kwargs):
+        super().__init__(*args, **kwargs)
+        self.signature = signature
+
+    def cache_signature(self):
+        return self.signature
+
+
+async def test_remote_remover_signature_changes_the_prep_cache_entry(tmp_path):
+    cache = PrepCache(tmp_path / "cache")
+    remover = RemoteSignatureRemover(removal())
+    manager, store, *_ = build(
+        tmp_path, cache=cache, remover=remover, backing_mode=lambda: "vocal_remover"
+    )
+    item = store.add_song(make_song())
+    await manager.drain()
+    key = prep_cache_key(item, "vocal_remover", "llm_refine", "", "remote:https://a.example")
+    assert (tmp_path / "cache" / f"{key}.json").exists()
+
+    other_remover = RemoteSignatureRemover(removal(), signature="remote:https://b.example")
+    manager2, store2, *_ = build(
+        tmp_path / "b", cache=cache, remover=other_remover, backing_mode=lambda: "vocal_remover"
+    )
+    item2 = store2.add_song(make_song())
+    await manager2.drain()
+    assert other_remover.calls, "a different remote server must not reuse the cached outcome"
+    other_key = prep_cache_key(item2, "vocal_remover", "llm_refine", "", "remote:https://b.example")
+    assert (tmp_path / "cache" / f"{other_key}.json").exists()

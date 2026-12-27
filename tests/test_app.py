@@ -777,6 +777,8 @@ def test_setup_payload_reports_vocal_remover_availability(tmp_path):
         "llm": True,
         "installable": True,
         "install": {"state": "idle", "percent": 0, "stage": "", "error": None},
+        "local": {"available": False, "reason": "Vocal remover is not installed yet."},
+        "remote": {"configured": False, "url": None},
     }
 
     app2, *rest2 = make_app(tmp_path / "b")
@@ -788,6 +790,8 @@ def test_setup_payload_reports_vocal_remover_availability(tmp_path):
         "llm": False,
         "installable": False,
         "install": {"state": "idle", "percent": 0, "stage": "", "error": None},
+        "local": {"available": True, "reason": None},
+        "remote": {"configured": False, "url": None},
     }
 
 
@@ -1255,3 +1259,136 @@ def test_display_snapshot_carries_progress(tmp_path):
     assert snapshot["now"]["progress"] == 42
     assert snapshot["now"]["phase"] == "separating_vocals"
     assert snapshot["queue"][0]["progress"] == 0
+
+
+def test_remote_remover_settings_patch_payload_and_requeue(tmp_path):
+    app, prep, youtube, store, setup, firewall = make_app(tmp_path)
+    with TestClient(app) as client:
+        first = client.post(
+            "/api/queue", json={"room": "ABCD", "song": song_json("origAAAAAAA")}
+        ).json()
+        second = client.post(
+            "/api/queue",
+            json={"room": "ABCD", "song": song_json("origBBBBBBB", title="Other")},
+        ).json()
+        now_id = first["now_playing"]["id"]
+        queued_id = second["queue"][0]["id"]
+        store.update_song(
+            now_id, phase=Phase.READY, tier=Tier.VOCAL_SYNCED, playback=Playback.ORIGINAL, progress=100
+        )
+        store.update_song(
+            queued_id, phase=Phase.READY, tier=Tier.VOCAL_SYNCED, playback=Playback.ORIGINAL, progress=100
+        )
+        before = prep.kicks
+
+        patched = client.patch(
+            "/api/setup",
+            json={
+                "backing_mode": "vocal_remover",
+                "remover_location": "remote",
+                "remover_remote_url": " singsong.douglashalse.com/ ",
+                "remover_remote_token": " sekret ",
+            },
+        )
+        assert patched.status_code == 200
+        body = patched.json()
+        assert body["config"]["remover_location"] == "remote"
+        assert body["config"]["remover_remote_url"] == "https://singsong.douglashalse.com"
+        assert body["config"]["remover_remote_token"] == "sekret"
+        assert body["vocal_remover"]["remote"] == {
+            "configured": True,
+            "url": "https://singsong.douglashalse.com",
+        }
+        assert prep.kicks == before + 1
+        assert store.state.now_playing.tier is Tier.VOCAL_SYNCED  # playing song untouched
+        requeued = store.find_song(queued_id)
+        assert requeued is not None and requeued.phase is Phase.QUEUED
+        assert requeued.tier is None and requeued.progress == 0
+
+        # Saving the same values again neither requeues nor kicks.
+        again = client.patch(
+            "/api/setup",
+            json={
+                "remover_location": "remote",
+                "remover_remote_url": "https://singsong.douglashalse.com",
+                "remover_remote_token": "sekret",
+            },
+        )
+        assert again.status_code == 200
+        assert prep.kicks == before + 1
+
+        # Back to local processing, clearing the remote URL and token.
+        cleared = client.patch(
+            "/api/setup",
+            json={"remover_location": "local", "remover_remote_url": None, "remover_remote_token": None},
+        )
+        assert cleared.status_code == 200
+        assert cleared.json()["config"]["remover_location"] == "local"
+        assert cleared.json()["config"]["remover_remote_url"] is None
+        assert cleared.json()["config"]["remover_remote_token"] is None
+        assert cleared.json()["vocal_remover"]["remote"] == {"configured": False, "url": None}
+        assert prep.kicks == before + 2
+
+        bad_url = client.patch("/api/setup", json={"remover_remote_url": "ftp://singsong.example.com"})
+        assert bad_url.status_code == 422
+        bad_location = client.patch("/api/setup", json={"remover_location": "cloud"})
+        assert bad_location.status_code == 422
+        null_location = client.patch("/api/setup", json={"remover_location": None})
+        assert null_location.status_code == 422
+
+
+def test_remote_remover_test_endpoint_probes_typed_or_saved_values(tmp_path, monkeypatch):
+    calls = []
+
+    def fake_check(url, token=None, **kwargs):
+        calls.append((url, token))
+        return {"ok": True, "message": "Remote vocal remover ready (0.3.0; no LLM configured)."}
+
+    monkeypatch.setattr("singsong.app.check_remote_remover", fake_check)
+    app, prep, youtube, store, setup, firewall = make_app(tmp_path)
+    with TestClient(app) as client:
+        typed = client.post(
+            "/api/remover/remote/test", json={"url": " singsong.example.com ", "token": " tok "}
+        )
+        assert typed.status_code == 200
+        assert typed.json()["ok"] is True
+        assert calls[-1] == ("singsong.example.com", "tok")
+
+        setup.update(remover_remote_url="saved.example.com", remover_remote_token="saved-token")
+        saved = client.post("/api/remover/remote/test", json={})
+        assert saved.status_code == 200
+        assert calls[-1] == ("https://saved.example.com", "saved-token")
+
+        empty = client.post("/api/remover/remote/test", json={})
+        assert empty.status_code == 200
+        setup.update(remover_remote_url=None, remover_remote_token=None)
+        cleared = client.post("/api/remover/remote/test", json={})
+        assert cleared.status_code == 200
+        assert calls[-1] == (None, None)
+
+
+def test_create_app_wraps_the_local_and_remote_removers_in_a_choice(tmp_path):
+    data_dir = tmp_path / "data"
+    data_dir.mkdir()
+    setup = SetupStore(tmp_path / "config.json")
+    setup.update(
+        backing_mode="vocal_remover",
+        remover_location="remote",
+        remover_remote_url="singsong.example.com",
+    )
+    app = create_app(
+        Settings(data_dir=data_dir, port=8765),
+        setup_store=setup,
+        prep=FakePrep(),
+        remover_installer=FakeInstaller(),
+        youtube=FakeYouTube(),
+    )
+    with TestClient(app) as client:
+        body = client.get("/api/setup").json()
+    assert body["vocal_remover"]["available"] is True
+    assert body["vocal_remover"]["reason"] is None
+    assert body["vocal_remover"]["remote"] == {
+        "configured": True,
+        "url": "https://singsong.example.com",
+    }
+    assert "available" in body["vocal_remover"]["local"]
