@@ -38,8 +38,12 @@ benchmark (79 songs: 20 English, 20 German, 20 Spanish, 19 French; 12 genres). T
 selected Whisper word stream and the heuristic `raw_lines`; `scripts/lyrics_benchmark.py` sends
 those words through `OpenAICompatiblePredictor` and scores raw vs refined with the official
 `alt-eval` metrics. Qwen4-35B-A3B results: WER 27.3% → 25.0%, line-break F1 0.473 → 0.742,
-64/79 songs refined, 15 raw fallbacks. Full tables, per-language/genre breakdown, caveats and
-the command for trying another model: [docs/lyrics-benchmark.md](lyrics-benchmark.md).
+64/79 songs refined, 15 raw fallbacks. Smaller models (Qwen3-8B, Qwen3-4B, Qwen2.5-7B,
+Gemma-3 4B/12B, Phi-4-mini, EuroLLM-9B, Aya-Expanse-8B) were measured in a follow-up sweep:
+none beats Qwen4; Qwen3-8B is closest on WER but much worse on line-break F1 (see
+[docs/lyrics-benchmark.md](lyrics-benchmark.md#smaller-model-comparison)). Full tables,
+per-language/genre breakdown, caveats and the command for trying another model:
+[docs/lyrics-benchmark.md](lyrics-benchmark.md).
 
 ## Pipeline
 
