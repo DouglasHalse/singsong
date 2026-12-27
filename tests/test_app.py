@@ -53,6 +53,18 @@ class FakeYouTube:
             )
         ]
 
+    def lookup(self, video_id):
+        self.queries.append(("lookup", video_id))
+        if self.fail:
+            raise YouTubeError("lookup blocked")
+        return SearchResult(
+            video_id=video_id,
+            title="Creep",
+            channel="Radiohead",
+            duration_sec=239,
+            thumbnail_url=f"https://i.ytimg.com/vi/{video_id}/mqdefault.jpg",
+        )
+
 
 class FakeRemoverStatus:
     def __init__(self, available=True, reason=None, llm=False):
@@ -1664,3 +1676,127 @@ def test_share_remover_validates_the_port_and_opens_its_firewall_port(tmp_path):
     with remote:
         assert remote.patch("/api/setup", json={"remover_share": True}).status_code == 403
         assert remote.post("/api/remover/share/firewall").status_code == 403
+
+
+def test_queue_records_singer_and_advance_adds_history(tmp_path):
+    app, prep, youtube, store, setup, firewall = make_app(tmp_path)
+    with TestClient(app) as client:
+        added = client.post(
+            "/api/queue",
+            json={
+                "room": "ABCD",
+                "singer": "Alex",
+                "device": "device-1",
+                "song": song_json("origAAAAAAA"),
+            },
+        ).json()
+        assert added["now_playing"]["singer"] == "Alex"
+        client.post(
+            "/api/queue",
+            json={
+                "room": "ABCD",
+                "singer": "Jordan",
+                "device": "device-2",
+                "song": song_json("origBBBBBBB", title="Other"),
+            },
+        )
+        advanced = client.post("/api/host/advance?room=ABCD").json()
+    assert advanced["now_playing"]["singer"] == "Jordan"
+    assert [entry["video_id"] for entry in advanced["history"]] == ["origAAAAAAA"]
+    assert advanced["history"][0]["singer"] == "Alex"
+    assert "added_by" not in added["now_playing"]
+    assert "device-1" not in json.dumps(advanced)
+
+
+def test_remove_waiting_song_only_by_owning_device(tmp_path):
+    app, prep, youtube, store, setup, firewall = make_app(tmp_path)
+    with TestClient(app) as client:
+        client.post(
+            "/api/queue",
+            json={"room": "ABCD", "device": "device-1", "song": song_json("origAAAAAAA")},
+        )
+        second = client.post(
+            "/api/queue",
+            json={
+                "room": "ABCD",
+                "device": "device-2",
+                "song": song_json("origBBBBBBB", title="Other"),
+            },
+        ).json()
+        waiting_id = second["queue"][0]["id"]
+
+        other = client.delete(f"/api/queue/{waiting_id}?room=ABCD&device=device-1")
+        assert other.status_code == 403
+        assert "phone" in other.json()["detail"].lower()
+        anonymous = client.delete(f"/api/queue/{waiting_id}?room=ABCD")
+        assert anonymous.status_code == 403
+        own = client.delete(f"/api/queue/{waiting_id}?room=ABCD&device=device-2")
+        assert own.status_code == 200 and own.json()["queue"] == []
+
+
+def test_restore_removed_song_at_index(tmp_path):
+    app, prep, youtube, store, setup, firewall = make_app(tmp_path)
+    with TestClient(app) as client:
+        client.post(
+            "/api/queue", json={"room": "ABCD", "song": song_json("origAAAAAAA")}
+        )
+        client.post(
+            "/api/queue",
+            json={
+                "room": "ABCD",
+                "singer": "Jordan",
+                "device": "device-2",
+                "song": song_json("origBBBBBBB", title="Other"),
+            },
+        )
+        client.post(
+            "/api/queue",
+            json={"room": "ABCD", "song": song_json("origCCCCCCC", title="Third")},
+        )
+        state = client.get("/api/state", params={"room": "ABCD"}).json()
+        removed_id = state["queue"][0]["id"]
+        removed = client.delete(f"/api/queue/{removed_id}?room=ABCD&device=device-2").json()
+        assert [item["video_id"] for item in removed["queue"]] == ["origCCCCCCC"]
+        restored = client.post(
+            "/api/queue",
+            json={
+                "room": "ABCD",
+                "index": 0,
+                "singer": "Jordan",
+                "device": "device-2",
+                "song": song_json("origBBBBBBB", title="Other"),
+            },
+        )
+        assert restored.status_code == 201
+        body = restored.json()
+    assert [item["video_id"] for item in body["queue"]] == [
+        "origBBBBBBB",
+        "origCCCCCCC",
+    ]
+    assert body["queue"][0]["singer"] == "Jordan"
+
+
+def test_lookup_endpoint_resolves_youtube_links(tmp_path):
+    app, prep, youtube, store, setup, firewall = make_app(tmp_path)
+    with TestClient(app) as client:
+        ok = client.get(
+            "/api/lookup", params={"room": "ABCD", "url": "https://youtu.be/origAAAAAAA"}
+        )
+        bad = client.get(
+            "/api/lookup",
+            params={"room": "ABCD", "url": "https://example.com/watch?v=origAAAAAAA"},
+        )
+    assert ok.status_code == 200
+    body = ok.json()
+    assert [item["video_id"] for item in body["results"]] == ["origAAAAAAA"]
+    assert ("lookup", "origAAAAAAA") in youtube.queries
+    assert bad.status_code == 400
+
+
+def test_lookup_endpoint_reports_gateway_failure(tmp_path):
+    app, prep, youtube, store, setup, firewall = make_app(tmp_path, fail_search=True)
+    with TestClient(app) as client:
+        response = client.get(
+            "/api/lookup", params={"room": "ABCD", "url": "origAAAAAAA"}
+        )
+    assert response.status_code == 502

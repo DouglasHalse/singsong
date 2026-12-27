@@ -11,12 +11,24 @@ from typing import Any, Callable
 
 import httpx
 from yt_dlp import YoutubeDL
+from urllib.parse import parse_qs, urlsplit
 
 from .models import SearchResult
 
 logger = logging.getLogger(__name__)
 MIN_SUNG_CAPTION_WORDS = 15
 MAX_DESCRIPTION_CHARS = 200
+VIDEO_ID_RE = re.compile(r"^[A-Za-z0-9_-]{11}$")
+YOUTUBE_HOSTS = {
+    "youtube.com",
+    "www.youtube.com",
+    "m.youtube.com",
+    "music.youtube.com",
+    "youtube-nocookie.com",
+    "www.youtube-nocookie.com",
+    "youtu.be",
+    "www.youtu.be",
+}
 # Same name as `singsong.resources.ENV_JS_RUNTIME_PATH`; this module is also staged
 # standalone into the vocal remover project, which does not ship `resources.py`.
 ENV_JS_RUNTIME_PATH = "SINGSONG_JS_RUNTIME_PATH"
@@ -37,6 +49,35 @@ def configured_js_runtimes() -> dict[str, dict[str, str]]:
 
 class YouTubeError(RuntimeError):
     pass
+
+
+def extract_video_id(value: str) -> str | None:
+    """Return the 11-character video id from a YouTube link or a bare id."""
+
+    text = (value or "").strip()
+    if not text or any(ch.isspace() for ch in text):
+        return None
+    if VIDEO_ID_RE.fullmatch(text):
+        return text
+    candidate = text if "://" in text else f"https://{text}"
+    try:
+        parsed = urlsplit(candidate)
+    except ValueError:
+        return None
+    if parsed.hostname is None or parsed.hostname.lower() not in YOUTUBE_HOSTS:
+        return None
+    host = parsed.hostname.lower()
+    path = parsed.path
+    if host == "youtu.be":
+        video_id = path.strip("/").split("/")[0] if path.strip("/") else ""
+    elif path == "/watch":
+        video_id = parse_qs(parsed.query).get("v", [""])[0]
+    elif path.startswith(("/shorts/", "/live/", "/embed/", "/v/")):
+        parts = path.strip("/").split("/")
+        video_id = parts[1] if len(parts) > 1 else ""
+    else:
+        video_id = ""
+    return video_id if VIDEO_ID_RE.fullmatch(video_id) else None
 
 
 class _SilentLogger:
@@ -164,6 +205,22 @@ class YouTubeGateway:
             if result is not None:
                 results.append(result)
         return results
+
+    def lookup(self, video_id: str) -> SearchResult:
+        if not VIDEO_ID_RE.fullmatch(video_id):
+            raise YouTubeError("Not a YouTube video link.")
+        opts = {**self._base_opts(), "skip_download": True}
+        try:
+            with self._ydl_factory(opts) as ydl:
+                info = ydl.extract_info(
+                    f"https://www.youtube.com/watch?v={video_id}", download=False
+                )
+        except Exception as exc:
+            raise YouTubeError(f"YouTube lookup failed: {exc}") from exc
+        result = _entry_to_result(info or {})
+        if result is None:
+            raise YouTubeError("That YouTube video is not available.")
+        return result
 
     def _cached_audio(self, video_id: str) -> Path | None:
         if not self.audio_cache_dir.exists():
