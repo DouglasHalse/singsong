@@ -1,5 +1,11 @@
 from fastapi.testclient import TestClient
+import json
+import socket
 import time
+import urllib.error
+import urllib.request
+
+import pytest
 
 from singsong import __version__
 from singsong.app import create_app
@@ -779,6 +785,14 @@ def test_setup_payload_reports_vocal_remover_availability(tmp_path):
         "install": {"state": "idle", "percent": 0, "stage": "", "error": None},
         "local": {"available": False, "reason": "Vocal remover is not installed yet."},
         "remote": {"configured": False, "url": None},
+        "share": {
+            "enabled": False,
+            "running": False,
+            "port": 8790,
+            "url": "http://192.168.1.50:8790",
+            "token": False,
+            "error": None,
+        },
     }
 
     app2, *rest2 = make_app(tmp_path / "b")
@@ -792,6 +806,14 @@ def test_setup_payload_reports_vocal_remover_availability(tmp_path):
         "install": {"state": "idle", "percent": 0, "stage": "", "error": None},
         "local": {"available": True, "reason": None},
         "remote": {"configured": False, "url": None},
+        "share": {
+            "enabled": False,
+            "running": False,
+            "port": 8790,
+            "url": "http://192.168.1.50:8790",
+            "token": False,
+            "error": None,
+        },
     }
 
 
@@ -1517,3 +1539,108 @@ def test_update_install_detects_the_appimage_mount_point(tmp_path, monkeypatch):
     with TestClient(app) as client:
         assert client.get("/api/update").json()["shell"] is True
         assert client.post("/api/update/install", json={}).json()["state"] == "requested"
+
+
+def free_port():
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as probe:
+        probe.bind(("127.0.0.1", 0))
+        return probe.getsockname()[1]
+
+
+def get_json(url, headers=None):
+    request = urllib.request.Request(url, headers=headers or {})
+    with urllib.request.urlopen(request, timeout=5) as response:
+        return response.status, json.loads(response.read())
+
+
+def test_share_remover_serves_the_worker_api_for_other_hosts(tmp_path):
+    port = free_port()
+    app, *rest = make_app(tmp_path)
+    with TestClient(app) as client:
+        response = client.patch(
+            "/api/setup",
+            json={"remover_share": True, "remover_share_port": port, "remover_share_token": "sekrit"},
+        )
+        assert response.status_code == 200
+        share = response.json()["vocal_remover"]["share"]
+        assert share["enabled"] is True
+        assert share["running"] is True and share["error"] is None
+        assert share["url"] == f"http://192.168.1.50:{port}"
+        assert share["token"] is True
+        with pytest.raises(urllib.error.HTTPError) as denied:
+            get_json(f"http://127.0.0.1:{port}/api/health")
+        assert denied.value.code == 401
+        status, health = get_json(
+            f"http://127.0.0.1:{port}/api/health", {"Authorization": "Bearer sekrit"}
+        )
+        assert status == 200
+        assert health["app"] == "singsong-remover"
+        assert health["status"] == "ready"
+        off = client.patch("/api/setup", json={"remover_share": False})
+        assert off.json()["vocal_remover"]["share"]["running"] is False
+    with pytest.raises(OSError):
+        get_json(f"http://127.0.0.1:{port}/api/health", {"Authorization": "Bearer sekrit"})
+
+
+def test_share_remover_reports_a_port_conflict(tmp_path):
+    busy = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+    busy.bind(("0.0.0.0", 0))
+    busy.listen(1)
+    port = busy.getsockname()[1]
+    try:
+        app, *rest = make_app(tmp_path)
+        with TestClient(app) as client:
+            response = client.patch(
+                "/api/setup", json={"remover_share": True, "remover_share_port": port}
+            )
+            share = response.json()["vocal_remover"]["share"]
+            assert share["enabled"] is True
+            assert share["running"] is False
+            assert share["error"] == f"Port {port} is already in use."
+    finally:
+        busy.close()
+
+
+def test_share_remover_needs_the_local_vocal_remover(tmp_path):
+    app, *rest = make_app(
+        tmp_path, remover=FakeRemover(available=False, reason="Vocal remover is not installed yet.")
+    )
+    with TestClient(app) as client:
+        response = client.patch(
+            "/api/setup", json={"remover_share": True, "remover_share_port": free_port()}
+        )
+        share = response.json()["vocal_remover"]["share"]
+        assert share["enabled"] is True
+        assert share["running"] is False
+        assert share["error"] == "Install the vocal remover on this PC first."
+
+
+def test_share_remover_starts_from_saved_config_and_stops_with_the_app(tmp_path):
+    port = free_port()
+    setup = SetupStore(tmp_path / "config.json")
+    setup.update(remover_share=True, remover_share_port=port)
+    app, *rest = make_app(tmp_path)
+    with TestClient(app) as client:
+        share = client.get("/api/setup").json()["vocal_remover"]["share"]
+        assert share["running"] is True
+        status, health = get_json(f"http://127.0.0.1:{port}/api/health")
+        assert status == 200 and health["status"] == "ready"
+    with pytest.raises(OSError):
+        get_json(f"http://127.0.0.1:{port}/api/health")
+
+
+def test_share_remover_validates_the_port_and_opens_its_firewall_port(tmp_path):
+    app, prep, youtube, store, setup, firewall = make_app(tmp_path)
+    with TestClient(app) as client:
+        bad = client.patch("/api/setup", json={"remover_share": True, "remover_share_port": 70000})
+        assert bad.status_code == 422
+        assert "remover_share_port" in bad.json()["detail"]
+        opened = client.post("/api/remover/share/firewall")
+        assert opened.status_code == 200
+        assert opened.json()["port"] == 8790
+        assert opened.json()["started"] is True
+        assert firewall.calls[-1] == 8790
+    remote = TestClient(app, client=("192.168.1.20", 50000))
+    with remote:
+        assert remote.patch("/api/setup", json={"remover_share": True}).status_code == 403
+        assert remote.post("/api/remover/share/firewall").status_code == 403

@@ -1234,6 +1234,17 @@ label { display: flex; flex-direction: column; gap: 6px; font-size: 0.8rem; colo
   background: rgba(255, 255, 255, 0.015);
 }
 .remover-location .backing-option { background: rgba(255, 255, 255, 0.02); }
+.remover-share {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 2px;
+  padding-top: 10px;
+  border-top: 1px solid var(--ss-line);
+}
+.remover-share[hidden] { display: none; }
+.remover-share .check-row { align-items: flex-start; line-height: 1.35; }
+.remover-share .check-row input { margin-top: 1px; }
 .lyrics-llm { display: flex; flex-direction: column; gap: 8px; }
 .lyrics-llm[hidden] { display: none; }
 .lyrics-llm-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 8px; }
@@ -1318,8 +1329,8 @@ label { display: flex; flex-direction: column; gap: 6px; font-size: 0.8rem; colo
 }
 .app-value { font-weight: 600; }
 .app-row code { flex: 1 1 200px; min-width: 0; overflow-wrap: anywhere; color: var(--ss-accent-2); }
-.check-row { display: flex; align-items: center; gap: 10px; font-size: 0.875rem; color: var(--ss-text); }
-.check-row input { accent-color: var(--ss-accent); width: 18px; height: 18px; }
+.check-row { display: flex; flex-direction: row; align-items: center; gap: 10px; font-size: 0.875rem; color: var(--ss-text); }
+.check-row input { accent-color: var(--ss-accent); width: 18px; height: 18px; flex: 0 0 auto; }
 .about p { margin: 0; font-size: 0.82rem; line-height: 1.45; }
 .popup pre {
   margin: 0;

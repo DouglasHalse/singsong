@@ -48,15 +48,20 @@ class SetupConfig(BaseModel):
     remover_location: RemoverLocation = REMOVER_LOCATION_LOCAL
     remover_remote_url: str | None = None
     remover_remote_token: str | None = None
+    # Share this PC as a remover worker for other SingSong hosts on the network
+    # (singsong/remover_share.py serves the remover_server API inside the app process).
+    remover_share: bool = False
+    remover_share_port: int = Field(default=8790, ge=1024, le=65535)
+    remover_share_token: str | None = None
 
     @field_validator("remover_remote_url", mode="before")
     @classmethod
     def _normalize_remover_remote_url(cls, value: object) -> str | None:
         return normalize_remote_url(value)
 
-    @field_validator("remover_remote_token", mode="before")
+    @field_validator("remover_remote_token", "remover_share_token", mode="before")
     @classmethod
-    def _strip_remover_remote_token(cls, value: object) -> str | None:
+    def _strip_remover_token(cls, value: object) -> str | None:
         if value is None:
             return None
         text = str(value).strip()
@@ -116,7 +121,13 @@ class SetupStore:
         payload["cast_app_id"] = (
             None if cast_id is None else (str(cast_id).strip() or None)
         )
-        for key in ("llm_base_url", "llm_model", "remover_remote_url", "remover_remote_token"):
+        for key in (
+            "llm_base_url",
+            "llm_model",
+            "remover_remote_url",
+            "remover_remote_token",
+            "remover_share_token",
+        ):
             value = payload.get(key)
             payload[key] = None if value is None else (str(value).strip() or None)
         config = SetupConfig.model_validate(payload)

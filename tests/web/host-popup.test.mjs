@@ -7,6 +7,7 @@ import {
   removerInstallView,
   removerLocationHtml,
   removerLocationView,
+  removerShareView,
   setupBannerText,
 } from "../../singsong/web/static/js/host-popup.js";
 
@@ -254,4 +255,62 @@ test("removerLocationHtml renders both processing choices and the remote server 
   assert.match(html, /id="remover-remote-test"/);
   assert.match(html, />Test connection</);
   assert.match(html, /Tailscale/);
+});
+
+test("removerShareView gates the share toggle on Vocal remover and local availability", () => {
+  assert.equal(removerShareView({ backing_mode: "instrumental_search" }, {}).visible, false);
+  const off = removerShareView(
+    { backing_mode: "vocal_remover" },
+    { local: { available: true }, share: { running: false, port: 8790, url: "http://192.168.1.50:8790", error: null } },
+  );
+  assert.deepEqual(off, {
+    visible: true,
+    enabled: false,
+    port: 8790,
+    token: "",
+    localAvailable: true,
+    running: false,
+    url: "http://192.168.1.50:8790",
+    error: "",
+    showFields: false,
+    canEnable: true,
+  });
+  const on = removerShareView(
+    {
+      backing_mode: "vocal_remover",
+      remover_share: true,
+      remover_share_port: 9000,
+      remover_share_token: " tok ",
+    },
+    { local: { available: true }, share: { running: true, error: null } },
+  );
+  assert.equal(on.enabled, true);
+  assert.equal(on.port, 9000);
+  assert.equal(on.token, "tok");
+  assert.equal(on.running, true);
+  assert.equal(on.showFields, true);
+  assert.equal(on.canEnable, true);
+  const unavailable = removerShareView(
+    { backing_mode: "vocal_remover" },
+    { local: { available: false }, share: { running: false, error: null } },
+  );
+  assert.equal(unavailable.localAvailable, false);
+  assert.equal(unavailable.canEnable, false);
+  const failed = removerShareView(
+    { backing_mode: "vocal_remover", remover_share: true },
+    { local: { available: true }, share: { running: false, error: "Port 8790 is already in use." } },
+  );
+  assert.equal(failed.error, "Port 8790 is already in use.");
+  assert.equal(failed.canEnable, true);
+});
+
+test("removerLocationHtml renders the share block with port, token and firewall actions", () => {
+  const html = removerLocationHtml();
+  assert.match(html, />Share this PC</);
+  assert.match(html, /id="remover-share-toggle"/);
+  assert.match(html, /id="remover-share-port"/);
+  assert.match(html, /id="remover-share-token"/);
+  assert.match(html, /id="remover-share-save"/);
+  assert.match(html, /id="remover-share-firewall"/);
+  assert.match(html, />Open firewall for this port</);
 });

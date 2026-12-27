@@ -226,6 +226,15 @@ class NeuralBackingRemover:
         self._llm_base_url = llm_base_url
         self._llm_model = llm_model
         self._audio_fetcher = audio_fetcher
+        self._video_locks: dict[str, threading.Lock] = {}
+        self._video_locks_guard = threading.Lock()
+
+    def _video_lock(self, video_id: str) -> threading.Lock:
+        with self._video_locks_guard:
+            lock = self._video_locks.get(video_id)
+            if lock is None:
+                lock = self._video_locks[video_id] = threading.Lock()
+            return lock
 
     @classmethod
     def autodetect(
@@ -356,6 +365,26 @@ class NeuralBackingRemover:
     ) -> BackingRemoval:
         if self.python is None or not self.python.is_file():
             raise BackingRemovalError("vocal remover environment is not available")
+        # The shared worker (Setup -> Share this PC) runs on this same instance as local prep;
+        # two runs for one video would share a work_dir, so serialize per video.
+        with self._video_lock(item.video_id):
+            return self._generate(
+                item,
+                lyrics_known=lyrics_known,
+                lyrics_source=lyrics_source,
+                on_progress=on_progress,
+                audio_path=audio_path,
+            )
+
+    def _generate(
+        self,
+        item: SongItem,
+        *,
+        lyrics_known: bool,
+        lyrics_source: str = LYRICS_SOURCE_LLM_REFINE,
+        on_progress: Callable[[int], None] | None = None,
+        audio_path: Path | None = None,
+    ) -> BackingRemoval:
         work_dir = self.backing_dir / item.video_id
         work_dir.mkdir(parents=True, exist_ok=True)
         started = time.monotonic()

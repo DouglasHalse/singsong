@@ -124,7 +124,41 @@ export function removerLocationHtml() {
       <span class="small muted" id="remover-remote-status"></span>
     </div>
   </div>
-  <p class="small muted" id="remover-remote-hint" hidden></p>`;
+  <p class="small muted" id="remover-remote-hint" hidden></p>
+  <div class="remover-share" id="remover-share">
+    <div class="eyebrow">Share this PC</div>
+    <label class="check-row"><input type="checkbox" id="remover-share-toggle"> Let other SingSong hosts on this network use this PC as a processing server</label>
+    <div class="lyrics-llm" id="remover-share-fields" hidden>
+      <div class="lyrics-llm-fields">
+        <label>Port<input id="remover-share-port" type="number" min="1024" max="65535" step="1" placeholder="8790"></label>
+        <label>Token (optional)<input id="remover-share-token" type="text" maxlength="256" placeholder="token" autocomplete="off" spellcheck="false"></label>
+      </div>
+      <div class="step-actions">
+        <button class="btn ghost" id="remover-share-save" type="button">Save share settings</button>
+        <button class="btn ghost" id="remover-share-firewall" type="button">Open firewall for this port</button>
+      </div>
+    </div>
+    <p class="small muted" id="remover-share-status"></p>
+  </div>`;
+}
+
+export function removerShareView(config, remover) {
+  const visible = (config?.backing_mode || "instrumental_search") === "vocal_remover";
+  const share = remover?.share || {};
+  const localAvailable = Boolean(remover?.local?.available ?? remover?.available);
+  const enabled = Boolean(config?.remover_share);
+  return {
+    visible,
+    enabled,
+    port: Number(config?.remover_share_port) || 8790,
+    token: (config?.remover_share_token || "").trim(),
+    localAvailable,
+    running: Boolean(share.running),
+    url: (share.url || "").trim(),
+    error: share.error || "",
+    showFields: visible && enabled,
+    canEnable: localAvailable || enabled,
+  };
 }
 
 function detailMessage(data, fallback) {
@@ -423,14 +457,25 @@ export class HostPopup {
     });
     this.root.querySelector("#remover-location").addEventListener("change", (event) => {
       const input = event.target.closest?.('input[name="remover-location"]');
-      if (!input || !input.checked) return;
-      void this.patchSetup({ remover_location: input.value }, "#backing-status");
+      if (input) {
+        if (input.checked) {
+          void this.patchSetup({ remover_location: input.value }, "#backing-status");
+        }
+        return;
+      }
+      if (event.target.closest?.("#remover-share-toggle")) {
+        void this.toggleShare();
+      }
     });
     this.root.querySelector("#remover-location").addEventListener("click", (event) => {
       if (event.target.closest?.("#remover-remote-save")) {
         void this.saveRemoteServer();
       } else if (event.target.closest?.("#remover-remote-test")) {
         void this.testRemoteServer();
+      } else if (event.target.closest?.("#remover-share-save")) {
+        void this.saveShare();
+      } else if (event.target.closest?.("#remover-share-firewall")) {
+        void this.openShareFirewall();
       }
     });
     this.root.querySelector("#remover-location").addEventListener("keydown", (event) => {
@@ -605,6 +650,7 @@ export class HostPopup {
     );
     this.renderInstallPanel({ ...remover, available: local.available });
     this.renderRemoverLocation(location);
+    this.renderRemoverShare(removerShareView(config, remover));
     this.renderLyricsSource(lyricsSourceView(config, remover));
     if (location.showRemoteFields) {
       const fields = $("#lyrics-source-llm-fields");
@@ -656,6 +702,79 @@ export class HostPopup {
       hint.textContent = showHint
         ? "Run the remover server on the other PC (python -m singsong.remover_server) and enter its URL, e.g. https://singsong.example.com. See docs/remote-processing.md."
         : "";
+    }
+  }
+
+  renderRemoverShare(view) {
+    const box = $("#remover-share");
+    if (!box) return;
+    box.hidden = !view.visible;
+    if (!view.visible) return;
+    const toggle = $("#remover-share-toggle");
+    if (toggle) {
+      toggle.checked = view.enabled;
+      toggle.disabled = !view.canEnable;
+    }
+    const fields = $("#remover-share-fields");
+    if (fields) fields.hidden = !view.showFields;
+    const port = $("#remover-share-port");
+    if (port && document.activeElement !== port) port.value = String(view.port);
+    const token = $("#remover-share-token");
+    if (token && document.activeElement !== token) token.value = view.token;
+    const status = $("#remover-share-status");
+    if (!status) return;
+    if (!view.enabled) {
+      status.textContent = view.localAvailable
+        ? ""
+        : "Install the vocal remover on this PC before sharing it.";
+      status.className = "small muted";
+    } else if (view.error) {
+      status.textContent = view.error;
+      status.className = "small error";
+    } else if (view.running) {
+      status.textContent = `Serving on ${view.url} — on the other PC choose Vocal remover, Another PC and enter this URL${view.token ? " with the token" : ""}.`;
+      status.className = "small ok";
+    } else {
+      status.textContent = "The remover server is not running.";
+      status.className = "small error";
+    }
+  }
+
+  async toggleShare() {
+    const toggle = $("#remover-share-toggle");
+    await this.patchSetup(
+      {
+        remover_share: Boolean(toggle?.checked),
+        remover_share_port: Number($("#remover-share-port")?.value) || 8790,
+        remover_share_token: ($("#remover-share-token")?.value || "").trim() || null,
+      },
+      "#remover-share-status",
+    );
+  }
+
+  async saveShare() {
+    await this.patchSetup(
+      {
+        remover_share_port: Number($("#remover-share-port")?.value) || 8790,
+        remover_share_token: ($("#remover-share-token")?.value || "").trim() || null,
+      },
+      "#remover-share-status",
+    );
+  }
+
+  async openShareFirewall() {
+    const status = $("#remover-share-status");
+    try {
+      const result = await api("/api/remover/share/firewall", { method: "POST" });
+      if (status) {
+        status.textContent = firewallResultMessage(result) || "Could not open the firewall.";
+        status.className = result?.started ? "small ok" : "small error";
+      }
+    } catch (error) {
+      if (status) {
+        status.textContent = error.message || "Could not open the firewall.";
+        status.className = "small error";
+      }
     }
   }
 

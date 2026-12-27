@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.3.7]
+
+- Vocal remover settings gain **Share this PC**: turn this computer into a remover server for other SingSong hosts on the network from Setup (port, optional token, firewall button, live status URL). The app serves the same worker API as `python -m singsong.remover_server`, sharing this PC's models, remover runtime and LLM, and restarts the share after an app restart.
+- Settings checkboxes (Start at login and Share this PC) now sit on the same row as their label.
+
 ## [0.3.6]
 
 - The host page keeps a QR join card under the **Now singing** card while a song plays, so guests can scan and keep queueing mid-song (the lobby QR still fills the stage when nothing is playing).

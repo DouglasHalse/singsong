@@ -594,3 +594,116 @@ test("Test connection for Another PC shows a failure message", async () => {
     delete globalThis.fetch;
   }
 });
+
+function sharePayload({ enabled = false, running = false, port = 8790, error = null, localAvailable = true } = {}) {
+  const payload = setupPayload({ backing_mode: "vocal_remover", available: localAvailable });
+  payload.config.remover_share = enabled;
+  payload.config.remover_share_port = port;
+  payload.config.remover_share_token = null;
+  payload.vocal_remover.local = {
+    available: localAvailable,
+    reason: localAvailable ? null : "Vocal remover is not installed yet.",
+  };
+  payload.vocal_remover.share = {
+    enabled,
+    running,
+    port,
+    url: `http://192.168.1.50:${port}`,
+    token: false,
+    error,
+  };
+  return payload;
+}
+
+test("Share this PC shows the serving URL while the worker runs", () => {
+  const popup = resetDom();
+  popup.applyPayload(sharePayload({ enabled: true, running: true }));
+  assert.equal(el("remover-share").hidden, false);
+  assert.equal(el("remover-share-toggle").checked, true);
+  assert.equal(el("remover-share-toggle").disabled, false);
+  assert.equal(el("remover-share-fields").hidden, false);
+  assert.equal(el("remover-share-port").value, "8790");
+  assert.equal(
+    el("remover-share-status").textContent,
+    "Serving on http://192.168.1.50:8790 — on the other PC choose Vocal remover, Another PC and enter this URL.",
+  );
+  assert.equal(el("remover-share-status").className, "small ok");
+});
+
+test("Share this PC is disabled with a hint when the vocal remover is not installed", () => {
+  const popup = resetDom();
+  popup.applyPayload(sharePayload({ enabled: false, localAvailable: false }));
+  assert.equal(el("remover-share-toggle").disabled, true);
+  assert.equal(el("remover-share-fields").hidden, true);
+  assert.equal(
+    el("remover-share-status").textContent,
+    "Install the vocal remover on this PC before sharing it.",
+  );
+});
+
+test("Share this PC surfaces the share error from the server", () => {
+  const popup = resetDom();
+  popup.applyPayload(
+    sharePayload({ enabled: true, running: false, error: "Port 8790 is already in use." }),
+  );
+  assert.equal(el("remover-share-toggle").checked, true);
+  assert.equal(el("remover-share-status").textContent, "Port 8790 is already in use.");
+  assert.equal(el("remover-share-status").className, "small error");
+});
+
+test("toggling Share this PC PATCHes the share settings and then shows the serving URL", async () => {
+  const requests = [];
+  let payload = sharePayload({ enabled: false, localAvailable: true });
+  globalThis.fetch = async (path, options = {}) => {
+    const body = options.body ? JSON.parse(options.body) : null;
+    requests.push({ path, method: options.method || "GET", body });
+    if (body && "remover_share" in body) {
+      payload = sharePayload({
+        enabled: body.remover_share,
+        running: body.remover_share,
+        port: body.remover_share_port,
+      });
+    }
+    return { ok: true, json: async () => payload };
+  };
+  try {
+    const popup = resetDom();
+    popup.applyPayload(payload);
+    const toggle = el("remover-share-toggle");
+    assert.equal(toggle.checked, false);
+    toggle.checked = true;
+    el("remover-location").emit("change", {
+      target: { closest: (selector) => (selector === "#remover-share-toggle" ? toggle : null) },
+    });
+    await nextTick();
+    assert.deepEqual(requests.pop(), {
+      path: "/api/setup",
+      method: "PATCH",
+      body: { remover_share: true, remover_share_port: 8790, remover_share_token: null },
+    });
+    assert.equal(el("remover-share-fields").hidden, false);
+    assert.match(el("remover-share-status").textContent, /Serving on http:\/\/192\.168\.1\.50:8790/);
+  } finally {
+    delete globalThis.fetch;
+  }
+});
+
+test("opening the share firewall port POSTs to the share firewall endpoint", async () => {
+  const requests = [];
+  globalThis.fetch = async (path, options = {}) => {
+    requests.push({ path, method: options.method || "GET" });
+    return { ok: true, json: async () => ({ started: true, port: 8790, guidance: "Approve the prompt." }) };
+  };
+  try {
+    const popup = resetDom();
+    popup.applyPayload(sharePayload({ enabled: true, running: true }));
+    const button = { closest: (selector) => (selector === "#remover-share-firewall" ? button : null) };
+    el("remover-location").emit("click", { target: button });
+    await nextTick();
+    assert.deepEqual(requests.pop(), { path: "/api/remover/share/firewall", method: "POST" });
+    assert.equal(el("remover-share-status").textContent, "Approve the prompt.");
+    assert.equal(el("remover-share-status").className, "small ok");
+  } finally {
+    delete globalThis.fetch;
+  }
+});

@@ -54,6 +54,33 @@ the CLI; `/api/health` reports `llm: true|false`. The host's LLM URL/model field
 to local processing only; with Another PC the server's own LLM settings are used and the host
 section hides those fields.
 
+## Sharing from the app (Setup -> Share this PC)
+
+A host that already has the vocal remover installed can act as the remover server itself;
+no checkout or terminal is needed. Under **Setup -> Backing track -> Vocal remover ->
+Processing** turn on **Share this PC** (below This PC / Another PC):
+
+- The app serves the standalone worker API (`/api/health`, `/api/jobs`, ...) on its own port
+  (default 8790) from inside the app process, sharing this app's data folder (`models/`,
+  `audio_cache/`, `backing/`, `jobs/`), its local remover runtime and its configured LLM
+  (`llm_url`/`llm_model`), so models already installed for This PC are reused.
+- **Port** and an optional **Token** (bearer auth, same as `--token` on the standalone worker)
+  are saved with the toggle; the green status line shows the URL to give the other host
+  (`http://<this-pc-ip>:<port>`, using the Guest address from Setup when one is set).
+- **Open firewall for this port** runs the same firewall helper as the guest-network step
+  (Windows asks for UAC; ufw/firewalld are checked on Linux).
+- The sharing PC needs the vocal remover installed; the toggle is disabled with a hint
+  until it is. Jobs queue separately from this PC's own prep (`ThreadPoolExecutor(1)`), and a
+  shared job and a local prep run for the same video serialize so their `backing/` work folder
+  never collides. The share restarts with the app when it was left on.
+- Config keys: `remover_share`, `remover_share_port`, `remover_share_token`; setup payload
+  `vocal_remover.share` (`enabled`, `running`, `port`, `url`, `token`, `error`); firewall
+  helper `POST /api/remover/share/firewall`. On the other host use **Another PC** exactly as
+  with the standalone worker (enter the scheme explicitly for plain HTTP on the LAN).
+- The standalone `python -m singsong.remover_server` (above) is still the option for a PC
+  that does not run the SingSong app; if it already holds port 8790 on the sharing PC, pick
+  another port (or stop it first) or the toggle reports `Port 8790 is already in use.`
+
 ### Reaching the server from the host
 
 1. **Plain HTTP on the tailnet**: bind the Tailscale address (`--host 100.x.y.z`) or `0.0.0.0`,

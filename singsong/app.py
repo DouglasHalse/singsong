@@ -36,6 +36,7 @@ from .prep import PrepCache, PrepManager
 from .quality import PREP_VERSION
 from .remote_remover import RemoteBackingRemover, check_remote_remover
 from .remover_install import RemoverInstaller
+from .remover_share import SharedRemoverServer
 from .qr import guest_url, make_qr_svg
 from .resources import resource_path
 from .room import DuplicateSongError, RoomStore
@@ -80,6 +81,9 @@ class SetupUpdate(BaseModel):
     remover_location: str | None = None
     remover_remote_url: str | None = None
     remover_remote_token: str | None = None
+    remover_share: bool | None = None
+    remover_share_port: int | None = None
+    remover_share_token: str | None = None
 
 
 class PlaybackReport(BaseModel):
@@ -189,6 +193,13 @@ def create_app(
     )
     desktop_shell = shell is not None
     shell = shell or ShellContext()
+    shared_remover = SharedRemoverServer(
+        data_dir=settings.data_dir,
+        remover=local_remover,
+        llm_getter=lambda: bool(
+            setup_store.config.llm_base_url and setup_store.config.llm_model
+        ),
+    )
     autostart = autostart or AutostartManager(shell.app_exe)
     # In-app update bridge: the host page requests an install, the desktop shell picks the
     # request up (it polls GET /api/update) and reports progress back to POST /api/update/report.
@@ -249,6 +260,8 @@ def create_app(
         remover_status = remover.status()
         local_status = local_remover.status() if local_remover is not None else remover_status
         install = installer.status() if installer is not None else None
+        share_status = shared_remover.status()
+        share_host = config.advertise_host or detect_lan_ip()
         return {
             "config": config.model_dump(mode="json"),
             "detected_ip": detect_lan_ip(),
@@ -276,6 +289,14 @@ def create_app(
                 "remote": {
                     "configured": bool(config.remover_remote_url),
                     "url": config.remover_remote_url,
+                },
+                "share": {
+                    "enabled": config.remover_share,
+                    "running": share_status["running"],
+                    "port": config.remover_share_port,
+                    "url": f"http://{share_host}:{config.remover_share_port}",
+                    "token": bool(config.remover_share_token),
+                    "error": share_status["error"],
                 },
             },
         }
@@ -362,7 +383,18 @@ def create_app(
     async def lifespan(app: FastAPI):
         store.reset_in_progress(PREP_VERSION)
         prep.kick()
-        yield
+        config = setup_store.config
+        if config.remover_share:
+            await asyncio.to_thread(
+                shared_remover.apply,
+                enabled=True,
+                port=config.remover_share_port,
+                token=config.remover_share_token,
+            )
+        try:
+            yield
+        finally:
+            await asyncio.to_thread(shared_remover.shutdown)
 
     app = FastAPI(title="SingSong", lifespan=lifespan)
     search_cache: dict[str, tuple[float, list[dict]]] = {}
@@ -461,6 +493,7 @@ def create_app(
                     "llm_model",
                     "remover_remote_url",
                     "remover_remote_token",
+                    "remover_share_token",
                 }
                 and value is None
             ):
@@ -473,6 +506,11 @@ def create_app(
             setup_store.config.remover_location,
             setup_store.config.remover_remote_url,
             setup_store.config.remover_remote_token,
+        )
+        previous_share = (
+            setup_store.config.remover_share,
+            setup_store.config.remover_share_port,
+            setup_store.config.remover_share_token,
         )
         if (
             "advertise_host" in changes
@@ -514,6 +552,18 @@ def create_app(
             store.requeue_queue_outcomes()
             await broadcast(store.state)
             prep.kick()
+        share_config = setup_store.config
+        if (
+            share_config.remover_share,
+            share_config.remover_share_port,
+            share_config.remover_share_token,
+        ) != previous_share:
+            await asyncio.to_thread(
+                shared_remover.apply,
+                enabled=share_config.remover_share,
+                port=share_config.remover_share_port,
+                token=share_config.remover_share_token,
+            )
         return setup_payload()
 
     @app.post("/api/llm/test")
@@ -584,6 +634,18 @@ def create_app(
             "started": started,
             "command": " ".join(firewall_command(settings.port)),
             **firewall_info(settings.port),
+        }
+
+    @app.post("/api/remover/share/firewall")
+    def open_share_firewall(request: Request):
+        require_local(request)
+        port = setup_store.config.remover_share_port
+        started = bool(firewall_requester(port))
+        return {
+            "started": started,
+            "port": port,
+            "command": " ".join(firewall_command(port)),
+            **firewall_info(port),
         }
 
     @app.get("/api/app")
