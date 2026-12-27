@@ -4,6 +4,9 @@ export const ICON = {
   plus: '<svg viewBox="0 0 12 12" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M6 2.2v7.6M2.2 6h7.6"/></svg>',
   check: '<svg viewBox="0 0 12 12" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2.2 6.3 2.4 2.4 5.2-5.5"/></svg>',
   repeat: '<svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.9 6.4A5.5 5.5 0 0 1 13 5"/><path d="M13.1 2.2V5H10.3"/><path d="M13.1 9.6A5.5 5.5 0 0 1 3 11"/><path d="M2.9 13.8V11h2.8"/></svg>',
+  skip: '<svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M3.2 2.8v10.4L10.4 8 3.2 2.8Z"/><rect x="11.4" y="2.8" width="1.9" height="10.4" rx="0.9"/></svg>',
+  trash: '<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4.5h10M6.5 4.5V3h3v1.5M4.5 4.5l.6 8.5h5.8l.6-8.5M6.7 7v3.4M9.3 7v3.4"/></svg>',
+  chevronsLeft: '<svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.6 3.6 3.2 8l4.4 4.4M12.4 3.6 8 8l4.4 4.4"/></svg>',
 };
 
 export function initials(name) {
@@ -63,22 +66,31 @@ function tierMarkup(status) {
 
 export function nowCardMarkup(now, opts = {}) {
   const status = cardStatus(now);
-  return `<article class="g-card now ${status.cls}" data-song-id="${esc(now.id)}">
+  const mine = Boolean(opts.mine);
+  const swipeable = opts.swipeable ?? mine;
+  const card = `<article class="g-card now ${status.cls}" data-song-id="${esc(now.id)}">
     <div class="g-num g-live"><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span></div>
     <div class="g-main">
       <div class="g-title">${esc(now.title)}</div>
-      <div class="g-sub">${subLine(now.artist, now.singer, Boolean(opts.mine))}</div>
+      <div class="g-sub">${subLine(now.artist, now.singer, mine)}</div>
       ${tierMarkup(status)}
       ${progressRowMarkup(now)}
     </div>
-    <span></span>
+    ${swipeable ? swipeHint() : "<span></span>"}
   </article>`;
+  if (!swipeable) return card;
+  return swipeWrap(
+    card,
+    `<button class="swipe-action skip" type="button" data-skip-now="${esc(now.id)}" tabindex="-1">${ICON.skip}<span>Skip</span></button>`,
+    " now-swipe",
+  );
 }
 
 export function queueCardMarkup(item, index, opts = {}) {
   const status = cardStatus(item);
   const mine = Boolean(opts.mine);
-  return `<article class="g-card ${status.cls}${mine ? " mine" : ""}" data-song-id="${esc(item.id)}">
+  const removable = opts.removable ?? mine;
+  const card = `<article class="g-card ${status.cls}${mine ? " mine" : ""}" data-song-id="${esc(item.id)}">
     <div class="g-num">${index + 1}</div>
     <div class="g-main">
       <div class="g-title">${esc(item.title)}</div>
@@ -86,8 +98,21 @@ export function queueCardMarkup(item, index, opts = {}) {
       ${tierMarkup(status)}
       ${progressRowMarkup(item)}
     </div>
-    ${mine ? `<button class="g-remove" type="button" data-remove="${esc(item.id)}">Remove</button>` : "<span></span>"}
+    ${removable ? swipeHint() : "<span></span>"}
   </article>`;
+  if (!removable) return card;
+  return swipeWrap(
+    card,
+    `<button class="swipe-action remove" type="button" data-remove="${esc(item.id)}" tabindex="-1">${ICON.trash}<span>Remove</span></button>`,
+  );
+}
+
+function swipeHint() {
+  return `<span class="swipe-hint" aria-hidden="true">${ICON.chevronsLeft}</span>`;
+}
+
+function swipeWrap(card, action, extraClass = "") {
+  return `<div class="swipe-row${extraClass}" data-swipe><div class="swipe-actions">${action}</div>${card}</div>`;
 }
 
 export function historyChipMarkup(item) {

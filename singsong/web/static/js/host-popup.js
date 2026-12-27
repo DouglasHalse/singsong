@@ -429,6 +429,14 @@ function guestsPaneHtml() {
     <p class="small muted" id="network-status"></p>
     <p class="small muted" id="firewall-status"></p>
     <p class="small muted" id="firewall-command" hidden>Firewall command: <code id="firewall-command-text"></code></p>
+  </section>
+  <section class="settings-card" id="guest-control-card">
+    <div class="card-head">
+      <h3>Queue control</h3>
+    </div>
+    <label class="check-row"><input type="checkbox" id="guest-control-toggle"> Let any guest skip the playing song and remove any waiting song</label>
+    <p class="small muted">When off, guests can skip only their own playing song and remove only the songs they added themselves. Turn this on when anyone should be able to run the queue from their phone.</p>
+    <p class="small muted" id="guest-control-status"></p>
   </section>`;
 }
 
@@ -596,6 +604,9 @@ export class HostPopup {
     $("#firewall-open").addEventListener("click", () => this.openFirewall());
     $("#network-confirm").addEventListener("click", () =>
       this.patchSetup({ network_confirmed: true }, "#network-status"),
+    );
+    $("#guest-control-toggle").addEventListener("change", (event) =>
+      this.setGuestControl(event.target),
     );
     this.root.querySelectorAll('input[name="backing-mode"]').forEach((input) => {
       input.addEventListener("change", () => {
@@ -838,6 +849,8 @@ export class HostPopup {
     $(
       "#cast-app-id",
     ).value = config.cast_app_id || "";
+    const guestControl = $("#guest-control-toggle");
+    if (guestControl) guestControl.checked = Boolean(config.guest_control);
     const castState = $("#state-cast");
     castState.textContent = config.cast_app_id ? "Configured" : "Off";
     castState.classList.toggle("done", Boolean(config.cast_app_id));
@@ -1334,6 +1347,17 @@ export class HostPopup {
     const text = firewall?.command || "";
     $("#firewall-command-text").textContent = text;
     $("#firewall-command").hidden = !text;
+  }
+
+  async setGuestControl(input) {
+    const saved = await this.patchSetup({ guest_control: input.checked }, "#guest-control-status");
+    if (!saved) {
+      input.checked = Boolean(this.info?.config?.guest_control);
+      return;
+    }
+    $("#guest-control-status").textContent = input.checked
+      ? "Guests can now skip the playing song and remove any waiting song."
+      : "Guests can skip and remove only their own songs again.";
   }
 
   async patchSetup(changes, statusSelector) {

@@ -1800,3 +1800,96 @@ def test_lookup_endpoint_reports_gateway_failure(tmp_path):
             "/api/lookup", params={"room": "ABCD", "url": "origAAAAAAA"}
         )
     assert response.status_code == 502
+
+
+def test_guest_can_skip_own_song_and_response_carries_guest_control_flag(tmp_path):
+    app, prep, youtube, store, setup, firewall = make_app(tmp_path)
+    with TestClient(app) as client:
+        first = client.post(
+            "/api/queue",
+            json={
+                "room": "ABCD",
+                "device": "device-1",
+                "singer": "Alex",
+                "song": song_json("origAAAAAAA"),
+            },
+        ).json()
+        assert first["guest_control"] is False
+        client.post(
+            "/api/queue",
+            json={
+                "room": "ABCD",
+                "device": "device-2",
+                "singer": "Jordan",
+                "song": song_json("origBBBBBBB", title="Other"),
+            },
+        )
+        now_id = first["now_playing"]["id"]
+        other = client.post(
+            "/api/queue/skip", json={"room": "ABCD", "device": "device-2", "song_id": now_id}
+        )
+        assert other.status_code == 403
+        anonymous = client.post("/api/queue/skip", json={"room": "ABCD", "song_id": now_id})
+        assert anonymous.status_code == 403
+        stale = client.post(
+            "/api/queue/skip", json={"room": "ABCD", "device": "device-1", "song_id": "wrong"}
+        )
+        assert stale.status_code == 409
+        skipped = client.post(
+            "/api/queue/skip", json={"room": "ABCD", "device": "device-1", "song_id": now_id}
+        )
+        assert skipped.status_code == 200
+        body = skipped.json()
+        assert body["now_playing"]["video_id"] == "origBBBBBBB"
+        assert [entry["video_id"] for entry in body["history"]] == ["origAAAAAAA"]
+        assert body["guest_control"] is False
+        second_skip = client.post(
+            "/api/queue/skip", json={"room": "ABCD", "device": "device-2"}
+        )
+        assert second_skip.status_code == 200
+        assert second_skip.json()["now_playing"] is None
+        nothing = client.post("/api/queue/skip", json={"room": "ABCD", "device": "device-1"})
+        assert nothing.status_code == 409
+
+
+def test_guest_control_setting_allows_any_guest_to_skip_and_remove(tmp_path):
+    app, prep, youtube, store, setup, firewall = make_app(tmp_path)
+    with TestClient(app) as client:
+        client.post(
+            "/api/queue",
+            json={"room": "ABCD", "device": "device-1", "song": song_json("origAAAAAAA")},
+        )
+        waiting = client.post(
+            "/api/queue",
+            json={
+                "room": "ABCD",
+                "device": "device-2",
+                "song": song_json("origBBBBBBB", title="Other"),
+            },
+        ).json()
+        waiting_id = waiting["queue"][0]["id"]
+        denied = client.delete(f"/api/queue/{waiting_id}?room=ABCD&device=device-3")
+        assert denied.status_code == 403
+
+        patched = client.patch("/api/setup", json={"guest_control": True})
+        assert patched.status_code == 200
+        assert patched.json()["config"]["guest_control"] is True
+
+        removed = client.delete(f"/api/queue/{waiting_id}?room=ABCD&device=device-3")
+        assert removed.status_code == 200
+        assert removed.json()["queue"] == []
+        assert removed.json()["guest_control"] is True
+
+        client.post(
+            "/api/queue",
+            json={"room": "ABCD", "device": "device-2", "song": song_json("origCCCCCCC", title="Third")},
+        )
+        skipped = client.post("/api/queue/skip", json={"room": "ABCD", "device": "device-3"})
+        assert skipped.status_code == 200
+        assert skipped.json()["now_playing"]["video_id"] == "origCCCCCCC"
+
+        patched_off = client.patch("/api/setup", json={"guest_control": False})
+        assert patched_off.status_code == 200
+        assert patched_off.json()["config"]["guest_control"] is False
+        refused = client.post("/api/queue/skip", json={"room": "ABCD", "device": "device-3"})
+        assert refused.status_code == 403

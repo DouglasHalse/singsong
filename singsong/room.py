@@ -30,10 +30,13 @@ class RoomStore:
         id_factory: Callable[[], str] | None = None,
     ) -> None:
         self.path = Path(path)
+        self._owners_path = self.path.with_name(f"{self.path.stem}.owners.json")
         self._id_factory = id_factory or (lambda: uuid.uuid4().hex[:10])
-        # Request ownership stays in memory: device ids are never written to state.json or broadcast.
+        # Owner device ids live in a sidecar file so they survive a restart without ever being
+        # written to state.json or broadcast to guests.
         self._owners: dict[str, str] = {}
         self._state = self._load_or_create(room_code)
+        self._owners = self._load_owners()
 
     @property
     def state(self) -> RoomState:
@@ -87,6 +90,27 @@ class RoomStore:
 
     def save(self) -> None:
         self._write(self._state)
+        self._save_owners()
+
+    def _load_owners(self) -> dict[str, str]:
+        if not self._owners_path.exists():
+            return {}
+        try:
+            raw = json.loads(self._owners_path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            return {}
+        if not isinstance(raw, dict):
+            return {}
+        active = {item.id for item in self._active_songs()}
+        return {str(song_id): str(device) for song_id, device in raw.items() if song_id in active and device}
+
+    def _save_owners(self) -> None:
+        active = {item.id for item in self._active_songs()}
+        self._owners = {song_id: device for song_id, device in self._owners.items() if song_id in active}
+        self._owners_path.parent.mkdir(parents=True, exist_ok=True)
+        tmp = self._owners_path.with_name(self._owners_path.name + ".tmp")
+        tmp.write_text(json.dumps(self._owners, indent=2), encoding="utf-8")
+        os.replace(tmp, self._owners_path)
 
     def _active_songs(self) -> list[SongItem]:
         items = list(self._state.queue)

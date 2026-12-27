@@ -10,6 +10,7 @@
 - The display patches the queue footer and prep progress in place instead of rebuilding the whole screen, so a guest queueing, a waiting song changing phase or a lyric line advancing no longer resets the lyric scroll on the TV.
 - The host reports playback position four times a second instead of once, keeping the display's lyric timing in step when its browser window is hidden or not painting frames.
 - The guest song request page is redesigned: a pinned **Now singing** card, **Up next** as the only scrolling list, **Recently sang** with one-tap **Sing again** above the bottom **Search a song** dock, and a full-screen search that marks songs already **Now singing** or **In queue**. A remembered guest name is attached to each request and shown on its card (a small one-time name prompt on first open can be skipped); guests remove only their own waiting songs, with an **Undo** toast that restores the song's queue position; pasting a YouTube link requests that exact video.
+- On the guest page, swiping left on a song you added reveals **Remove**, and swiping left on your playing song reveals **Skip**. **Settings → Guests → Queue control** (**Let any guest skip the playing song and remove any waiting song**, off by default) lets any guest skip the playing song and remove any waiting song; the guest page then shows the swipe actions on everyone's songs.
 
 ## [0.4.0]
 

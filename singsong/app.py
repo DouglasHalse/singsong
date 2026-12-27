@@ -72,11 +72,18 @@ class QueueRequest(BaseModel):
     index: int | None = Field(default=None, ge=0)
 
 
+class SkipRequest(BaseModel):
+    room: str
+    device: str = Field(default="", max_length=64)
+    song_id: str | None = None
+
+
 class SetupUpdate(BaseModel):
     youtube_confirmed: bool | None = None
     network_confirmed: bool | None = None
     mic_device_ids: list[str] | None = Field(default=None, max_length=2)
     advertise_host: str | None = None
+    guest_control: bool | None = None
     cast_app_id: str | None = None
     backing_mode: str | None = None
     lyrics_source: str | None = None
@@ -362,8 +369,13 @@ def create_app(
             "playback": playback,
         }
 
+    def guest_state_payload() -> dict:
+        payload = store.state.model_dump(mode="json")
+        payload["guest_control"] = bool(setup_store.config.guest_control)
+        return payload
+
     async def broadcast(state: RoomState) -> None:
-        await hub.publish(state.model_dump_json())
+        await hub.publish(json.dumps(guest_state_payload()))
         await display_hub.publish(json.dumps(display_snapshot()))
 
     if prep is None:
@@ -508,6 +520,7 @@ def create_app(
             ):
                 raise HTTPException(status_code=422, detail=f"{key} cannot be null")
         previous_host = setup_store.config.advertise_host
+        previous_guest_control = setup_store.config.guest_control
         previous_mode = setup_store.config.backing_mode
         previous_source = setup_store.config.lyrics_source
         previous_llm = (setup_store.config.llm_base_url, setup_store.config.llm_model)
@@ -537,6 +550,8 @@ def create_app(
             raise HTTPException(
                 status_code=422, detail=f"{field}: {message}" if field else message
             ) from exc
+        if setup_store.config.guest_control != previous_guest_control:
+            await broadcast(store.state)
         if (
             ("backing_mode" in changes and setup_store.config.backing_mode != previous_mode)
             or (
@@ -917,7 +932,7 @@ def create_app(
             ) from exc
         await broadcast(store.state)
         prep.kick()
-        return store.state.model_dump(mode="json")
+        return guest_state_payload()
 
     @app.delete("/api/queue/{song_id}")
     async def remove_from_queue(song_id: str, room: str = Query(...), device: str = Query(default="")):
@@ -925,14 +940,31 @@ def create_app(
         if not any(item.id == song_id for item in store.state.queue):
             raise HTTPException(status_code=404, detail="Song is not waiting in the queue.")
         owner = store.owner_of(song_id)
-        if owner and owner != device.strip():
+        if owner and owner != device.strip() and not setup_store.config.guest_control:
             raise HTTPException(
                 status_code=403,
                 detail="Only the phone that added this song can remove it.",
             )
         store.remove_queued(song_id)
         await broadcast(store.state)
-        return store.state.model_dump(mode="json")
+        return guest_state_payload()
+
+    @app.post("/api/queue/skip")
+    async def skip_now_playing(request: SkipRequest):
+        require_room(request.room)
+        now = store.state.now_playing
+        if now is None:
+            raise HTTPException(status_code=409, detail="Nothing is playing.")
+        if request.song_id is not None and request.song_id != now.id:
+            raise HTTPException(status_code=409, detail="That song is no longer playing.")
+        owner = store.owner_of(now.id)
+        own_song = owner != "" and owner == request.device.strip()
+        if not (setup_store.config.guest_control or own_song):
+            raise HTTPException(status_code=403, detail="Only the host can skip this song.")
+        store.advance()
+        await broadcast(store.state)
+        prep.kick()
+        return guest_state_payload()
 
     @app.post("/api/host/advance")
     async def host_advance(request: Request, room: str = Query(...)):
@@ -957,7 +989,7 @@ def create_app(
     @app.get("/api/events")
     async def events(request: Request, room: str = Query(...)):
         require_room(room)
-        return sse_response(request, hub, store.state.model_dump_json(), "state")
+        return sse_response(request, hub, json.dumps(guest_state_payload()), "state")
 
     @app.get("/media/backing/{name}")
     def backing_audio(name: str, request: Request):
