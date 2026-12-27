@@ -637,6 +637,9 @@ fn open_in_chrome(app: &AppHandle, page: &str) -> Result<(), String> {
         .arg(format!("--user-data-dir={}", profile.display()))
         .arg("--no-first-run")
         .arg("--no-default-browser-check")
+        .stdin(Stdio::null())
+        .stdout(Stdio::null())
+        .stderr(Stdio::null())
         .spawn()
         .map_err(|e| e.to_string())?;
     Ok(())
@@ -746,6 +749,28 @@ fn update_failed(client: &reqwest::blocking::Client, busy: &AtomicBool, message:
     busy.store(false, Ordering::SeqCst);
 }
 
+/// Restarts the app for an in-app update: spawns the AppImage (or current binary) with detached
+/// stdio. `app.restart()` passes our stdout/stderr down, and the new instance dies on SIGPIPE
+/// when the old process's pipes close (its first GTK warning is enough).
+fn relaunch_process(app: &AppHandle) -> ! {
+    let binary = std::env::var_os("APPIMAGE")
+        .map(PathBuf::from)
+        .or_else(|| std::env::current_exe().ok());
+    if let Some(binary) = binary {
+        let args: Vec<std::ffi::OsString> = std::env::args_os().skip(1).collect();
+        let mut command = sanitized_command(&binary);
+        command
+            .args(&args)
+            .stdin(Stdio::null())
+            .stdout(Stdio::null())
+            .stderr(Stdio::null());
+        let _ = command.spawn();
+    }
+    app.exit(0);
+    std::thread::sleep(Duration::from_millis(200));
+    std::process::exit(0);
+}
+
 /// Picks up a pending `/api/update/install` request from the sidecar (the host page's update
 /// card writes it), runs the signed Tauri update, reports progress back through the sidecar and
 /// restarts the app when the install succeeded.
@@ -816,7 +841,7 @@ fn spawn_update(
             Ok(()) => {
                 report_update(&client, serde_json::json!({ "state": "restarting" }));
                 stop_child(app.state::<ServerState>().inner());
-                app.restart();
+                relaunch_process(&app);
             }
             Err(err) => update_failed(&client, &busy, format!("Update failed: {err}")),
         }

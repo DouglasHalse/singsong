@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.3.4]
+
+- In-app update restart fixed: the relaunched app inherited the old process's stdout/stderr and died on SIGPIPE at startup (its first GTK warning was enough); the shell now relaunches the AppImage or installed exe with detached stdio, and spawns the Chrome host window the same way. Updates from 0.3.4 onwards restart cleanly after installing.
+
 ## [0.3.3]
 
 - Maintenance release with no code changes: 0.3.2 installs it in place from the version card (signed in-app update on Windows and Linux AppImage).
