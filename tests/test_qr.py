@@ -1,10 +1,17 @@
 import xml.etree.ElementTree as ET
 
-from singsong.qr import guest_url, make_qr_svg
+from singsong.qr import display_url, guest_url, make_qr_svg
 
 
 def test_guest_url_includes_room():
     assert guest_url("192.168.1.50", 8765, "ABCD") == "http://192.168.1.50:8765/?room=ABCD"
+
+
+def test_display_url_includes_room():
+    assert (
+        display_url("192.168.1.50", 8765, "ABCD")
+        == "http://192.168.1.50:8765/display?room=ABCD"
+    )
 
 
 def test_guest_url_can_include_cache_busting_version():

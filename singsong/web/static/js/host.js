@@ -37,7 +37,7 @@ app.innerHTML = `
         <button class="btn ghost" id="host-pause" hidden>Pause</button>
         <button class="btn ghost" id="host-skip" hidden>Skip</button>
         <button class="btn ghost" id="cast-open" hidden>Cast display</button>
-        <button class="btn ghost" id="setup-open" type="button" aria-haspopup="dialog" aria-controls="host-popup" aria-expanded="false">Setup</button>
+        <button class="btn ghost" id="setup-open" type="button" aria-haspopup="dialog" aria-controls="host-popup" aria-expanded="false">Settings</button>
         <span class="version-wrap">
           <button class="version-widget" id="version-widget" type="button" aria-haspopup="dialog" aria-expanded="false" title="SingSong version">v—</button>
         </span>
@@ -119,7 +119,7 @@ function syncPauseLabel() {
   if (!button) return;
   button.textContent = player.playbackState().playing ? "Pause" : "Resume";
 }
-$("#setup-open").addEventListener("click", () => popup.open("setup"));
+$("#setup-open").addEventListener("click", () => popup.open());
 $("#mic-pill").addEventListener("click", () => popup.open("microphones"));
 $("#cast-open").addEventListener("click", async () => {
   if (!roomInfo?.cast_app_id || !castSender) return;
@@ -137,7 +137,7 @@ $("#cast-open").addEventListener("click", async () => {
 });
 $("#session-start").addEventListener("click", () => {
   if (setupNeeded) {
-    popup.open("setup");
+    popup.open();
     return;
   }
   startSession();

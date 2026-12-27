@@ -306,6 +306,7 @@ def test_patch_setup_persists_and_changes_guest_url(tmp_path):
         assert response.status_code == 200
         body = response.json()
         assert body["guest_url"] == f"http://10.0.0.7:8765/?room=ABCD&v={__version__}"
+        assert body["display_url"] == "http://10.0.0.7:8765/display?room=ABCD"
         assert body["config"]["mic_device_ids"] == ["mic-1", "mic-2"]
         assert body["missing"] == []
 
@@ -315,6 +316,8 @@ def test_patch_setup_persists_and_changes_guest_url(tmp_path):
         assert auto.json()["config"]["network_confirmed"] is False
         assert auto.json()["missing"] == ["network"]
         assert auto.json()["guest_url"].startswith("http://")
+        assert auto.json()["display_url"].startswith("http://")
+        assert auto.json()["display_url"].endswith("/display?room=ABCD")
     assert SetupStore(tmp_path / "config.json").config.advertise_host is None
 
 

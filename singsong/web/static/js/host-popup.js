@@ -4,7 +4,8 @@ import { esc } from "./shared.js";
 
 const $ = (selector) => document.querySelector(selector);
 
-const TABS = ["setup", "microphones", "app"];
+export const SETTINGS_TABS = ["get-started", "playback", "microphones", "guests", "display", "app"];
+const TABS = SETTINGS_TABS;
 const MIC_LIVE_ERROR =
   "Could not start microphones. Check browser permission or reconnect the USB mics.";
 const STEP_LABELS = {
@@ -15,13 +16,10 @@ const STEP_LABELS = {
 const ABOUT_HTML = `SingSong is a private karaoke host. The application code was written with Hermes Agent (Nous Research) under human direction; the human set requirements, tested the TV/mics/Cast hardware, and judged the results. Third-party libraries and services are not AI work — see <code>THIRD_PARTY_NOTICES.md</code>. Audio stays on this laptop when the TV display is cast.`;
 
 export function setupBannerText(config, missing = []) {
-  if (config?.setup_complete && missing.length === 0) {
-    return "Setup complete. You can reopen this popup any time to change microphones, the guest address, or the backing track.";
-  }
   if (missing.length > 0) {
     return `Setup steps remaining: ${missing.map((step) => STEP_LABELS[step] || step).join(", ")}.`;
   }
-  return "Everything is ready. Press Finish setup.";
+  return config?.setup_complete ? "" : "Everything is ready. Press Finish setup.";
 }
 
 export function removerInstallView(remover) {
@@ -204,86 +202,97 @@ function jsonOptions(method, body) {
   };
 }
 
+function navItem(tab, label, { selected = false, hidden = false, badge = false } = {}) {
+  const count = badge ? `<span class="nav-count" id="nav-get-started-count" hidden></span>` : "";
+  return `<button class="nav-item tab" role="tab" type="button" id="tab-${tab}" data-tab="${tab}" aria-controls="pane-${tab}" aria-selected="${selected}"${hidden ? " hidden" : ""}><span class="nav-label">${label}</span>${count}</button>`;
+}
+
 function popupShellHtml() {
-  return `<section class="popup" role="dialog" aria-modal="true" aria-label="Setup and settings">
-    <header class="popup-head">
-      <div class="tabs" role="tablist" aria-label="Setup sections">
-        <button class="tab" role="tab" type="button" data-tab="setup" aria-selected="true">Setup</button>
-        <button class="tab" role="tab" type="button" data-tab="microphones" aria-selected="false">Microphones</button>
-        <button class="tab" role="tab" type="button" data-tab="app" aria-selected="false">App</button>
+  return `<section class="popup settings-popup" role="dialog" aria-modal="true" aria-label="Settings">
+    <aside class="settings-nav">
+      <div class="settings-brand">
+        <div class="eyebrow">SingSong</div>
+        <div class="settings-title">Settings</div>
       </div>
-      <button class="btn ghost tiny" id="popup-close" type="button">Close</button>
-    </header>
+      <nav class="settings-tabs" role="tablist" aria-label="Settings categories" aria-orientation="vertical">
+        ${navItem("get-started", "Get started", { hidden: true, badge: true })}
+        ${navItem("playback", "Playback", { selected: true })}
+        ${navItem("microphones", "Microphones")}
+        ${navItem("guests", "Guests")}
+        ${navItem("display", "Display")}
+        ${navItem("app", "App")}
+      </nav>
+      <button class="btn ghost tiny settings-close" id="popup-close" type="button">Close</button>
+    </aside>
     <div class="popup-body">
-      <section class="tab-pane" data-pane="setup">${setupPaneHtml()}</section>
-      <section class="tab-pane" data-pane="microphones" hidden>${microphonesPaneHtml()}</section>
-      <section class="tab-pane" data-pane="app" hidden>${appPaneHtml()}</section>
+      <section class="tab-pane" id="pane-get-started" data-pane="get-started" hidden>${getStartedPaneHtml()}</section>
+      <section class="tab-pane" id="pane-playback" data-pane="playback">${playbackPaneHtml()}</section>
+      <section class="tab-pane" id="pane-microphones" data-pane="microphones" hidden>${microphonesPaneHtml()}</section>
+      <section class="tab-pane" id="pane-guests" data-pane="guests" hidden>${guestsPaneHtml()}</section>
+      <section class="tab-pane" id="pane-display" data-pane="display" hidden>${displayPaneHtml()}</section>
+      <section class="tab-pane" id="pane-app" data-pane="app" hidden>${appPaneHtml()}</section>
     </div>
   </section>`;
 }
 
-function setupPaneHtml() {
-  return `<div class="panel setup-banner" id="setup-banner">Loading setup…</div>
+function getStartedPaneHtml() {
+  return `<div class="pane-head">
+    <div class="eyebrow">First run</div>
+    <h2>Get started</h2>
+    <p class="muted small">Three steps to get the party going. Everything can be changed later under the other categories.</p>
+  </div>
+  <p class="small muted" id="setup-banner" hidden></p>
+  <ol class="check-list">
+    <li class="check-item" id="step-youtube">
+      <span class="check-index" aria-hidden="true"><span class="check-num">1</span></span>
+      <div class="check-body">
+        <h3>YouTube Premium</h3>
+        <p class="muted small" id="youtube-step-copy">SingSong plays songs through YouTube's embedded player. Sign into Premium in this browser so playback is not interrupted by ads.</p>
+        <div class="step-actions">
+          <a class="btn ghost" href="https://www.youtube.com" target="_blank" rel="noopener">Open YouTube</a>
+          <button class="btn primary" id="youtube-confirm-step" type="button">I'm signed in</button>
+        </div>
+      </div>
+    </li>
+    <li class="check-item" id="step-mics">
+      <span class="check-index" aria-hidden="true"><span class="check-num">2</span></span>
+      <div class="check-body">
+        <h3>Microphones</h3>
+        <p class="muted small" id="mic-step-status">No microphones saved yet.</p>
+        <div class="step-actions">
+          <button class="btn" id="mic-jump" type="button">Set up microphones</button>
+        </div>
+      </div>
+    </li>
+    <li class="check-item" id="step-network">
+      <span class="check-index" aria-hidden="true"><span class="check-num">3</span></span>
+      <div class="check-body">
+        <h3>Phones and network</h3>
+        <p class="muted small">Guests join from the same Wi-Fi by scanning the lobby QR code. Check the guest address and firewall in Guests, then confirm a phone can open the link.</p>
+        <div class="step-actions">
+          <button class="btn" id="guests-jump" type="button">Open guests</button>
+        </div>
+      </div>
+    </li>
+  </ol>
+  <div class="setup-finish">
+    <button class="btn primary" id="finish-setup" type="button">Finish setup</button>
+    <p class="small muted" id="finish-status"></p>
+  </div>`;
+}
 
-<section class="panel setup-step" id="step-youtube">
-  <div class="step-head">
-    <div><div class="eyebrow">Step 1</div><h2>YouTube Premium</h2></div>
-    <span class="step-state" id="state-youtube">Pending</span>
+function playbackPaneHtml() {
+  return `<div class="pane-head">
+    <div class="eyebrow">Karaoke</div>
+    <h2>Playback</h2>
+    <p class="muted small">How SingSong turns a queued song into lyrics and a backing track.</p>
   </div>
-  <p class="muted small">SingSong plays songs through YouTube's embedded player. Sign into Premium in this browser so playback is not interrupted by ads.</p>
-  <div class="step-actions">
-    <a class="btn ghost" href="https://www.youtube.com" target="_blank" rel="noopener">Open YouTube</a>
-    <button class="btn primary" id="youtube-confirm" type="button">I'm signed in</button>
-  </div>
-</section>
 
-<section class="panel setup-step" id="step-mics">
-  <div class="step-head">
-    <div><div class="eyebrow">Step 2</div><h2>Microphones</h2></div>
-    <span class="step-state" id="state-mics">Pending</span>
-  </div>
-  <p class="muted small" id="mic-step-status">No microphones saved yet.</p>
-  <div class="step-actions">
-    <button class="btn ghost" id="mic-jump" type="button">Set up microphones</button>
-  </div>
-</section>
-
-<section class="panel setup-step" id="step-network">
-  <div class="step-head">
-    <div><div class="eyebrow">Step 3</div><h2>Phones and network</h2></div>
-    <span class="step-state" id="state-network">Pending</span>
-  </div>
-  <p class="muted small">Guests join from the same Wi-Fi by scanning the QR code. Pick the PC's LAN address, allow the firewall if needed, and check that a phone can open the guest URL.</p>
-  <div class="popup-join">
-    <div class="popup-join-info">
-      <p class="small muted">Room</p>
-      <p class="popup-room-code" id="popup-room-code"></p>
-      <p class="small muted">Guest URL</p>
-      <p class="lobby-url small" id="popup-guest-url"></p>
-      <p class="small muted">The QR updates when the guest address changes. Phones must be on the same Wi-Fi as this PC.</p>
-    </div>
-    <div class="qr-card popup-qr" id="popup-qr"></div>
-  </div>
-  <div class="setup-network">
-    <label>Guest address<select id="host-select"></select></label>
-    <label>Custom address (optional)<input id="host-custom" type="text" maxlength="255" placeholder="192.168.1.50"></label>
-    <div class="step-actions">
-      <button class="btn ghost" id="host-save" type="button">Use this address</button>
-      <button class="btn ghost" id="firewall-open" type="button">Open firewall for guests</button>
-      <button class="btn primary" id="network-confirm" type="button">I've checked from a phone</button>
-    </div>
-  </div>
-  <p class="small muted" id="network-status"></p>
-  <p class="small muted" id="firewall-status"></p>
-  <p class="small muted" id="firewall-command" hidden>Firewall command: <code id="firewall-command-text"></code></p>
-</section>
-
-<section class="panel setup-step" id="step-backing">
-  <div class="step-head">
-    <div><div class="eyebrow">Playback</div><h2>Backing track</h2></div>
+<section class="settings-card" id="step-backing">
+  <div class="card-head">
+    <h3>Backing track</h3>
     <span class="step-state" id="state-backing">Instrumental search</span>
   </div>
-  <p class="muted small">How SingSong gets the karaoke backing for a queued song.</p>
   <div class="backing-options" role="radiogroup" aria-label="Backing track source">
     <label class="backing-option" id="backing-option-search">
       <input type="radio" name="backing-mode" value="instrumental_search" id="backing-search">
@@ -309,88 +318,186 @@ function setupPaneHtml() {
   </div>
 </section>
 
-<section class="panel setup-step" id="step-cast">
-  <div class="step-head">
-    <div><div class="eyebrow">Optional</div><h2>Cast display</h2></div>
-    <span class="step-state" id="state-cast">Off</span>
+<section class="settings-card" id="youtube-card">
+  <div class="card-head">
+    <h3>YouTube Premium</h3>
+    <span class="step-state" id="state-youtube">Pending</span>
   </div>
-  <p class="muted small">Paste your Google Cast receiver App ID to cast the lobby QR, queue, and lyrics to a Chromecast. Audio stays on this laptop. You can save or change the App ID here at any time; the Cast display button in the host header appears immediately. Setup instructions: <code>docs/cast-setup.md</code>.</p>
-  <label>Cast receiver App ID<input id="cast-app-id" type="text" maxlength="64" placeholder="XXXXXXXX" autocomplete="off"></label>
+  <p class="muted small" id="youtube-copy">SingSong plays songs through YouTube's embedded player. Sign into Premium in this browser so playback is not interrupted by ads.</p>
   <div class="step-actions">
-    <button class="btn primary" id="cast-save" type="button">Save Cast App ID</button>
+    <a class="btn ghost" href="https://www.youtube.com" target="_blank" rel="noopener">Open YouTube</a>
+    <button class="btn primary" id="youtube-confirm" type="button">I'm signed in</button>
   </div>
-  <p class="small muted" id="cast-status"></p>
-</section>
-
-<div class="setup-finish">
-  <button class="btn primary" id="finish-setup" type="button">Finish setup</button>
-  <p class="small muted" id="finish-status"></p>
-</div>`;
+  <p class="small muted" id="youtube-status"></p>
+</section>`;
 }
 
 function microphonesPaneHtml() {
-  return `<section class="panel setup-step" id="mic-tab">
-  <div class="step-head">
-    <div><div class="eyebrow">Audio</div><h2>Microphones</h2></div>
+  return `<div class="pane-head">
+    <div class="eyebrow">Audio</div>
+    <h2>Microphones</h2>
   </div>
-  <p class="muted small">Allow microphone access, choose up to two USB microphones, and test that each meter moves when you speak into it. They are mixed into the TV output by this browser. Keep speaker volume moderate and point mics away from the TV to avoid feedback.</p>
-  <div class="step-actions">
-    <button class="btn primary" id="mic-permission" type="button">Enable microphone access</button>
-  </div>
-  <p class="small muted" id="mic-select-status"></p>
-  <div class="mic-selects" id="mic-selects" hidden>
-    <label>Mic 1<select id="mic-select-0"></select></label>
-    <label>Mic 2 (optional)<select id="mic-select-1"></select></label>
-    <div class="step-actions">
-      <button class="btn ghost" id="mic-test" type="button">Test selected mics</button>
-      <button class="btn primary" id="mic-save" type="button">Save microphones</button>
+  <p class="muted small" id="mic-intro">Allow microphone access, choose up to two USB microphones, and test that each meter moves when you speak into it. They are mixed into the TV output by this browser. Keep speaker volume moderate and point mics away from the TV to avoid feedback.</p>
+  <section class="settings-card" id="mic-tab">
+    <div class="card-head">
+      <h3>Microphone setup</h3>
+      <span class="step-state" id="state-mics">Pending</span>
     </div>
+    <div class="step-actions">
+      <button class="btn primary" id="mic-permission" type="button">Enable microphone access</button>
+    </div>
+    <p class="small muted" id="mic-select-status"></p>
+    <div class="mic-selects" id="mic-selects" hidden>
+      <label>Mic 1<select id="mic-select-0"></select></label>
+      <label>Mic 2 (optional)<select id="mic-select-1"></select></label>
+      <div class="step-actions">
+        <button class="btn ghost" id="mic-test" type="button">Test selected mics</button>
+        <button class="btn primary" id="mic-save" type="button">Save microphones</button>
+      </div>
+    </div>
+    <p class="small error" id="mic-select-error"></p>
+  </section>
+  <section class="settings-card" id="mic-live-card">
+    <div class="card-head">
+      <h3>Live mix</h3>
+    </div>
+    <div class="live-mix">
+      <button class="btn primary" id="mic-enable" type="button">Enable microphones</button>
+      <div class="mic-rows" id="mic-rows"></div>
+      <p class="small muted" id="mic-live-status">Not started for this session.</p>
+      <p class="small error" id="mic-live-error"></p>
+    </div>
+  </section>`;
+}
+
+function guestsPaneHtml() {
+  return `<div class="pane-head">
+    <div class="eyebrow">Room</div>
+    <h2>Guests</h2>
   </div>
-  <p class="small error" id="mic-select-error"></p>
-  <div class="live-mix">
-    <button class="btn primary" id="mic-enable" type="button">Enable microphones</button>
-    <div class="mic-rows" id="mic-rows"></div>
-    <p class="small muted" id="mic-live-status">Not started for this session.</p>
-    <p class="small error" id="mic-live-error"></p>
+  <section class="settings-card" id="room-join">
+    <div class="card-head">
+      <h3>Join SingSong</h3>
+    </div>
+    <div class="popup-join">
+      <div class="popup-join-info">
+        <p class="small muted">Room</p>
+        <p class="popup-room-code" id="popup-room-code"></p>
+        <p class="small muted">Guest URL</p>
+        <p class="lobby-url small" id="popup-guest-url"></p>
+        <p class="small muted">The QR updates when the guest address changes. Phones must be on the same Wi-Fi as this PC.</p>
+      </div>
+      <div class="qr-card popup-qr" id="popup-qr"></div>
+    </div>
+  </section>
+  <section class="settings-card" id="network-card">
+    <div class="card-head">
+      <h3>Guest address</h3>
+      <span class="step-state" id="state-network">Pending</span>
+    </div>
+    <p class="muted small">Pick this computer's address on the local network, allow SingSong through the firewall if needed, then confirm a phone can open the guest URL.</p>
+    <div class="setup-network">
+      <label>Guest address<select id="host-select"></select></label>
+      <label>Custom address (optional)<input id="host-custom" type="text" maxlength="255" placeholder="192.168.1.50"></label>
+      <div class="step-actions">
+        <button class="btn ghost" id="host-save" type="button">Use this address</button>
+        <button class="btn ghost" id="firewall-open" type="button">Open firewall for guests</button>
+        <button class="btn primary" id="network-confirm" type="button">I've checked from a phone</button>
+      </div>
+    </div>
+    <p class="small muted" id="network-status"></p>
+    <p class="small muted" id="firewall-status"></p>
+    <p class="small muted" id="firewall-command" hidden>Firewall command: <code id="firewall-command-text"></code></p>
+  </section>`;
+}
+
+function displayPaneHtml() {
+  return `<div class="pane-head">
+    <div class="eyebrow">Output</div>
+    <h2>Display</h2>
   </div>
-</section>`;
+  <section class="settings-card" id="remote-display-card">
+    <div class="card-head">
+      <h3>Remote display</h3>
+    </div>
+    <p class="muted small">Open this address in the browser of a TV or another device on the same Wi-Fi. It shows the lobby QR, queue, and lyrics; audio and microphones stay on this device.</p>
+    <div class="display-url-row">
+      <code id="display-url"></code>
+      <button class="btn ghost tiny" id="copy-display-url" type="button">Copy link</button>
+    </div>
+    <p class="small muted" id="display-url-status"></p>
+  </section>
+  <!-- Cast display is hidden for now: Cast is not supported yet. Remove the hidden attribute to bring the card back. -->
+  <section class="settings-card" id="step-cast" hidden>
+    <div class="card-head">
+      <h3>Cast display</h3>
+      <span class="step-state" id="state-cast">Off</span>
+    </div>
+    <p class="muted small">Cast the lobby QR, queue, and lyrics to a Chromecast. Audio stays on this laptop.</p>
+    <p class="small muted" id="cast-setup-ref">Setup instructions: <code>docs/cast-setup.md</code>.</p>
+    <label>Cast receiver App ID<input id="cast-app-id" type="text" maxlength="64" placeholder="XXXXXXXX" autocomplete="off"></label>
+    <div class="step-actions">
+      <button class="btn primary" id="cast-save" type="button">Save Cast App ID</button>
+    </div>
+    <p class="small muted" id="cast-status"></p>
+  </section>`;
 }
 
 function appPaneHtml() {
-  return `<section class="panel setup-step" id="app-tab">
-  <div class="step-head">
-    <div><div class="eyebrow">SingSong</div><h2>App</h2></div>
+  return `<div class="pane-head">
+    <div class="eyebrow">SingSong</div>
+    <h2>App</h2>
   </div>
-  <div class="app-status">
-    <div class="app-row"><span class="app-label">Server</span><span class="app-value" id="app-server">…</span></div>
-    <div class="app-row"><span class="app-label">App</span><span class="app-value" id="app-version">…</span></div>
-    <div class="app-row"><span class="app-label">Platform</span><span class="app-value" id="app-platform">…</span></div>
-  </div>
-  <h3>Files</h3>
-  <div class="app-rows">
-    <div class="app-row"><span class="app-label">Data folder</span><code id="app-data-path">…</code><button class="btn ghost tiny" id="open-data" type="button">Open data folder</button></div>
-    <div class="app-row"><span class="app-label">Logs</span><code id="app-logs-path">…</code><button class="btn ghost tiny" id="open-logs" type="button">Open logs</button></div>
-    <div class="app-row"><span class="app-label">Chrome</span><code id="app-chrome-path">…</code></div>
-    <div class="app-row"><span class="app-label">Chrome profile</span><code id="app-chrome-profile">…</code></div>
-  </div>
-  <p class="small muted" id="app-chrome-note" hidden></p>
-  <h3>Maintenance</h3>
-  <div class="step-actions">
-    <button class="btn ghost" id="clear-audio" type="button">Clear audio cache</button>
-    <button class="btn ghost" id="clear-prep" type="button">Clear prep cache</button>
-    <button class="btn ghost" id="show-diagnostics" type="button">Show diagnostics</button>
-  </div>
-  <pre id="diagnostics" hidden></pre>
-  <h3>Settings</h3>
-  <label class="check-row"><input type="checkbox" id="autostart-toggle"> Start SingSong at login (minimized to tray)</label>
-  <p class="small muted" id="autostart-hint" hidden>Start at login is only available in the installed desktop app.</p>
-  <h3>About</h3>
-  <div class="about"><p class="small muted">${ABOUT_HTML}</p></div>
-  <div class="step-actions">
-    <button class="btn ghost" id="quit-app" type="button">Quit SingSong</button>
-  </div>
-  <p class="small error" id="app-error"></p>
-</section>`;
+  <section class="settings-card" id="app-tab">
+    <div class="card-head">
+      <h3>Status</h3>
+    </div>
+    <div class="app-status">
+      <div class="app-row"><span class="app-label">Server</span><span class="app-value" id="app-server">…</span></div>
+      <div class="app-row"><span class="app-label">App</span><span class="app-value" id="app-version">…</span></div>
+      <div class="app-row"><span class="app-label">Platform</span><span class="app-value" id="app-platform">…</span></div>
+    </div>
+  </section>
+  <section class="settings-card" id="app-files">
+    <div class="card-head">
+      <h3>Files</h3>
+    </div>
+    <div class="app-rows">
+      <div class="app-row"><span class="app-label">Data folder</span><code id="app-data-path">…</code><button class="btn ghost tiny" id="open-data" type="button">Open data folder</button></div>
+      <div class="app-row"><span class="app-label">Logs</span><code id="app-logs-path">…</code><button class="btn ghost tiny" id="open-logs" type="button">Open logs</button></div>
+      <div class="app-row"><span class="app-label">Chrome</span><code id="app-chrome-path">…</code></div>
+      <div class="app-row"><span class="app-label">Chrome profile</span><code id="app-chrome-profile">…</code></div>
+    </div>
+    <p class="small muted" id="app-chrome-note" hidden></p>
+  </section>
+  <section class="settings-card" id="app-maintenance">
+    <div class="card-head">
+      <h3>Maintenance</h3>
+    </div>
+    <div class="step-actions">
+      <button class="btn ghost" id="clear-audio" type="button">Clear audio cache</button>
+      <button class="btn ghost" id="clear-prep" type="button">Clear prep cache</button>
+      <button class="btn ghost" id="show-diagnostics" type="button">Show diagnostics</button>
+    </div>
+    <pre id="diagnostics" hidden></pre>
+  </section>
+  <section class="settings-card" id="app-startup">
+    <div class="card-head">
+      <h3>Startup</h3>
+    </div>
+    <label class="check-row"><input type="checkbox" id="autostart-toggle"> Start SingSong at login (minimized to tray)</label>
+    <p class="small muted" id="autostart-hint" hidden>Start at login is only available in the installed desktop app.</p>
+  </section>
+  <section class="settings-card" id="app-about">
+    <div class="card-head">
+      <h3>About</h3>
+    </div>
+    <div class="about"><p class="small muted">${ABOUT_HTML}</p></div>
+    <div class="step-actions">
+      <button class="btn ghost" id="quit-app" type="button">Quit SingSong</button>
+    </div>
+    <p class="small error" id="app-error"></p>
+  </section>`;
 }
 
 export class HostPopup {
@@ -419,6 +526,9 @@ export class HostPopup {
     this.returnFocus = null;
     this.installPoll = null;
     this.installWasRunning = false;
+    this.currentTab = "playback";
+    this.explicitTab = null;
+    this.pendingAuto = false;
 
     this.root.innerHTML = popupShellHtml();
     this.bind();
@@ -445,14 +555,22 @@ export class HostPopup {
       if (event.key === "Escape" && this.isOpen) this.close();
     });
     this.root.querySelectorAll(".tab").forEach((tab) => {
-      tab.addEventListener("click", () => this.selectTab(tab.dataset.tab));
+      tab.addEventListener("click", () => {
+        this.explicitTab = tab.dataset.tab;
+        this.pendingAuto = false;
+        this.selectTab(tab.dataset.tab);
+      });
     });
 
     $("#popup-close").addEventListener("click", () => this.close());
     $("#youtube-confirm").addEventListener("click", () =>
+      this.patchSetup({ youtube_confirmed: true }, "#youtube-status"),
+    );
+    $("#youtube-confirm-step").addEventListener("click", () =>
       this.patchSetup({ youtube_confirmed: true }, "#finish-status"),
     );
     $("#mic-jump").addEventListener("click", () => this.selectTab("microphones"));
+    $("#guests-jump").addEventListener("click", () => this.selectTab("guests"));
     $("#host-save").addEventListener("click", () => this.saveHost());
     $("#firewall-open").addEventListener("click", () => this.openFirewall());
     $("#network-confirm").addEventListener("click", () =>
@@ -521,6 +639,7 @@ export class HostPopup {
     $("#backing-install-btn").addEventListener("click", () => this.startRemoverInstall());
     $("#finish-setup").addEventListener("click", () => this.finishSetup());
     $("#cast-save").addEventListener("click", () => this.saveCast());
+    $("#copy-display-url").addEventListener("click", () => this.copyDisplayUrl());
 
     $("#mic-permission").addEventListener("click", () => this.askPermission());
     $("#mic-test").addEventListener("click", () => this.testSelected());
@@ -538,10 +657,25 @@ export class HostPopup {
     $("#quit-app").addEventListener("click", () => this.quitApp());
   }
 
-  async open(tab = "setup", { reveal } = {}) {
+  needsOnboarding() {
+    const info = this.info;
+    if (!info) return false;
+    const config = info.config || {};
+    return Boolean(info.setup_needed ?? (!config.setup_complete || (info.missing || []).length > 0));
+  }
+
+  defaultTab() {
+    return this.needsOnboarding() ? "get-started" : "playback";
+  }
+
+  async open(tab = null, { reveal } = {}) {
     if (!this.isOpen) this.returnFocus = document.activeElement;
     this.root.hidden = false;
-    this.selectTab(TABS.includes(tab) ? tab : "setup");
+    const known = TABS.includes(tab) ? tab : null;
+    // Legacy "setup" callers (the header remote pill) target Backing track in Playback.
+    this.explicitTab = known || (reveal ? "playback" : null);
+    this.pendingAuto = !this.explicitTab;
+    this.selectTab(this.explicitTab || this.defaultTab());
     this.onOpenChange?.(true);
     const activeTab = this.root.querySelector('.tab[aria-selected="true"]');
     if (activeTab) activeTab.focus();
@@ -576,6 +710,7 @@ export class HostPopup {
 
   selectTab(name) {
     if (!TABS.includes(name)) return;
+    this.currentTab = name;
     for (const tab of this.root.querySelectorAll(".tab")) {
       tab.setAttribute("aria-selected", String(tab.dataset.tab === name));
     }
@@ -598,7 +733,11 @@ export class HostPopup {
       const payload = await api("/api/setup");
       this.applyPayload(payload);
     } catch (error) {
-      $("#setup-banner").textContent = error.message || "Could not load setup.";
+      const banner = $("#setup-banner");
+      if (banner) {
+        banner.textContent = error.message || "Could not load setup.";
+        banner.hidden = false;
+      }
     }
   }
 
@@ -617,33 +756,79 @@ export class HostPopup {
     const missing = info.missing || [];
     const needed = info.setup_needed ?? (!config.setup_complete || missing.length > 0);
 
-    $("#setup-banner").textContent = setupBannerText(config, missing);
+    const getStartedTab = $("#tab-get-started");
+    if (getStartedTab) getStartedTab.hidden = !needed;
+    const count = $("#nav-get-started-count");
+    if (count) {
+      count.hidden = missing.length === 0;
+      count.textContent = missing.length ? String(missing.length) : "";
+      count.title = missing.length
+        ? `${missing.length} step${missing.length === 1 ? "" : "s"} remaining`
+        : "";
+    }
+    if (this.pendingAuto) {
+      this.pendingAuto = false;
+      this.selectTab(needed ? "get-started" : "playback");
+    } else if (!needed && this.currentTab === "get-started") {
+      this.selectTab("playback");
+    }
+
+    const banner = $("#setup-banner");
+    if (banner) {
+      const text = setupBannerText(config, missing);
+      banner.textContent = text;
+      banner.hidden = !text;
+    }
     $("#popup-room-code").textContent = info.room_code || "";
     $("#popup-guest-url").textContent = info.guest_url || "";
     $("#popup-qr").innerHTML = info.qr_svg || "";
 
-    this.setStepState("#state-youtube", config.youtube_confirmed);
+    const youtubeDone = Boolean(config.youtube_confirmed);
+    this.setStepState("#state-youtube", youtubeDone);
+    for (const selector of ["#youtube-confirm", "#youtube-confirm-step"]) {
+      const button = $(selector);
+      if (!button) continue;
+      button.disabled = youtubeDone;
+      button.textContent = youtubeDone ? "Confirmed" : "I'm signed in";
+    }
+    for (const selector of ["#youtube-copy", "#youtube-step-copy"]) {
+      const copy = $(selector);
+      if (copy) copy.hidden = youtubeDone;
+    }
+    this.setCheckItem("#step-youtube", youtubeDone);
+
     const micCount = this.savedIds.length;
-    this.setStepState("#state-mics", micCount > 0);
-    $("#mic-step-status").textContent = micCount
+    this.setCheckItem("#step-mics", micCount > 0);
+    $(
+      "#mic-step-status",
+    ).textContent = micCount
       ? `${micCount} microphone${micCount === 1 ? "" : "s"} saved.`
       : "No microphones saved yet.";
-    this.setStepState("#state-network", config.network_confirmed);
 
-    $("#youtube-confirm").disabled = config.youtube_confirmed;
-    $("#youtube-confirm").textContent = config.youtube_confirmed ? "Confirmed" : "I'm signed in";
-    $("#network-confirm").disabled = config.network_confirmed;
-    $("#network-confirm").textContent = config.network_confirmed
-      ? "Checked"
-      : "I've checked from a phone";
+    const networkDone = Boolean(config.network_confirmed);
+    this.setStepState("#state-network", networkDone);
+    this.setCheckItem("#step-network", networkDone);
+    const networkConfirm = $("#network-confirm");
+    if (networkConfirm) {
+      networkConfirm.disabled = networkDone;
+      networkConfirm.textContent = networkDone ? "Checked" : "I've checked from a phone";
+    }
 
-    $("#cast-app-id").value = config.cast_app_id || "";
+    $(
+      "#cast-app-id",
+    ).value = config.cast_app_id || "";
     const castState = $("#state-cast");
     castState.textContent = config.cast_app_id ? "Configured" : "Off";
     castState.classList.toggle("done", Boolean(config.cast_app_id));
+    const castRef = $("#cast-setup-ref");
+    if (castRef) castRef.hidden = Boolean(config.cast_app_id);
+    const displayUrl = $("#display-url");
+    if (displayUrl) displayUrl.textContent = info.display_url || "";
     this.renderBacking(config);
 
-    $("#finish-setup").hidden = !needed;
+    $(
+      "#finish-setup",
+    ).hidden = !needed;
     $("#finish-setup").disabled = missing.length > 0;
 
     const host = config.advertise_host || "";
@@ -658,8 +843,14 @@ export class HostPopup {
 
   setStepState(selector, done) {
     const element = $(selector);
+    if (!element) return;
     element.textContent = done ? "Done" : "Pending";
     element.classList.toggle("done", Boolean(done));
+  }
+
+  setCheckItem(selector, done) {
+    const item = $(selector);
+    if (item) item.classList.toggle("done", Boolean(done));
   }
 
   renderBacking(config) {
@@ -1178,6 +1369,19 @@ export class HostPopup {
     }
   }
 
+  async copyDisplayUrl() {
+    const status = $("#display-url-status");
+    const url = ($("#display-url")?.textContent || "").trim();
+    if (!url) return;
+    if (status) status.textContent = "";
+    try {
+      await navigator.clipboard.writeText(url);
+      if (status) status.textContent = "Copied to the clipboard.";
+    } catch {
+      if (status) status.textContent = "Could not copy — select the address and copy it.";
+    }
+  }
+
   micOptions(selected) {
     const options = [`<option value="">Off</option>`];
     for (const device of this.devices) {
@@ -1196,8 +1400,13 @@ export class HostPopup {
 
   renderMic() {
     const enumerated = this.devices.length > 0;
-    $("#mic-selects").hidden = !enumerated;
+    $(
+      "#mic-selects",
+    ).hidden = !enumerated;
     if (enumerated) this.populateMicSelects();
+    const intro = $("#mic-intro");
+    if (intro) intro.hidden = this.savedIds.length > 0;
+    this.setStepState("#state-mics", this.savedIds.length > 0);
     this.renderMicStatus();
     this.renderMicErrors();
     this.renderLiveRows();

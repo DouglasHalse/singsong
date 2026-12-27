@@ -7,8 +7,8 @@ captures screenshots and opens the draft PR.
 
 The host screen (`/host`, `singsong/web/host.html` + `static/js/host.js`) becomes the app's main and
 only screen. The Tauri Control Center window and the `/start` Setup window are retired; every Control
-Center and Setup capability moves onto the host screen or into one **Setup & settings popup** opened
-from the host header. The Setup button is highlighted while setup is needed; a version widget in the
+Center and Setup capability moves onto the host screen or into one **Settings dialog** opened
+from the host header. The Settings button is highlighted while setup is needed; a version widget in the
 header is highlighted while an update is available (checked automatically).
 
 File references are against `main` at `cd22104` (v0.2.0) unless noted.
@@ -60,11 +60,12 @@ profile. The host page is served by the sidecar at `http://localhost:8765/host`.
 4. A second launch (single-instance) opens the host screen again instead of focusing a Tauri window.
 5. `--hidden` (autostart at login) starts tray-only without opening the host screen.
 
-**D3 — All user-facing controls live on the host screen** (§4): header (Setup button, version widget,
-mic pill, Pause/Resume, Skip, Cast display) plus **one modal popup** with three tabs — **Setup**,
-**Microphones**, **App** (the Control Center's settings/support/quit moves into the App tab so there is
-still only one popup). The popup is opened from the header **Setup** button (and from the mic pill for
-the Microphones tab).
+**D3 — All user-facing controls live on the host screen** (§4): header (Settings button, version widget,
+mic pill, Pause/Resume, Skip, Cast display) plus **one modal Settings dialog** with sidebar categories —
+**Get started** (only while setup is needed), **Playback**, **Microphones**, **Guests**, **Display**,
+**App** (the Control Center's settings/support/quit moves into App so there is still only one dialog).
+The dialog is opened from the header **Settings** button (and from the mic pill for the Microphones
+category). `docs/settings.md` describes the categorized dialog.
 
 **D4 — The sidecar exposes the few capabilities the web page needs beyond its existing API** (localhost
 only, §6): `/api/app`, `/api/support/open-folder`, `/api/support/clear-cache`, `/api/support/autostart`,
@@ -80,12 +81,12 @@ page. The Tauri updater plugin and the signed in-app installer are retired with 
 
 **D6 — `/start` is removed.** `singsong/web/start.html` and `static/js/setup.js` are deleted; its UI moves
 into the popup (markup ported, ids kept where §4 lists them). The host header's Setup link is replaced by
-the Setup button. `launch.py` and the tray never open `/start`; `/host` is opened regardless of setup
+the Settings button. `launch.py` and the tray never open `/start`; `/host` is opened regardless of setup
 state (the host page shows the setup-needed gate variant, §4.4).
 
 **D7 — Design language unchanged: Midnight Minimal** (`.superdesign/design-system.md`). New surfaces use
 the existing `--ss-*` tokens: glass panels, 1px hairlines, soft-white primary, desaturated tier hues. Both
-"needs attention" highlights (Setup button, version widget) share one `.attention` style based on
+"needs attention" highlights (Settings button, version widget) share one `.attention` style based on
 `--ss-warn` (§5).
 
 ---
@@ -93,7 +94,7 @@ the existing `--ss-*` tokens: glass panels, 1px hairlines, soft-white primary, d
 ## 3. Capability inventory and destinations
 
 Every existing control/indicator in the Control Center and Setup is listed with its destination.
-"Popup" always means the single **Setup & settings popup** (§4.2), tabs `Setup` / `Microphones` / `App`.
+"Popup"/"Settings" always means the single **Settings dialog** (§4.2), categories `Get started` (while setup is needed) / `Playback` / `Microphones` / `Guests` / `Display` / `App`.
 
 ### 3.1 Control Center window (`desktop/index.html`, `desktop/src/main.js`, `lib.rs`)
 
@@ -101,30 +102,30 @@ Every existing control/indicator in the Control Center and Setup is listed with 
 |---|---|---|
 | C1 | App version pill `#app-version` (`index.html:15`, `main.js:23`) | Header **version widget** `#version-widget` (default pill `v<version>`), §4.1/§5.2 |
 | C2 | "SingSong / Control center" heading (`index.html:12-13`) | Retired — the host screen is the app; its brand (`.brand` + room chip) identifies the app |
-| C3 | Server tile `#server-state` "Running · vX" / "Not running" (`index.html:19`, `main.js:25-29`) | App tab → **Status** row `Server`: `Running · v<server_version>` (`/api/app`). "Not running" = existing host boot error "Could not reach the SingSong server." (`host.js:388`) |
-| C4 | Setup tile `#setup-state` Complete/Needed (`index.html:20`, `main.js:31-33`) | **Setup button highlight** (§5.1) + Setup tab banner `#setup-banner` |
+| C3 | Server tile `#server-state` "Running · vX" / "Not running" (`index.html:19`, `main.js:25-29`) | Settings → App → **Status** row `Server`: `Running · v<server_version>` (`/api/app`). "Not running" = existing host boot error "Could not reach the SingSong server." (`host.js:388`) |
+| C4 | Setup tile `#setup-state` Complete/Needed (`index.html:20`, `main.js:31-33`) | **Settings button highlight** (§5.1) + Get started banner `#setup-banner` |
 | C5 | Party tile `#party-state` + `#party-sub` waiting count (`index.html:21`, `main.js:35-42`) | Already on the host screen: stage (lobby/preparing/prompt/player), now card, queue rail. Tile retired |
-| C6 | Chrome warning `#chrome-warning` (`index.html:24`, `main.js:46-50`; text from `chrome_help`, `lib.rs:270-299`) | **Fallback error window** shown by the Tauri shell when the host window cannot open (Chrome missing/failed), §7; Chrome path + note also shown in App tab Files |
+| C6 | Chrome warning `#chrome-warning` (`index.html:24`, `main.js:46-50`; text from `chrome_help`, `lib.rs:270-299`) | **Fallback error window** shown by the Tauri shell when the host window cannot open (Chrome missing/failed), §7; Chrome path + note also shown in Settings → App → Files |
 | C7 | Server error `#server-error` (`index.html:25`, `main.js:13-17,51,60-64`; `server_error` from `last_error`) | **Fallback error window** (kind `server`) at launch; mid-run loss = host boot error (existing) |
-| C8 | Primary `#primary-action` "Set up SingSong"/"Start party" (`index.html:28`, `main.js:53-56`) | Retired — launching opens the host screen; Setup button opens the popup; session gate starts the party |
+| C8 | Primary `#primary-action` "Set up SingSong"/"Start party" (`index.html:28`, `main.js:53-56`) | Retired — launching opens the host screen; Settings button opens the dialog; session gate starts the party |
 | C9 | "Open host window" `#open-host` (`index.html:29`) | Retired — host is the app; tray `Open SingSong` reopens it |
-| C10 | "Open setup" `#open-setup` (`index.html:30`) | Header **Setup** button `#setup-open` → popup Setup tab |
-| C11 | "Open data folder" (`index.html:33`, `main.js:195`, `lib.rs:816-819`) | App tab → Files → `#open-data` (`POST /api/support/open-folder {"kind":"data"}`) |
-| C12 | "Open logs" (`index.html:34`, `main.js:196`, `lib.rs:821-824`) | App tab → Files → `#open-logs` (`{"kind":"logs"}`) |
-| C13 | "Refresh" (`index.html:35`, `main.js:207`) | Retired — host state is SSE-live; App tab re-fetches `/api/app` every time it opens |
-| C14 | "Quit SingSong" (`index.html:36`, `main.js:197`, `lib.rs:846-850`) | App tab → `#quit-app` (confirm → `POST /api/app/quit`, §6.2) and tray `Quit SingSong` |
+| C10 | "Open setup" `#open-setup` (`index.html:30`) | Header **Settings** button `#setup-open` → Settings dialog |
+| C11 | "Open data folder" (`index.html:33`, `main.js:195`, `lib.rs:816-819`) | Settings → App → Files → `#open-data` (`POST /api/support/open-folder {"kind":"data"}`) |
+| C12 | "Open logs" (`index.html:34`, `main.js:196`, `lib.rs:821-824`) | Settings → App → Files → `#open-logs` (`{"kind":"logs"}`) |
+| C13 | "Refresh" (`index.html:35`, `main.js:207`) | Retired — host state is SSE-live; Settings → App re-fetches `/api/app` every time it is shown |
+| C14 | "Quit SingSong" (`index.html:36`, `main.js:197`, `lib.rs:846-850`) | Settings → App → `#quit-app` (confirm → `POST /api/app/quit`, §6.2) and tray `Quit SingSong` |
 | C15 | Updates panel heading + `#update-status` + `#update-notes` (`index.html:39-45`, `main.js:79-106`) | **Version widget** + **update card** `#update-card` (§4.3, §5.2): status line, release notes |
 | C16 | `#check-updates` "Check for updates" (`index.html:42`, `main.js:209`) | Update card → `#update-check` "Check now" (§4.3) |
 | C17 | `#update-progress` + `#update-progress-bar` (`index.html:46`, `main.js:107-117`) | Retired with the in-app installer (§11) |
 | C18 | `#install-update` "Download & install" (`index.html:47`, `main.js:147-189`) | Replaced by update card primary action `#update-action` "Download v<latest>" → opens the GitHub release page in a new tab (§4.3). Signed in-app install retired (§11) |
 | C19 | `#update-error` (`index.html:48`, `main.js:85-87,138-144,181-187`) | Silent on the widget; shown only inside the open update card as "Couldn't check for updates." (§5.2) |
 | C20 | Auto update check at launch (5 s) and every 6 h (`main.js:211-214`) | Version widget auto-check: 3 s after mount, then every 6 h, plus on `online` (§5.2) |
-| C21 | `#autostart-toggle` "Start SingSong at login (minimized to tray)" (`index.html:53`, `main.js:222-236`) | App tab → Settings → `#autostart-toggle` (`GET /api/app.autostart`, `POST /api/support/autostart`, §6.2) |
-| C22 | `#clear-audio` "Clear audio cache" (`index.html:55`, `main.js:238-246`, `lib.rs:852-864`) | App tab → Maintenance → `#clear-audio` (same confirm copy; `POST /api/support/clear-cache {"kind":"audio"}`) |
-| C23 | `#clear-prep` "Clear prep cache" (`index.html:56`, `main.js:248-256`) | App tab → Maintenance → `#clear-prep` (`{"kind":"prep"}`) |
-| C24 | `#show-diagnostics` + `#diagnostics` pre (`index.html:57,59`, `main.js:258-267`, `lib.rs:866-901`) | App tab → Maintenance → `#show-diagnostics` + `#diagnostics` (`GET /api/support/diagnostics`) |
-| C25 | About paragraph — AI authorship disclosure (`index.html:62-65`) | App tab → About (same text verbatim) |
-| C26 | Footer `#data-path`, `#chrome-profile-path` (`index.html:67-69`, `main.js:44-45`) | App tab → Files (`#app-data-path`, `#app-logs-path`, `#app-chrome-profile`) |
+| C21 | `#autostart-toggle` "Start SingSong at login (minimized to tray)" (`index.html:53`, `main.js:222-236`) | Settings → App → Startup → `#autostart-toggle` (`GET /api/app.autostart`, `POST /api/support/autostart`, §6.2) |
+| C22 | `#clear-audio` "Clear audio cache" (`index.html:55`, `main.js:238-246`, `lib.rs:852-864`) | Settings → App → Maintenance → `#clear-audio` (same confirm copy; `POST /api/support/clear-cache {"kind":"audio"}`) |
+| C23 | `#clear-prep` "Clear prep cache" (`index.html:56`, `main.js:248-256`) | Settings → App → Maintenance → `#clear-prep` (`{"kind":"prep"}`) |
+| C24 | `#show-diagnostics` + `#diagnostics` pre (`index.html:57,59`, `main.js:258-267`, `lib.rs:866-901`) | Settings → App → Maintenance → `#show-diagnostics` + `#diagnostics` (`GET /api/support/diagnostics`) |
+| C25 | About paragraph — AI authorship disclosure (`index.html:62-65`) | Settings → App → About (same text verbatim) |
+| C26 | Footer `#data-path`, `#chrome-profile-path` (`index.html:67-69`, `main.js:44-45`) | Settings → App → Files (`#app-data-path`, `#app-logs-path`, `#app-chrome-profile`) |
 | C27 | Close window → hide to tray (`main.js:216-220`) | Retired — no Control Center window; closing the host window only closes that window, the tray shell and server keep running |
 | C28 | Tray menu: `Open SingSong`, `Start party`, `Open setup`, `Quit SingSong`; left click shows main (`lib.rs:940-982`) | Tray menu: `Open SingSong` (open/reopen host window), `Quit SingSong`. `Start party` and `Open setup` retired; left click opens the host window |
 | C29 | Single instance focuses `main` (`lib.rs:911-916`) | Single instance opens/reopens the host window (§7) |
@@ -135,22 +136,22 @@ Every existing control/indicator in the Control Center and Setup is listed with 
 
 | # | Control / indicator (source) | Destination |
 |---|---|---|
-| S1 | Header "SingSong / Setup" (`start.html:11-15`) | Popup itself (tabs header; no separate page) |
-| S2 | Room pill `#setup-room` "Room XXXX" (`start.html:16`, `setup.js:67`) | Host header room chip (already there) + popup Setup tab join info `#popup-room-code` |
-| S3 | Banner `#setup-banner` (`start.html:19`, `setup.js:71-75`) | Popup Setup tab `#setup-banner` (copy updated: no "open the TV display"); exact strings §5.1 |
-| S4 | `#step-youtube` header + `#state-youtube` Done/Pending (`start.html:23-26`, `setup.js:32-36,77`) | Popup Setup tab `#step-youtube` card + `#state-youtube` |
+| S1 | Header "SingSong / Setup" (`start.html:11-15`) | Settings dialog itself (sidebar categories; no separate page) |
+| S2 | Room pill `#setup-room` "Room XXXX" (`start.html:16`, `setup.js:67`) | Host header room chip (already there) + Settings → Guests join info `#popup-room-code` |
+| S3 | Banner `#setup-banner` (`start.html:19`, `setup.js:71-75`) | Get started `#setup-banner` (copy updated: no "open the TV display"); exact strings §5.1 |
+| S4 | `#step-youtube` header + `#state-youtube` Done/Pending (`start.html:23-26`, `setup.js:32-36,77`) | Get started `#step-youtube` row; YouTube Premium controls live in Settings → Playback (`#youtube-card`, `#state-youtube`, `#youtube-confirm`), with an inline `#youtube-confirm-step` in the guide |
 | S5 | YouTube copy (`start.html:28`) | Same card |
 | S6 | `Open YouTube` link → https://www.youtube.com, new tab (`start.html:30`) | Same card, unchanged |
 | S7 | `#youtube-confirm` "I'm signed in" / "Confirmed" (`start.html:31`, `setup.js:80-81,180-182`) | Same card `#youtube-confirm` → `PATCH /api/setup {youtube_confirmed:true}` |
-| S8 | `#step-mics` header + `#state-mics` Done/Pending (`start.html:35-38`, `setup.js:78`) | Popup Setup tab `#step-mics` card: chip + `#mic-step-status` ("N microphones saved." / "No microphones saved yet.") + `#mic-jump` button "Set up microphones" → switches to the Microphones tab |
-| S9 | Microphone copy (`start.html:40`) | Popup Microphones tab intro copy (merged with the old drawer copy) |
-| S10 | `#mic-permission` "Enable microphone access" + errors/status (`start.html:41`, `setup.js:184-196`) | Popup Microphones tab `#mic-permission` + `#mic-select-status` / `#mic-select-error` (same messages) |
-| S11 | `#mic-controls` Mic 1 `#mic-select-0` / Mic 2 `#mic-select-1` selects (`start.html:42-45`, `setup.js:38-52,107-114`) | Popup Microphones tab `.mic-selects` (same ids; shown after permission is granted; saved ids preselected) |
-| S12 | `#mic-test` "Test selected mics" (`start.html:46`, `setup.js:198-212`) | Popup Microphones tab `#mic-test`; starts the shared host mixer with the selected devices (test = the live rows show meters), same messages |
-| S13 | `#mic-save` "Save microphones" (`start.html:47`, `setup.js:214-229`) | Popup Microphones tab `#mic-save` → `PATCH /api/setup {mic_device_ids}`; host pill/devices update live (§4.5) |
-| S14 | Setup meters `#setup-meter-0/1` (`start.html:49-50`, `setup.js:280-287`) | Popup Microphones tab live meter bars `[data-meter="0"]` / `[data-meter="1"]` (one shared `MicMixer`, §5.3) |
+| S8 | `#step-mics` header + `#state-mics` Done/Pending (`start.html:35-38`, `setup.js:78`) | Get started `#step-mics` row: `#mic-step-status` ("N microphones saved." / "No microphones saved yet.") + `#mic-jump` button "Set up microphones" → switches to Microphones; the step's done state is the row's check marker (`#state-mics` is the chip on the Microphones card) |
+| S9 | Microphone copy (`start.html:40`) | Microphones `#mic-intro` copy (merged with the old drawer copy; hidden once microphones are saved) |
+| S10 | `#mic-permission` "Enable microphone access" + errors/status (`start.html:41`, `setup.js:184-196`) | Settings → Microphones `#mic-permission` + `#mic-select-status` / `#mic-select-error` (same messages) |
+| S11 | `#mic-controls` Mic 1 `#mic-select-0` / Mic 2 `#mic-select-1` selects (`start.html:42-45`, `setup.js:38-52,107-114`) | Settings → Microphones `.mic-selects` (same ids; shown after permission is granted; saved ids preselected) |
+| S12 | `#mic-test` "Test selected mics" (`start.html:46`, `setup.js:198-212`) | Settings → Microphones `#mic-test`; starts the shared host mixer with the selected devices (test = the live rows show meters), same messages |
+| S13 | `#mic-save` "Save microphones" (`start.html:47`, `setup.js:214-229`) | Settings → Microphones `#mic-save` → `PATCH /api/setup {mic_device_ids}`; host pill/devices update live (§4.5) |
+| S14 | Setup meters `#setup-meter-0/1` (`start.html:49-50`, `setup.js:280-287`) | Settings → Microphones live meter bars `[data-meter="0"]` / `[data-meter="1"]` (one shared `MicMixer`, §5.3) |
 | S15 | `#mic-status` / `#mic-error` (`start.html:52-53`) | Split: device selection → `#mic-select-status` / `#mic-select-error`; live mix → `#mic-live-status` / `#mic-live-error` |
-| S16 | `#step-network` header + `#state-network` (`start.html:56-59`, `setup.js:79`) | Popup Setup tab `#step-network` card + `#state-network` |
+| S16 | `#step-network` header + `#state-network` (`start.html:56-59`, `setup.js:79`) | Get started `#step-network` row + Settings → Guests `#network-card` with `#state-network` |
 | S17 | Network copy (`start.html:61`) | Same card |
 | S18 | `#host-select` Guest address select (`start.html:63`, `setup.js:96-104`) | Same id/behavior in `#step-network` |
 | S19 | `#host-custom` custom address input (`start.html:64`) | Same id in `#step-network` |
@@ -158,28 +159,28 @@ Every existing control/indicator in the Control Center and Setup is listed with 
 | S21 | `#firewall-open` "Open firewall for guests" (`start.html:67`, `setup.js:241-249`) | Same id (`POST /api/setup/firewall`) |
 | S22 | `#network-confirm` "I've checked from a phone" / "Checked" (`start.html:68`, `setup.js:82-85,251-253`) | Same id → `PATCH /api/setup {network_confirmed:true}` |
 | S23 | `#network-status`, `#firewall-status`, `#firewall-command` + `#firewall-command-text` (`start.html:71-73`) | Same ids inside `#step-network` |
-| S24 | `#step-backing` header + `#state-backing` (`start.html:76-79`, `setup.js:154-156`) | Popup Setup tab `#step-backing` card + `#state-backing` |
+| S24 | `#step-backing` header + `#state-backing` (`start.html:76-79`, `setup.js:154-156`) | Settings → Playback `#step-backing` card + `#state-backing` |
 | S25 | Backing copy (`start.html:81`) | Same card |
 | S26 | Backing radios `#backing-option-search`/`#backing-search`, `#backing-option-remover`/`#backing-remover` (disabled + `.is-disabled` when unavailable) (`start.html:82-91`, `setup.js:139-152,172-178`) | Same ids in `#step-backing`; `PATCH {backing_mode}` (server requeue behavior unchanged) |
 | S27 | `#backing-status` (`start.html:92`, `setup.js:157-169`) | Same id, same four texts |
-| S28 | `#step-cast` header + `#state-cast` Configured/Off (`start.html:95-98`, `setup.js:87-89`) | Popup Setup tab `#step-cast` card + `#state-cast` |
+| S28 | `#step-cast` header + `#state-cast` Configured/Off (`start.html:95-98`, `setup.js:87-89`) | Settings → Display `#step-cast` card + `#state-cast` |
 | S29 | Cast copy naming `docs/cast-setup.md` (`start.html:100`) | Same card; copy now says the App ID can be saved in this popup and the host header `Cast display` button appears immediately |
 | S30 | `#cast-app-id` input (`start.html:101`, `setup.js:86`) | Same id |
 | S31 | `#cast-save` "Save Cast App ID" (`start.html:103`, `setup.js:266-274`) | Same id; status copy: "Cast App ID saved. The Cast display button is now available." / "Cast App ID cleared." — host updates live, no reload (§4.5) |
 | S32 | `#cast-status` (`start.html:105`) | Same id |
-| S33 | `#finish-setup` "Finish setup" + `#finish-status` (`start.html:108-111`, `setup.js:91-92,255-264`) | Popup Setup tab footer `.setup-finish`: `#finish-setup` visible while `setup_needed` (disabled while `missing.length > 0`), `#finish-status`. Success copy: "Setup complete." |
+| S33 | `#finish-setup` "Finish setup" + `#finish-status` (`start.html:108-111`, `setup.js:91-92,255-264`) | Get started footer `.setup-finish`: `#finish-setup` visible while `setup_needed` (disabled while `missing.length > 0`), `#finish-status`. Success copy: "Setup complete." |
 | S34 | `#open-tv` "Open TV display" (`start.html:110`, `setup.js:276-278`) | Retired — the host screen is already the party display; `/display` is reachable via `Cast display` |
-| S35 | Join info aside: `#room-code`, `#aside-url`, `#aside-qr`, note (`start.html:115-123`, `setup.js:68-70`) | Popup Setup tab, inside `#step-network`: "Join info" block `#popup-room-code`, `#popup-guest-url` (mono), `#popup-qr` (white `.qr-card`, 160 px), same note. (The lobby still shows the full-size QR when idle.) |
+| S35 | Join info aside: `#room-code`, `#aside-url`, `#aside-qr`, note (`start.html:115-123`, `setup.js:68-70`) | Settings → Guests, `#room-join`: "Join info" block `#popup-room-code`, `#popup-guest-url` (mono), `#popup-qr` (white `.qr-card`, 160 px), same note. (The lobby still shows the full-size QR when idle.) |
 
 ### 3.3 Existing host-screen controls
 
 | Control | Destination |
 |---|---|
 | Session gate `#session-gate` / `#session-start` (`host.js:47-54,104-118`) | Kept; gains a setup-needed variant (§4.4) |
-| Mic pill `#mic-pill` (`host.js:31`, `renderMicPill` 164–171) | Kept as live status, becomes a **button** that opens the popup on the Microphones tab; pill hidden while no mics are saved |
+| Mic pill `#mic-pill` (`host.js:31`, `renderMicPill` 164–171) | Kept as live status, becomes a **button** that opens Settings on the Microphones category; pill hidden while no mics are saved |
 | `Pause / Resume` `#host-pause`, `Skip` `#host-skip`, `Cast display` `#cast-open` | Unchanged (ids, visibility rules, labels) |
 | `Setup` link → `/start?edit=1` (`host.js:35`) | Replaced by the **Setup** button `#setup-open` (+ highlight) |
-| `Microphones` button `#mic-open` + right drawer `#mic-drawer` (`host.js:36,55`, `mic-panel.js`) | Replaced by the popup Microphones tab; drawer and `mic-panel.js` deleted |
+| `Microphones` button `#mic-open` + right drawer `#mic-drawer` (`host.js:36,55`, `mic-panel.js`) | Replaced by the Settings → Microphones category; drawer and `mic-panel.js` deleted |
 | Stage/queue/now-card/toast/lyrics | Unchanged |
 
 ---
@@ -191,7 +192,7 @@ Every existing control/indicator in the Control Center and Setup is listed with 
 Order, left → right (1920×1080 top bar, 68 px, unchanged paddings):
 
 ```
-[SingSong • K7QP]  [join hint ................]  [Mics 1 + 2 live] [Pause / Resume] [Skip] [Cast display] [Setup] [v0.2.0]
+[SingSong • K7QP]  [join hint ................]  [Mics 1 + 2 live] [Pause / Resume] [Skip] [Cast display] [Settings] [v0.2.0]
 ```
 
 ```html
@@ -204,7 +205,7 @@ Order, left → right (1920×1080 top bar, 68 px, unchanged paddings):
     <button class="btn ghost" id="host-skip" hidden>Skip</button>
     <button class="btn ghost" id="cast-open" hidden>Cast display</button>
     <button class="btn ghost" id="setup-open" type="button" aria-haspopup="dialog"
-            aria-controls="host-popup" aria-expanded="false">Setup</button>
+            aria-controls="host-popup" aria-expanded="false">Settings</button>
     <span class="version-wrap">
       <button class="version-widget" id="version-widget" type="button" aria-haspopup="dialog"
               aria-expanded="false" title="SingSong version">v—</button>
@@ -214,124 +215,170 @@ Order, left → right (1920×1080 top bar, 68 px, unchanged paddings):
 </header>
 ```
 
-- `#setup-open` — the **only** Setup entry point in the header; text label `Setup`; clicking opens
-  `#host-popup` on the Setup tab. `aria-expanded` reflects the popup state.
+- `#setup-open` — the **only** Settings entry point in the header; text label `Settings`; clicking opens
+  `#host-popup` on Get started when setup is needed and on Playback otherwise. `aria-expanded` reflects the popup state.
 - `#version-widget` — rightmost; pill styled like a host-top button with mono text
   (`font-family: var(--ss-font-mono)`, `padding: 13px 17px`, `font-size: clamp(0.84rem, 0.84vw, 1rem)`,
   `border-radius: var(--ss-radius-pill)`, `color: var(--ss-muted)`, `background: var(--ss-glass)`,
   `border: 1px solid var(--ss-line)`). Text: `v<current>` (e.g. `v0.2.0`), or `v—` before the version is
   known. Click toggles the update card (§4.3). Highlight when an update is available (§5.2).
-- `#mic-pill` — now a `<button class="mic-pill">`; clicking opens the popup on the Microphones tab.
+- `#mic-pill` — now a `<button class="mic-pill">`; clicking opens the dialog on the Microphones category.
   Same text rules as today (`Mic 1` / `Mics 1 + 2`, `… live` when active; `.off` when not active).
 - `#mic-open` (Microphones button) and the `<a … href="/start?edit=1">Setup</a>` link are removed.
 
-### 4.2 The Setup & settings popup (`#host-popup`)
+### 4.2 The Settings dialog (`#host-popup`)
 
-**Trigger affordance:** the header `Setup` button (`#setup-open`) — highlighted when setup is needed
-(§5.1). Secondary entries into the same popup: the mic pill `#mic-pill` (Microphones tab), the setup-needed
-session gate button (§4.4), and `#mic-jump` inside Setup step 2.
+> Redesigned into categorized **Settings** (sidebar rail + one pane per category). `docs/settings.md`
+> is the authoritative description of the categories, state rules, collapse rules, layout and tests;
+> this section is the condensed contract.
 
-**Shell:** one centered modal over a dimmed blurred backdrop, `.popup-backdrop` (fixed inset 0, z-index 40,
-`rgba(3,5,10,0.65)` + `blur(6px)`, `fade-in` 0.22 s) containing `.popup` (raised glass L2: `--ss-glass-strong`,
-`backdrop-filter: blur(22px)`, 1px `--ss-line-strong`, `border-radius: 22px`, shadow
-`0 24px 70px rgba(0,0,0,0.55)`, width `min(920px, 94vw)`, max-height `min(88vh, 920px)`, flex column,
-`popup-in` fade + 12 px rise 0.22 s). Sticky header + scrollable body (`.popup-body { overflow-y: auto;
-padding: 0 24px 24px; display: flex; flex-direction: column; gap: 16px; }`). Closes on `#popup-close`,
-Escape, or a click on the backdrop outside `.popup`; focus moves into the popup and returns to the
-trigger on close. Opening never resets the host stage or playback.
+**Trigger affordance:** the header **Settings** button (`#setup-open`) — highlighted when setup is
+needed (§5.1). Secondary entries into the same dialog: the mic pill `#mic-pill` (Microphones
+category), the setup-needed session gate button (§4.4, opens on Get started), and `#mic-jump` /
+`#guests-jump` inside the Get started checklist.
+
+**Shell:** one centered modal over a dimmed blurred backdrop, `.popup-backdrop` (fixed inset 0,
+z-index 40, `rgba(3,5,10,0.65)` + `blur(6px)`, `fade-in` 0.22 s) containing
+`.popup.settings-popup` (raised glass L2: `--ss-glass-strong`, `backdrop-filter: blur(22px)`, 1px
+`--ss-line-strong`, `border-radius: 22px`, shadow `0 24px 70px rgba(0,0,0,0.55)`, width
+`min(980px, 94vw)`, height `min(86vh, 760px)`, grid `216px minmax(0, 1fr)` — `.settings-nav`
+category rail + scrollable `.popup-body`; `popup-in` fade + 12 px rise 0.22 s). Closes on
+`#popup-close` (bottom of the rail), Escape, or a click on the backdrop outside `.popup`; focus moves
+into the dialog and returns to the trigger on close. Opening never resets the host stage or playback.
+At ≤760px the rail collapses into a horizontal top bar.
 
 ```html
 <div class="popup-backdrop" id="host-popup" hidden>
-  <section class="popup" role="dialog" aria-modal="true" aria-label="Setup and settings">
-    <header class="popup-head">
-      <div class="tabs" role="tablist" aria-label="Setup sections">
-        <button class="tab" role="tab" type="button" data-tab="setup" aria-selected="true">Setup</button>
-        <button class="tab" role="tab" type="button" data-tab="microphones" aria-selected="false">Microphones</button>
-        <button class="tab" role="tab" type="button" data-tab="app" aria-selected="false">App</button>
-      </div>
-      <button class="btn ghost tiny" id="popup-close" type="button">Close</button>
-    </header>
+  <section class="popup settings-popup" role="dialog" aria-modal="true" aria-label="Settings">
+    <aside class="settings-nav">
+      <div class="settings-brand"><div class="eyebrow">SingSong</div><div class="settings-title">Settings</div></div>
+      <nav class="settings-tabs" role="tablist" aria-orientation="vertical">
+        <button class="nav-item tab" role="tab" data-tab="get-started" aria-selected="false" hidden>Get started <span class="nav-count" id="nav-get-started-count" hidden></span></button>
+        <button class="nav-item tab" role="tab" data-tab="playback" aria-selected="true">Playback</button>
+        <button class="nav-item tab" role="tab" data-tab="microphones" aria-selected="false">Microphones</button>
+        <button class="nav-item tab" role="tab" data-tab="guests" aria-selected="false">Guests</button>
+        <button class="nav-item tab" role="tab" data-tab="display" aria-selected="false">Display</button>
+        <button class="nav-item tab" role="tab" data-tab="app" aria-selected="false">App</button>
+      </nav>
+      <button class="btn ghost tiny settings-close" id="popup-close" type="button">Close</button>
+    </aside>
     <div class="popup-body">
-      <section class="tab-pane" data-pane="setup">…</section>
-      <section class="tab-pane" data-pane="microphones" hidden>…</section>
-      <section class="tab-pane" data-pane="app" hidden>…</section>
+      <section class="tab-pane" id="pane-get-started" data-pane="get-started" hidden>…</section>
+      <section class="tab-pane" id="pane-playback" data-pane="playback">…</section>
+      <section class="tab-pane" id="pane-microphones" data-pane="microphones" hidden>…</section>
+      <section class="tab-pane" id="pane-guests" data-pane="guests" hidden>…</section>
+      <section class="tab-pane" id="pane-display" data-pane="display" hidden>…</section>
+      <section class="tab-pane" id="pane-app" data-pane="app" hidden>…</section>
     </div>
   </section>
 </div>
 ```
 
-Tab visuals: segmented pills in the header row (active tab: `color: var(--ss-text)`, 1px `--ss-line-strong`,
-`background: var(--ss-glass-strong)`; inactive: `color: var(--ss-muted)`, transparent). Only the selected
-tab's pane is visible. Typography inside the popup: section headings `h2` 1.3rem, body copy 0.95rem line
-1.5, labels 0.82rem, buttons per `.btn` (`min-height: 44px`). Step cards reuse the existing setup-card
-classes (`.setup-step` glass card, `.step-head`, `.step-state` Done/Pending chips, `.step-actions`) inside
-the popup instead of the old `.setup-body` page scoping.
+Only the selected pane is visible (`.tab-pane[hidden]`); each pane has a `.pane-head` (eyebrow + h2)
+and `.settings-card` groups with `.card-head` titles and `.step-state` chips. Typography inside the
+dialog: pane `h2` 1.6rem, card `h3` 1.05rem, body copy `.small` 0.92rem line 1.5, labels 0.82rem,
+buttons per `.btn` (`min-height: 44px`).
 
-**Tab 1 — Setup** (default when opened from `#setup-open`):
+**Get started** (default when setup is needed; the rail item and pane exist only while
+`setup_needed` is true):
 
-1. `.panel.setup-banner#setup-banner` — status line (texts §5.1).
-2. `#step-youtube.setup-step` — eyebrow `Step 1`, h2 `YouTube Premium`, `#state-youtube`; copy (same as
-   `start.html:28`); actions: `<a class="btn ghost" href="https://www.youtube.com" target="_blank"
-   rel="noopener">Open YouTube</a>`, `#youtube-confirm.btn.primary` (`I'm signed in` / `Confirmed`).
-3. `#step-mics.setup-step` — eyebrow `Step 2`, h2 `Microphones`, `#state-mics`; `#mic-step-status`
-   ("N microphones saved." / "No microphones saved yet."); `#mic-jump.btn.ghost` `Set up microphones` →
-   selects the Microphones tab.
-4. `#step-network.setup-step` — eyebrow `Step 3`, h2 `Phones and network`, `#state-network`; copy (same
-   as `start.html:61`); **join info block** `.popup-join`: `Room` `#popup-room-code`, `Guest URL`
-   `#popup-guest-url` (mono, `#ss-accent-2`), white QR card `#popup-qr` (160 px wide, `border-radius:
-   16px`, `padding: 10px`), note `The QR updates when the guest address changes. Phones must be on the
-   same Wi-Fi as this PC.`; `.setup-network`: `Guest address` `#host-select`, `Custom address (optional)`
-   `#host-custom`; `.step-actions`: `#host-save` `Use this address`, `#firewall-open` `Open firewall for
-   guests`, `#network-confirm.btn.primary` (`I've checked from a phone` / `Checked`); `#network-status`,
-   `#firewall-status`, `#firewall-command` (`Firewall command: <code id="firewall-command-text">`).
-5. `#step-backing.setup-step` — eyebrow `Playback`, h2 `Backing track`, `#state-backing`; copy
-   (`start.html:81`); `.backing-options` with `#backing-option-search`/`#backing-search` and
-   `#backing-option-remover`/`#backing-remover` (labels/copy as `start.html:82-91`); `#backing-status`.
-6. `#step-cast.setup-step` — eyebrow `Optional`, h2 `Cast display`, `#state-cast`; copy (updated per S29);
-   `Cast receiver App ID` `#cast-app-id`; `#cast-save.btn.primary` `Save Cast App ID`; `#cast-status`.
-7. `.setup-finish` — `#finish-setup.btn.primary` `Finish setup` (visible while `setup_needed`, disabled
-   while `missing` is non-empty), `#finish-status`.
+1. `.pane-head` (`First run` / `Get started`), `#setup-banner` (texts §5.1; hidden when empty).
+2. `.check-list` of `.check-item` rows (`#step-youtube`, `#step-mics`, `#step-network`) with a
+   numbered `.check-index` that becomes a ✓ in `--ss-ok` when the step is done:
+   - YouTube Premium — copy (`#youtube-step-copy`, hidden once confirmed), `Open YouTube` link,
+     `#youtube-confirm-step` `I'm signed in` (confirms inline, same PATCH as `#youtube-confirm`).
+   - Microphones — `#mic-step-status` ("N microphones saved." / "No microphones saved yet."),
+     `#mic-jump` `Set up microphones` → select the Microphones pane.
+   - Phones and network — `#guests-jump` `Open guests` → select the Guests pane (the QR, guest
+     address, firewall and `#network-confirm` live there).
+3. `.setup-finish`: `#finish-setup` `Finish setup` (visible while `setup_needed`, disabled while
+   `missing` is non-empty → `POST /api/setup/complete`; success hides the category and switches the
+   dialog to Playback) and `#finish-status`.
 
-**Tab 2 — Microphones** (one shared `MicMixer` for test and live, §5.3):
+**Playback** (default when setup is complete):
 
-1. `.setup-step` with h2 `Microphones`; intro copy: "Allow microphone access, choose up to two USB
-   microphones, and test that each meter moves when you speak into it. They are mixed into the TV output
-   by this browser. Keep speaker volume moderate and point mics away from the TV to avoid feedback."
-2. Permission row: `#mic-permission.btn.primary` `Enable microphone access`; `#mic-select-status`
-   ("Choose Mic 1 and optional Mic 2, then test the selected mics." / "No microphone inputs were found."
-   / saved-count text before permission is granted).
-3. Device selection `.mic-selects[hidden until enumerated]`: labels `Mic 1` `#mic-select-0` and
-   `Mic 2 (optional)` `#mic-select-1` (options: `Off` + enumerated inputs, saved ids selected);
-   `.step-actions`: `#mic-test.btn.ghost` `Test selected mics`, `#mic-save.btn.primary` `Save microphones`;
-   `#mic-select-error` (`.error`). Messages as today: "Choose a microphone for Mic 1." / "Could not start
-   the selected microphones." / "Microphones saved." / "Testing — speak into each mic and watch its meter."
-4. Live mix `.live-mix`: `#mic-enable.btn.primary` (`Enable microphones` / `Restart microphones`); one
-   `.mic-row` per configured mic (`Mic 1`; `Mic 2` only when two are saved): `.mic-label`,
-   `input[type=range][data-gain="i"]` (min 0, max 1.5, step 0.05, value 1), `label.inline-check`
+1. `.pane-head` (`Karaoke` / `Playback`).
+2. `#step-backing.settings-card` — `#state-backing` chip; `.backing-options` with
+   `#backing-option-search`/`#backing-search` and `#backing-option-remover`/`#backing-remover`
+   (labels/copy as `start.html:82-91`, radio rows lay the input beside the text); `#backing-status`;
+   `#remover-location` (Local/Remote processing, remote fields + status pill, Host processing share
+   block); `#lyrics-source` (Generated lyrics + LLM fields, Save/Test, warning); `#backing-install`
+   (`#backing-install-btn`, progress).
+3. `#youtube-card.settings-card` — `#state-youtube` chip, `#youtube-copy` (hidden once confirmed),
+   `Open YouTube` + `#youtube-confirm` (`I'm signed in` / `Confirmed`, disabled), `#youtube-status`.
+
+**Microphones** (one shared `MicMixer` for test and live, §5.3):
+
+1. `.pane-head` (`Audio` / `Microphones`), `#mic-intro` (intro copy; hidden once microphones are
+   saved).
+2. `#mic-tab.settings-card` — `#state-mics` chip; `#mic-permission` `Enable microphone access`;
+   `#mic-select-status` ("Choose Mic 1 and optional Mic 2, then test the selected mics." / "No
+   microphone inputs were found." / saved-count text before permission is granted);
+   `.mic-selects[hidden until enumerated]` with `Mic 1` `#mic-select-0` and `Mic 2 (optional)`
+   `#mic-select-1`, `#mic-test` `Test selected mics`, `#mic-save` `Save microphones`;
+   `#mic-select-error`. Messages as today: "Choose a microphone for Mic 1." / "Could not start the
+   selected microphones." / "Microphones saved." / "Testing — speak into each mic and watch its
+   meter."
+3. `#mic-live-card.settings-card` — `#mic-enable` (`Enable microphones` / `Restart microphones`);
+   one `.mic-row` per configured mic (`Mic 1`; `Mic 2` only when two are saved) with
+   `input[type=range][data-gain="i"]` (min 0, max 1.5, step 0.05, value 1),
    `input[type=checkbox][data-mute="i"]` `Mute`, `.meter > span[data-meter="i"]`; `#mic-live-status`
    ("Microphones active (N)." / "Not started for this session."), `#mic-live-error`.
 
-**Tab 3 — App** (the retired Control Center's settings/support surface; loaded from `GET /api/app` each
-time the tab is shown):
+**Guests**:
 
-1. **Status** `.app-status` rows: `Server` → `#app-server` (`Running · v<server_version>`); `App` →
-   `#app-version` (`v<app_version>`); `Platform` → `#app-platform` (`Windows`, or `Linux (Ubuntu 24.04.3
-   LTS)` from `platform` + `os_name`).
-2. **Files** rows (label, mono path, action button): `Data folder` `#app-data-path` + `#open-data` `Open
-   data folder`; `Logs` `#app-logs-path` + `#open-logs` `Open logs`; `Chrome profile` `#app-chrome-profile`
-   + `#app-chrome-note` (`.small.muted`, shown when `chrome_note` is set).
-3. **Maintenance** `.step-actions`: `#clear-audio` `Clear audio cache` (confirm text unchanged: "Delete
-   the cached analysis audio? Songs will analyze again when needed."), `#clear-prep` `Clear prep cache`
-   ("Delete prepared-song results? Queued songs will be prepared again."), `#show-diagnostics` `Show
-   diagnostics`; `<pre id="diagnostics" hidden>`.
-4. **Settings** `label.check-row`: `<input type="checkbox" id="autostart-toggle"> Start SingSong at login
-   (minimized to tray)`; `#autostart-hint.small.muted` when `autostart.supported` is false: "Start at
-   login is only available in the installed desktop app." (checkbox disabled in that case).
-5. **About** `.about` — the AI-authorship paragraph from `desktop/index.html:62-65`, verbatim (including
-   `THIRD_PARTY_NOTICES.md` reference).
-6. **Quit** — `#quit-app.btn.ghost` `Quit SingSong` → `window.confirm("Quit SingSong? The party server
-   will stop.")` → `POST /api/app/quit`; on success set the overlay text to "SingSong has quit — you can
-   close this window." over the stage (the page will lose its server moments later).
+1. `.pane-head` (`Room` / `Guests`).
+2. `#room-join.settings-card` — **join info** `.popup-join`: `Room` `#popup-room-code`, `Guest URL`
+   `#popup-guest-url` (mono, `#ss-accent-2`), white QR card `#popup-qr` (160 px wide,
+   `border-radius: 16px`, `padding: 10px`), note `The QR updates when the guest address changes.
+   Phones must be on the same Wi-Fi as this PC.`
+3. `#network-card.settings-card` — `#state-network` chip; copy; `.setup-network` with
+   `Guest address` `#host-select`, `Custom address (optional)` `#host-custom`, and `.step-actions`:
+   `#host-save` `Use this address`, `#firewall-open` `Open firewall for guests`,
+   `#network-confirm` (`I've checked from a phone` / `Checked`, disabled when done);
+   `#network-status`, `#firewall-status`, `#firewall-command`
+   (`Firewall command: <code id="firewall-command-text">`).
+
+**Display**:
+
+1. `.pane-head` (`Output` / `Display`).
+2. `#remote-display-card.settings-card` — **Remote display** card: copy "Open this address in
+   the browser of a TV or another device on the same Wi-Fi. It shows the lobby QR, queue, and
+   lyrics; audio and microphones stay on this device."; `.display-url-row` with
+   `<code id="display-url">` (`display_url` from `/api/setup`,
+   `http://<host>:<port>/display?room=<room_code>`) and `#copy-display-url` `Copy link` → copies
+   the address and writes the result to `#display-url-status`.
+3. `#step-cast.settings-card` (hidden for now — Cast is not supported yet; the card and its
+   handlers stay in the DOM, the `hidden` attribute keeps it off screen) — `#state-cast`
+   (`Configured` / `Off`); copy "Cast the lobby QR,
+   queue, and lyrics to a Chromecast. Audio stays on this laptop."; `#cast-setup-ref` (setup
+   instructions reference, hidden once configured); `Cast receiver App ID` `#cast-app-id`;
+   `#cast-save` `Save Cast App ID`; `#cast-status`.
+
+**App** (the retired Control Center's settings/support surface; loaded from `GET /api/app` each
+time the pane is shown):
+
+1. `.pane-head` (`SingSong` / `App`).
+2. `#app-tab.settings-card` **Status** `.app-status` rows: `Server` → `#app-server`
+   (`Running · v<server_version>`); `App` → `#app-version` (`v<app_version>`); `Platform` →
+   `#app-platform` (`Windows`, or `Linux (Ubuntu 24.04.3 LTS)` from `platform` + `os_name`).
+3. `#app-files.settings-card` **Files** rows: `Data folder` `#app-data-path` + `#open-data` `Open
+   data folder`; `Logs` `#app-logs-path` + `#open-logs` `Open logs`; `Chrome` `#app-chrome-path`;
+   `Chrome profile` `#app-chrome-profile` + `#app-chrome-note` (`.small.muted`, shown when
+   `chrome_note` is set).
+4. `#app-maintenance.settings-card` **Maintenance** `.step-actions`: `#clear-audio` `Clear audio
+   cache` (confirm text unchanged: "Delete the cached analysis audio? Songs will analyze again when
+   needed."), `#clear-prep` `Clear prep cache` ("Delete prepared-song results? Queued songs will be
+   prepared again."), `#show-diagnostics` `Show diagnostics`; `<pre id="diagnostics" hidden>`.
+5. `#app-startup.settings-card` **Startup** `label.check-row`: `<input type="checkbox"
+   id="autostart-toggle"> Start SingSong at login (minimized to tray)`; `#autostart-hint.small.muted`
+   when `autostart.supported` is false: "Start at login is only available in the installed desktop
+   app." (checkbox disabled in that case).
+6. `#app-about.settings-card` **About** `.about` — the AI-authorship paragraph from
+   `desktop/index.html:62-65`, verbatim (including `THIRD_PARTY_NOTICES.md` reference); `#quit-app`
+   `Quit SingSong` → `window.confirm("Quit SingSong? The party server will stop.")` →
+   `POST /api/app/quit`; on success set the overlay text to "SingSong has quit — you can close this
+   window." over the stage (the page will lose its server moments later). `#app-error`.
 
 ### 4.3 Update card (`#update-card`)
 
@@ -358,7 +405,7 @@ The gate stays the first-click audio/mic unlock. Text/state depends on `setup_ne
 - **`setup_needed === true`** (at boot, or when it flips while the gate is still up): eyebrow `SingSong
   host`, h2 `Set up SingSong`, copy "Confirm YouTube Premium, choose your microphones, and check that
   phones can join on the same Wi-Fi.", button `#session-start` label `Open setup`. Clicking opens the
-  popup on the Setup tab; the gate stays (it does not set `sessionStarted`).
+  Settings dialog on Get started; the gate stays (it does not set `sessionStarted`).
 - **`setup_needed === false`**: unchanged today's copy — h2 `Start the party`, "One click unlocks audio
   playback and starts the saved microphones for this session.", button `Enable sound & microphones`;
   clicking runs the existing `startSession()` (dismisses gate, enables the saved mics, starts playback
@@ -371,15 +418,15 @@ re-renders to the start variant. If mics fail to start on `startSession()`, keep
 ### 4.5 Live state propagation (no reloads)
 
 Popup PATCH/POST responses are the full `/api/setup` payload (`config`, `missing`, `setup_needed`,
-`guest_url`, `qr_svg`, `room_code`, `firewall`, `vocal_remover`, `detected_ip`, `candidate_ips`). The popup
+`guest_url`, `qr_svg`, `display_url`, `room_code`, `firewall`, `vocal_remover`, `detected_ip`, `candidate_ips`). The popup
 re-renders from it and reports changes to the host:
 
-- `setup_needed` → update the Setup button highlight and the gate variant.
-- `config.mic_device_ids` → `roomInfo.mic_device_ids`, mic pill count, Microphones tab live rows.
+- `setup_needed` → update the Settings button highlight and the gate variant.
+- `config.mic_device_ids` → `roomInfo.mic_device_ids`, mic pill count, Microphones pane live rows.
 - `config.cast_app_id` → `roomInfo.cast_app_id`: when set and no `CastSender` exists, create it and show
   `#cast-open` (same logic as `boot()`); when cleared, hide `#cast-open` and disconnect if connected.
 - `guest_url` / `qr_svg` / `room_code` → update `roomInfo`, `#join-hint` text (URL without scheme), the
-  popup join block, and if the stage is showing the lobby, re-render the lobby so the QR/URL reflect the
+  Guests join block, and if the stage is showing the lobby, re-render the lobby so the QR/URL reflect the
   new address.
 - Saving microphones while the mixer is running restarts it with the saved devices (§5.3).
 
@@ -415,12 +462,13 @@ Equivalently, setup is **not** needed iff `config.setup_complete is True` **and*
   persisted server-side), whether saved devices are currently plugged in, Chrome presence, server
   running, Cast configuration, Playback mode.
 
-**Banner copy** (`#setup-banner`, from `config` + `missing`):
-- `setup_complete && missing.length === 0` → `Setup complete. You can reopen this popup any time to
-  change microphones, the guest address, or the backing track.`
+**Banner copy** (`#setup-banner`, from `config` + `missing`; shown only inside the Get started pane,
+which exists only while `setup_needed` is true):
 - `missing.length > 0` → `Setup steps remaining: <labels>.` with labels `youtube` → `YouTube Premium`,
   `microphones` → `Microphones`, `network` → `Phones and network` (comma-separated, in that order).
-- otherwise → `Everything is ready. Press Finish setup.`
+- otherwise, while `setup_complete` is still false → `Everything is ready. Press Finish setup.`
+- `setup_complete && missing.length === 0` → `""`; the banner element is hidden and the Get started
+  category disappears from the sidebar (the dialog switches to Playback).
 
 **Host screen behaviour:** `let setupNeeded = Boolean(roomInfo.setup_needed)` in `host.js`:
 - `applySetupNeeded()` toggles `.attention` on `#setup-open`, sets `data-setup-needed="true|false"` and
@@ -455,7 +503,7 @@ Equivalently, setup is **not** needed iff `config.setup_complete is True` **and*
 .version-widget.attention::before { margin-right: 8px; }
 ```
 
-So the Setup button reads `● Setup` with the desaturated warn tint + dot, and returns to the normal ghost
+So the Settings button reads `● Settings` with the desaturated warn tint + dot, and returns to the normal ghost
 look when setup is complete. No animation is required (Midnight Minimal: nothing bounces); the highlight
 must survive `prefers-reduced-motion`.
 
@@ -697,18 +745,18 @@ from `/api/room`); `Now playing` = `now_playing.title` or `none`.
 |---|---|---|
 | `singsong/web/start.html` | **delete** | Setup UI lives in `#host-popup` (`host-popup.js`) |
 | `singsong/web/static/js/setup.js` | **delete** | Logic ported into `host-popup.js` |
-| `singsong/web/static/js/mic-panel.js` | **delete** | Replaced by the popup Microphones tab (one shared `MicMixer`) |
+| `singsong/web/static/js/mic-panel.js` | **delete** | Replaced by the Settings → Microphones category (one shared `MicMixer`) |
 | `desktop/src/update-logic.js` | **delete** | In-app install gating retired; new logic in `update-widget.js` |
 | `tests/web/update-logic.test.mjs` | **delete** | Replaced by `tests/web/update-widget.test.mjs` |
-| `singsong/web/static/js/host-popup.js` | **new** | Setup / Microphones / App popup; exports `HostPopup` |
+| `singsong/web/static/js/host-popup.js` | **new** | Settings dialog (Get started, Playback, Microphones, Guests, Display, App panes); exports `HostPopup` |
 | `singsong/web/static/js/update-widget.js` | **new** (t_0e97d45a) | Version widget + update card + checker (§5.2) |
 | `singsong/support.py` | **new** | `ShellContext`, diagnostics, folder opener, `AutostartManager` |
 | `singsong/setup.py` | change | add `setup_needed(config)` |
 | `singsong/app.py` | change | remove `/start`; add `setup_needed` to health/room/setup payloads; add `/api/app`, `/api/support/*`, `/api/app/quit`; `server_version` in `/api/room` |
 | `singsong/__main__.py` | change | new CLI flags, `uvicorn.Server` on `app.state` |
 | `singsong/launch.py` | change | `target_path` always `/host` |
-| `singsong/web/static/js/host.js` | change | header (Setup button, version widget slot, mic pill button), popup + update widget mount, `setupNeeded` state, gate variants, live mic/cast/QR updates |
-| `singsong/web/static/app.css` | change | add `.popup*`, `.tabs`, `.tab`, `.version-widget`, `.version-wrap`, `.update-card`, `.update-notes`, `.attention`, `.app-status`, fallback overlay; delete `.drawer*` and `.setup-body`/`.setup-wrap`/`.setup-grid`/`.setup-main`/`.setup-aside`/`.setup-meter-row` page rules; keep `.setup-step`, `.step-head`, `.step-state`, `.step-actions`, `.setup-banner`, `.setup-network`, `.backing-options`, `.backing-option`, `.mic-controls`, `.mic-row`, `.mic-label`, `.inline-check`, `.meter`, `.qr-card`, `.lobby-url` |
+| `singsong/web/static/js/host.js` | change | header (Settings button, version widget slot, mic pill button), popup + update widget mount, `setupNeeded` state, gate variants, live mic/cast/QR updates |
+| `singsong/web/static/app.css` | change | add `.popup*`, `.settings-nav`, `.nav-item`, `.settings-card`, `.check-item`, `.version-widget`, `.version-wrap`, `.update-card`, `.update-notes`, `.attention`, `.app-status`, fallback overlay; delete `.drawer*` and `.setup-body`/`.setup-wrap`/`.setup-grid`/`.setup-main`/`.setup-aside`/`.setup-meter-row` page rules; keep `.step-state`, `.step-actions`, `.setup-network`, `.backing-options`, `.backing-option`, `.mic-controls`, `.mic-row`, `.mic-label`, `.inline-check`, `.meter`, `.qr-card`, `.lobby-url` |
 | `desktop/src-tauri/src/lib.rs` | change | §7 (remove Control Center commands/plugins/tray items; launcher + exit monitor + fallback window; spawn args) |
 | `desktop/src-tauri/tauri.conf.json` | change | `windows: []`; drop `plugins.updater` |
 | `desktop/src-tauri/capabilities/default.json` | change | window `fallback`, `core:default` |
@@ -759,13 +807,13 @@ one for the sidecar argument builder (context flags present/absent); remove test
 **Build checks**: `cd desktop && npm install && npm run build && cd src-tauri && cargo check`.
 
 **Manual/QA (t_bf3095da)**: run the sidecar (`uv run python -m singsong`) + host page at 1920×1080;
-verify: launch shows only the host screen; gate setup variant with empty config; Setup button highlighted
+verify: launch shows only the host screen; gate setup variant with empty config; Settings button highlighted
 with `setup_needed` and clears live after Finish setup (and after YouTube/mic/network confirmations);
-popup tabs and every migrated control (including `Clear audio cache`, diagnostics, autostart toggle,
+settings categories and every migrated control (including `Clear audio cache`, diagnostics, autostart toggle,
 Quit with the quit overlay); mic test/save/enable/gain/mute/meters; cast App ID save shows `Cast display`
 without reload; header version widget in normal, update-available (simulate by stubbing the GitHub
 response or a fake `current`), and offline states; auto check fires after load without blocking; no
-`/start` references left. Screenshots: (a) host normal, (b) Setup button highlighted, (c) popup open,
+`/start` references left. Screenshots: (a) host normal, (b) Settings button highlighted, (c) settings open,
 (d) version widget normal, (e) version widget highlighted — stored off-repo and embedded in the draft PR
 description.
 
@@ -775,14 +823,14 @@ description.
 
 - `README.md`: install steps (launch opens the host screen directly; Setup lives in the host header
   popup), "Later runs", "Using it" host header controls (`Pause / Resume`, `Skip`, `Cast display`,
-  `Setup`, `Microphones` pill, version widget), "Changing setup later", "Updating" (automatic check,
+  `Settings`, `Microphones` pill, version widget), "Changing setup later", "Updating" (automatic check,
   version widget + release page; in-app install removed), Linux notes (tray: Open SingSong / Quit;
-  autostart file name; open logs/data via Setup → App), dev commands (`tauri dev` runs the tray shell),
-  privacy/data section (clear caches in Setup → App), test counts.
+  autostart file name; open logs/data via Settings → App), dev commands (`tauri dev` runs the tray shell),
+  privacy/data section (clear caches in Settings → App), test counts.
 - `docs/release.md`: "Verify an update" steps now check the header version widget / update card and the
   release-page download instead of the control center panel; `.deb` note unchanged in substance.
-- `docs/cast-setup.md` line 44: open the host screen → `Setup` → `Cast display` (no `/start?edit=1`).
-- `docs/neural-karaoke-poc.md` line 70: `Setup (/start)` → host screen `Setup` popup → `Backing track`.
+- `docs/cast-setup.md` line 44: open the host screen → `Settings` → `Display` (no `/start?edit=1`).
+- `docs/neural-karaoke-poc.md` line 70: `Setup (/start)` → host screen `Settings` → `Playback` → `Backing track`.
 - `docs/validation-notes.md`: add a new section for this consolidation when the implementation lands.
 - `CHANGELOG.md`: unreleased/release entry when the version is cut.
 
@@ -806,7 +854,7 @@ description.
   to the dedicated Chrome profile. `open_in_chrome`'s argv (`--app=http://localhost:8765/host?v=<version>`
   + `--user-data-dir=<profile>`) is unchanged.
 - **The host window closing does not quit SingSong**: the tray shell and server keep running (a party
-  with Cast keeps going); reopen with tray `Open SingSong`. `Quit SingSong` is in the App tab and the
+  with Cast keeps going); reopen with tray `Open SingSong`. `Quit SingSong` is in Settings → App and the
   tray.
 - **Busy-party guard** (`updateBlockedReason`) has no remaining consumer after C18 and is removed with
   `update-logic.js`.

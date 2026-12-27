@@ -2,6 +2,8 @@
 
 SingSong can cast the lobby QR, queue, preparing status, and big lyrics to a Chromecast/Google TV/Cast-built-in TV. **Only the display is cast.** YouTube playback, song preparation, the two microphones, and all audio stay on the laptop. This feature needs a Cast-capable device on the same Wi-Fi and a Google Cast Custom Web Receiver.
 
+> **Status:** the **Cast display** card is hidden in **Settings → Display** for now — Cast is not supported yet. This guide documents the receiver shipped in `cast/receiver/` for when the option is re-enabled.
+
 ## What you need
 
 - A Chromecast, Google TV device, or Cast-enabled TV on the same Wi-Fi as the laptop.
@@ -41,8 +43,8 @@ Unpublished receivers only run on Cast devices registered to the developer accou
 
 ## 4. Configure SingSong
 
-1. Open the host screen (`http://localhost:8765/host`) and click **Setup** in the header.
-2. In **Cast display**, paste the Application ID and click **Save Cast App ID**. The **Cast display** button appears in the host header immediately.
+1. Open the host screen (`http://localhost:8765/host`) and click **Settings** in the header.
+2. Open **Display**, paste the Application ID under **Cast display** and click **Save Cast App ID**. The **Cast display** button appears in the host header immediately.
 
 ## 5. Cast
 
@@ -53,10 +55,10 @@ Unpublished receivers only run on Cast devices registered to the developer accou
 
 ## Notes and troubleshooting
 
-- **No Cast button**: Cast App ID not saved, or the browser has no Cast sender support (use Chrome on the host laptop). Saving the App ID in the Setup popup shows the button without a reload.
+- **No Cast button**: Cast App ID not saved, or the browser has no Cast sender support (use Chrome on the host laptop). Saving the App ID under **Settings → Display** shows the button without a reload.
 - **Cast sender on localhost**: Google's Web Sender documentation requires HTTPS for production origins; `http://localhost` is treated as a secure context and is normally accepted. If Chrome exposes no Cast devices at all, first confirm casting works from another Cast-enabled page in the same browser, update Chrome, and remember the `/display` fallback and HDMI `/host` window do not depend on Cast sender support.
 - **No devices found**: same Wi-Fi? Multicast/AP isolation enabled? Cast device and Chrome must discover each other on the LAN. A VPN on the laptop can interfere.
 - **Receiver stuck on “Waiting for SingSong…”**: receiver URL must be HTTPS and registered; for an unpublished receiver the Cast device serial must be registered and the device rebooted after ~15 minutes.
 - **Lyrics appear late or jump**: line-level lyrics tolerate roughly 100–300 ms of Cast latency; this is not word/syllable sync. If “Waiting for the host…” appears, the host tab is asleep, throttled, or closed — keep it awake (SingSong requests a Screen Wake Lock while the session is active) and click Cast again if the session ended.
 - **Audio is still on the laptop**: by design. Connect a wired speaker to the laptop if the laptop speakers are not loud enough. Casting audio/YouTube/mics is out of scope because live microphone monitoring cannot tolerate Cast buffering.
-- **No HDMI alternative**: `/display?room=CODE` in a TV browser works without Cast registration, provided the TV browser can reach the host's LAN URL.
+- **No HDMI alternative**: `/display?room=CODE` in a TV browser works without Cast registration, provided the TV browser can reach the host's LAN URL; **Settings → Display** shows that address (with **Copy link**).

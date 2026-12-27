@@ -37,7 +37,7 @@ from .quality import PREP_VERSION
 from .remote_remover import RemoteBackingRemover, check_remote_remover
 from .remover_install import RemoverInstaller
 from .remover_share import SharedRemoverServer
-from .qr import guest_url, make_qr_svg
+from .qr import display_url, guest_url, make_qr_svg
 from .resources import resource_path
 from .room import DuplicateSongError, RoomStore
 from .setup import SetupStore, missing_setup_steps, setup_needed
@@ -251,6 +251,10 @@ def create_app(
         url = guest_url(host, settings.port, store.state.room_code, __version__)
         return url, make_qr_svg(url)
 
+    def current_display_url() -> str:
+        host = setup_store.config.advertise_host or detect_lan_ip()
+        return display_url(host, settings.port, store.state.room_code)
+
     def setup_payload() -> dict:
         url, qr = current_guest()
         config = setup_store.config
@@ -268,6 +272,7 @@ def create_app(
             "candidate_ips": candidates,
             "guest_url": url,
             "qr_svg": qr,
+            "display_url": current_display_url(),
             "room_code": store.state.room_code,
             "missing": missing_setup_steps(config),
             "setup_needed": setup_needed(config),

@@ -110,3 +110,14 @@ test("header mounts the remote-processing pill immediately left of the mic statu
   assert.match(hostJs, /void popup\.loadSetup\(\);/);
   assert.doesNotMatch(hostJs, /setInterval\([^)]*remote/i);
 });
+
+test("Settings popup uses a sidebar category rail that collapses to a top bar on narrow windows", () => {
+  assert.match(block(appCss, ".popup"), /grid-template-columns: 216px minmax\(0, 1fr\)/);
+  assert.match(block(appCss, ".settings-nav"), /flex-direction: column/);
+  assert.match(block(appCss, ".settings-nav"), /border-right: 1px solid var\(--ss-line\)/);
+  assert.match(block(appCss, ".nav-item"), /text-align: left/);
+  assert.match(appCss, /@media \(max-width: 760px\)[\s\S]*?\.settings-nav \{[\s\S]*?flex-direction: row/);
+  for (const tab of ["get-started", "playback", "microphones", "guests", "display", "app"]) {
+    assert.match(popupJs, new RegExp(`navItem\\("${tab}"`));
+  }
+});

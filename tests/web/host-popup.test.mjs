@@ -29,10 +29,11 @@ test("setupBannerText guides finishing when only setup_complete is pending", () 
   );
 });
 
-test("setupBannerText confirms completion only when every step is saved", () => {
+test("setupBannerText confirms completion only while the setup guide is shown", () => {
   assert.equal(
     setupBannerText({ setup_complete: true }, []),
-    "Setup complete. You can reopen this popup any time to change microphones, the guest address, or the backing track.",
+    "",
+    "a completed setup hides the Get started guide and its status line",
   );
   assert.equal(
     setupBannerText({ setup_complete: true }, ["network"]),

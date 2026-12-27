@@ -10,7 +10,7 @@ prediction for songs without lyrics) moves to the strong PC.
 - The strong PC runs the **remover server**: `python -m singsong.remover_server`
   (`singsong/remover_server.py`). It wraps the same `NeuralBackingRemover` the app uses locally
   (same CLI, models, MP3 encoding), processes one job at a time and exposes a small HTTP API.
-- The host app selects it in **Setup → Backing track → Vocal remover → Processing → Remote processing**
+- The host app selects it in **Settings → Playback → Backing track → Vocal remover → Processing → Remote processing**
   and enters the server URL (for example `https://singsong.douglashalse.com`). For a queued song
   the host fetches the audio into `audio_cache/` as usual, uploads the file to the server, polls
   job progress (shown in the 0–100 % badge), downloads the MP3 and generated lyrics, and stores
@@ -50,14 +50,14 @@ Options: `--data-dir` (jobs/ and backing/ work files; default `data/remover-serv
 
 LLM lyrics: for `llm_refine` the worker passes its own `SINGSONG_LLM_BASE_URL` /
 `SINGSONG_LLM_MODEL` (plus `SINGSONG_LLM_API_KEY`, `SINGSONG_LLM_DISABLE_THINKING`) environment to
-the CLI; `/api/health` reports `llm: true|false`. The host's LLM URL/model fields in Setup apply
+the CLI; `/api/health` reports `llm: true|false`. The host's LLM URL/model fields under **Settings → Playback** apply
 to local processing only; with Remote processing the server's own LLM settings are used and the host
 section hides those fields.
 
-## Sharing from the app (Setup -> Host processing)
+## Sharing from the app (Settings -> Host processing)
 
 A host that already has the vocal remover installed can act as the remover server itself;
-no checkout or terminal is needed. Under **Setup -> Backing track -> Vocal remover ->
+no checkout or terminal is needed. Under **Settings -> Playback -> Backing track -> Vocal remover ->
 Processing** turn on **Host processing** (below Local processing / Remote processing):
 
 - The app serves the standalone worker API (`/api/health`, `/api/jobs`, ...) on its own port
@@ -67,7 +67,7 @@ Processing** turn on **Host processing** (below Local processing / Remote proces
 - **Port** and an optional **Token** (bearer auth, same as `--token` on the standalone worker)
   save when the field loses focus (or Enter is pressed) — there is no Save button — or with the
   toggle. The status pill shows the state: green **Serving on** `http://<this-pc-ip>:<port>`
-  (hover for the instruction to give the other host; the Guest address from Setup is used when
+  (hover for the instruction to give the other host; the guest address from **Settings → Guests** is used when
   one is set), grey **Not sharing this PC**, or the failure text (e.g. port already in use).
 - **Open firewall for this port** runs the same firewall helper as the guest-network step
   (Windows asks for UAC; ufw/firewalld are checked on Linux); its feedback appears beside the
@@ -88,7 +88,7 @@ Processing** turn on **Host processing** (below Local processing / Remote proces
 
 1. **Plain HTTP on the tailnet**: bind the Tailscale address (`--host 100.x.y.z`) or `0.0.0.0`,
    allow TCP 8790 inbound in the PC's firewall, and use
-   `http://<tailscale-ip-or-magicdns-name>:8790` as the URL in Setup.
+   `http://<tailscale-ip-or-magicdns-name>:8790` as the URL under **Settings → Playback** (Remote processing).
 2. **HTTPS through a reverse proxy** (recommended, and what `https://singsong.douglashalse.com`
    would be): keep the worker on `--host 127.0.0.1`, run Caddy (or another TLS proxy) on the same
    PC restricted to the tailnet, and proxy to `127.0.0.1:8790`, for example:
@@ -108,7 +108,7 @@ are polled with ordinary GETs (no websockets, default body limits are fine).
 
 ## On the karaoke host
 
-**Setup → Backing track → Vocal remover → Processing**:
+**Settings → Playback → Backing track → Vocal remover → Processing**:
 
 - **Local processing** — run the vocal remover on this computer (default).
 - **Remote processing** — request processing from a remote processing server; shows **Server URL**
@@ -165,7 +165,7 @@ pipeline.
   `vocal remover failed for 'Turn': remote vocal remover request failed: … ; using instrumental
   search` and continued with instrumental search; changing the URL back requeued the waiting
   song.
-- `POST /api/remover/remote/test` (the Setup connection status probe) returned
+- `POST /api/remover/remote/test` (the Remote processing status-pill probe) returned
   `{"ok": true, "message": "Remote vocal remover ready (0.2.2; …)"}` from the running worker.
 - **Laptop → gaming PC over Tailscale**: the laptop (100.87.89.33) reached the worker at
   `http://100.98.113.89:8790` (health 200 in 47 ms; worker log shows the request sources as
