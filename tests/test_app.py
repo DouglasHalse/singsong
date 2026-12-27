@@ -779,7 +779,7 @@ def test_setup_payload_reports_vocal_remover_availability(tmp_path):
     app, *rest = make_app(tmp_path, remover=remover)
     with TestClient(app) as client:
         body = client.get("/api/setup").json()
-    assert body["config"]["backing_mode"] == "instrumental_search"
+    assert body["config"]["backing_mode"] == "vocal_remover"
     assert body["vocal_remover"] == {
         "available": False,
         "reason": "Vocal remover is not installed yet.",
@@ -972,6 +972,7 @@ def test_remover_install_endpoint_is_a_noop_when_already_available(tmp_path):
 def test_patch_backing_mode_requeues_waiting_songs_and_kicks_prep(tmp_path):
     app, prep, youtube, store, setup, firewall = make_app(tmp_path)
     with TestClient(app) as client:
+        assert client.get("/api/setup").json()["config"]["backing_mode"] == "vocal_remover"
         first = client.post(
             "/api/queue", json={"room": "ABCD", "song": song_json("origAAAAAAA")}
         ).json()
@@ -989,9 +990,9 @@ def test_patch_backing_mode_requeues_waiting_songs_and_kicks_prep(tmp_path):
         )
         before = prep.kicks
 
-        patched = client.patch("/api/setup", json={"backing_mode": "vocal_remover"})
+        patched = client.patch("/api/setup", json={"backing_mode": "instrumental_search"})
         assert patched.status_code == 200
-        assert patched.json()["config"]["backing_mode"] == "vocal_remover"
+        assert patched.json()["config"]["backing_mode"] == "instrumental_search"
         assert prep.kicks == before + 1
         assert store.state.now_playing.tier is Tier.VOCAL_SYNCED  # playing song untouched
         requeued = store.find_song(queued_id)
@@ -1000,7 +1001,7 @@ def test_patch_backing_mode_requeues_waiting_songs_and_kicks_prep(tmp_path):
         assert requeued.tier is None and requeued.progress == 0
 
         # Saving the same mode again neither requeues nor kicks.
-        again = client.patch("/api/setup", json={"backing_mode": "vocal_remover"})
+        again = client.patch("/api/setup", json={"backing_mode": "instrumental_search"})
         assert again.status_code == 200
         assert prep.kicks == before + 1
 

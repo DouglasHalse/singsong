@@ -1546,6 +1546,8 @@ label { display: flex; flex-direction: column; gap: 6px; font-size: 0.8rem; colo
 .check-row { display: flex; flex-direction: row; align-items: center; gap: 10px; font-size: 0.875rem; color: var(--ss-text); }
 .check-row input { accent-color: var(--ss-accent); width: 18px; height: 18px; flex: 0 0 auto; }
 .about p { margin: 0; font-size: 0.82rem; line-height: 1.45; }
+.about a { color: var(--ss-accent-2); text-decoration: underline; text-underline-offset: 3px; }
+.about a:hover { color: var(--ss-text); }
 .popup pre {
   margin: 0;
   padding: 12px;

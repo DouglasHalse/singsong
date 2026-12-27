@@ -11,8 +11,8 @@ both from the song itself:
 4. predict the lyric text and line structure with an LLM over the word-timed transcript;
 5. emit a line-synced `LyricsDoc` + LRC that passes the app's own quality gate.
 
-Status: a feature of the app, selected in Settings → Playback → Backing track: **Instrumental
-search** (default) or **Vocal remover** (this pipeline). It lives in
+Status: a feature of the app, selected in Settings → Playback → Backing track: **Vocal
+remover** (the default, listed first) or **Instrumental search**. It lives in
 `singsong/neural_karaoke.py` (pure-Python orchestration, heavy imports lazy), `neural_karaoke/`
 (the project's own uv environment, run as a subprocess by `singsong/backing_remover.py`) and
 `singsong/remover_install.py` (the in-app installer). The packaged sidecar bundles the project
@@ -87,7 +87,7 @@ per-language/genre breakdown, caveats and the command for trying another model:
 ## In the app: the Backing track option
 
 The host screen's **Settings → Playback** category carries the **Backing track** card backed by `SetupConfig.backing_mode`
-(`instrumental_search` | `vocal_remover`, default `instrumental_search`; `PATCH /api/setup`).
+(`instrumental_search` | `vocal_remover`, default `vocal_remover`; `PATCH /api/setup`).
 `/api/setup` reports `vocal_remover: {available, reason, llm, installable, install}`. The
 environment is resolved in this order: `SINGSONG_NEURAL_KARAOKE_DIR` (a `neural_karaoke` folder;
 its `.venv`, or `SINGSONG_NEURAL_KARAOKE_PYTHON`, supplies the interpreter), a source checkout

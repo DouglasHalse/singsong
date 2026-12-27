@@ -103,11 +103,11 @@ Use the **Settings** button in the host header. Settings is organized into categ
 
 ## Neural karaoke (Backing track → Vocal remover)
 
-The **Backing track** setting under **Settings → Playback** selects how a queued song gets its instrumental: **Instrumental search**
-(the default YouTube instrumental search) or **Vocal remover**, which generates the backing from the
-song's own audio: neural vocal separation (Mel-Band RoFormer on CUDA GPUs with 4 GB+ VRAM, public
-MDX-Net ONNX on CPU / small GPUs), faster-whisper `large-v3-turbo` transcription of the isolated vocal
-stem, and line-synced lyrics when no lyrics are found. While Vocal remover is selected, a
+The **Backing track** setting under **Settings → Playback** selects how a queued song gets its instrumental: **Vocal remover**
+(the default), which generates the backing from the song's own audio: neural vocal separation
+(Mel-Band RoFormer on CUDA GPUs with 4 GB+ VRAM, public MDX-Net ONNX on CPU / small GPUs),
+faster-whisper `large-v3-turbo` transcription of the isolated vocal stem, and line-synced lyrics
+when no lyrics are found, or **Instrumental search** (the YouTube instrumental search). While Vocal remover is selected, a
 **Generated lyrics** setting chooses **Raw Whisper transcript** (keep Whisper's output verbatim,
 no LLM call) or **LLM refine** (default; an LLM polishes the transcript into corrected lyric lines,
 with **LLM URL** and **Model name** fields, a **Test connection** button that checks the endpoint answers, and an inline warning while either is empty). While a song
