@@ -365,7 +365,7 @@ class NeuralBackingRemover:
     ) -> BackingRemoval:
         if self.python is None or not self.python.is_file():
             raise BackingRemovalError("vocal remover environment is not available")
-        # The shared worker (Setup -> Share this PC) runs on this same instance as local prep;
+        # The shared worker (Setup -> Host processing) runs on this same instance as local prep;
         # two runs for one video would share a work_dir, so serialize per video.
         with self._video_lock(item.video_id):
             return self._generate(

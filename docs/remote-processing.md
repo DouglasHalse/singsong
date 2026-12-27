@@ -10,15 +10,15 @@ prediction for songs without lyrics) moves to the strong PC.
 - The strong PC runs the **remover server**: `python -m singsong.remover_server`
   (`singsong/remover_server.py`). It wraps the same `NeuralBackingRemover` the app uses locally
   (same CLI, models, MP3 encoding), processes one job at a time and exposes a small HTTP API.
-- The host app selects it in **Setup → Backing track → Vocal remover → Processing → Another PC**
+- The host app selects it in **Setup → Backing track → Vocal remover → Processing → Remote processing**
   and enters the server URL (for example `https://singsong.douglashalse.com`). For a queued song
   the host fetches the audio into `audio_cache/` as usual, uploads the file to the server, polls
   job progress (shown in the 0–100 % badge), downloads the MP3 and generated lyrics, and stores
   them exactly like a local run (`tier=instrumental_generated`, `/media/backing/<video_id>.mp3`).
-- **Local processing stays the default**: Processing → **This PC**. The choice is stored in
+- **Local processing stays the default**: Processing → **Local processing**. The choice is stored in
   `config.json` as `remover_location` (`local` | `remote`), `remover_remote_url` and
   `remover_remote_token`.
-- Switching this PC / another PC, URL or token requeues waiting songs (the prep cache key
+- Switching local / remote processing, URL or token requeues waiting songs (the prep cache key
   includes `remote:<url>`; local cache keys are unchanged).
 - A remote failure (unreachable server, job error, timeout) is treated like any remover failure:
   that song falls back to instrumental search; nothing else breaks.
@@ -51,31 +51,34 @@ Options: `--data-dir` (jobs/ and backing/ work files; default `data/remover-serv
 LLM lyrics: for `llm_refine` the worker passes its own `SINGSONG_LLM_BASE_URL` /
 `SINGSONG_LLM_MODEL` (plus `SINGSONG_LLM_API_KEY`, `SINGSONG_LLM_DISABLE_THINKING`) environment to
 the CLI; `/api/health` reports `llm: true|false`. The host's LLM URL/model fields in Setup apply
-to local processing only; with Another PC the server's own LLM settings are used and the host
+to local processing only; with Remote processing the server's own LLM settings are used and the host
 section hides those fields.
 
-## Sharing from the app (Setup -> Share this PC)
+## Sharing from the app (Setup -> Host processing)
 
 A host that already has the vocal remover installed can act as the remover server itself;
 no checkout or terminal is needed. Under **Setup -> Backing track -> Vocal remover ->
-Processing** turn on **Share this PC** (below This PC / Another PC):
+Processing** turn on **Host processing** (below Local processing / Remote processing):
 
 - The app serves the standalone worker API (`/api/health`, `/api/jobs`, ...) on its own port
   (default 8790) from inside the app process, sharing this app's data folder (`models/`,
   `audio_cache/`, `backing/`, `jobs/`), its local remover runtime and its configured LLM
-  (`llm_url`/`llm_model`), so models already installed for This PC are reused.
+  (`llm_url`/`llm_model`), so models already installed for Local processing are reused.
 - **Port** and an optional **Token** (bearer auth, same as `--token` on the standalone worker)
-  are saved with the toggle; the green status line shows the URL to give the other host
-  (`http://<this-pc-ip>:<port>`, using the Guest address from Setup when one is set).
+  save when the field loses focus (or Enter is pressed) — there is no Save button — or with the
+  toggle. The status pill shows the state: green **Serving on** `http://<this-pc-ip>:<port>`
+  (hover for the instruction to give the other host; the Guest address from Setup is used when
+  one is set), grey **Not sharing this PC**, or the failure text (e.g. port already in use).
 - **Open firewall for this port** runs the same firewall helper as the guest-network step
-  (Windows asks for UAC; ufw/firewalld are checked on Linux).
+  (Windows asks for UAC; ufw/firewalld are checked on Linux); its feedback appears beside the
+  button.
 - The sharing PC needs the vocal remover installed; the toggle is disabled with a hint
   until it is. Jobs queue separately from this PC's own prep (`ThreadPoolExecutor(1)`), and a
   shared job and a local prep run for the same video serialize so their `backing/` work folder
   never collides. The share restarts with the app when it was left on.
 - Config keys: `remover_share`, `remover_share_port`, `remover_share_token`; setup payload
   `vocal_remover.share` (`enabled`, `running`, `port`, `url`, `token`, `error`); firewall
-  helper `POST /api/remover/share/firewall`. On the other host use **Another PC** exactly as
+  helper `POST /api/remover/share/firewall`. On the other host use **Remote processing** exactly as
   with the standalone worker (enter the scheme explicitly for plain HTTP on the LAN).
 - The standalone `python -m singsong.remover_server` (above) is still the option for a PC
   that does not run the SingSong app; if it already holds port 8790 on the sharing PC, pick
@@ -107,14 +110,17 @@ are polled with ordinary GETs (no websockets, default body limits are fine).
 
 **Setup → Backing track → Vocal remover → Processing**:
 
-- **This PC** — local processing (default).
-- **Another PC** — shows **Server URL** and an optional **Token**; a bare host
+- **Local processing** — run the vocal remover on this computer (default).
+- **Remote processing** — request processing from a remote processing server; shows **Server URL**
+  and an optional **Token**; a bare host
   (`singsong.douglashalse.com`) is stored as `https://singsong.douglashalse.com` (write
-  `http://…` explicitly for a plain-HTTP tailnet address). **Test connection** probes
-  `GET {url}/api/health` and reports readiness, server version and whether the server has an LLM;
-  **Save server** stores URL and token (`PATCH /api/setup`).
-- With Another PC selected the host no longer needs the local vocal-remover environment; the
-  local **Install vocal remover** panel remains available for switching back to This PC.
+  `http://…` explicitly for a plain-HTTP tailnet address). There is no Save button: the URL and
+  token are stored when the field loses focus (or Enter is pressed), and a status pill under the
+  fields probes `GET {url}/api/health` automatically — **Connected · v0.3.8** on success (hover
+  for the full ready message, including whether the server has an LLM), otherwise the failure
+  text (unreachable, HTTP 401, not a remover server, not ready).
+- With Remote processing selected the host no longer needs the local vocal-remover environment;
+  the local **Install vocal remover** panel remains available for switching back to Local processing.
 
 ## Worker API
 
@@ -159,7 +165,7 @@ pipeline.
   `vocal remover failed for 'Turn': remote vocal remover request failed: … ; using instrumental
   search` and continued with instrumental search; changing the URL back requeued the waiting
   song.
-- `POST /api/remover/remote/test` (Test connection) returned
+- `POST /api/remover/remote/test` (the Setup connection status probe) returned
   `{"ok": true, "message": "Remote vocal remover ready (0.2.2; …)"}` from the running worker.
 - **Laptop → gaming PC over Tailscale**: the laptop (100.87.89.33) reached the worker at
   `http://100.98.113.89:8790` (health 200 in 47 ms; worker log shows the request sources as

@@ -10,6 +10,7 @@ const displayCss = readFileSync("cast/receiver/display.css", "utf8");
 const displayHtml = readFileSync("singsong/web/display.html", "utf8");
 const receiverHtml = readFileSync("cast/receiver/index.html", "utf8");
 const displayJs = readFileSync("singsong/web/static/js/display.js", "utf8");
+const popupJs = readFileSync("singsong/web/static/js/host-popup.js", "utf8");
 
 function block(css, selector) {
   const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -57,4 +58,19 @@ test("TV display fills the viewport and never relies on :has for placeholder pad
   assert.match(receiverHtml, /class="display-status"/);
   assert.match(displayJs, /classList\.remove\("display-missing"\)/);
   assert.match(displayJs, /class="display-status">Could not load/);
+});
+
+test("share Port input uses the styled number field at a compact width", () => {
+  assert.match(appCss, /input\[type="number"\],\r?\nselect \{/);
+  assert.match(appCss, /input\[type="number"\]::-webkit-inner-spin-button/);
+  assert.match(
+    block(appCss, ".remover-share .lyrics-llm-fields"),
+    /grid-template-columns: minmax\(96px, 132px\) minmax\(0, 1fr\)/,
+  );
+  assert.match(popupJs, /class="lyrics-llm-fields share-fields"/);
+});
+
+test("Vocal remover description no longer ends with the timing note", () => {
+  assert.match(popupJs, /Generate the instrumental from the song's own audio/);
+  assert.ok(!popupJs.includes("Takes a little longer"));
 });

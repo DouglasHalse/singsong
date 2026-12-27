@@ -106,11 +106,11 @@ export function removerLocationHtml() {
   <div class="backing-options" role="radiogroup" aria-label="Vocal remover processing">
     <label class="backing-option" id="remover-location-option-local">
       <input type="radio" name="remover-location" value="local" id="remover-location-local">
-      <span><strong>This PC</strong><span class="small muted">Run the vocal remover on this computer.</span></span>
+      <span><strong>Local processing</strong><span class="small muted">Run the vocal remover on this computer.</span></span>
     </label>
     <label class="backing-option" id="remover-location-option-remote">
       <input type="radio" name="remover-location" value="remote" id="remover-location-remote">
-      <span><strong>Another PC</strong><span class="small muted">Send songs to a SingSong remover server on another computer, for example a gaming PC on the same Tailscale network.</span></span>
+      <span><strong>Remote processing</strong><span class="small muted">Request processing from remote processing server</span></span>
     </label>
   </div>
   <div class="lyrics-llm" id="remover-remote-fields" hidden>
@@ -118,27 +118,23 @@ export function removerLocationHtml() {
       <label>Server URL<input id="remover-remote-url" type="text" maxlength="512" placeholder="https://singsong.example.com" autocomplete="off" spellcheck="false"></label>
       <label>Token (optional)<input id="remover-remote-token" type="text" maxlength="256" placeholder="token" autocomplete="off" spellcheck="false"></label>
     </div>
-    <div class="step-actions">
-      <button class="btn ghost" id="remover-remote-save" type="button">Save server</button>
-      <button class="btn ghost" id="remover-remote-test" type="button">Test connection</button>
-      <span class="small muted" id="remover-remote-status"></span>
-    </div>
+    <div class="status-pill" id="remover-remote-status" data-state="idle" role="status" aria-live="polite"><span class="status-dot" aria-hidden="true"></span><span id="remover-remote-status-text">No server configured</span></div>
   </div>
   <p class="small muted" id="remover-remote-hint" hidden></p>
   <div class="remover-share" id="remover-share">
-    <div class="eyebrow">Share this PC</div>
-    <label class="check-row"><input type="checkbox" id="remover-share-toggle"> Let other SingSong hosts on this network use this PC as a processing server</label>
+    <div class="eyebrow">Host processing</div>
+    <label class="check-row"><input type="checkbox" id="remover-share-toggle"> Accept remote processing requests from other SingSong hosts on this network</label>
     <div class="lyrics-llm" id="remover-share-fields" hidden>
-      <div class="lyrics-llm-fields">
+      <div class="lyrics-llm-fields share-fields">
         <label>Port<input id="remover-share-port" type="number" min="1024" max="65535" step="1" placeholder="8790"></label>
         <label>Token (optional)<input id="remover-share-token" type="text" maxlength="256" placeholder="token" autocomplete="off" spellcheck="false"></label>
       </div>
       <div class="step-actions">
-        <button class="btn ghost" id="remover-share-save" type="button">Save share settings</button>
         <button class="btn ghost" id="remover-share-firewall" type="button">Open firewall for this port</button>
+        <span class="small muted" id="remover-share-firewall-status"></span>
       </div>
     </div>
-    <p class="small muted" id="remover-share-status"></p>
+    <div class="status-pill" id="remover-share-status" data-state="idle" role="status" aria-live="polite"><span class="status-dot" aria-hidden="true"></span><span id="remover-share-status-text"></span></div>
   </div>`;
 }
 
@@ -270,7 +266,7 @@ function setupPaneHtml() {
     </label>
     <label class="backing-option" id="backing-option-remover">
       <input type="radio" name="backing-mode" value="vocal_remover" id="backing-remover">
-      <span><strong>Vocal remover</strong><span class="small muted">Generate the instrumental from the song's own audio with neural vocal separation. When no lyrics are found, Whisper transcribes the vocals and an optional LLM polishes the lyrics. Takes a little longer while preparing.</span></span>
+      <span><strong>Vocal remover</strong><span class="small muted">Generate the instrumental from the song's own audio with neural vocal separation. When no lyrics are found, Whisper transcribes the vocals and an optional LLM polishes the lyrics.</span></span>
     </label>
   </div>
   <p class="small muted" id="backing-status"></p>
@@ -465,23 +461,32 @@ export class HostPopup {
       }
       if (event.target.closest?.("#remover-share-toggle")) {
         void this.toggleShare();
+      } else if (
+        event.target.closest?.("#remover-remote-url") ||
+        event.target.closest?.("#remover-remote-token")
+      ) {
+        void this.saveRemoteServer();
+      } else if (
+        event.target.closest?.("#remover-share-port") ||
+        event.target.closest?.("#remover-share-token")
+      ) {
+        void this.saveShare();
       }
     });
     this.root.querySelector("#remover-location").addEventListener("click", (event) => {
-      if (event.target.closest?.("#remover-remote-save")) {
-        void this.saveRemoteServer();
-      } else if (event.target.closest?.("#remover-remote-test")) {
-        void this.testRemoteServer();
-      } else if (event.target.closest?.("#remover-share-save")) {
-        void this.saveShare();
-      } else if (event.target.closest?.("#remover-share-firewall")) {
+      if (event.target.closest?.("#remover-share-firewall")) {
         void this.openShareFirewall();
       }
     });
     this.root.querySelector("#remover-location").addEventListener("keydown", (event) => {
-      if (event.key !== "Enter" || !event.target.closest?.("#remover-remote-fields")) return;
-      event.preventDefault();
-      void this.saveRemoteServer();
+      if (event.key !== "Enter") return;
+      if (event.target.closest?.("#remover-remote-fields")) {
+        event.preventDefault();
+        void this.saveRemoteServer();
+      } else if (event.target.closest?.("#remover-share-fields")) {
+        event.preventDefault();
+        void this.saveShare();
+      }
     });
     $("#backing-install-btn").addEventListener("click", () => this.startRemoverInstall());
     $("#finish-setup").addEventListener("click", () => this.finishSetup());
@@ -641,8 +646,8 @@ export class HostPopup {
     state.textContent =
       mode === "vocal_remover"
         ? usingRemote
-          ? "Vocal remover (another PC)"
-          : "Vocal remover"
+          ? "Vocal remover (remote processing)"
+          : "Vocal remover (local processing)"
         : "Instrumental search";
     state.classList.toggle(
       "done",
@@ -660,20 +665,18 @@ export class HostPopup {
     if (mode === "vocal_remover") {
       if (usingRemote) {
         status.textContent = location.configured
-          ? `Vocal remover is on: songs are processed by the other PC at ${location.url}.`
-          : "Enter the other PC's remover server URL below, or choose This PC.";
+          ? ""
+          : "Enter the remote processing server URL below, or choose Local processing.";
       } else if (local.available) {
-        status.textContent =
-          "Vocal remover is on: queued songs are prepared from the song's own audio.";
+        status.textContent = "";
       } else if (local.installable) {
         status.textContent =
-          "Vocal remover is not installed yet on this PC: install it here once, or choose Another PC below.";
+          "Vocal remover is not installed yet on this PC: install it here once, or choose Remote processing below.";
       } else {
-        status.textContent = `Vocal remover is unavailable on this PC (${local.reason || "environment missing"}): choose Another PC below if you have a remover server.`;
+        status.textContent = `Vocal remover is unavailable on this PC (${local.reason || "environment missing"}): choose Remote processing below if you have a remover server.`;
       }
     } else {
-      status.textContent =
-        "Instrumental search is on: SingSong looks for a karaoke or instrumental video on YouTube.";
+      status.textContent = "";
     }
   }
 
@@ -700,9 +703,69 @@ export class HostPopup {
       const showHint = view.showRemoteFields && !view.configured;
       hint.hidden = !showHint;
       hint.textContent = showHint
-        ? "Run the remover server on the other PC (python -m singsong.remover_server) and enter its URL, e.g. https://singsong.example.com. See docs/remote-processing.md."
+        ? "Run the remote processing server (python -m singsong.remover_server) and enter its URL, e.g. https://singsong.example.com. See docs/remote-processing.md."
         : "";
     }
+    if (view.showRemoteFields) {
+      this.renderRemoteStatus(view);
+    } else {
+      this.remoteProbe = null;
+    }
+  }
+
+  renderRemoteStatus(view) {
+    if (!view.url) {
+      this.remoteProbe = null;
+      this.paintRemoteStatus();
+      return;
+    }
+    const key = `${view.url}\n${view.token}`;
+    if (!this.remoteProbe || this.remoteProbe.key !== key) {
+      this.remoteProbe = { key, state: "checking", message: "", version: "" };
+      this.paintRemoteStatus();
+      void this.probeRemoteServer(key, view.url, view.token);
+    } else {
+      this.paintRemoteStatus();
+    }
+  }
+
+  paintRemoteStatus() {
+    const box = $("#remover-remote-status");
+    const label = $("#remover-remote-status-text");
+    if (!box || !label) return;
+    const probe = this.remoteProbe;
+    const state = probe?.state || "idle";
+    box.dataset.state = state;
+    if (state === "checking") {
+      label.textContent = "Checking connection…";
+      box.title = "";
+    } else if (state === "ok") {
+      label.textContent = probe.version ? `Connected · v${probe.version}` : "Connected";
+      box.title = probe.message || "";
+    } else if (state === "error") {
+      label.textContent = probe.message || "Connection failed.";
+      box.title = probe.message || "";
+    } else {
+      label.textContent = "No server configured";
+      box.title = "";
+    }
+  }
+
+  async probeRemoteServer(key, url, token) {
+    let result;
+    try {
+      result = await api("/api/remover/remote/test", jsonOptions("POST", { url, token }));
+    } catch (error) {
+      result = { ok: false, message: error.message || "Could not test the connection." };
+    }
+    if (!this.remoteProbe || this.remoteProbe.key !== key) return;
+    this.remoteProbe = {
+      key,
+      state: result?.ok ? "ok" : "error",
+      message: result?.message || "",
+      version: result?.version || "",
+    };
+    this.paintRemoteStatus();
   }
 
   renderRemoverShare(view) {
@@ -721,49 +784,90 @@ export class HostPopup {
     if (port && document.activeElement !== port) port.value = String(view.port);
     const token = $("#remover-share-token");
     if (token && document.activeElement !== token) token.value = view.token;
-    const status = $("#remover-share-status");
-    if (!status) return;
-    if (!view.enabled) {
-      status.textContent = view.localAvailable
-        ? ""
-        : "Install the vocal remover on this PC before sharing it.";
-      status.className = "small muted";
+    if (!view.canEnable) {
+      this.paintSharePill("idle", "Install the vocal remover on this PC before sharing it.");
+    } else if (!view.enabled) {
+      this.paintSharePill("idle", "Not sharing this PC");
     } else if (view.error) {
-      status.textContent = view.error;
-      status.className = "small error";
+      this.paintSharePill("error", view.error);
     } else if (view.running) {
-      status.textContent = `Serving on ${view.url} — on the other PC choose Vocal remover, Another PC and enter this URL${view.token ? " with the token" : ""}.`;
-      status.className = "small ok";
+      this.paintSharePill(
+        "ok",
+        `Serving on ${view.url}`,
+        `On the other computer choose Vocal remover, Remote processing and enter ${view.url}${view.token ? " with the token" : ""}.`,
+      );
     } else {
-      status.textContent = "The remover server is not running.";
-      status.className = "small error";
+      this.paintSharePill("error", "The remover server is not running.");
     }
+  }
+
+  paintSharePill(state, text, title = "") {
+    const box = $("#remover-share-status");
+    const label = $("#remover-share-status-text");
+    if (!box || !label) return;
+    box.dataset.state = state;
+    label.textContent = text;
+    box.title = title;
+  }
+
+  sharePortValue() {
+    const raw = ($("#remover-share-port")?.value || "").trim();
+    if (!raw) return 8790;
+    const port = Number(raw);
+    return Number.isInteger(port) ? port : NaN;
+  }
+
+  shareTokenValue() {
+    return ($("#remover-share-token")?.value || "").trim() || null;
   }
 
   async toggleShare() {
     const toggle = $("#remover-share-toggle");
-    await this.patchSetup(
-      {
-        remover_share: Boolean(toggle?.checked),
-        remover_share_port: Number($("#remover-share-port")?.value) || 8790,
-        remover_share_token: ($("#remover-share-token")?.value || "").trim() || null,
-      },
-      "#remover-share-status",
-    );
+    const port = this.sharePortValue();
+    if (!Number.isInteger(port) || port < 1024 || port > 65535) {
+      if (toggle) toggle.checked = !toggle.checked;
+      this.paintSharePill("error", "Port must be between 1024 and 65535.");
+      return;
+    }
+    try {
+      const payload = await api(
+        "/api/setup",
+        jsonOptions("PATCH", {
+          remover_share: Boolean(toggle?.checked),
+          remover_share_port: port,
+          remover_share_token: this.shareTokenValue(),
+        }),
+      );
+      this.applyPayload(payload);
+    } catch (error) {
+      this.paintSharePill("error", error.message || "Could not save the share settings.");
+    }
   }
 
   async saveShare() {
-    await this.patchSetup(
-      {
-        remover_share_port: Number($("#remover-share-port")?.value) || 8790,
-        remover_share_token: ($("#remover-share-token")?.value || "").trim() || null,
-      },
-      "#remover-share-status",
-    );
+    const config = this.info?.config || {};
+    const port = this.sharePortValue();
+    const token = this.shareTokenValue();
+    if (!Number.isInteger(port) || port < 1024 || port > 65535) {
+      this.paintSharePill("error", "Port must be between 1024 and 65535.");
+      return;
+    }
+    const savedPort = Number(config.remover_share_port) || 8790;
+    const savedToken = (config.remover_share_token || "").trim() || null;
+    if (port === savedPort && token === savedToken) return;
+    try {
+      const payload = await api(
+        "/api/setup",
+        jsonOptions("PATCH", { remover_share_port: port, remover_share_token: token }),
+      );
+      this.applyPayload(payload);
+    } catch (error) {
+      this.paintSharePill("error", error.message || "Could not save the share settings.");
+    }
   }
 
   async openShareFirewall() {
-    const status = $("#remover-share-status");
+    const status = $("#remover-share-firewall-status");
     try {
       const result = await api("/api/remover/share/firewall", { method: "POST" });
       if (status) {
@@ -779,56 +883,26 @@ export class HostPopup {
   }
 
   async saveRemoteServer() {
-    const status = $("#remover-remote-status");
-    const saved = await this.patchSetup(
-      {
-        remover_remote_url: ($("#remover-remote-url")?.value || "").trim() || null,
-        remover_remote_token: ($("#remover-remote-token")?.value || "").trim() || null,
-      },
-      "#remover-remote-status",
-    );
-    if (saved && status) {
-      status.textContent = "Server saved.";
-      status.className = "small muted";
-    } else if (!saved && status) {
-      status.className = "small error";
-    }
-  }
-
-  async testRemoteServer() {
-    const button = $("#remover-remote-test");
-    const status = $("#remover-remote-status");
-    if (button) {
-      button.disabled = true;
-      button.textContent = "Testing…";
-    }
-    if (status) {
-      status.textContent = "Testing connection…";
-      status.className = "small muted";
-    }
+    const url = ($("#remover-remote-url")?.value || "").trim() || null;
+    const token = ($("#remover-remote-token")?.value || "").trim() || null;
+    const config = this.info?.config || {};
+    const savedUrl = (config.remover_remote_url || "").trim() || null;
+    const savedToken = (config.remover_remote_token || "").trim() || null;
+    if (url === savedUrl && token === savedToken) return;
     try {
-      const result = await api(
-        "/api/remover/remote/test",
-        jsonOptions("POST", {
-          url: ($("#remover-remote-url")?.value || "").trim(),
-          token: ($("#remover-remote-token")?.value || "").trim(),
-        }),
+      const payload = await api(
+        "/api/setup",
+        jsonOptions("PATCH", { remover_remote_url: url, remover_remote_token: token }),
       );
-      if (status) {
-        status.textContent =
-          result?.message || (result?.ok ? "Connection ready." : "Connection failed.");
-        status.className = result?.ok ? "small ok" : "small error";
-      }
+      this.applyPayload(payload);
     } catch (error) {
-      if (status) {
-        status.textContent = error.message || "Could not test the connection.";
-        status.className = "small error";
-      }
-    } finally {
-      if (button) {
-        button.disabled = false;
-        button.textContent = "Test connection";
-      }
+      this.remoteProbe = {
+        key: null,
+        state: "error",
+        message: error.message || "Could not save the server settings.",
+        version: "",
+      };
+      this.paintRemoteStatus();
     }
   }
 
@@ -984,7 +1058,7 @@ export class HostPopup {
   }
 
   async patchSetup(changes, statusSelector) {
-    const target = $(statusSelector);
+    const target = statusSelector ? $(statusSelector) : null;
     if (target) target.textContent = "";
     try {
       const payload = await api("/api/setup", jsonOptions("PATCH", changes));
