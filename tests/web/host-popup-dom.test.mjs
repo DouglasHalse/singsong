@@ -55,7 +55,18 @@ class FakeElement {
     this._html = "";
     this._inputs = [];
     this._listeners = {};
-    this.classList = { toggle() {}, add() {}, remove() {} };
+    this._classes = new Set();
+    this.classList = {
+      toggle: (name, force) => {
+        const on = force === undefined ? !this._classes.has(name) : Boolean(force);
+        if (on) this._classes.add(name);
+        else this._classes.delete(name);
+        return on;
+      },
+      add: (name) => this._classes.add(name),
+      remove: (name) => this._classes.delete(name),
+      contains: (name) => this._classes.has(name),
+    };
   }
   get innerHTML() {
     return this._html;
@@ -118,13 +129,18 @@ function setupPayload({
   available = true,
   llm_base_url = null,
   llm_model = null,
+  setup_complete = true,
+  youtube_confirmed = true,
+  network_confirmed = true,
+  mic_device_ids = [],
+  missing = [],
 } = {}) {
   return {
     config: {
-      setup_complete: true,
-      youtube_confirmed: true,
-      network_confirmed: true,
-      mic_device_ids: [],
+      setup_complete,
+      youtube_confirmed,
+      network_confirmed,
+      mic_device_ids,
       advertise_host: null,
       cast_app_id: null,
       backing_mode,
@@ -132,9 +148,10 @@ function setupPayload({
       llm_base_url,
       llm_model,
     },
-    missing: [],
+    missing,
     room_code: "ABCD",
     guest_url: "http://192.168.1.50:8765/guest",
+    display_url: "http://192.168.1.50:8765/display?room=ABCD",
     qr_svg: "<svg></svg>",
     detected_ip: "192.168.1.50",
     candidate_ips: ["192.168.1.50"],
@@ -802,5 +819,227 @@ test("opening the share firewall port POSTs and writes the guidance beside the b
     assert.equal(el("remover-share-status").dataset.state, "ok");
   } finally {
     delete globalThis.fetch;
+  }
+});
+
+test("Settings shell is organized into categories with a Get started guide", () => {
+  const popup = resetDom();
+  const html = popup.root.innerHTML;
+  for (const tab of ["get-started", "playback", "microphones", "guests", "display", "app"]) {
+    assert.match(html, new RegExp(`data-tab="${tab}"`));
+    assert.match(html, new RegExp(`data-pane="${tab}"`));
+  }
+  assert.match(html, /class="settings-nav"/);
+  assert.match(html, />Get started</);
+  assert.match(html, />Playback</);
+  assert.match(html, />Guests</);
+  assert.match(html, />Display</);
+  assert.match(html, />App</);
+  assert.match(html, /class="check-list"/);
+});
+
+test("Get started shows only while setup is needed and disappears after finishing", () => {
+  const popup = resetDom();
+  popup.applyPayload(
+    setupPayload({
+      setup_complete: false,
+      youtube_confirmed: false,
+      network_confirmed: false,
+      missing: ["youtube", "microphones", "network"],
+    }),
+  );
+  assert.equal(el("tab-get-started").hidden, false);
+  assert.equal(el("nav-get-started-count").textContent, "3");
+  assert.equal(el("nav-get-started-count").hidden, false);
+  assert.equal(
+    el("setup-banner").textContent,
+    "Setup steps remaining: YouTube Premium, Microphones, Phones and network.",
+  );
+  assert.equal(el("setup-banner").hidden, false);
+  assert.equal(el("step-youtube").classList.contains("done"), false);
+  assert.equal(el("step-mics").classList.contains("done"), false);
+  assert.equal(el("step-network").classList.contains("done"), false);
+  assert.equal(el("finish-setup").hidden, false);
+  assert.equal(el("finish-setup").disabled, true);
+
+  popup.applyPayload(
+    setupPayload({ setup_complete: false, youtube_confirmed: true, missing: ["network"] }),
+  );
+  assert.equal(el("nav-get-started-count").textContent, "1");
+  assert.equal(el("step-youtube").classList.contains("done"), true);
+  assert.equal(el("setup-banner").textContent, "Setup steps remaining: Phones and network.");
+
+  popup.applyPayload(setupPayload({ setup_complete: true, missing: [] }));
+  assert.equal(el("tab-get-started").hidden, true);
+  assert.equal(el("setup-banner").textContent, "");
+  assert.equal(el("setup-banner").hidden, true);
+  assert.equal(el("finish-setup").hidden, true);
+});
+
+test("finishing setup returns from Get started to Playback", () => {
+  const popup = resetDom();
+  popup.applyPayload(
+    setupPayload({
+      setup_complete: false,
+      youtube_confirmed: false,
+      network_confirmed: false,
+      missing: ["youtube", "network"],
+    }),
+  );
+  popup.selectTab("get-started");
+  assert.equal(popup.currentTab, "get-started");
+  popup.applyPayload(setupPayload({ setup_complete: true, missing: [] }));
+  assert.equal(popup.currentTab, "playback");
+});
+
+test("opening Settings lands on Get started while setup is needed and Playback afterwards", async () => {
+  const notReady = setupPayload({
+    setup_complete: false,
+    youtube_confirmed: false,
+    network_confirmed: false,
+    missing: ["youtube"],
+  });
+  globalThis.fetch = async () => ({ ok: true, json: async () => notReady });
+  try {
+    const popup = resetDom();
+    popup.open();
+    await nextTick();
+    await nextTick();
+    assert.equal(popup.currentTab, "get-started");
+
+    const ready = setupPayload();
+    globalThis.fetch = async () => ({ ok: true, json: async () => ready });
+    popup.close();
+    popup.open();
+    await nextTick();
+    await nextTick();
+    assert.equal(popup.currentTab, "playback");
+  } finally {
+    delete globalThis.fetch;
+  }
+});
+
+test("YouTube Premium copy and confirm buttons collapse once signed in", () => {
+  const popup = resetDom();
+  popup.applyPayload(
+    setupPayload({ setup_complete: false, youtube_confirmed: false, missing: ["youtube"] }),
+  );
+  assert.equal(el("youtube-confirm").disabled, false);
+  assert.equal(el("youtube-confirm").textContent, "I'm signed in");
+  assert.equal(el("youtube-confirm-step").disabled, false);
+  assert.equal(el("youtube-copy").hidden, false);
+  assert.equal(el("youtube-step-copy").hidden, false);
+  assert.equal(el("state-youtube").textContent, "Pending");
+  assert.equal(el("step-youtube").classList.contains("done"), false);
+
+  popup.applyPayload(
+    setupPayload({ setup_complete: false, youtube_confirmed: true, missing: ["microphones"] }),
+  );
+  assert.equal(el("youtube-confirm").disabled, true);
+  assert.equal(el("youtube-confirm").textContent, "Confirmed");
+  assert.equal(el("youtube-confirm-step").disabled, true);
+  assert.equal(el("youtube-confirm-step").textContent, "Confirmed");
+  assert.equal(el("youtube-copy").hidden, true);
+  assert.equal(el("youtube-step-copy").hidden, true);
+  assert.equal(el("state-youtube").textContent, "Done");
+  assert.equal(el("step-youtube").classList.contains("done"), true);
+});
+
+test("Microphone instructions collapse once microphones are saved", () => {
+  const popup = resetDom();
+  popup.applyPayload(setupPayload({ mic_device_ids: [] }));
+  assert.equal(el("mic-intro").hidden, false);
+  assert.equal(el("state-mics").textContent, "Pending");
+  assert.equal(el("mic-step-status").textContent, "No microphones saved yet.");
+
+  popup.applyPayload(setupPayload({ mic_device_ids: ["mic-1"] }));
+  assert.equal(el("mic-intro").hidden, true);
+  assert.equal(el("state-mics").textContent, "Done");
+  assert.equal(el("step-mics").classList.contains("done"), true);
+  assert.equal(el("mic-step-status").textContent, "1 microphone saved.");
+});
+
+test("Cast setup reference hides once an App ID is saved", () => {
+  const popup = resetDom();
+  popup.applyPayload(setupPayload());
+  assert.equal(el("cast-setup-ref").hidden, false);
+  assert.equal(el("state-cast").textContent, "Off");
+
+  const payload = setupPayload();
+  payload.config.cast_app_id = "ABCD1234";
+  popup.applyPayload(payload);
+  assert.equal(el("cast-setup-ref").hidden, true);
+  assert.equal(el("state-cast").textContent, "Configured");
+  assert.equal(el("cast-app-id").value, "ABCD1234");
+});
+
+test("network confirmation updates both the guide step and the Guests card", () => {
+  const popup = resetDom();
+  popup.applyPayload(
+    setupPayload({
+      setup_complete: false,
+      network_confirmed: false,
+      missing: ["network"],
+    }),
+  );
+  assert.equal(el("state-network").textContent, "Pending");
+  assert.equal(el("network-confirm").disabled, false);
+  assert.equal(el("step-network").classList.contains("done"), false);
+
+  popup.applyPayload(
+    setupPayload({ setup_complete: false, network_confirmed: true, missing: [] }),
+  );
+  assert.equal(el("state-network").textContent, "Done");
+  assert.equal(el("network-confirm").disabled, true);
+  assert.equal(el("network-confirm").textContent, "Checked");
+  assert.equal(el("step-network").classList.contains("done"), true);
+});
+
+test("Display pane shows the Remote display address and copies it", async () => {
+  const popup = resetDom();
+  const html = popup.root.innerHTML;
+  assert.match(html, /id="remote-display-card"/);
+  assert.match(html, /id="display-url"/);
+  assert.match(html, /id="copy-display-url"/);
+  assert.match(html, />Remote display</);
+  assert.match(html, /Open this address in the browser of a TV or another device on the same Wi-Fi/);
+  assert.match(html, /audio and microphones stay on this device/);
+  assert.match(html, /id="step-cast" hidden/);
+
+  popup.applyPayload(setupPayload());
+  assert.equal(el("display-url").textContent, "http://192.168.1.50:8765/display?room=ABCD");
+
+  const moved = setupPayload();
+  moved.display_url = "http://10.0.0.7:8765/display?room=ABCD";
+  popup.applyPayload(moved);
+  assert.equal(el("display-url").textContent, "http://10.0.0.7:8765/display?room=ABCD");
+
+  const copied = [];
+  globalThis.navigator.clipboard = {
+    writeText: async (text) => {
+      copied.push(text);
+    },
+  };
+  try {
+    await popup.copyDisplayUrl();
+    assert.deepEqual(copied, ["http://10.0.0.7:8765/display?room=ABCD"]);
+    assert.equal(el("display-url-status").textContent, "Copied to the clipboard.");
+  } finally {
+    delete globalThis.navigator.clipboard;
+  }
+
+  globalThis.navigator.clipboard = {
+    writeText: async () => {
+      throw new Error("clipboard denied");
+    },
+  };
+  try {
+    await popup.copyDisplayUrl();
+    assert.equal(
+      el("display-url-status").textContent,
+      "Could not copy — select the address and copy it.",
+    );
+  } finally {
+    delete globalThis.navigator.clipboard;
   }
 });

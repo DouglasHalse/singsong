@@ -12,6 +12,10 @@ def guest_url(host: str, port: int, room_code: str, version: str | None = None) 
     return url
 
 
+def display_url(host: str, port: int, room_code: str) -> str:
+    return f"http://{host}:{port}/display?room={room_code}"
+
+
 def make_qr_svg(data: str) -> str:
     qr = segno.make(data, error="m")
     buffer = io.BytesIO()

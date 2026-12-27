@@ -11,12 +11,12 @@ both from the song itself:
 4. predict the lyric text and line structure with an LLM over the word-timed transcript;
 5. emit a line-synced `LyricsDoc` + LRC that passes the app's own quality gate.
 
-Status: a feature of the app, selected in Setup → Playback → Backing track: **Instrumental
+Status: a feature of the app, selected in Settings → Playback → Backing track: **Instrumental
 search** (default) or **Vocal remover** (this pipeline). It lives in
 `singsong/neural_karaoke.py` (pure-Python orchestration, heavy imports lazy), `neural_karaoke/`
 (the project's own uv environment, run as a subprocess by `singsong/backing_remover.py`) and
 `singsong/remover_install.py` (the in-app installer). The packaged sidecar bundles the project
-files so Setup can install the environment in one click (see Installing the vocal remover) —
+files so Settings can install the environment in one click (see Installing the vocal remover) —
 no repo checkout or environment variable is needed. Tests: `tests/test_neural_karaoke.py`,
 `tests/test_backing_remover.py`, `tests/test_remover_install.py`, `tests/test_prep.py`,
 `tests/web/player.test.mjs`.
@@ -86,7 +86,7 @@ per-language/genre breakdown, caveats and the command for trying another model:
 
 ## In the app: the Backing track option
 
-The host screen's **Setup** popup gains a **Playback → Backing track** step backed by `SetupConfig.backing_mode`
+The host screen's **Settings → Playback** category carries the **Backing track** card backed by `SetupConfig.backing_mode`
 (`instrumental_search` | `vocal_remover`, default `instrumental_search`; `PATCH /api/setup`).
 `/api/setup` reports `vocal_remover: {available, reason, llm, installable, install}`. The
 environment is resolved in this order: `SINGSONG_NEURAL_KARAOKE_DIR` (a `neural_karaoke` folder;
@@ -108,7 +108,7 @@ With `backing_mode = vocal_remover`, `PrepManager` looks up lyrics as before and
   falls back to the raw transcript when no LLM is configured or the request fails;
 - `--progress-stdout` makes the CLI print `@@progress {"fraction", "stage"}` lines; the app
   maps them into `SongItem.progress` (5 → 97, ready 100) and broadcasts them over SSE;
-- the **Generated lyrics** setting in Setup → Backing track (persisted as `lyrics_source` in
+- the **Generated lyrics** setting in Settings → Playback → Backing track (persisted as `lyrics_source` in
   `config.json`, shown only while Vocal remover is selected) chooses between `raw_whisper` and
   `llm_refine`; choosing `llm_refine` shows **LLM URL** and **Model name** fields (persisted as
   `llm_base_url` / `llm_model` in `config.json`) with a **Test connection** button beside them.
@@ -118,9 +118,9 @@ With `backing_mode = vocal_remover`, `PrepManager` looks up lyrics as before and
   the HTTP/connection error inline; it does not save the fields. The remover passes the saved
   pair to the CLI as `--llm-base-url` / `--llm-model` on full-pipeline runs;
   `SINGSONG_LLM_BASE_URL`, `SINGSONG_LLM_MODEL`, `SINGSONG_LLM_API_KEY` and
-  `SINGSONG_LLM_DISABLE_THINKING=1` remain environment fallbacks for repo checkouts (saved Setup
+  `SINGSONG_LLM_DISABLE_THINKING=1` remain environment fallbacks for repo checkouts (saved Settings
   values win). Choosing `llm_refine` without a complete URL + model pair shows an inline warning
-  in Setup.
+  in Settings → Playback.
 
 The outcome is `tier=instrumental_generated`, `playback=generated`,
 `instrumental_audio=/media/backing/<video_id>.mp3`, `shift_sec=0`, no alignment (the stem is
@@ -167,13 +167,13 @@ Caching and invalidation: `prep_cache_key()` includes the backing mode, the lyri
 `prep_version`; on startup `RoomStore.reset_in_progress(PREP_VERSION)` requeues ready songs whose
 `prep_version` is missing or older, so outcomes cached before a fix (a failed vocal-removal
 fallback, say) are prepared again after an app update without the user re-queuing them. Switching `backing_mode`,
-`lyrics_source`, or the saved LLM URL/model in Setup requeues waiting songs (resets them to
+`lyrics_source`, or the saved LLM URL/model under **Settings → Playback** requeues waiting songs (resets them to
 `queued`, progress 0) and kicks prep; the now-playing song stays as it is unless its outcome is
 stale.
 
 ### Installing the vocal remover
 
-`POST /api/remover/install` (the **Install vocal remover** button in the Setup tab of the host popup,
+`POST /api/remover/install` (the **Install vocal remover** button in the Playback pane of Settings,
 `singsong/remover_install.py`) needs no repository checkout and no Python on the machine:
 
 1. It stages the bundled `neural_karaoke/` project (`run.py`, `pyproject.toml`, `uv.lock`) and
@@ -186,7 +186,7 @@ stale.
 3. It runs `uv sync --project <data_dir>/neural_karaoke --frozen --no-progress`; uv fetches its
    own CPython 3.12 and installs the locked environment (torch cu132, audio-separator,
    faster-whisper, NVIDIA cu12 libs) into `<data_dir>/neural_karaoke/.venv`.
-4. `NeuralBackingRemover.refresh()` re-resolves the paths. The Setup tab of the host popup polls `/api/setup`
+4. `NeuralBackingRemover.refresh()` re-resolves the paths. The Playback pane of Settings polls `/api/setup`
    (`vocal_remover.install: {state, percent, stage, error}`), shows the stage and 0–100%
    progress, then enables the radio and switches `backing_mode` to `vocal_remover`.
 
@@ -205,12 +205,12 @@ imports torch 2.16.0+cu132, `run.py --help` runs from the staged copy, and `/api
 to `available: true` without a restart. Models download on first use into `<data_dir>/models`
 (~0.9 GB Mel-Band RoFormer + ~1.6 GB Whisper turbo on the CUDA tier); that download happens
 inside the separation stage, so the song progress holds at 5% while a model downloads. LLM text
-prediction uses the **LLM URL** and **Model name** saved under Setup → Backing track → Generated
+prediction uses the **LLM URL** and **Model name** saved under Settings → Playback → Backing track → Generated
 lyrics → LLM refine (falling back to `SINGSONG_LLM_BASE_URL` / `SINGSONG_LLM_MODEL`, plus
 `SINGSONG_LLM_DISABLE_THINKING=1` for the local Qwen4 router). Without a saved or environment
 pair — or with **Generated lyrics → Raw Whisper transcript** selected — the pipeline keeps the
-raw Whisper transcript with heuristic line breaks, and Setup shows a warning while LLM refine is
-selected without an LLM. A failure records `state: "error"` with the message and leaves the
+raw Whisper transcript with heuristic line breaks, and Settings → Playback shows a warning while LLM
+refine is selected without an LLM. A failure records `state: "error"` with the message and leaves the
 button as "Retry install".
 
 ### Progress instead of the compatibility badge
@@ -371,7 +371,7 @@ uv run --project neural_karaoke python neural_karaoke/run.py \
 #   ... --audio path/to/song.webm --artist "..." --title "..."
 # LLM settings also come from SINGSONG_LLM_BASE_URL / SINGSONG_LLM_MODEL / SINGSONG_LLM_API_KEY
 # and SINGSONG_LLM_DISABLE_THINKING=1 (needed for the local Qwen4 thinking model); the app passes
-# the Setup-saved URL/model as --llm-base-url / --llm-model on full-pipeline runs
+# the Settings-saved URL/model as --llm-base-url / --llm-model on full-pipeline runs
 # SINGSONG_JS_RUNTIME_PATH=/path/to/qjs gives yt-dlp the QuickJS runtime (fetch one with
 #   scripts/fetch_js_runtime.py) when no Deno/Node is on PATH
 ```
@@ -404,7 +404,7 @@ audio in `data/audio_cache` (both gitignored). Outputs: `source.wav`, `vocals.wa
   `json_schema` and `enable_thinking` are llama.cpp-tested; OpenAI-compatible servers that
   reject json_schema fall back to the raw transcript).
 - **Packaged app:** the sidecar bundles the project files (`remover_src/`), not torch; the
-  vocal remover becomes available after Setup → **Install vocal remover** (one-time ~4 GB
+  vocal remover becomes available after **Settings → Playback → Install vocal remover** (one-time ~4 GB
   download, above) or via `SINGSONG_NEURAL_KARAOKE_DIR` / `SINGSONG_NEURAL_KARAOKE_PYTHON`.
   The install was exercised end-to-end on Windows with the real uv download and sync
   (2026-12-26) and on the Linux laptop through the in-app **Install vocal remover** (2026-12-27).
