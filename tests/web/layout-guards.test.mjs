@@ -11,6 +11,7 @@ const displayHtml = readFileSync("singsong/web/display.html", "utf8");
 const receiverHtml = readFileSync("cast/receiver/index.html", "utf8");
 const displayJs = readFileSync("singsong/web/static/js/display.js", "utf8");
 const popupJs = readFileSync("singsong/web/static/js/host-popup.js", "utf8");
+const hostJs = readFileSync("singsong/web/static/js/host.js", "utf8");
 
 function block(css, selector) {
   const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -73,4 +74,27 @@ test("share Port input uses the styled number field at a compact width", () => {
 test("Vocal remover description no longer ends with the timing note", () => {
   assert.match(popupJs, /Generate the instrumental from the song's own audio/);
   assert.ok(!popupJs.includes("Takes a little longer"));
+});
+
+test("header mounts the remote-processing pill immediately left of the mic status pill", () => {
+  const actions = /<div class="top-actions">([\s\S]*?)<\/div>/.exec(hostJs);
+  assert.ok(actions, "missing .top-actions header markup");
+  const inner = actions[1];
+  const remoteAt = inner.indexOf('id="remote-pill"');
+  const micAt = inner.indexOf('id="mic-pill"');
+  assert.ok(remoteAt >= 0, "remote pill missing from the header actions");
+  assert.ok(micAt > remoteAt, "remote pill must sit left of the mic pill");
+  assert.match(
+    inner,
+    /<button class="remote-pill" id="remote-pill" type="button" hidden><\/button>\s*<button class="mic-pill off" id="mic-pill"/,
+  );
+  assert.match(hostJs, /import \{ mountRemoteStatusPill \} from "\.\/remote-status-pill\.js"/);
+  assert.match(
+    hostJs,
+    /mountRemoteStatusPill\(\$\("#remote-pill"\), \{\s*onActivate: \(\) => popup\.open\("setup", \{ reveal: "#remover-location" \}\),\s*\}\)/,
+  );
+  assert.match(hostJs, /onRemoteStateChange: \(state\) => remotePill\?\.update\(state\)/);
+  // The pill is seeded from the same /api/setup hook the Setup status pill uses, not a poller.
+  assert.match(hostJs, /void popup\.loadSetup\(\);/);
+  assert.doesNotMatch(hostJs, /setInterval\([^)]*remote/i);
 });
