@@ -117,6 +117,59 @@ raw output and measures what **LLM refine** adds against verified lyrics:
   the typical no-lyrics song more than the overall average shows, but does not yet rescue the
   worst transcripts.
 
+## Smaller-model comparison
+
+To see whether a smaller local model can match or beat Qwen4-35B-A3B on this task, the same
+harness was run against eight smaller models. Screening uses a 16-song stratified Jam-ALT probe
+(4 songs per language; includes the 4 probe songs where Qwen4 hit its fallback path) so every
+candidate is compared with Qwen4 on identical songs; a candidate that beat Qwen4 on the probe
+would be run on all 79. None did (Qwen4 probe baseline: WER 28.70% → 26.51%, -7.64% relative;
+line-break F1 0.435 → 0.735; 12/16 refined. Full 79-song Qwen4: WER 27.26% → 25.01%, line-break
+F1 0.473 → 0.742, 64/79 refined).
+
+All models ran at temperature 0 with `--disable-thinking` only for Qwen3-8B, 300-word chunks,
+ctx 8192, llama.cpp b13598 on the RTX 3080 Ti (Qwen4 used the router with ctx 131072 and
+`--cpu-moe`). GGUF sources: unsloth Qwen3-4B-Instruct-2507 / gemma-3-4b-it-qat /
+gemma-3-12b-it-qat / Phi-4-mini-instruct, Qwen Qwen3-8B, bartowski Qwen2.5-7B-Instruct /
+aya-expanse-8b, mradermacher EuroLLM-9B-Instruct-2512. Machine-readable results:
+[`docs/lyrics-benchmark-models.json`](lyrics-benchmark-models.json).
+
+| Model | Size / quant | Probe refined | WER raw → refined | Relative WER reduction | Line F1 raw → refined | Punc F1 refined | s/song | Fallbacks (max_tokens / coverage) |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| **Qwen4-35B-A3B (baseline)** | 35B MoE (3B active), UD-IQ4_XS, 31.7 GB | 12/16 | 28.70% → 26.51% | **+7.64%** | 0.435 → **0.735** | 0.354 | 29.0* | 4 / 0 |
+| Qwen3-8B | 8B, Q4_K_M, 5.03 GB | 11/16 | 28.70% → 26.69% | +6.99% | 0.435 → 0.603 | **0.406** | 9.8 | 0 / 5 |
+| Gemma-3-12B-it | 12B, QAT Q4_0, 6.91 GB | 8/16 | 28.70% → 28.62% | +0.29% | 0.435 → 0.526 | 0.354 | 13.4 | 1 / 7 |
+| Qwen3-4B-Instruct-2507 | 4B, Q4_K_M, 2.50 GB | 7/16 | 28.70% → 29.94% | -4.33% | 0.435 → 0.449 | 0.352 | 7.1 | 2 / 7 |
+| Gemma-3-4B-it | 4B, QAT Q4_0, 2.37 GB | 1/16 | 28.70% → 32.32% | -12.62% | 0.435 → 0.454 | 0.370 | 10.5 | 12 / 3 |
+| Qwen2.5-7B-Instruct | 7B, Q4_K_M, 4.68 GB | 0/16 | 28.70% → 28.70% | +0.00% | 0.435 → 0.435 | 0.379 | 8.5 | 4 / 12 |
+| Phi-4-mini-instruct | 3.8B, Q4_K_M, 2.49 GB | 0/16 | 28.70% → 28.70% | +0.00% | 0.435 → 0.435 | 0.379 | 7.2 | 6 / 10 |
+
+\* Qwen4 probe mean includes its 4 slow capped fallbacks; its full 79-song mean is 18.66 s/song.
+Relative WER reduction is (raw − refined) / raw; positive is better; rows with 0 refined show no
+change because every song kept the raw transcript.
+
+**Not scorable (server incompatibility):**
+
+- **EuroLLM-9B-Instruct-2512** (`Q4_K_M`, 5.58 GB) — llama.cpp b13598 returns HTTP 500 for
+  `response_format: json_schema` (`Unexpected empty grammar stack after accepting piece:
+  assistant`). Without `response_format`, it pretty-prints JSON and hits the 2,528-token cap at
+  27.9 s on the 307-word test song without closing the JSON, and its first line covered words
+  0–159 instead of splitting the song.
+- **Aya-Expanse-8B** (`Q4_K_M`, 5.06 GB) — loads with a tokenizer warning (`special_eos_id
+  255001 is not in special_eog_ids`); `response_format: json_schema` returns HTTP 500 (`does not
+  match the expected peg-native format`); without it the response appends a literal
+  `<|END_OF_TURN_TOKEN|>` after the JSON fence and hits the token cap on the test song.
+
+**Why smaller models lose:** the bottleneck is the strict word-index coverage contract
+(every word index exactly once, in order), not vocabulary. Coverage rejections are the majority
+of failures for Qwen3-8B (5/16), Gemma-3-12B (7/16), Qwen3-4B (7/16), Qwen2.5-7B (12/16) and
+Phi-4-mini (10/16); Gemma-3-4B rarely even finishes within the token cap (12/16 capped).
+Qwen3-8B is the strongest small candidate: WER within 0.2 pp of Qwen4 on the probe and the
+best punctuation F1 (0.406 vs 0.354), at 5 GB and ~3× faster, but its line-break F1 is much
+lower (0.603 vs 0.735) and it falls back on 5/16 probe songs instead of 4/16. No smaller model
+tested beats Qwen4-35B-A3B overall; smaller `--word-batch` values could reduce coverage
+failures for 4–8B models but were not tested here.
+
 ## Limitations
 
 - Jam-ALT is Creative Commons / Jamendo music spanning four languages and twelve genres; it is
@@ -131,6 +184,10 @@ raw output and measures what **LLM refine** adds against verified lyrics:
   stretches (often repeated hook syllables); the predictor rejects a capped response and keeps
   the raw transcript. Retry/repair strategies or a model that follows the "cover each word once"
   constraint more strictly could recover these.
+- **Smaller models fail on the 300-word coverage contract.** In the smaller-model sweep,
+  4–12B models mostly failed strict word-index coverage (or hit the max_tokens cap), not
+  vocabulary; Qwen3-8B came closest (probe WER 26.69% vs Qwen4 26.51%, line F1 0.603 vs 0.735).
+  Testing a shorter `--word-batch` is the obvious next experiment for bundling a 4–8B model.
 - Single run per song at temperature 0; LLM refinement is nondeterministic on some backends.
 
 ## Testing another model
@@ -147,4 +204,5 @@ uv run --group benchmark python scripts/lyrics_benchmark.py \
 
 `--word-batch`, `--timeout` and `--only` let smaller-context models be measured on the same 79
 songs. Current results: [`docs/lyrics-benchmark-qwen4.json`](lyrics-benchmark-qwen4.json)
-(`Qwen4-35B-A3B`).
+(`Qwen4-35B-A3B`, full 79 songs) and [`docs/lyrics-benchmark-models.json`](lyrics-benchmark-models.json)
+(smaller-model sweep on the 16-song probe).

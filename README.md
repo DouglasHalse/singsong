@@ -141,6 +141,8 @@ optional `normalize_lyrics()`). 15 songs fell back to the raw transcript because
 repetition loops (13) or coverage validation (2). The fixture (verified lyrics + raw Whisper
 words and lines), harness (`scripts/lyrics_benchmark.py`) and full breakdown including
 per-language/genre tables are in [docs/lyrics-benchmark.md](docs/lyrics-benchmark.md).
+
+Smaller models tested against the same benchmark (Qwen3-8B, Qwen3-4B, Qwen2.5-7B, Gemma-3 4B/12B, Phi-4-mini, EuroLLM-9B, Aya-Expanse-8B) do not beat Qwen4-35B-A3B: Qwen3-8B comes closest on WER (26.7% vs 26.5% on the 16-song probe) but gets much worse line-break F1 (0.603 vs 0.735) and falls back more often; see [docs/lyrics-benchmark.md](docs/lyrics-benchmark.md#smaller-model-comparison).
 
 The vocal remover runs from its own environment in the SingSong data folder. In the installed app,
 Setup → Backing track → **Install vocal remover** downloads and sets it up once (no repo checkout or
