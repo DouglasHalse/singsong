@@ -83,13 +83,20 @@ With `backing_mode = vocal_remover`, `PrepManager` looks up lyrics as before and
 `neural_karaoke/run.py` in the project environment as a subprocess:
 
 - `--instrumental-only` when synced lyrics were found (separation only, ~8 s on the 3080 Ti);
-  otherwise the full pipeline (separation + Whisper + LLM), and the generated synced lyrics
-  replace a missing or plain-text lookup doc;
+  otherwise the full pipeline (separation + Whisper + lyric generation) and the generated synced
+  lyrics replace a missing or plain-text lookup doc;
+- `--lyrics-source raw_whisper|llm_refine` selects how those lyrics are generated: `raw_whisper`
+  keeps Whisper's word-timed transcript verbatim (no LLM request); `llm_refine` (default) asks the
+  configured OpenAI-compatible LLM to correct and segment the transcript into lyric lines, and
+  falls back to the raw transcript when no LLM is configured or the request fails;
 - `--progress-stdout` makes the CLI print `@@progress {"fraction", "stage"}` lines; the app
   maps them into `SongItem.progress` (5 → 97, ready 100) and broadcasts them over SSE;
 - the LLM settings reach the CLI through the server's environment: `SINGSONG_LLM_BASE_URL`,
   `SINGSONG_LLM_MODEL`, `SINGSONG_LLM_API_KEY`, `SINGSONG_LLM_DISABLE_THINKING=1` (the local
-  Qwen4 router needs thinking off).
+  Qwen4 router needs thinking off). The **Generated lyrics** setting in Setup → Backing track
+  (persisted as `lyrics_source` in `config.json`, shown only while Vocal remover is selected)
+  chooses between `raw_whisper` and `llm_refine`; choosing `llm_refine` without those two
+  variables shows an inline warning in Setup.
 
 The outcome is `tier=instrumental_generated`, `playback=generated`,
 `instrumental_audio=/media/backing/<video_id>.mp3`, `shift_sec=0`, no alignment (the stem is
@@ -106,9 +113,10 @@ original video and clears `instrumental_audio`. A remover that is unavailable, e
 times out falls back to the instrumental-search flow for that song; generated audio is never
 used without synced lyrics (`instrumental_audio` stays unset for plain/no lyrics).
 
-Caching and invalidation: `prep_cache_key()` includes the backing mode and `PREP_VERSION` is 9.
-Switching `backing_mode` in Setup requeues waiting songs (resets them to `queued`, progress 0)
-and kicks prep; the song that is currently playing is left alone.
+Caching and invalidation: `prep_cache_key()` includes the backing mode and the lyrics source;
+`PREP_VERSION` is 9. Switching `backing_mode` or `lyrics_source` in Setup requeues waiting songs
+(resets them to `queued`, progress 0) and kicks prep; the song that is currently playing is left
+alone.
 
 ### Installing the vocal remover
 
@@ -136,10 +144,12 @@ imports torch 2.16.0+cu132, `run.py --help` runs from the staged copy, and `/api
 to `available: true` without a restart. Models download on first use into `<data_dir>/models`
 (~0.9 GB Mel-Band RoFormer + ~1.6 GB Whisper turbo on the CUDA tier); that download happens
 inside the separation stage, so the song progress holds at 5% while a model downloads. LLM text
-prediction still needs `SINGSONG_LLM_BASE_URL` / `SINGSONG_LLM_MODEL` (and
-`SINGSONG_LLM_DISABLE_THINKING=1` for the local Qwen4 router) in the sidecar's environment;
-without them the pipeline keeps the raw Whisper transcript with heuristic line breaks. A
-failure records `state: "error"` with the message and leaves the button as "Retry install".
+prediction uses the LLM configured in the sidecar's environment:
+`SINGSONG_LLM_BASE_URL` / `SINGSONG_LLM_MODEL` (and `SINGSONG_LLM_DISABLE_THINKING=1` for the
+local Qwen4 router). Without them — or with **Generated lyrics → Raw Whisper transcript**
+selected — the pipeline keeps the raw Whisper transcript with heuristic line breaks, and Setup
+shows a warning while LLM refine is selected without an LLM. A failure records
+`state: "error"` with the message and leaves the button as "Retry install".
 
 ### Progress instead of the compatibility badge
 

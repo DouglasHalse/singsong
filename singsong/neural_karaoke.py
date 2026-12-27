@@ -1007,6 +1007,7 @@ class PipelineConfig:
     whisper_model: str | None = None
     whisper_compute_type: str | None = None
     language: str | None = None
+    lyrics_source: str = "llm_refine"
     llm_base_url: str | None = None
     llm_model: str | None = None
     llm_api_key: str | None = None
@@ -1105,6 +1106,8 @@ class NeuralKaraokePipeline:
         return probed
 
     def _predictor_for(self, config: PipelineConfig) -> LyricPredictor | None:
+        if config.lyrics_source == "raw_whisper":
+            return None
         if self._predictor is not None:
             return self._predictor
         if not config.llm_base_url or not config.llm_model:
@@ -1258,7 +1261,10 @@ class NeuralKaraokePipeline:
                 if predicted_lines:
                     lines = predicted_lines
         elif predictor is None:
-            logger.info("no LLM configured; keeping the raw transcript")
+            logger.info(
+                "no LLM call (lyrics_source=%s); keeping the raw transcript",
+                config.lyrics_source,
+            )
         report(1.0, "predict" if used_predictor else "transcribe")
 
         duration_int = max(1, int(round(duration)))
@@ -1363,6 +1369,14 @@ def build_parser() -> argparse.ArgumentParser:
         help='print "@@progress {json}" lines to stdout while stages advance',
     )
     llm = parser.add_argument_group("text prediction (OpenAI-compatible chat completions)")
+    llm.add_argument(
+        "--lyrics-source",
+        choices=("raw_whisper", "llm_refine"),
+        help=(
+            "raw_whisper keeps the Whisper transcript as-is; llm_refine polishes it "
+            "with the configured LLM (default: llm_refine)"
+        ),
+    )
     llm.add_argument("--llm-base-url", help="e.g. http://127.0.0.1:8081/v1 (env SINGSONG_LLM_BASE_URL)")
     llm.add_argument("--llm-model", help="model id (env SINGSONG_LLM_MODEL)")
     llm.add_argument("--llm-api-key", help="bearer key (env SINGSONG_LLM_API_KEY)")
@@ -1381,9 +1395,11 @@ def _stdout_progress(fraction: float, stage: str) -> None:
 
 
 def config_from_args(args: argparse.Namespace) -> PipelineConfig:
-    llm_base_url = None if args.no_llm else (args.llm_base_url or os.environ.get("SINGSONG_LLM_BASE_URL"))
-    llm_model = None if args.no_llm else (args.llm_model or os.environ.get("SINGSONG_LLM_MODEL"))
-    llm_api_key = None if args.no_llm else (args.llm_api_key or os.environ.get("SINGSONG_LLM_API_KEY"))
+    lyrics_source = "raw_whisper" if args.no_llm else (args.lyrics_source or "llm_refine")
+    use_llm = lyrics_source != "raw_whisper"
+    llm_base_url = None if not use_llm else (args.llm_base_url or os.environ.get("SINGSONG_LLM_BASE_URL"))
+    llm_model = None if not use_llm else (args.llm_model or os.environ.get("SINGSONG_LLM_MODEL"))
+    llm_api_key = None if not use_llm else (args.llm_api_key or os.environ.get("SINGSONG_LLM_API_KEY"))
     return PipelineConfig(
         output_dir=Path(args.out),
         models_dir=Path(args.models_dir),
@@ -1393,6 +1409,7 @@ def config_from_args(args: argparse.Namespace) -> PipelineConfig:
         whisper_model=args.whisper_model,
         whisper_compute_type=args.whisper_compute_type,
         language=args.language,
+        lyrics_source=lyrics_source,
         llm_base_url=llm_base_url,
         llm_model=llm_model,
         llm_api_key=llm_api_key,

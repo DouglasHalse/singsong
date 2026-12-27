@@ -46,6 +46,32 @@ export function removerInstallView(remover) {
   };
 }
 
+export const LLM_REFINE_WARNING =
+  "LLM refine is selected, but SINGSONG_LLM_BASE_URL and SINGSONG_LLM_MODEL are not set: generated lyrics stay as the raw Whisper transcript. Set both variables on this PC, or choose Raw Whisper transcript.";
+
+export function lyricsSourceView(config, remover) {
+  const visible = (config?.backing_mode || "instrumental_search") === "vocal_remover";
+  const source = config?.lyrics_source === "raw_whisper" ? "raw_whisper" : "llm_refine";
+  const warning = visible && source === "llm_refine" && !remover?.llm ? LLM_REFINE_WARNING : "";
+  return { visible, source, warning };
+}
+
+export function lyricsSourceHtml() {
+  return `<div class="eyebrow">Generated lyrics</div>
+  <p class="muted small">When no synced lyrics are found, the vocal remover transcribes the vocals with Whisper. Keep the transcript as Whisper wrote it, or let the configured LLM polish it into lyric lines.</p>
+  <div class="backing-options" role="radiogroup" aria-label="Generated lyrics source">
+    <label class="backing-option" id="lyrics-source-option-llm">
+      <input type="radio" name="lyrics-source" value="llm_refine" id="lyrics-source-llm">
+      <span><strong>LLM refine</strong><span class="small muted">Polish the Whisper transcript into corrected, punctuated lyric lines with the configured LLM.</span></span>
+    </label>
+    <label class="backing-option" id="lyrics-source-option-raw">
+      <input type="radio" name="lyrics-source" value="raw_whisper" id="lyrics-source-raw">
+      <span><strong>Raw Whisper transcript</strong><span class="small muted">Keep Whisper's transcript verbatim and skip the LLM.</span></span>
+    </label>
+  </div>
+  <p class="small warning" id="lyrics-source-warning" hidden></p>`;
+}
+
 function detailMessage(data, fallback) {
   if (typeof data?.detail === "string") return data.detail;
   if (data?.detail?.message) return data.detail.message;
@@ -155,10 +181,11 @@ function setupPaneHtml() {
     </label>
     <label class="backing-option" id="backing-option-remover">
       <input type="radio" name="backing-mode" value="vocal_remover" id="backing-remover">
-      <span><strong>Vocal remover</strong><span class="small muted">Generate the instrumental from the song's own audio with neural vocal separation. When no lyrics are found, Whisper and an LLM generate synced lyrics too. Takes a little longer while preparing.</span></span>
+      <span><strong>Vocal remover</strong><span class="small muted">Generate the instrumental from the song's own audio with neural vocal separation. When no lyrics are found, Whisper transcribes the vocals and an optional LLM polishes the lyrics. Takes a little longer while preparing.</span></span>
     </label>
   </div>
   <p class="small muted" id="backing-status"></p>
+  <div class="lyrics-source" id="lyrics-source" hidden></div>
   <div class="remover-install" id="backing-install" hidden>
     <div class="step-actions">
       <button class="btn primary" id="backing-install-btn" type="button">Install vocal remover</button>
@@ -321,6 +348,11 @@ export class HostPopup {
         void this.patchSetup({ backing_mode: input.value }, "#backing-status");
       });
     });
+    this.root.querySelector("#lyrics-source").addEventListener("change", (event) => {
+      const input = event.target.closest?.('input[name="lyrics-source"]');
+      if (!input || !input.checked) return;
+      void this.patchSetup({ lyrics_source: input.value }, "#backing-status");
+    });
     $("#backing-install-btn").addEventListener("click", () => this.startRemoverInstall());
     $("#finish-setup").addEventListener("click", () => this.finishSetup());
     $("#cast-save").addEventListener("click", () => this.saveCast());
@@ -474,20 +506,37 @@ export class HostPopup {
     state.textContent = mode === "vocal_remover" ? "Vocal remover" : "Instrumental search";
     state.classList.toggle("done", mode === "vocal_remover" && remover.available);
     this.renderInstallPanel(remover);
+    this.renderLyricsSource(lyricsSourceView(config, remover));
     const status = $("#backing-status");
     if (!remover.available) {
       status.textContent = remover.installable
         ? "Vocal remover is not installed yet: install it here once (it stays in the SingSong data folder)."
         : `Vocal remover is unavailable on this PC: ${remover.reason || "environment missing"}`;
-    } else if (mode === "vocal_remover" && !remover.llm) {
-      status.textContent =
-        "Vocal remover is on. No text-prediction LLM is configured (SINGSONG_LLM_BASE_URL / SINGSONG_LLM_MODEL), so generated lyrics stay as the raw Whisper transcript.";
     } else if (mode === "vocal_remover") {
       status.textContent =
         "Vocal remover is on: queued songs are prepared from the song's own audio.";
     } else {
       status.textContent =
         "Instrumental search is on: SingSong looks for a karaoke or instrumental video on YouTube.";
+    }
+  }
+
+  renderLyricsSource(view) {
+    const box = $("#lyrics-source");
+    if (!box) return;
+    box.hidden = !view.visible;
+    if (!view.visible) {
+      if (box.firstChild) box.innerHTML = "";
+      return;
+    }
+    if (!box.firstChild) box.innerHTML = lyricsSourceHtml();
+    for (const input of box.querySelectorAll('input[name="lyrics-source"]')) {
+      input.checked = input.value === view.source;
+    }
+    const warning = $("#lyrics-source-warning");
+    if (warning) {
+      warning.hidden = !view.warning;
+      warning.textContent = view.warning;
     }
   }
 

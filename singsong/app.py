@@ -64,6 +64,7 @@ class SetupUpdate(BaseModel):
     advertise_host: str | None = None
     cast_app_id: str | None = None
     backing_mode: str | None = None
+    lyrics_source: str | None = None
 
 
 class PlaybackReport(BaseModel):
@@ -247,6 +248,7 @@ def create_app(
             vocal_cache=vocal_cache or VocalCache(settings.vocal_cache_dir),
             vocal_timeout_sec=settings.vocal_check_timeout_sec,
             backing_mode=lambda: setup_store.config.backing_mode,
+            lyrics_source=lambda: setup_store.config.lyrics_source,
             remover=remover,
             remover_timeout_sec=settings.remover_timeout_sec,
         )
@@ -349,6 +351,7 @@ def create_app(
                 raise HTTPException(status_code=422, detail=f"{key} cannot be null")
         previous_host = setup_store.config.advertise_host
         previous_mode = setup_store.config.backing_mode
+        previous_source = setup_store.config.lyrics_source
         if (
             "advertise_host" in changes
             and changes["advertise_host"] != previous_host
@@ -360,10 +363,12 @@ def create_app(
         except ValidationError as exc:
             raise HTTPException(status_code=422, detail=exc.errors()) from exc
         if (
-            "backing_mode" in changes
-            and setup_store.config.backing_mode != previous_mode
+            "backing_mode" in changes and setup_store.config.backing_mode != previous_mode
+        ) or (
+            "lyrics_source" in changes
+            and setup_store.config.lyrics_source != previous_source
         ):
-            # Waiting songs carry outcomes from the old backing source: prepare them again.
+            # Waiting songs carry outcomes from the old backing source or lyrics mode: prepare them again.
             store.requeue_queue_outcomes()
             await broadcast(store.state)
             prep.kick()

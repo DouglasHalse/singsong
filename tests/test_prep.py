@@ -153,6 +153,7 @@ def build(
     search_budget_sec=None,
     youtube=None,
     backing_mode=None,
+    lyrics_source=None,
     remover=None,
 ):
     ids = iter([f"song-{i}" for i in range(1, 30)])
@@ -174,6 +175,8 @@ def build(
         extra["search_budget_sec"] = search_budget_sec
     if backing_mode is not None:
         extra["backing_mode"] = backing_mode
+    if lyrics_source is not None:
+        extra["lyrics_source"] = lyrics_source
     if remover is not None:
         extra["remover"] = remover
     manager = PrepManager(
@@ -743,12 +746,14 @@ class FakeRemover:
         self.error = error
         self.progress = progress
         self.calls = []
+        self.lyrics_sources = []
 
     def status(self):
         return RemoverStatus(available=self.available, reason=self.reason, llm=False)
 
-    def generate(self, item, *, lyrics_known, on_progress=None):
+    def generate(self, item, *, lyrics_known, lyrics_source="llm_refine", on_progress=None):
         self.calls.append((item.video_id, lyrics_known))
+        self.lyrics_sources.append(lyrics_source)
         if on_progress is not None:
             for pct in self.progress:
                 on_progress(pct)
@@ -930,3 +935,59 @@ async def test_vocal_remover_outcome_is_cached_per_backing_mode(tmp_path):
     assert got.tier is Tier.VOCAL_SYNCED
     assert got.playback is Playback.ORIGINAL
     assert remover.calls == [("origAAAAAAA", True)]
+
+
+def test_prep_cache_key_depends_on_lyrics_source():
+    item = SongItem(**make_song().model_dump(), id="seed")
+    assert prep_cache_key(item, "vocal_remover") == prep_cache_key(item, "vocal_remover", "llm_refine")
+    assert prep_cache_key(item, "vocal_remover", "raw_whisper") != prep_cache_key(
+        item, "vocal_remover", "llm_refine"
+    )
+
+
+async def test_vocal_remover_passes_the_configured_lyrics_source(tmp_path):
+    remover = FakeRemover(removal())
+    manager, store, lyrics, youtube, aligner, events = build(
+        tmp_path,
+        docs={"Creep": None},
+        remover=remover,
+        backing_mode=lambda: "vocal_remover",
+        lyrics_source=lambda: "raw_whisper",
+    )
+    item = store.add_song(make_song())
+    await manager.drain()
+    assert remover.calls == [(item.video_id, False)]
+    assert remover.lyrics_sources == ["raw_whisper"]
+
+
+async def test_vocal_remover_lyrics_source_outcomes_are_cached_separately(tmp_path):
+    cache = PrepCache(tmp_path / "cache")
+    remover = FakeRemover(removal(lyrics=generated()))
+    manager, store, lyrics, youtube, aligner, events = build(
+        tmp_path,
+        docs={"Creep": None},
+        cache=cache,
+        remover=remover,
+        backing_mode=lambda: "vocal_remover",
+        lyrics_source=lambda: "raw_whisper",
+    )
+    item = store.add_song(make_song())
+    await manager.drain()
+    assert (
+        tmp_path / "cache" / f"{prep_cache_key(item, 'vocal_remover', 'raw_whisper')}.json"
+    ).exists()
+
+    # Switching to LLM-refined lyrics must prepare the song again instead of reusing the raw outcome.
+    remover2 = FakeRemover(removal(lyrics=generated()))
+    manager2, store2, lyrics2, youtube2, aligner2, events2 = build(
+        tmp_path / "other",
+        docs={"Creep": None},
+        cache=cache,
+        remover=remover2,
+        backing_mode=lambda: "vocal_remover",
+        lyrics_source=lambda: "llm_refine",
+    )
+    item2 = store2.add_song(make_song())
+    await manager2.drain()
+    assert remover2.calls == [(item2.video_id, False)]
+    assert remover2.lyrics_sources == ["llm_refine"]
