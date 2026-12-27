@@ -415,3 +415,182 @@ test("Test connection shows a failed probe message and restores the button", asy
     delete globalThis.fetch;
   }
 });
+
+function remotePayload({
+  location = "local",
+  url = null,
+  token = null,
+  localAvailable = false,
+  installable = true,
+} = {}) {
+  const payload = setupPayload({ backing_mode: "vocal_remover", available: localAvailable });
+  payload.config.remover_location = location;
+  payload.config.remover_remote_url = url;
+  payload.config.remover_remote_token = token;
+  payload.vocal_remover.remote = { configured: Boolean(url), url };
+  payload.vocal_remover.local = {
+    available: localAvailable,
+    reason: localAvailable ? null : "Vocal remover is not installed yet.",
+  };
+  payload.vocal_remover.installable = installable && !localAvailable;
+  payload.vocal_remover.available =
+    (location === "remote" ? Boolean(url) : localAvailable) || (location === "remote" && localAvailable);
+  return payload;
+}
+
+test("Another PC processing shows the server fields and keeps Vocal remover selectable without a local install", () => {
+  const popup = resetDom();
+  popup.applyPayload(remotePayload({ location: "remote", url: "https://singsong.example.com" }));
+  const box = el("remover-location");
+  assert.equal(box.hidden, false);
+  const radios = box.querySelectorAll('input[name="remover-location"]');
+  assert.deepEqual(radios.map((input) => input.value), ["local", "remote"]);
+  assert.deepEqual(radios.filter((input) => input.checked).map((input) => input.value), ["remote"]);
+  assert.equal(el("remover-remote-fields").hidden, false);
+  assert.equal(el("remover-remote-url").value, "https://singsong.example.com");
+  assert.equal(el("remover-remote-hint").hidden, true);
+  assert.match(
+    el("backing-status").textContent,
+    /processed by the other PC at https:\/\/singsong\.example\.com/,
+  );
+  assert.equal(el("state-backing").textContent, "Vocal remover (another PC)");
+  // LLM URL/model belong to the local remover; remote processing uses the server's own LLM.
+  assert.equal(el("lyrics-source-llm-fields").hidden, true);
+  const removerRadio = popup.root
+    .querySelectorAll('input[name="backing-mode"]')
+    .find((input) => input.value === "vocal_remover");
+  assert.equal(removerRadio.disabled, false);
+  // Local install panel still offers installing the local environment.
+  assert.equal(el("backing-install").hidden, false);
+});
+
+test("switching to Another PC and saving the server PATCHes the remote settings", async () => {
+  const requests = [];
+  let payload = remotePayload({ location: "local" });
+  globalThis.fetch = async (path, options = {}) => {
+    const body = options.body ? JSON.parse(options.body) : null;
+    requests.push({ path, method: options.method || "GET", body });
+    if (body) {
+      if ("remover_location" in body) payload.config.remover_location = body.remover_location;
+      if ("remover_remote_url" in body) {
+        payload.config.remover_remote_url = body.remover_remote_url;
+        payload.vocal_remover.remote = {
+          configured: Boolean(body.remover_remote_url),
+          url: body.remover_remote_url,
+        };
+      }
+      if ("remover_remote_token" in body) payload.config.remover_remote_token = body.remover_remote_token;
+    }
+    return { ok: true, json: async () => payload };
+  };
+  try {
+    const popup = resetDom();
+    popup.applyPayload(payload);
+    const box = el("remover-location");
+    assert.equal(el("remover-remote-fields").hidden, true);
+    const remoteRadio = box
+      .querySelectorAll('input[name="remover-location"]')
+      .find((input) => input.value === "remote");
+    remoteRadio.checked = true;
+    box.emit("change", {
+      target: {
+        closest: (selector) =>
+          selector === 'input[name="remover-location"]' ? remoteRadio : null,
+      },
+    });
+    await nextTick();
+    assert.deepEqual(requests.pop(), {
+      path: "/api/setup",
+      method: "PATCH",
+      body: { remover_location: "remote" },
+    });
+    assert.equal(el("remover-remote-fields").hidden, false);
+    assert.equal(el("remover-remote-hint").hidden, false);
+    assert.match(el("backing-status").textContent, /Enter the other PC's remover server URL/);
+
+    el("remover-remote-url").value = " singsong.douglashalse.com ";
+    el("remover-remote-token").value = " s3cret ";
+    const saveTarget = { closest: (selector) => (selector === "#remover-remote-save" ? saveTarget : null) };
+    box.emit("click", { target: saveTarget });
+    await nextTick();
+    assert.deepEqual(requests.pop(), {
+      path: "/api/setup",
+      method: "PATCH",
+      body: { remover_remote_url: "singsong.douglashalse.com", remover_remote_token: "s3cret" },
+    });
+    assert.equal(el("remover-remote-status").textContent, "Server saved.");
+    assert.equal(el("remover-remote-hint").hidden, true);
+  } finally {
+    delete globalThis.fetch;
+  }
+});
+
+test("Test connection for Another PC posts the typed URL/token and shows the result", async () => {
+  const requests = [];
+  let release;
+  const gate = new Promise((resolve) => {
+    release = resolve;
+  });
+  globalThis.fetch = async (path, options = {}) => {
+    const body = options.body ? JSON.parse(options.body) : null;
+    requests.push({ path, method: options.method || "GET", body });
+    await gate;
+    return {
+      ok: true,
+      json: async () => ({
+        ok: true,
+        message: "Remote vocal remover ready (0.3.0; no LLM configured (raw Whisper lyrics)).",
+      }),
+    };
+  };
+  try {
+    const popup = resetDom();
+    popup.applyPayload(remotePayload({ location: "remote", url: "https://singsong.example.com" }));
+    el("remover-remote-url").value = " https://singsong.example.com ";
+    el("remover-remote-token").value = "";
+    const button = el("remover-remote-test");
+    button.textContent = "Test connection";
+    const target = { closest: (selector) => (selector === "#remover-remote-test" ? target : null) };
+    el("remover-location").emit("click", { target });
+    await nextTick();
+    assert.deepEqual(requests, [
+      {
+        path: "/api/remover/remote/test",
+        method: "POST",
+        body: { url: "https://singsong.example.com", token: "" },
+      },
+    ]);
+    assert.equal(button.disabled, true);
+    assert.equal(button.textContent, "Testing…");
+
+    release();
+    await nextTick();
+    assert.equal(button.disabled, false);
+    assert.equal(button.textContent, "Test connection");
+    assert.equal(
+      el("remover-remote-status").textContent,
+      "Remote vocal remover ready (0.3.0; no LLM configured (raw Whisper lyrics)).",
+    );
+    assert.equal(el("remover-remote-status").className, "small ok");
+  } finally {
+    delete globalThis.fetch;
+  }
+});
+
+test("Test connection for Another PC shows a failure message", async () => {
+  globalThis.fetch = async () => ({
+    ok: true,
+    json: async () => ({ ok: false, message: "Could not reach https://singsong.example.com: timed out" }),
+  });
+  try {
+    const popup = resetDom();
+    popup.applyPayload(remotePayload({ location: "remote", url: "https://singsong.example.com" }));
+    const target = { closest: (selector) => (selector === "#remover-remote-test" ? target : null) };
+    el("remover-location").emit("click", { target });
+    await nextTick();
+    assert.match(el("remover-remote-status").textContent, /Could not reach/);
+    assert.equal(el("remover-remote-status").className, "small error");
+  } finally {
+    delete globalThis.fetch;
+  }
+});

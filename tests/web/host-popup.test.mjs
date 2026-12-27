@@ -5,6 +5,8 @@ import {
   lyricsSourceHtml,
   lyricsSourceView,
   removerInstallView,
+  removerLocationHtml,
+  removerLocationView,
   setupBannerText,
 } from "../../singsong/web/static/js/host-popup.js";
 
@@ -188,4 +190,68 @@ test("lyricsSourceHtml renders both lyrics sources and the LLM URL/model inputs"
   assert.match(html, /id="lyrics-source-test"/);
   assert.match(html, />Test connection</);
   assert.ok(!html.includes("Vocal remover is on"));
+});
+
+test("removerLocationView is only visible for vocal remover and defaults to this PC", () => {
+  for (const mode of [undefined, "instrumental_search"]) {
+    const view = removerLocationView(
+      { backing_mode: mode },
+      { remote: { configured: false, url: null } },
+    );
+    assert.equal(view.visible, false);
+    assert.equal(view.showRemoteFields, false);
+    assert.equal(view.location, "local");
+  }
+  assert.deepEqual(
+    removerLocationView(
+      { backing_mode: "vocal_remover" },
+      { remote: { configured: false, url: null } },
+    ),
+    {
+      visible: true,
+      location: "local",
+      showRemoteFields: false,
+      url: "",
+      token: "",
+      configured: false,
+    },
+  );
+});
+
+test("removerLocationView shows the remote fields and server URL for another PC", () => {
+  const view = removerLocationView(
+    {
+      backing_mode: "vocal_remover",
+      remover_location: "remote",
+      remover_remote_url: " https://singsong.example.com ",
+      remover_remote_token: " secret ",
+    },
+    { remote: { configured: true, url: "https://singsong.example.com" } },
+  );
+  assert.equal(view.visible, true);
+  assert.equal(view.location, "remote");
+  assert.equal(view.showRemoteFields, true);
+  assert.equal(view.url, "https://singsong.example.com");
+  assert.equal(view.token, "secret");
+  assert.equal(view.configured, true);
+
+  const unset = removerLocationView(
+    { backing_mode: "vocal_remover", remover_location: "remote" },
+    {},
+  );
+  assert.equal(unset.showRemoteFields, true);
+  assert.equal(unset.configured, false);
+  assert.equal(unset.url, "");
+});
+
+test("removerLocationHtml renders both processing choices and the remote server fields", () => {
+  const html = removerLocationHtml();
+  assert.match(html, /name="remover-location" value="local"/);
+  assert.match(html, /name="remover-location" value="remote"/);
+  assert.match(html, /id="remover-remote-url"/);
+  assert.match(html, /id="remover-remote-token"/);
+  assert.match(html, /id="remover-remote-save"/);
+  assert.match(html, /id="remover-remote-test"/);
+  assert.match(html, />Test connection</);
+  assert.match(html, /Tailscale/);
 });

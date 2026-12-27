@@ -1189,6 +1189,17 @@ label { display: flex; flex-direction: column; gap: 6px; font-size: 0.8rem; colo
   background: rgba(255, 255, 255, 0.015);
 }
 .lyrics-source .backing-option { background: rgba(255, 255, 255, 0.02); }
+.remover-location {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 4px;
+  padding: 12px 14px;
+  border: 1px solid var(--ss-line);
+  border-radius: var(--ss-radius-control);
+  background: rgba(255, 255, 255, 0.015);
+}
+.remover-location .backing-option { background: rgba(255, 255, 255, 0.02); }
 .lyrics-llm { display: flex; flex-direction: column; gap: 8px; }
 .lyrics-llm[hidden] { display: none; }
 .lyrics-llm-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 8px; }

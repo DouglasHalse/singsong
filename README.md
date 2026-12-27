@@ -114,6 +114,8 @@ with **LLM URL** and **Model name** fields, a **Test connection** button that ch
 is prepared its compatibility badge shows the 0–100% progress.
 Details, measurements and limits: [docs/neural-karaoke.md](docs/neural-karaoke.md).
 
+**Remote processing (“Another PC”)**: while Vocal remover is selected, the **Processing** choice under Backing track runs the remover on this PC (**This PC**, the default) or on a **SingSong remover server** on another machine — for example a gaming PC on the same Tailscale network — while microphones, playback and display stay here. Enter the server URL (e.g. `https://singsong.douglashalse.com`), optionally a token, and **Test connection**. Details: [docs/remote-processing.md](docs/remote-processing.md).
+
 The vocal remover runs from its own environment in the SingSong data folder. In the installed app,
 Setup → Backing track → **Install vocal remover** downloads and sets it up once (no repo checkout or
 Python needed; about 4 GB). From a repo checkout you can sync it directly:

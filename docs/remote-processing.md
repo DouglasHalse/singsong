@@ -1,0 +1,140 @@
+# Remote processing (use another PC's GPU)
+
+SingSong's vocal remover can run on another machine — for example a gaming PC on the same
+Tailscale network — while the karaoke host (microphones, playback, display, Cast) stays on the
+laptop. The host keeps doing everything else; only the neural separation (and Whisper/LLM text
+prediction for songs without lyrics) moves to the strong PC.
+
+## How it works
+
+- The strong PC runs the **remover server**: `python -m singsong.remover_server`
+  (`singsong/remover_server.py`). It wraps the same `NeuralBackingRemover` the app uses locally
+  (same CLI, models, MP3 encoding), processes one job at a time and exposes a small HTTP API.
+- The host app selects it in **Setup → Backing track → Vocal remover → Processing → Another PC**
+  and enters the server URL (for example `https://singsong.douglashalse.com`). For a queued song
+  the host fetches the audio into `audio_cache/` as usual, uploads the file to the server, polls
+  job progress (shown in the 0–100 % badge), downloads the MP3 and generated lyrics, and stores
+  them exactly like a local run (`tier=instrumental_generated`, `/media/backing/<video_id>.mp3`).
+- **Local processing stays the default**: Processing → **This PC**. The choice is stored in
+  `config.json` as `remover_location` (`local` | `remote`), `remover_remote_url` and
+  `remover_remote_token`.
+- Switching this PC / another PC, URL or token requeues waiting songs (the prep cache key
+  includes `remote:<url>`; local cache keys are unchanged).
+- A remote failure (unreachable server, job error, timeout) is treated like any remover failure:
+  that song falls back to instrumental search; nothing else breaks.
+
+## On the strong PC (server)
+
+Prerequisites: the SingSong repo checkout with the `neural_karaoke` environment
+(`uv sync --project neural_karaoke`, the same environment the local vocal remover uses — the
+CUDA tier runs on this PC's GPU), FFmpeg on `PATH` or `--ffmpeg-dir`, and the models in
+`<data-dir>/models` (downloaded on first use; pointing `--data-dir` at an existing SingSong data
+folder avoids re-downloading them).
+
+Windows (PowerShell/cmd):
+
+```
+cd C:\path\to\singsong
+uv run python -m singsong.remover_server ^
+  --data-dir "%LOCALAPPDATA%\SingSongData" ^
+  --host 0.0.0.0 --port 8790
+```
+
+Linux: the same with `--data-dir ~/.local/share/SingSongData`.
+
+Options: `--data-dir` (jobs/ and backing/ work files; default `data/remover-server`),
+`--models-dir` (default `<data-dir>/models`), `--audio-cache`, `--host` (default `127.0.0.1`),
+`--port` (default `8790`), `--token` or env `SINGSONG_REMOVER_TOKEN` (bearer auth), `--max-jobs`
+(finished jobs kept before pruning, default 20), `--remover-timeout-sec` (default 3600),
+`--ffmpeg-dir` (directory with ffmpeg prepended to `PATH`).
+
+LLM lyrics: for `llm_refine` the worker passes its own `SINGSONG_LLM_BASE_URL` /
+`SINGSONG_LLM_MODEL` (plus `SINGSONG_LLM_API_KEY`, `SINGSONG_LLM_DISABLE_THINKING`) environment to
+the CLI; `/api/health` reports `llm: true|false`. The host's LLM URL/model fields in Setup apply
+to local processing only; with Another PC the server's own LLM settings are used and the host
+section hides those fields.
+
+### Reaching the server from the host
+
+1. **Plain HTTP on the tailnet**: bind the Tailscale address (`--host 100.x.y.z`) or `0.0.0.0`,
+   allow TCP 8790 inbound in the PC's firewall, and use
+   `http://<tailscale-ip-or-magicdns-name>:8790` as the URL in Setup.
+2. **HTTPS through a reverse proxy** (recommended, and what `https://singsong.douglashalse.com`
+   would be): keep the worker on `--host 127.0.0.1`, run Caddy (or another TLS proxy) on the same
+   PC restricted to the tailnet, and proxy to `127.0.0.1:8790`, for example:
+
+   ```
+   singsong.douglashalse.com {
+       reverse_proxy 127.0.0.1:8790
+   }
+   ```
+
+   with the DNS name pointing at the PC's Tailscale address (MagicDNS / `tailscale cert` or a
+   public DNS A record for the tailnet IP). Open only the proxy's listening port (443) in the
+   firewall.
+
+The server speaks plain HTTP/1.1 JSON; uploads are the song's cached audio (~3–6 MB), responses
+are polled with ordinary GETs (no websockets, default body limits are fine).
+
+## On the karaoke host
+
+**Setup → Backing track → Vocal remover → Processing**:
+
+- **This PC** — local processing (default).
+- **Another PC** — shows **Server URL** and an optional **Token**; a bare host
+  (`singsong.douglashalse.com`) is stored as `https://singsong.douglashalse.com` (write
+  `http://…` explicitly for a plain-HTTP tailnet address). **Test connection** probes
+  `GET {url}/api/health` and reports readiness, server version and whether the server has an LLM;
+  **Save server** stores URL and token (`PATCH /api/setup`).
+- With Another PC selected the host no longer needs the local vocal-remover environment; the
+  local **Install vocal remover** panel remains available for switching back to This PC.
+
+## Worker API
+
+- `GET /api/health` →
+  `{"app": "singsong-remover", "server_version": "0.2.2", "status": "ready"|"missing", "reason": null|str, "llm": bool}`
+- `POST /api/jobs` with
+  `{"video_id", "artist", "title", "duration_sec", "lyrics_known", "lyrics_source"}`
+  → `201 {"id", "state": "awaiting_audio"}`
+- `PUT /api/jobs/{id}/audio` with the raw audio bytes (≤ 256 MB) → `{"id", "state": "queued"}`
+- `GET /api/jobs/{id}` → `{"id", "state": "awaiting_audio"|"queued"|"running"|"done"|"error",
+  "progress": 0–100, "error", "video_id", "title", "artist", "created_at", "updated_at"}`
+- `GET /api/jobs/{id}/result` → `{"lyrics": <LyricsDoc>|null, "seconds", "model", "device"}`
+  (`409` until the job is done)
+- `GET /api/jobs/{id}/audio` → the instrumental MP3 (`audio/mpeg`; `409` until done)
+- `DELETE /api/jobs/{id}` → drop a job and its files
+
+With `--token` / `SINGSONG_REMOVER_TOKEN` every request must send
+`Authorization: Bearer <token>` (otherwise `401`).
+
+## Security and cleanup
+
+The server has no authentication unless a token is configured. Keep it on the tailnet (bind the
+Tailscale address or reverse-proxy it from the tailnet only) and never expose it to the public
+internet. Uploaded audio and results live under `<data-dir>/jobs/<job_id>/` and
+`<data-dir>/backing/`; finished jobs are pruned past `--max-jobs` (oldest first) and `DELETE`
+removes one immediately. Nothing is uploaded anywhere else: the worker only runs the local
+pipeline.
+
+## Verified (2026-12-27)
+
+- Windows gaming PC (RTX 3080 Ti) as the worker; a second SingSong instance on the same PC as
+  the host (`backing_mode=vocal_remover`, `remover_location=remote`,
+  `remover_remote_url=http://127.0.0.1:8790`): "Love Abuser" (LRCLIB synced lyrics) went
+  `separating_vocals` 5 → 97 → ready with `tier=instrumental_generated`,
+  `playback=generated`, `/media/backing/l3TETzpkDgM.mp3` (4,493,742 bytes, `audio/mpeg`) and the
+  51 synced lines kept; worker job log: `device cuda, model vocals_mel_band_roformer.ckpt`.
+- That separation took 260 s only because the local Qwen4-35B llama-server held 11.9 GB of the
+  12 GB VRAM concurrently; with the GPU free the same CLI separation is ~8 s
+  (`docs/neural-karaoke.md`). The remote path adds just the audio upload, polling and MP3
+  download.
+- Failure path: with the server URL pointed at a closed port, prep logged
+  `vocal remover failed for 'Turn': remote vocal remover request failed: … ; using instrumental
+  search` and continued with instrumental search; changing the URL back requeued the waiting
+  song.
+- `POST /api/remover/remote/test` (Test connection) returned
+  `{"ok": true, "message": "Remote vocal remover ready (0.2.2; …)"}` from the running worker.
+- Not verified yet: laptop → gaming PC over Tailscale (the Windows firewall drops inbound 8790
+  until a TCP 8790 allow rule exists — the same gate as any reverse-proxied port), HTTPS through
+  a reverse proxy, the bearer-token flow against the real worker, and a no-lyrics song through
+  the remote worker (remote Whisper/LLM text prediction).

@@ -5,8 +5,11 @@ from pathlib import Path
 import pytest
 
 from singsong.backing_remover import (
+    BackingRemoval,
     BackingRemovalError,
+    BackingRemoverChoice,
     NeuralBackingRemover,
+    RemoverStatus,
     backing_audio_url,
     default_remover_paths,
     parse_progress_percent,
@@ -490,6 +493,95 @@ def test_generate_fails_when_the_audio_prefetch_fails(tmp_path):
 
 def test_generate_rejects_a_missing_prefetched_file(tmp_path):
     remover, calls = make_remover(tmp_path, audio_fetcher=lambda video_id: tmp_path / "missing.webm")
-    with pytest.raises(BackingRemovalError, match="fetched audio file is missing"):
+    with pytest.raises(BackingRemovalError, match="audio file is missing"):
         remover.generate(make_item(), lyrics_known=True)
     assert calls == {}
+
+
+def test_generate_uses_an_explicit_audio_path_before_the_fetcher(tmp_path):
+    audio = tmp_path / "uploaded.audio"
+    audio.write_bytes(b"uploaded")
+
+    def fetcher(video_id):
+        raise AssertionError("the fetcher must not run when audio_path is given")
+
+    remover, calls = make_remover(tmp_path, report=_plain_report(), audio_fetcher=fetcher)
+    remover.generate(make_item(), lyrics_known=True, audio_path=audio)
+    cmd = calls["cmd"]
+    assert cmd[cmd.index("--audio") + 1] == str(audio)
+
+
+class ChoiceStub:
+    def __init__(self, *, available=True, reason=None, signature="", cache_signature=None, error=None):
+        self.available = available
+        self.reason = reason
+        self._signature = signature
+        self._cache_signature = cache_signature
+        self.error = error
+        self.calls = []
+        self.refreshed = 0
+
+    def status(self):
+        return RemoverStatus(available=self.available, reason=self.reason, llm=False)
+
+    def llm_signature(self):
+        return self._signature
+
+    def cache_signature(self):
+        return self._cache_signature
+
+    def generate(self, item, *, lyrics_known, lyrics_source="llm_refine", on_progress=None):
+        self.calls.append((item.video_id, lyrics_known, lyrics_source))
+        if self.error is not None:
+            raise self.error
+        return BackingRemoval(
+            instrumental_audio=f"/media/backing/{item.video_id}.mp3",
+            lyrics=None,
+            seconds=1.0,
+            model="m",
+            device="d",
+        )
+
+    def refresh(self):
+        self.refreshed += 1
+
+
+def test_choice_remover_dispatches_by_location_and_signs_the_cache_key():
+    local = ChoiceStub(signature="http://llm/v1|m")
+    remote = ChoiceStub(cache_signature="remote:https://singsong.example.com")
+    location = {"value": "local"}
+    choice = BackingRemoverChoice(local=local, remote=remote, location=lambda: location["value"])
+
+    assert choice.status().available is True
+    assert choice.cache_signature() == ""
+    assert choice.llm_signature() == "http://llm/v1|m"
+    removal = choice.generate(make_item(), lyrics_known=True)
+    assert removal.instrumental_audio == "/media/backing/wi1zMj-RXlU.mp3"
+    assert local.calls == [("wi1zMj-RXlU", True, "llm_refine")]
+    assert remote.calls == []
+    choice.refresh()
+    assert local.refreshed == 1
+
+    location["value"] = "remote"
+    assert choice.cache_signature() == "remote:https://singsong.example.com"
+    assert choice.llm_signature() == ""
+    choice.generate(make_item(), lyrics_known=False, lyrics_source="raw_whisper")
+    assert remote.calls == [("wi1zMj-RXlU", False, "raw_whisper")]
+    assert len(local.calls) == 1
+
+
+def test_choice_remover_reports_the_active_remover_status_and_errors():
+    local = ChoiceStub(available=False, reason="Vocal remover is not installed yet.")
+    remote = ChoiceStub(available=False, reason="Remote vocal remover URL is not set.")
+    location = {"value": "local"}
+    choice = BackingRemoverChoice(local=local, remote=remote, location=lambda: location["value"])
+    assert choice.status().reason == "Vocal remover is not installed yet."
+    location["value"] = "remote"
+    assert choice.status().reason == "Remote vocal remover URL is not set."
+
+    empty = BackingRemoverChoice(local=None, remote=None, location=lambda: "remote")
+    assert empty.status().available is False
+    assert "not installed" in empty.status().reason
+    with pytest.raises(BackingRemovalError, match="environment is not available"):
+        empty.generate(make_item(), lyrics_known=True)
+    assert empty.cache_signature() == "remote"

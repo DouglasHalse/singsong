@@ -6,14 +6,13 @@ import logging
 import os
 import time
 from pathlib import Path
-from typing import Awaitable, Callable
+from typing import Any, Awaitable, Callable
 
 from pydantic import BaseModel
 
 from .backing_remover import (
     LYRICS_SOURCE_LLM_REFINE,
     BackingRemoval,
-    NeuralBackingRemover,
 )
 from .instrumental import build_queries, rank_instrumentals
 from .models import (
@@ -63,9 +62,14 @@ def prep_cache_key(
     backing_mode: str = BACKING_INSTRUMENTAL_SEARCH,
     lyrics_source: str = LYRICS_SOURCE_LLM_REFINE,
     llm_signature: str = "",
+    remover_signature: str = "",
 ) -> str:
+    parts = f"{PREP_VERSION}|{backing_mode}|{lyrics_source}|{llm_signature}"
+    # Only remote processing appends a segment, so existing local cache entries stay valid.
+    if remover_signature:
+        parts = f"{parts}|{remover_signature}"
     raw = (
-        f"{PREP_VERSION}|{backing_mode}|{lyrics_source}|{llm_signature}|{item.video_id}|"
+        f"{parts}|{item.video_id}|"
         f"{item.artist.strip().lower()}|{item.title.strip().lower()}|{item.duration_sec}"
     )
     return hashlib.sha256(raw.encode("utf-8")).hexdigest()[:24]
@@ -110,7 +114,7 @@ class PrepManager:
         search_budget_sec: float = SEARCH_BUDGET_SEC,
         backing_mode: Callable[[], str] | None = None,
         lyrics_source: Callable[[], str] | None = None,
-        remover: NeuralBackingRemover | None = None,
+        remover: Any | None = None,
         remover_timeout_sec: float = 1800.0,
     ) -> None:
         self._store = store
@@ -144,7 +148,11 @@ class PrepManager:
             resolver = getattr(self._remover, "llm_signature", None)
             if callable(resolver):
                 signature = str(resolver() or "")
-        return prep_cache_key(item, self._backing_mode(), source, signature)
+        remover_signature = ""
+        resolver = getattr(self._remover, "cache_signature", None)
+        if callable(resolver):
+            remover_signature = str(resolver() or "")
+        return prep_cache_key(item, self._backing_mode(), source, signature, remover_signature)
 
     def _on_task_done(self, task: asyncio.Task[None]) -> None:
         if self._task is task:

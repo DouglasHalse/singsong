@@ -31,6 +31,7 @@ from pathlib import Path
 from typing import Any, Callable, Mapping
 
 from .models import LyricsDoc, SongItem
+from .setup import REMOVER_LOCATION_REMOTE
 
 logger = logging.getLogger(__name__)
 
@@ -351,20 +352,20 @@ class NeuralBackingRemover:
         lyrics_known: bool,
         lyrics_source: str = LYRICS_SOURCE_LLM_REFINE,
         on_progress: Callable[[int], None] | None = None,
+        audio_path: Path | None = None,
     ) -> BackingRemoval:
         if self.python is None or not self.python.is_file():
             raise BackingRemovalError("vocal remover environment is not available")
         work_dir = self.backing_dir / item.video_id
         work_dir.mkdir(parents=True, exist_ok=True)
         started = time.monotonic()
-        audio_path: Path | None = None
-        if self._audio_fetcher is not None:
+        if audio_path is None and self._audio_fetcher is not None:
             try:
                 audio_path = Path(self._audio_fetcher(item.video_id))
             except Exception as exc:
                 raise BackingRemovalError(f"could not fetch audio for {item.video_id}: {exc}") from exc
-            if not audio_path.is_file():
-                raise BackingRemovalError(f"fetched audio file is missing: {audio_path}")
+        if audio_path is not None and not audio_path.is_file():
+            raise BackingRemovalError(f"audio file is missing: {audio_path}")
         stderr_path = work_dir / "remover.stderr.log"
         cmd = self.command(
             item,
@@ -443,3 +444,68 @@ class NeuralBackingRemover:
             model=report.get("separation", {}).get("model"),
             device=report.get("device", {}).get("device"),
         )
+
+
+class BackingRemoverChoice:
+    """Dispatches between the local remover and a remote remover server per Setup.
+
+    Exposes the surface PrepManager and the setup API use: `status()`, `generate()`,
+    `llm_signature()`, `refresh()` and `cache_signature()` (part of the prep cache key;
+    empty for local so existing local cache entries stay valid).
+    """
+
+    def __init__(
+        self,
+        *,
+        local: NeuralBackingRemover | None,
+        remote: Any | None,
+        location: Callable[[], str],
+    ) -> None:
+        self._local = local
+        self._remote = remote
+        self._location = location
+
+    def active(self) -> Any | None:
+        if self._location() == REMOVER_LOCATION_REMOTE:
+            return self._remote
+        return self._local
+
+    def status(self) -> RemoverStatus:
+        target = self.active()
+        if target is None:
+            return RemoverStatus(available=False, reason="Vocal remover is not installed yet.")
+        return target.status()
+
+    def generate(
+        self,
+        item: SongItem,
+        *,
+        lyrics_known: bool,
+        lyrics_source: str = LYRICS_SOURCE_LLM_REFINE,
+        on_progress: Callable[[int], None] | None = None,
+    ) -> BackingRemoval:
+        target = self.active()
+        if target is None:
+            raise BackingRemovalError("vocal remover environment is not available")
+        return target.generate(
+            item,
+            lyrics_known=lyrics_known,
+            lyrics_source=lyrics_source,
+            on_progress=on_progress,
+        )
+
+    def llm_signature(self) -> str:
+        target = self.active()
+        resolver = getattr(target, "llm_signature", None)
+        return str(resolver() or "") if callable(resolver) else ""
+
+    def cache_signature(self) -> str:
+        if self._location() != REMOVER_LOCATION_REMOTE:
+            return ""
+        resolver = getattr(self._remote, "cache_signature", None)
+        return str(resolver() or "") if callable(resolver) else "remote"
+
+    def refresh(self) -> None:
+        local_refresh = getattr(self._local, "refresh", None)
+        if callable(local_refresh):
+            local_refresh()

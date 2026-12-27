@@ -115,3 +115,35 @@ def test_config_without_lyrics_source_keeps_the_previous_default(tmp_path):
     assert config.backing_mode == "vocal_remover"
     assert config.lyrics_source == "llm_refine"
     assert config.llm_base_url is None and config.llm_model is None
+
+
+def test_remover_location_defaults_to_local_and_normalizes_the_remote_url(tmp_path):
+    store = SetupStore(tmp_path / "config.json")
+    assert store.config.remover_location == "local"
+    assert store.config.remover_remote_url is None
+    assert store.config.remover_remote_token is None
+    updated = store.update(
+        remover_location="remote",
+        remover_remote_url=" singsong.douglashalse.com/ ",
+        remover_remote_token=" s3cret ",
+    )
+    assert updated.remover_location == "remote"
+    assert updated.remover_remote_url == "https://singsong.douglashalse.com"
+    assert updated.remover_remote_token == "s3cret"
+    reloaded = SetupStore(tmp_path / "config.json")
+    assert reloaded.config.remover_remote_url == "https://singsong.douglashalse.com"
+    cleared = reloaded.update(remover_remote_url="", remover_remote_token=" ")
+    assert cleared.remover_remote_url is None
+    assert cleared.remover_remote_token is None
+    explicit = reloaded.update(remover_remote_url="http://100.98.113.89:8790/")
+    assert explicit.remover_remote_url == "http://100.98.113.89:8790"
+
+
+def test_remover_location_and_remote_url_validation(tmp_path):
+    store = SetupStore(tmp_path / "config.json")
+    with pytest.raises(ValidationError):
+        store.update(remover_location="cloud")
+    with pytest.raises(ValidationError):
+        store.update(remover_remote_url="ftp://singsong.example.com")
+    with pytest.raises(ValidationError):
+        store.update(remover_remote_url="https://")
