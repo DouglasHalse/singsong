@@ -6,6 +6,7 @@ import {
   historyChipMarkup,
   initials,
   isYouTubeLink,
+  needsNamePrompt,
   nowCardMarkup,
   progressRowMarkup,
   progressVisible,
@@ -237,6 +238,14 @@ test("singerLineMarkup shows who is singing or asks for a name", () => {
   const anonymous = singerLineMarkup("");
   assert.ok(anonymous.includes('id="sheet-name"'));
   assert.ok(!anonymous.includes("Singing as"));
+});
+
+test("needsNamePrompt asks only when no name is saved and the phone has not answered", () => {
+  assert.equal(needsNamePrompt("", ""), true);
+  assert.equal(needsNamePrompt("   ", ""), true);
+  assert.equal(needsNamePrompt("Alex", ""), false);
+  assert.equal(needsNamePrompt("", "1"), false);
+  assert.equal(needsNamePrompt("Alex", "1"), false);
 });
 
 test("isYouTubeLink detects the link shapes the server parses", () => {

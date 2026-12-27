@@ -10,6 +10,11 @@ export function initials(name) {
   return String(name || "?").trim().slice(0, 1).toUpperCase() || "?";
 }
 
+// The first-open name prompt shows once: only while no name is saved and the phone has not answered it.
+export function needsNamePrompt(name, asked) {
+  return !String(name || "").trim() && !asked;
+}
+
 export function clampPercent(value) {
   const number = Number(value);
   if (!Number.isFinite(number)) return 0;
