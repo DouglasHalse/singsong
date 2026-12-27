@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## [0.4.1]
 
 - Vocal remover is now the default **Backing track** source and is listed above Instrumental search in Settings → Playback; a saved Instrumental search choice is kept.
 - Settings → App: **Show diagnostics** turns into **Close diagnostics** while the diagnostics text is open, so the panel can be closed again.
