@@ -155,6 +155,54 @@ body {
 .disp-phase { font-size: clamp(1rem, 1.2vw, 1.375rem); font-weight: 500; color: var(--ss-text); }
 
 .disp-player { align-items: center; gap: clamp(16px, 2.4vh, 28px); }
+.disp-player-body {
+  flex: 1;
+  display: flex;
+  align-items: stretch;
+  gap: clamp(20px, 2.6vw, 48px);
+  width: 100%;
+  min-height: 0;
+}
+.disp-player-body .disp-lyrics { flex: 1 1 0; width: auto; min-width: 0; }
+.disp-side { flex: 0 0 auto; display: flex; align-items: center; justify-content: center; }
+.disp-join-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(8px, 1.3vh, 16px);
+  width: clamp(180px, min(17vw, 31vh), 340px);
+  padding: clamp(12px, 1.8vh, 20px) clamp(12px, 1.2vw, 20px) clamp(12px, 1.5vh, 18px);
+  text-align: center;
+  background: var(--ss-glass);
+  border: 1px solid var(--ss-line);
+  border-radius: var(--ss-radius-card);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 18px 40px rgba(0, 0, 0, 0.35);
+}
+.disp-join-qr {
+  width: 100%;
+  padding: clamp(6px, 0.9vh, 10px);
+  background: #FFFFFF;
+  border-radius: 14px;
+}
+.disp-join-qr svg { display: block; width: 100%; height: auto; border-radius: 8px; }
+.disp-join-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+  max-width: 100%;
+}
+.disp-join-copy .disp-eyebrow { font-size: clamp(0.64rem, min(0.74vw, 1.35vh), 1rem); }
+.disp-join-url {
+  font-family: var(--ss-font-mono);
+  font-weight: 500;
+  font-size: clamp(0.72rem, min(0.95vw, 1.75vh), 1.125rem);
+  letter-spacing: -0.01em;
+  color: var(--ss-accent);
+  overflow-wrap: anywhere;
+}
+.disp-join-room { color: var(--ss-muted); font-size: clamp(0.7rem, min(0.85vw, 1.55vh), 1rem); }
 .disp-meta { display: flex; align-items: center; justify-content: center; gap: 20px; flex-wrap: wrap; max-width: 100%; }
 .disp-meta .badge { padding: 10px 20px; font-size: clamp(0.9rem, 1.25vw, 1.5rem); }
 .disp-track {
@@ -396,6 +444,11 @@ body {
   .disp-qr { width: min(36vh, 300px); }
   .disp-stage { padding: 24px; }
   .disp-queue { padding: 12px 24px 18px; }
+  .disp-player-body { flex-direction: column; gap: 16px; }
+  .disp-side { width: 100%; }
+  .disp-join-card { flex-direction: row; width: auto; gap: 12px; text-align: left; }
+  .disp-join-qr { width: clamp(72px, 16vw, 112px); }
+  .disp-join-copy { align-items: flex-start; }
 }
 
 @media (prefers-reduced-motion: reduce) {

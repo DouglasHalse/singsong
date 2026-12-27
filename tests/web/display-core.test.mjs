@@ -8,6 +8,7 @@ import {
   estimateServerOffset,
   isPlaybackStale,
   itemStatus,
+  joinRailMarkup,
   lyricFrame,
   lyricTimeSec,
   lyricsMarkup,
@@ -160,6 +161,57 @@ test("displayMarkup renders lobby, preparing, prompt, player, queue and escapes"
   assert.ok(html.includes("Next &lt;song&gt;"));
   assert.ok(html.includes('<span class="disp-q-title"><span class="marquee-text">Next &lt;song&gt;</span></span>'));
   assert.ok(html.includes("Checking sync"));
+});
+
+test("player display shows the join QR rail beside the lyrics", () => {
+  const html = displayMarkup(snapshot(), 0);
+  assert.ok(html.includes('<div class="disp-player-body">'));
+  assert.ok(html.includes('<aside class="disp-side">'));
+  assert.ok(html.includes('<div class="disp-join-qr"><svg><path d=\'x\'/></svg></div>'));
+  assert.ok(html.includes('<div class="disp-join-url">192.168.1.50:8765/?room=ABCD</div>'));
+  assert.ok(html.includes('<div class="disp-join-room">Room ABCD</div>'));
+  assert.ok(html.includes("Join the queue"));
+  // The rail sits after the lyrics box inside the player body, not above it.
+  assert.ok(
+    html.indexOf('id="disp-lyrics"') < html.indexOf('<aside class="disp-side">'),
+  );
+  assert.ok(
+    html.indexOf('<aside class="disp-side">') < html.indexOf("</section>"),
+  );
+});
+
+test("join rail escapes the guest URL and ignores a non-SVG qr payload", () => {
+  const html = joinRailMarkup({
+    qr_svg: "<script>alert(1)</script>",
+    guest_url: 'http://192.168.1.50:8765/?room=AB"CD',
+    room_code: "AB<CD",
+  });
+  assert.ok(html.includes("192.168.1.50:8765/?room=AB&quot;CD"));
+  assert.ok(html.includes("Room AB&lt;CD"));
+  assert.ok(!html.includes("<script"));
+  assert.ok(html.includes('<div class="disp-join-qr"></div>'));
+  const noRoom = joinRailMarkup({
+    qr_svg: "<svg></svg>",
+    guest_url: "http://h:8765/?room=X",
+    room_code: "",
+  });
+  assert.ok(!noRoom.includes("disp-join-room"));
+});
+
+test("join rail is omitted without QR or URL and never replaces the lobby QR", () => {
+  assert.equal(joinRailMarkup({ qr_svg: "", guest_url: "", room_code: "ABCD" }), "");
+  assert.equal(joinRailMarkup(null), "");
+  const lobby = displayMarkup(snapshot({ mode: "lobby", now: null, playback: null }), -1);
+  assert.ok(lobby.includes('<div class="disp-qr">'));
+  assert.ok(!lobby.includes("disp-side"));
+  const preparing = displayMarkup(
+    snapshot({
+      mode: "preparing",
+      now: { ...snapshot().now, phase: "aligning", tier: null, lyrics: null },
+    }),
+    -1,
+  );
+  assert.ok(!preparing.includes("disp-side"));
 });
 
 function wordSnapshot(overrides = {}) {

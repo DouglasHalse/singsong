@@ -60,6 +60,18 @@ test("TV display fills the viewport and never relies on :has for placeholder pad
   assert.match(displayJs, /class="display-status">Could not load/);
 });
 
+test("TV display shows the join QR rail beside the lyrics and stacks it on narrow screens", () => {
+  assert.match(block(displayCss, ".disp-player-body"), /display: flex/);
+  const card = block(displayCss, ".disp-join-card");
+  assert.match(card, /width: clamp\(180px, min\(17vw, 31vh\), 340px\)/);
+  assert.match(block(displayCss, ".disp-join-copy .disp-eyebrow"), /clamp\([^)]*vh/);
+  assert.match(
+    displayCss,
+    /@media \(max-width: 900px\)[\s\S]*?\.disp-join-card \{[^}]*flex-direction: row/,
+  );
+  assert.match(displayCss, /\.disp-join-qr svg \{ display: block; width: 100%; height: auto/);
+});
+
 test("share Port input uses the styled number field at a compact width", () => {
   assert.match(appCss, /input\[type="number"\],\r?\nselect \{/);
   assert.match(appCss, /input\[type="number"\]::-webkit-inner-spin-button/);

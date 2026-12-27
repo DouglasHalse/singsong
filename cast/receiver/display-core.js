@@ -358,6 +358,26 @@ export function stripWordTiming(snapshot) {
   };
 }
 
+export function joinRailMarkup(snapshot) {
+  const svg =
+    typeof snapshot?.qr_svg === "string" && snapshot.qr_svg.trim().startsWith("<svg")
+      ? snapshot.qr_svg
+      : "";
+  const url = String(snapshot?.guest_url || "").replace(/^https?:\/\//, "");
+  const room = String(snapshot?.room_code || "").trim();
+  if (!svg && !url) return "";
+  return `<aside class="disp-side">
+      <div class="disp-join-card">
+        <div class="disp-join-qr">${svg}</div>
+        <div class="disp-join-copy">
+          <div class="disp-eyebrow">Join the queue</div>
+          <div class="disp-join-url">${esc(url)}</div>
+          ${room ? `<div class="disp-join-room">Room ${esc(room)}</div>` : ""}
+        </div>
+      </div>
+    </aside>`;
+}
+
 export function displayMarkup(snapshot, lineIdx = -1, { stale = false, timeSec } = {}) {
   const mode = snapshot?.mode || "lobby";
   const now = snapshot?.now;
@@ -389,7 +409,10 @@ export function displayMarkup(snapshot, lineIdx = -1, { stale = false, timeSec }
   } else {
     stage = `<section class="disp-stage disp-player">
       <div class="disp-meta"><span class="badge ${meta.cls}">${esc(meta.label)}</span><span class="disp-track">${esc(now?.title || "")} · ${esc(now?.artist || "")}</span></div>
-      <div id="disp-lyrics" class="disp-lyrics">${lyricsMarkup(snapshot, lineIdx, timeSec)}</div>
+      <div class="disp-player-body">
+        <div id="disp-lyrics" class="disp-lyrics">${lyricsMarkup(snapshot, lineIdx, timeSec)}</div>
+        ${joinRailMarkup(snapshot)}
+      </div>
     </section>`;
   }
   return `<div class="display-shell${stale ? " stale" : ""}">${stale ? `<div class="disp-stale">Waiting for the host…</div>` : ""}${stage}<footer class="disp-queue">${queueMarkup(snapshot?.queue || [])}</footer></div>`;
