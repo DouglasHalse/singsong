@@ -52,7 +52,7 @@ from .support import (
     sidecar_label,
 )
 from .vocal_detect import VocalCache, WhisperVocalDetector
-from .youtube import YouTubeError, YouTubeGateway
+from .youtube import YouTubeError, YouTubeGateway, extract_video_id
 
 logger = logging.getLogger(__name__)
 
@@ -67,6 +67,9 @@ mimetypes.add_type("text/javascript", ".js")
 class QueueRequest(BaseModel):
     room: str
     song: SongInput
+    singer: str = Field(default="", max_length=60)
+    device: str = Field(default="", max_length=64)
+    index: int | None = Field(default=None, ge=0)
 
 
 class SetupUpdate(BaseModel):
@@ -878,11 +881,36 @@ def create_app(
             search_cache.pop(next(iter(search_cache)))
         return {"results": payload}
 
+    @app.get("/api/lookup")
+    async def lookup(
+        room: str = Query(...),
+        url: str = Query(..., min_length=1, max_length=500),
+    ):
+        require_room(room)
+        video_id = extract_video_id(url)
+        if video_id is None:
+            raise HTTPException(status_code=400, detail="Not a YouTube link.")
+        try:
+            result = await asyncio.wait_for(
+                asyncio.to_thread(youtube.lookup, video_id),
+                timeout=SEARCH_TIMEOUT_SEC,
+            )
+        except asyncio.TimeoutError as exc:
+            raise HTTPException(status_code=504, detail="Lookup timed out — try again.") from exc
+        except YouTubeError as exc:
+            raise HTTPException(status_code=502, detail=str(exc)) from exc
+        return {"results": [result.model_dump(mode="json")]}
+
     @app.post("/api/queue", status_code=201)
     async def add_to_queue(request: QueueRequest):
         require_room(request.room)
         try:
-            store.add_song(request.song)
+            store.add_song(
+                request.song,
+                singer=request.singer.strip(),
+                added_by=request.device.strip(),
+                index=request.index,
+            )
         except DuplicateSongError as exc:
             raise HTTPException(
                 status_code=409, detail="That song is already in the queue."
@@ -892,10 +920,17 @@ def create_app(
         return store.state.model_dump(mode="json")
 
     @app.delete("/api/queue/{song_id}")
-    async def remove_from_queue(song_id: str, room: str = Query(...)):
+    async def remove_from_queue(song_id: str, room: str = Query(...), device: str = Query(default="")):
         require_room(room)
-        if not store.remove_queued(song_id):
+        if not any(item.id == song_id for item in store.state.queue):
             raise HTTPException(status_code=404, detail="Song is not waiting in the queue.")
+        owner = store.owner_of(song_id)
+        if owner and owner != device.strip():
+            raise HTTPException(
+                status_code=403,
+                detail="Only the phone that added this song can remove it.",
+            )
+        store.remove_queued(song_id)
         await broadcast(store.state)
         return store.state.model_dump(mode="json")
 

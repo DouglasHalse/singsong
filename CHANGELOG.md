@@ -9,6 +9,7 @@
 - /display and the Cast receiver show a determinate loading bar, the phase name and the live percent while the next song is prepared, keep the join QR rail beside the preparing and no-lyrics prompt screens, and keep the queue footer badges' 0-100% progress current. A paused song shows a Paused pill instead of silently freezing.
 - The display patches the queue footer and prep progress in place instead of rebuilding the whole screen, so a guest queueing, a waiting song changing phase or a lyric line advancing no longer resets the lyric scroll on the TV.
 - The host reports playback position four times a second instead of once, keeping the display's lyric timing in step when its browser window is hidden or not painting frames.
+- The guest song request page is redesigned: a pinned **Now singing** card, **Up next** as the only scrolling list, **Recently sang** with one-tap **Sing again** above the bottom **Search a song** dock, and a full-screen search that marks songs already **Now singing** or **In queue**. A remembered guest name is attached to each request and shown on its card; guests remove only their own waiting songs, with an **Undo** toast that restores the song's queue position; pasting a YouTube link requests that exact video.
 
 ## [0.4.0]
 

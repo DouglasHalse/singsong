@@ -78,8 +78,13 @@ class SongInput(BaseModel):
     thumbnail_url: str = Field(max_length=500)
 
 
+class PlayedSong(SongInput):
+    singer: str = Field(default="", max_length=60)
+
+
 class SongItem(SongInput):
     id: str
+    singer: str = Field(default="", max_length=60)
     phase: Phase = Phase.QUEUED
     tier: Tier | None = None
     playback: Playback | None = None
@@ -98,3 +103,4 @@ class RoomState(BaseModel):
     room_code: str
     now_playing: SongItem | None = None
     queue: list[SongItem] = Field(default_factory=list)
+    history: list[PlayedSong] = Field(default_factory=list)

@@ -1,7 +1,24 @@
-import { esc, formatDuration, itemStatus, parseSongMetadata } from "./shared.js";
+import { esc, formatDuration, parseSongMetadata } from "./shared.js";
+import {
+  historyChipMarkup,
+  isYouTubeLink,
+  nowCardMarkup,
+  queueCardMarkup,
+  queueSummaryText,
+  recentSearchesMarkup,
+  resultRowMarkup,
+  singerLineMarkup,
+} from "./guest-view.js";
 
 const $ = (selector) => document.querySelector(selector);
 const room = new URLSearchParams(location.search).get("room") || "";
+
+const SEARCH_TIMEOUT_MS = 15000;
+const RECENT_SEARCH_LIMIT = 5;
+const KEY_NAME = "singsong:name";
+const KEY_DEVICE = "singsong:device";
+const keyMine = () => `singsong:mine:${room}`;
+const keyRecent = () => `singsong:recent:${room}`;
 
 let state = null;
 let lastResults = [];
@@ -10,71 +27,284 @@ let searchAbort = null;
 let searchSeq = 0;
 let events = null;
 let toastTimer = 0;
+let undoState = null;
+let nowKey = "";
+let queueKey = "";
+let recentKey = "";
 
-const SEARCH_TIMEOUT_MS = 15000;
+function readStore(key) {
+  try {
+    return localStorage.getItem(key) || "";
+  } catch {
+    return "";
+  }
+}
+function writeStore(key, value) {
+  try {
+    localStorage.setItem(key, value);
+  } catch {
+    // Private browsing can refuse storage; the page still works without remembering.
+  }
+}
+function readList(key) {
+  try {
+    const parsed = JSON.parse(localStorage.getItem(key) || "[]");
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+function writeList(key, list) {
+  try {
+    localStorage.setItem(key, JSON.stringify(list));
+  } catch {
+    // ignore
+  }
+}
 
-function toast(message) {
+function getMe() {
+  return readStore(KEY_NAME).trim();
+}
+function setMe(name) {
+  writeStore(KEY_NAME, String(name || "").trim().slice(0, 20));
+}
+function makeDeviceId() {
+  const bytes = new Uint8Array(12);
+  if (globalThis.crypto?.getRandomValues) globalThis.crypto.getRandomValues(bytes);
+  else for (let i = 0; i < bytes.length; i++) bytes[i] = Math.floor(Math.random() * 256);
+  return Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+}
+function getDevice() {
+  let id = readStore(KEY_DEVICE);
+  if (!id) {
+    id = makeDeviceId();
+    writeStore(KEY_DEVICE, id);
+  }
+  return id;
+}
+function mySongIds() {
+  return readList(keyMine());
+}
+function rememberMySong(id) {
+  if (!id) return;
+  const ids = mySongIds().filter((value) => value !== id);
+  ids.push(id);
+  writeList(keyMine(), ids.slice(-50));
+}
+function forgetMySong(id) {
+  writeList(keyMine(), mySongIds().filter((value) => value !== id));
+}
+function isMine(id) {
+  return Boolean(id) && mySongIds().includes(id);
+}
+
+function recentSearches() {
+  return readList(keyRecent()).filter((query) => typeof query === "string" && query.trim());
+}
+function rememberRecentSearch(query) {
+  const recent = [query, ...recentSearches().filter((value) => value !== query)].slice(
+    0,
+    RECENT_SEARCH_LIMIT,
+  );
+  writeList(keyRecent(), recent);
+  renderRecentSearches();
+}
+
+function showToast(message, action) {
   const node = $("#guest-toast");
   node.textContent = message;
+  if (action) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "toast-action";
+    button.textContent = action.label;
+    button.addEventListener("click", action.run);
+    node.append(button);
+  }
   node.hidden = false;
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => {
-    node.hidden = true;
-  }, 3200);
+  toastTimer = setTimeout(
+    () => {
+      node.hidden = true;
+    },
+    action ? 4800 : 3200,
+  );
 }
 
-function renderState() {
-  if (!state) return;
-  const now = state.now_playing;
-  const strip = $("#now-strip");
-  strip.hidden = !now;
-  if (now) {
-    const meta = itemStatus(now);
-    strip.innerHTML = `<div><div class="eyebrow">Now</div><div class="now-title">${esc(now.title)}</div><div class="small muted">${esc(now.artist)}</div></div><span class="q-badge badge ${meta.cls}">${esc(meta.short)}</span>`;
-  }
+/* Header identity chip */
+function renderMeChip() {
+  const name = getMe();
+  $("#me-name").textContent = name || "Add your name";
+  $("#me-initial").textContent = name ? name.slice(0, 1).toUpperCase() : "?";
+  $("#me-chip").classList.toggle("unnamed", !name);
+}
+function startNameEdit() {
+  const input = $("#me-input");
+  $("#me-chip").hidden = true;
+  input.hidden = false;
+  input.value = getMe();
+  input.focus();
+  input.select();
+}
+function finishNameEdit(save) {
+  const input = $("#me-input");
+  if (save && input.value.trim()) setMe(input.value);
+  input.hidden = true;
+  $("#me-chip").hidden = false;
+  renderMeChip();
+}
 
+/* Queue / now / history rendering */
+function applyState(next) {
+  state = next;
+  render();
+}
+
+function render() {
+  if (!state) return;
+  renderMeChip();
+  renderNow();
+  renderQueue();
+  renderRecent();
+}
+
+function renderNow() {
+  const now = state.now_playing;
+  const section = $("#now-section");
+  if (!now) {
+    section.hidden = true;
+    $("#now-card").innerHTML = "";
+    nowKey = "";
+    return;
+  }
+  section.hidden = false;
+  const mine = isMine(now.id);
+  const key = [now.id, now.phase, now.tier, now.singer, now.title, now.artist, mine ? "1" : "0"].join("|");
+  if (key !== nowKey) {
+    $("#now-card").innerHTML = nowCardMarkup(now, { mine });
+    nowKey = key;
+  }
+  patchProgress($("#now-card"), now);
+}
+
+function renderQueue() {
   const queue = state.queue || [];
   const list = $("#queue-list");
-  if (queue.length === 0) {
-    list.innerHTML = `<p class="muted small">Queue is empty. Add the first song.</p>`;
-    return;
-  }
-  list.innerHTML = queue
-    .map((item) => {
-      const meta = itemStatus(item);
-      return `<article class="g-card ${meta.cls}">
-        <div>
-          <div class="g-title">${esc(item.title)}</div>
-          <div class="small muted">${esc(item.artist)} · ${formatDuration(item.duration_sec)}</div>
-        </div>
-        <div class="g-actions">
-          <span class="q-badge badge ${meta.cls}">${esc(meta.short)}</span>
-          <button class="btn tiny" data-remove="${esc(item.id)}">Remove</button>
-        </div>
-      </article>`;
-    })
-    .join("");
-}
-
-function renderResults(results) {
-  if (results.length === 0) {
-    $("#search-results").innerHTML = `<p class="muted">No results. Try another spelling.</p>`;
-    return;
-  }
-  $("#search-results").innerHTML = results
-    .map(
-      (result, index) => `<button type="button" class="result" data-result="${index}">
-        <img src="${esc(result.thumbnail_url)}" alt="" loading="lazy">
-        <span>
-          <span class="result-title">${esc(result.title)}</span>
-          <span class="result-sub">${esc(result.channel)} · ${formatDuration(result.duration_sec)}</span>
-        </span>
-      </button>`,
+  $("#queue-meta").textContent = queue.length ? queueSummaryText(state) : "";
+  const key = queue
+    .map((item) =>
+      [item.id, item.phase, item.tier, item.singer, item.title, item.artist, isMine(item.id) ? "1" : "0"].join("~"),
     )
-    .join("");
+    .join("|");
+  if (key !== queueKey) {
+    const top = list.scrollTop;
+    list.innerHTML = queue.length
+      ? queue
+          .map((item, index) => queueCardMarkup(item, index, { mine: isMine(item.id) }))
+          .join("")
+      : '<p class="muted small q-empty">Queue is empty. Add the first song.</p>';
+    queueKey = key;
+    list.scrollTop = top;
+  }
+  for (const item of queue) patchProgress(list, item);
 }
 
-async function doSearch(query) {
+function renderRecent() {
+  const history = state.history || [];
+  const section = $("#recent-section");
+  if (history.length === 0) {
+    section.hidden = true;
+    $("#recent-list").innerHTML = "";
+    recentKey = "";
+    return;
+  }
+  section.hidden = false;
+  const key = history.map((item) => item.video_id).join("|");
+  if (key !== recentKey) {
+    $("#recent-list").innerHTML = history.map(historyChipMarkup).join("");
+    recentKey = key;
+  }
+}
+
+// Prepping songs push a state event per progress step; patch the bar instead of rebuilding the card.
+function patchProgress(root, item) {
+  const row = root.querySelector(`[data-progress="${item.id}"]`);
+  if (!row) return;
+  const pct = Math.max(0, Math.min(100, Math.round(Number(item.progress) || 0)));
+  const fill = row.querySelector(".g-bar > span");
+  const label = row.querySelector(".g-prog-label");
+  if (fill) fill.style.width = `${pct}%`;
+  if (label) label.textContent = `${pct}%`;
+}
+
+/* Live state stream */
+function openEvents() {
+  if (events || !room) return;
+  const source = new EventSource(`/api/events?room=${encodeURIComponent(room)}`);
+  events = source;
+  source.addEventListener("state", (event) => {
+    if (events !== source) return;
+    try {
+      applyState(JSON.parse(event.data));
+    } catch {
+      // ignore a malformed frame; the next state event replaces it
+    }
+  });
+}
+function closeEvents() {
+  if (!events) return;
+  events.close();
+  events = null;
+}
+
+/* Search overlay */
+function setSearchStatus(text) {
+  $("#search-status").textContent = text;
+}
+
+function renderSearchResults() {
+  $("#search-results").innerHTML = lastResults.map((result) => resultRowMarkup(result, state)).join("");
+}
+
+function renderRecentSearches() {
+  const searches = recentSearches();
+  const box = $("#recent-searches");
+  if (searches.length === 0) {
+    box.hidden = true;
+    $("#recent-search-chips").innerHTML = "";
+    return;
+  }
+  box.hidden = false;
+  $("#recent-search-chips").innerHTML = recentSearchesMarkup(searches);
+}
+
+function openSearch(mode = "song") {
+  const input = $("#search-input");
+  const link = mode === "link";
+  $("#search-overlay").hidden = false;
+  input.placeholder = link ? "Paste a YouTube link" : "Song or artist";
+  input.setAttribute("aria-label", link ? "Paste a YouTube link" : "Search or paste a YouTube link");
+  $("#search-hint").textContent = link ? "Paste a YouTube link to request that exact video." : "";
+  $("#search-hint").hidden = !link;
+  input.value = "";
+  lastResults = [];
+  $("#search-results").innerHTML = "";
+  setSearchStatus("");
+  renderRecentSearches();
+  input.focus();
+}
+
+function closeSearch() {
+  $("#search-overlay").hidden = true;
+  resetSearchUi();
+  setSearchStatus("");
+  lastResults = [];
+  $("#search-results").innerHTML = "";
+}
+
+async function doSearch(rawQuery) {
+  const query = String(rawQuery || "").trim();
+  if (query.length < 2) return;
   if (searchAbort) searchAbort.abort();
   const controller = new AbortController();
   searchAbort = controller;
@@ -84,33 +314,35 @@ async function doSearch(query) {
     timedOut = true;
     controller.abort();
   }, SEARCH_TIMEOUT_MS);
-  $("#search-btn").disabled = true;
-  $("#search-status").textContent = "Searching…";
+  setSearchStatus("Searching…");
+  const asLink = isYouTubeLink(query);
   try {
-    const url = `/api/search?room=${encodeURIComponent(room)}&q=${encodeURIComponent(query)}`;
+    const url = asLink
+      ? `/api/lookup?room=${encodeURIComponent(room)}&url=${encodeURIComponent(query)}`
+      : `/api/search?room=${encodeURIComponent(room)}&q=${encodeURIComponent(query)}`;
     const response = await fetch(url, { signal: controller.signal });
     const data = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(data.detail || "Search failed.");
     if (seq !== searchSeq) return;
     lastResults = data.results || [];
-    renderResults(lastResults);
-    $("#search-status").textContent = lastResults.length ? "" : "No results.";
+    if (!asLink) rememberRecentSearch(query);
+    renderSearchResults();
+    setSearchStatus(lastResults.length ? "" : "No results. Try another spelling.");
   } catch (error) {
     if (seq !== searchSeq) return;
     if (error.name === "AbortError") {
       if (!timedOut) return;
       lastResults = [];
       $("#search-results").innerHTML = "";
-      $("#search-status").textContent = "Search timed out — try again.";
+      setSearchStatus("Search timed out — try again.");
       return;
     }
     lastResults = [];
     $("#search-results").innerHTML = "";
-    $("#search-status").textContent = error.message || "Search failed.";
+    setSearchStatus(error.message || "Search failed.");
   } finally {
     clearTimeout(timer);
     if (searchAbort === controller) searchAbort = null;
-    if (seq === searchSeq) $("#search-btn").disabled = false;
   }
 }
 
@@ -120,62 +352,68 @@ function resetSearchUi() {
     searchAbort.abort();
     searchAbort = null;
   }
-  const button = $("#search-btn");
-  if (button) button.disabled = false;
-  const status = $("#search-status");
-  if (status && status.textContent === "Searching…") status.textContent = "";
+  if ($("#search-status")?.textContent === "Searching…") setSearchStatus("");
 }
 
-function openEvents() {
-  if (events || !room) return;
-  const source = new EventSource(`/api/events?room=${encodeURIComponent(room)}`);
-  events = source;
-  source.addEventListener("state", (event) => {
-    if (events !== source) return;
-    state = JSON.parse(event.data);
-    renderState();
-  });
-}
-
-function closeEvents() {
-  if (!events) return;
-  events.close();
-  events = null;
-}
-
+/* Add sheet */
 function openConfirm(result) {
   selectedResult = result;
   const parsed = parseSongMetadata(result.title, result.channel);
   $("#confirm-heading").textContent = result.title;
+  $("#confirm-sub").textContent = `${result.channel} · ${formatDuration(result.duration_sec)}`;
+  $("#confirm-thumb").src = result.thumbnail_url;
   $("#confirm-artist").value = parsed.artist;
   $("#confirm-title").value = parsed.title;
+  $("#confirm-singer").innerHTML = singerLineMarkup(getMe());
+  $("#edit-fields").hidden = true;
+  $("#confirm-edit").textContent = "Edit title & artist";
+  $("#confirm-add").disabled = false;
   $("#confirm-sheet").hidden = false;
-  $("#confirm-artist").focus();
+  $("#scrim").hidden = false;
 }
 
 function closeConfirm() {
   selectedResult = null;
   $("#confirm-sheet").hidden = true;
+  $("#scrim").hidden = true;
+}
+
+function toggleEditFields() {
+  const fields = $("#edit-fields");
+  fields.hidden = !fields.hidden;
+  $("#confirm-edit").textContent = fields.hidden ? "Edit title & artist" : "Done editing";
+}
+
+function addedSongId(data, videoId) {
+  const now = data?.now_playing;
+  if (now && now.video_id === videoId) return now.id;
+  const match = (data?.queue || []).filter((item) => item.video_id === videoId).pop();
+  return match ? match.id : "";
 }
 
 async function addSelected(event) {
   event.preventDefault();
   if (!selectedResult) return;
+  const nameInput = $("#sheet-name");
+  if (nameInput && nameInput.value.trim()) setMe(nameInput.value);
   const artist = $("#confirm-artist").value.trim();
   const title = $("#confirm-title").value.trim();
   if (!artist || !title) {
-    toast("Artist and title are required.");
+    showToast("Artist and title are required.");
     return;
   }
   const result = selectedResult;
-  closeConfirm();
-  $("#search-status").textContent = "Adding…";
+  const button = $("#confirm-add");
+  button.disabled = true;
+  setSearchStatus("Adding…");
   try {
     const response = await fetch("/api/queue", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         room,
+        singer: getMe(),
+        device: getDevice(),
         song: {
           video_id: result.video_id,
           title,
@@ -187,31 +425,100 @@ async function addSelected(event) {
     });
     const data = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(data.detail || "Could not add the song.");
-    state = data;
-    renderState();
-    lastResults = [];
-    $("#search-results").innerHTML = "";
-    $("#search-input").value = "";
-    $("#search-status").textContent = "";
-    toast("Added — the host is preparing it.");
+    rememberMySong(addedSongId(data, result.video_id));
+    applyState(data);
+    closeConfirm();
+    renderSearchResults();
+    setSearchStatus("");
+    showToast(`Added ${title} — preparing it now`);
   } catch (error) {
-    $("#search-status").textContent = "";
-    toast(error.message || "Could not add the song.");
+    button.disabled = false;
+    setSearchStatus("");
+    showToast(error.message || "Could not add the song.");
   }
 }
 
+/* Remove + undo */
 async function removeSong(id) {
+  const queue = state?.queue || [];
+  const index = queue.findIndex((item) => item.id === id);
+  const item = index >= 0 ? queue[index] : null;
   try {
-    const response = await fetch(
-      `/api/queue/${encodeURIComponent(id)}?room=${encodeURIComponent(room)}`,
-      { method: "DELETE" },
-    );
+    const url = `/api/queue/${encodeURIComponent(id)}?room=${encodeURIComponent(room)}&device=${encodeURIComponent(getDevice())}`;
+    const response = await fetch(url, { method: "DELETE" });
     const data = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(data.detail || "Could not remove the song.");
-    state = data;
-    renderState();
+    applyState(data);
+    forgetMySong(id);
+    if (item) {
+      undoState = { item, index };
+      showToast(`Removed ${item.title}`, { label: "Undo", run: undoRemove });
+    }
   } catch (error) {
-    toast(error.message || "Could not remove the song.");
+    showToast(error.message || "Could not remove the song.");
+  }
+}
+
+async function undoRemove() {
+  if (!undoState) return;
+  const { item, index } = undoState;
+  undoState = null;
+  try {
+    const response = await fetch("/api/queue", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        room,
+        index: Math.max(0, index),
+        singer: item.singer || "",
+        device: getDevice(),
+        song: {
+          video_id: item.video_id,
+          title: item.title,
+          artist: item.artist,
+          duration_sec: item.duration_sec,
+          thumbnail_url: item.thumbnail_url,
+        },
+      }),
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.detail || "Could not restore the song.");
+    rememberMySong(addedSongId(data, item.video_id));
+    applyState(data);
+    showToast(`Restored ${item.title}`);
+  } catch (error) {
+    showToast(error.message || "Could not restore the song.");
+  }
+}
+
+/* Recently sang -> sing again */
+async function singAgain(videoId) {
+  const item = (state?.history || []).find((entry) => entry.video_id === videoId);
+  if (!item) return;
+  try {
+    const response = await fetch("/api/queue", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        room,
+        singer: getMe(),
+        device: getDevice(),
+        song: {
+          video_id: item.video_id,
+          title: item.title,
+          artist: item.artist,
+          duration_sec: item.duration_sec,
+          thumbnail_url: item.thumbnail_url,
+        },
+      }),
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.detail || "Could not add the song.");
+    rememberMySong(addedSongId(data, item.video_id));
+    applyState(data);
+    showToast(`Added ${item.title} — up next`);
+  } catch (error) {
+    showToast(error.message || "Could not add the song.");
   }
 }
 
@@ -221,26 +528,54 @@ function boot() {
     return;
   }
   $("#room-pill").textContent = `Room ${room}`;
-  $("#room-title").textContent = "Pick a song";
   $("#app").hidden = false;
+  renderMeChip();
+  renderRecentSearches();
 
+  $("#me-chip").addEventListener("click", startNameEdit);
+  $("#me-input").addEventListener("keydown", (event) => {
+    if (event.key === "Enter") {
+      event.preventDefault();
+      finishNameEdit(true);
+    }
+    if (event.key === "Escape") finishNameEdit(false);
+  });
+  $("#me-input").addEventListener("blur", () => {
+    if (!$("#me-input").hidden) finishNameEdit(true);
+  });
+
+  $("#open-search").addEventListener("click", () => openSearch("song"));
+  $("#open-link").addEventListener("click", () => openSearch("link"));
+  $("#search-close").addEventListener("click", closeSearch);
   $("#search-form").addEventListener("submit", (event) => {
     event.preventDefault();
-    const query = $("#search-input").value.trim();
-    if (query.length >= 2) doSearch(query);
+    doSearch($("#search-input").value);
   });
   $("#search-results").addEventListener("click", (event) => {
     const button = event.target.closest("[data-result]");
     if (!button) return;
-    const result = lastResults[Number(button.dataset.result)];
+    const result = lastResults.find((item) => item.video_id === button.dataset.result);
     if (result) openConfirm(result);
   });
-  $("#confirm-sheet").addEventListener("submit", addSelected);
-  $("#confirm-cancel").addEventListener("click", closeConfirm);
+  $("#recent-search-chips").addEventListener("click", (event) => {
+    const button = event.target.closest("[data-search]");
+    if (!button) return;
+    const query = button.dataset.search;
+    $("#search-input").value = query;
+    doSearch(query);
+  });
+  $("#recent-list").addEventListener("click", (event) => {
+    const button = event.target.closest("[data-sing-again]");
+    if (button) singAgain(button.dataset.singAgain);
+  });
   $("#queue-list").addEventListener("click", (event) => {
     const button = event.target.closest("[data-remove]");
     if (button) removeSong(button.dataset.remove);
   });
+  $("#confirm-sheet").addEventListener("submit", addSelected);
+  $("#confirm-cancel").addEventListener("click", closeConfirm);
+  $("#confirm-edit").addEventListener("click", toggleEditFields);
+  $("#scrim").addEventListener("click", closeConfirm);
 
   openEvents();
 }

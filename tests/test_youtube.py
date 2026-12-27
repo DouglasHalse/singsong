@@ -5,6 +5,7 @@ from singsong.youtube import (
     YouTubeGateway,
     _entry_to_result,
     caption_word_count,
+    extract_video_id,
 )
 
 
@@ -231,3 +232,100 @@ def test_fetch_audio_gives_up_after_the_configured_attempts(tmp_path, monkeypatc
     with pytest.raises(YouTubeError, match="Audio download failed for flakyAAAAAA"):
         gateway.fetch_audio("flakyAAAAAA")
     assert len(factory.urls) == youtube_module.AUDIO_DOWNLOAD_ATTEMPTS
+
+
+class InfoYDLFactory:
+    def __init__(self, info=None, fail=False):
+        self.info = info
+        self.fail = fail
+        self.urls = []
+        self.opts = []
+
+    def __call__(self, opts):
+        self.opts.append(opts)
+        return self
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *args):
+        return False
+
+    def extract_info(self, url, download=False):
+        self.urls.append(url)
+        if self.fail:
+            raise RuntimeError("blocked")
+        return self.info
+
+
+@pytest.mark.parametrize(
+    "value",
+    [
+        "origAAAAAAA",
+        "https://www.youtube.com/watch?v=origAAAAAAA",
+        "youtube.com/watch?v=origAAAAAAA&t=42",
+        "https://m.youtube.com/watch?v=origAAAAAAA",
+        "https://music.youtube.com/watch?v=origAAAAAAA",
+        "https://youtu.be/origAAAAAAA?t=10",
+        "https://www.youtube-nocookie.com/embed/origAAAAAAA",
+        "https://m.youtube.com/shorts/origAAAAAAA",
+        "https://www.youtube.com/live/origAAAAAAA",
+    ],
+)
+def test_extract_video_id_accepts_youtube_links_and_ids(value):
+    assert extract_video_id(value) == "origAAAAAAA"
+
+
+@pytest.mark.parametrize(
+    "value",
+    [
+        "",
+        "wonderwall oasis",
+        "origAAAAAA",
+        "origAAAAAAAA",
+        "https://example.com/watch?v=origAAAAAAA",
+        "https://www.youtube.com/watch",
+        "https://www.youtube.com/watch?v=short",
+        "https://www.youtube.com/channel/UC1234567890",
+    ],
+)
+def test_extract_video_id_rejects_other_input(value):
+    assert extract_video_id(value) is None
+
+
+def test_lookup_fetches_metadata_for_a_video_id(tmp_path):
+    factory = InfoYDLFactory(
+        {
+            "id": "origAAAAAAA",
+            "title": "Creep",
+            "duration": 239.4,
+            "channel": "Radiohead",
+            "view_count": 42,
+        }
+    )
+    gateway = YouTubeGateway(tmp_path, ydl_factory=factory)
+    result = gateway.lookup("origAAAAAAA")
+    assert result.video_id == "origAAAAAAA"
+    assert result.title == "Creep"
+    assert result.duration_sec == 239
+    assert result.channel == "Radiohead"
+    assert factory.urls == ["https://www.youtube.com/watch?v=origAAAAAAA"]
+    assert factory.opts[0]["skip_download"] is True
+
+
+def test_lookup_rejects_invalid_ids_and_unusable_videos(tmp_path):
+    gateway = YouTubeGateway(tmp_path, ydl_factory=InfoYDLFactory())
+    with pytest.raises(YouTubeError):
+        gateway.lookup("not-an-id")
+    too_short = InfoYDLFactory(
+        {"id": "origAAAAAAA", "title": "Clip", "duration": 12, "channel": "Radiohead"}
+    )
+    gateway = YouTubeGateway(tmp_path, ydl_factory=too_short)
+    with pytest.raises(YouTubeError):
+        gateway.lookup("origAAAAAAA")
+
+
+def test_lookup_failure_is_wrapped(tmp_path):
+    gateway = YouTubeGateway(tmp_path, ydl_factory=InfoYDLFactory(fail=True))
+    with pytest.raises(YouTubeError, match="lookup failed"):
+        gateway.lookup("origAAAAAAA")

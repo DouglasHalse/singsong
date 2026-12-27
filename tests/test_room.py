@@ -325,3 +325,73 @@ def test_fallback_clears_generated_instrumental_audio(tmp_path):
     assert updated.playback is Playback.ORIGINAL
     assert updated.tier is Tier.VOCAL_SYNCED
     assert updated.instrumental_audio is None
+
+
+def test_add_song_records_the_singer_on_the_item(tmp_path):
+    store = new_store(tmp_path)
+    item = store.add_song(song("origAAAAAAA"), singer="Alex", added_by="device-1")
+    assert item.singer == "Alex"
+    assert store.state.now_playing.singer == "Alex"
+    assert store.owner_of(item.id) == "device-1"
+
+
+def test_remove_queued_clears_the_owner_and_advance_remembers_history(tmp_path):
+    store = new_store(tmp_path)
+    first = store.add_song(song("origAAAAAAA", title="Creep"), singer="Alex", added_by="d1")
+    second = store.add_song(song("origBBBBBBB", title="Other"), singer="Jordan", added_by="d2")
+    assert store.remove_queued(second.id) is True
+    assert store.owner_of(second.id) == ""
+    store.advance()
+    assert [entry.video_id for entry in store.state.history] == ["origAAAAAAA"]
+    assert store.state.history[0].singer == "Alex"
+    assert store.owner_of(first.id) == ""
+
+
+def test_history_dedupes_newest_first_and_is_bounded(tmp_path):
+    store = RoomStore(tmp_path / "state.json", room_code="ABCD")
+    for index in range(15):
+        video_id = f"vid{index:08d}"[:11]
+        store.add_song(song(video_id, title=f"Song {index}"))
+        store.advance()
+    assert len(store.state.history) == 12
+    assert store.state.history[0].title == "Song 14"
+    assert store.state.history[-1].title == "Song 3"
+    # Singing the same video again moves it to the front instead of duplicating it.
+    again = store.state.history[3]
+    store.add_song(song(again.video_id, title=again.title))
+    store.advance()
+    assert store.state.history[0].video_id == again.video_id
+    ids = [entry.video_id for entry in store.state.history]
+    assert len(ids) == len(set(ids))
+
+
+def test_restore_inserts_a_removed_song_at_its_index(tmp_path):
+    store = RoomStore(tmp_path / "state.json", room_code="ABCD")
+    store.add_song(song("origAAAAAAA"))
+    second = store.add_song(song("origBBBBBBB", title="Other"))
+    third = store.add_song(song("origCCCCCCC", title="Third"))
+    store.remove_queued(second.id)
+    restored = store.add_song(
+        SongInput(**second.model_dump(
+            include={"video_id", "title", "artist", "duration_sec", "thumbnail_url"}
+        )),
+        singer="Jordan",
+        added_by="d2",
+        index=0,
+    )
+    assert store.state.now_playing.video_id == "origAAAAAAA"
+    assert [item.video_id for item in store.state.queue] == [
+        restored.video_id,
+        third.video_id,
+    ]
+    assert store.state.queue[0].singer == "Jordan"
+    # Duplicate checks still apply to the restore path.
+    with pytest.raises(DuplicateSongError):
+        store.add_song(song("origBBBBBBB"), index=0)
+
+
+def test_restore_without_now_playing_promotes_the_song(tmp_path):
+    store = new_store(tmp_path)
+    item = store.add_song(song("origAAAAAAA"), index=3)
+    assert store.state.now_playing is not None
+    assert store.state.now_playing.id == item.id

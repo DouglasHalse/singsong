@@ -7,9 +7,10 @@ import uuid
 from pathlib import Path
 from typing import Callable
 
-from .models import LyricsDoc, Phase, Playback, RoomState, SongInput, SongItem, Tier
+from .models import LyricsDoc, Phase, Playback, PlayedSong, RoomState, SongInput, SongItem, Tier
 
 ROOM_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ"  # no I/O
+HISTORY_LIMIT = 12
 
 
 class DuplicateSongError(ValueError):
@@ -30,11 +31,16 @@ class RoomStore:
     ) -> None:
         self.path = Path(path)
         self._id_factory = id_factory or (lambda: uuid.uuid4().hex[:10])
+        # Request ownership stays in memory: device ids are never written to state.json or broadcast.
+        self._owners: dict[str, str] = {}
         self._state = self._load_or_create(room_code)
 
     @property
     def state(self) -> RoomState:
         return self._state
+
+    def owner_of(self, song_id: str) -> str:
+        return self._owners.get(song_id, "")
 
     def _load_or_create(self, room_code: str | None) -> RoomState:
         if self.path.exists():
@@ -105,14 +111,27 @@ class RoomStore:
             return self._state.now_playing
         return self._state.queue[index] if index is not None else None
 
-    def add_song(self, song: SongInput) -> SongItem:
+    def add_song(
+        self,
+        song: SongInput,
+        *,
+        singer: str = "",
+        added_by: str = "",
+        index: int | None = None,
+    ) -> SongItem:
         if any(item.video_id == song.video_id for item in self._active_songs()):
             raise DuplicateSongError(song.video_id)
-        item = SongItem(**song.model_dump(), id=self._id_factory())
-        if self._state.now_playing is None:
+        item = SongItem(**song.model_dump(), id=self._id_factory(), singer=singer)
+        if index is not None and self._state.now_playing is not None:
+            # Undo path: put a removed request back where it was in the queue.
+            position = max(0, min(index, len(self._state.queue)))
+            self._state.queue.insert(position, item)
+        elif self._state.now_playing is None:
             self._state.now_playing = item
         else:
             self._state.queue.append(item)
+        if added_by:
+            self._owners[item.id] = added_by
         self.save()
         return item
 
@@ -121,12 +140,28 @@ class RoomStore:
         self._state.queue = [item for item in self._state.queue if item.id != song_id]
         if len(self._state.queue) == before:
             return False
+        self._owners.pop(song_id, None)
         self.save()
         return True
+
+    def _remember_played(self, item: SongItem) -> None:
+        entry = PlayedSong(
+            video_id=item.video_id,
+            title=item.title,
+            artist=item.artist,
+            duration_sec=item.duration_sec,
+            thumbnail_url=item.thumbnail_url,
+            singer=item.singer,
+        )
+        history = [entry] + [song for song in self._state.history if song.video_id != entry.video_id]
+        self._state.history = history[:HISTORY_LIMIT]
 
     def advance(self) -> SongItem | None:
         if self._state.now_playing is None and not self._state.queue:
             return None
+        if self._state.now_playing is not None:
+            self._remember_played(self._state.now_playing)
+            self._owners.pop(self._state.now_playing.id, None)
         self._state.now_playing = self._state.queue.pop(0) if self._state.queue else None
         self.save()
         return self._state.now_playing
