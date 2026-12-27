@@ -112,6 +112,21 @@
     <button class="btn primary" id="confirm-add" type="submit">Add to queue</button>
   </form>
 
+  <form class="sheet" id="name-sheet" hidden>
+    <div class="sheet-head">
+      <div>
+        <div class="eyebrow">Welcome</div>
+        <h2>What should we call you?</h2>
+      </div>
+    </div>
+    <p class="small muted">Shown on the songs you request. You can change it any time by tapping your name.</p>
+    <input id="name-prompt-input" type="text" maxlength="20" placeholder="Your name" autocomplete="given-name" enterkeyhint="done" aria-label="Your name">
+    <div class="sheet-actions">
+      <button class="btn ghost" id="name-skip" type="button">Skip</button>
+      <button class="btn primary" id="name-save" type="submit" disabled>Continue</button>
+    </div>
+  </form>
+
   <div class="toast" id="guest-toast" role="status" hidden></div>
   <script type="module" src="/static/js/guest.js"></script>
 </body>

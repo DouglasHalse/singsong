@@ -2,6 +2,7 @@ import { esc, formatDuration, parseSongMetadata } from "./shared.js";
 import {
   historyChipMarkup,
   isYouTubeLink,
+  needsNamePrompt,
   nowCardMarkup,
   queueCardMarkup,
   queueSummaryText,
@@ -16,6 +17,7 @@ const room = new URLSearchParams(location.search).get("room") || "";
 const SEARCH_TIMEOUT_MS = 15000;
 const RECENT_SEARCH_LIMIT = 5;
 const KEY_NAME = "singsong:name";
+const KEY_NAME_ASKED = "singsong:name-asked";
 const KEY_DEVICE = "singsong:device";
 const keyMine = () => `singsong:mine:${room}`;
 const keyRecent = () => `singsong:recent:${room}`;
@@ -67,6 +69,7 @@ function getMe() {
 }
 function setMe(name) {
   writeStore(KEY_NAME, String(name || "").trim().slice(0, 20));
+  writeStore(KEY_NAME_ASKED, "1");
 }
 function makeDeviceId() {
   const bytes = new Uint8Array(12);
@@ -152,6 +155,32 @@ function finishNameEdit(save) {
   input.hidden = true;
   $("#me-chip").hidden = false;
   renderMeChip();
+}
+
+/* First-open name prompt */
+function openNamePrompt() {
+  const input = $("#name-prompt-input");
+  input.value = "";
+  $("#name-save").disabled = true;
+  $("#name-sheet").hidden = false;
+  $("#scrim").hidden = false;
+  input.focus();
+}
+function closeNamePrompt() {
+  $("#name-sheet").hidden = true;
+  if ($("#confirm-sheet").hidden) $("#scrim").hidden = true;
+}
+function saveNamePrompt() {
+  const input = $("#name-prompt-input");
+  const name = input.value.trim();
+  if (!name) return;
+  setMe(name);
+  closeNamePrompt();
+  renderMeChip();
+}
+function skipNamePrompt() {
+  writeStore(KEY_NAME_ASKED, "1");
+  closeNamePrompt();
 }
 
 /* Queue / now / history rendering */
@@ -575,7 +604,28 @@ function boot() {
   $("#confirm-sheet").addEventListener("submit", addSelected);
   $("#confirm-cancel").addEventListener("click", closeConfirm);
   $("#confirm-edit").addEventListener("click", toggleEditFields);
-  $("#scrim").addEventListener("click", closeConfirm);
+  $("#scrim").addEventListener("click", () => {
+    if (!$("#name-sheet").hidden) {
+      skipNamePrompt();
+      return;
+    }
+    closeConfirm();
+  });
+
+  const nameInput = $("#name-prompt-input");
+  nameInput.addEventListener("input", () => {
+    $("#name-save").disabled = !nameInput.value.trim();
+  });
+  nameInput.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") skipNamePrompt();
+  });
+  $("#name-sheet").addEventListener("submit", (event) => {
+    event.preventDefault();
+    saveNamePrompt();
+  });
+  $("#name-skip").addEventListener("click", skipNamePrompt);
+
+  if (needsNamePrompt(getMe(), readStore(KEY_NAME_ASKED) === "1")) openNamePrompt();
 
   openEvents();
 }

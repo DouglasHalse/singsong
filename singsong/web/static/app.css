@@ -1496,6 +1496,11 @@ label { display: flex; flex-direction: column; gap: 6px; font-size: 0.8rem; colo
 .edit-fields input[type="text"] { min-height: 44px; font-size: 0.92rem; border-radius: var(--ss-radius-input); }
 .sheet .btn.primary { width: 100%; min-height: 52px; font-size: 0.93rem; }
 .sheet button[type="submit"] { min-height: 52px; font-size: 0.9375rem; }
+#name-prompt-input { min-height: 48px; font-size: 1rem; border-radius: var(--ss-radius-control); }
+.sheet-actions { display: flex; gap: 8px; }
+.sheet-actions .btn { min-height: 52px; }
+.sheet-actions .btn.primary { flex: 1; width: auto; }
+.sheet-actions .btn.ghost { flex: none; padding: 12px 18px; font-size: 0.93rem; }
 
 .guest-body .toast {
   bottom: calc(92px + env(safe-area-inset-bottom));
