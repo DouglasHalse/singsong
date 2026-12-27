@@ -279,6 +279,33 @@ router on `127.0.0.1:8081` (`--llm-disable-thinking`).
   request; a cold router reload then succeeded (120-word and 300-word prompts). A remote LLM
   has no such constraint; an LLM failure only costs the correction (raw transcript is kept).
 
+## Measured on the laptop (Linux, CPU tier, 2026-12-27)
+
+Host: HP UX430UQ, i5-7200U (2 cores), GeForce 940MX 2 GB, Ubuntu. The 940MX is compute
+capability 5.0 while torch 2.16.0+cu132 ships kernels for sm_75+, so `auto` hides it and runs
+the CPU tier (before 0.2.2 it surfaced as `CUDA error: no kernel image is available for
+execution on the device` inside audio-separator's STFT). Song: Royal & the Serpent —
+"Love Abuser" (3:38, `l3TETzpkDgM`), synced LRCLIB lyrics found (51 lines) →
+`--instrumental-only`.
+
+- MDX-Net (`UVR-MDX-NET-Voc_FT.onnx`, onnxruntime CPU) separation: **557.7 s** (9.3 min,
+  0.36× realtime; 66.8 MB model downloaded on first run); full CLI run 573.1 s. A standalone
+  run of the same song took 611 s.
+- Whisper `large-v3-turbo` int8 on the same CPU, 218 s vocal stem: **359.7 s** transcription
+  (1.65× realtime, 237 words, readable transcript); 618.5 s wall including model load and a
+  cold 1.6 GB model download.
+- Vocal bleed check (faster-whisper tiny int8, 15–30 s per stem): instrumental → 136 words of
+  stock filler ("Thank you for watching…", "yeah yeah…") → `clean`; vocal stem → 500 words of
+  the sung lyrics. The separated instrumental is genuinely vocal-free.
+- End-to-end in the shipped 0.2.2 Linux sidecar (the AppImage's bundled server, data dir on
+  the laptop, one ready song without `prep_version`): startup requeued the song, the remover
+  ran on the CPU tier (progress 5 → 97 over ~9.5 min in `/api/room`) and finished
+  `instrumental_generated` / `playback=generated` / `/media/backing/l3TETzpkDgM.mp3`
+  (4.9 MB MP3, HTTP 200 `audio/mpeg`), keeping the 51 LRCLIB synced lines.
+- On this laptop a no-lyrics song costs ≈ 9.5 min separation + ≈ 6 min Whisper (no LLM
+  configured) — inside the 1800 s `remover_timeout_sec` added in 0.2.2 (the 300 s default
+  killed it).
+
 ## Run
 
 ```bash
@@ -324,16 +351,15 @@ audio in `data/audio_cache` (both gitignored). Outputs: `source.wav`, `vocals.wa
   VRAM cut-off) come from this song's word timings and Whisper's known hallucination behaviour
   (`tests/fixtures/vocal_detector_recorded.json`); a testset run across the 37 graded songs
   is the obvious next validation, including non-English songs.
-- **Not verified here:** Linux CUDA (only Windows used), the 940MX / i5-7200U laptop (2 GB VRAM
-  → MDX-Net tier on CPU; not measured), `onnxruntime-gpu` / DirectML separation paths,
-  non-English lyrics quality, other LLM endpoints (response_format `json_schema` and
-  `enable_thinking` are llama.cpp-tested; OpenAI-compatible servers that reject json_schema
-  fall back to the raw transcript).
+- **Not verified here:** Linux CUDA (only Windows used), GPU tiers other than the 3080 Ti and
+  the 940MX, `onnxruntime-gpu` / DirectML separation paths, non-English lyrics quality, other
+  LLM endpoints (response_format `json_schema` and `enable_thinking` are llama.cpp-tested;
+  OpenAI-compatible servers that reject json_schema fall back to the raw transcript).
 - **Packaged app:** the sidecar bundles the project files (`remover_src/`), not torch; the
   vocal remover becomes available after Setup → **Install vocal remover** (one-time ~4 GB
   download, above) or via `SINGSONG_NEURAL_KARAOKE_DIR` / `SINGSONG_NEURAL_KARAOKE_PYTHON`.
   The install was exercised end-to-end on Windows with the real uv download and sync
-  (2026-12-26); the Linux install path was not exercised here.
+  (2026-12-26) and on the Linux laptop through the in-app **Install vocal remover** (2026-12-27).
 - **Generated backing is the original timeline** — no alignment/shift; a generated
   instrumental is tied to its video id, and stale `backing/<video_id>.mp3` files are not yet
   pruned.
