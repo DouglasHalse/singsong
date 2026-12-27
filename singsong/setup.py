@@ -36,6 +36,8 @@ class SetupConfig(BaseModel):
     network_confirmed: bool = False
     mic_device_ids: list[str] = Field(default_factory=list, max_length=2)
     advertise_host: str | None = None
+    # When true any guest phone can skip the playing song and remove any waiting song.
+    guest_control: bool = False
     cast_app_id: str | None = None
     backing_mode: BackingMode = "vocal_remover"
     # llm_refine keeps today's behaviour: refine when an LLM is configured, raw transcript otherwise.

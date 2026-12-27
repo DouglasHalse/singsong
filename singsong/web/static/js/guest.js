@@ -100,6 +100,9 @@ function forgetMySong(id) {
 function isMine(id) {
   return Boolean(id) && mySongIds().includes(id);
 }
+function guestControl() {
+  return Boolean(state?.guest_control);
+}
 
 function recentSearches() {
   return readList(keyRecent()).filter((query) => typeof query === "string" && query.trim());
@@ -208,34 +211,43 @@ function renderNow() {
   }
   section.hidden = false;
   const mine = isMine(now.id);
-  const key = [now.id, now.phase, now.tier, now.singer, now.title, now.artist, mine ? "1" : "0"].join("|");
+  const swipeable = mine || guestControl();
+  const key = [now.id, now.phase, now.tier, now.singer, now.title, now.artist, mine ? "1" : "0", swipeable ? "1" : "0"].join("|");
   if (key !== nowKey) {
-    $("#now-card").innerHTML = nowCardMarkup(now, { mine });
+    $("#now-card").innerHTML = nowCardMarkup(now, { mine, swipeable });
     nowKey = key;
   }
   patchProgress($("#now-card"), now);
+  applySwipeState();
 }
 
 function renderQueue() {
   const queue = state.queue || [];
   const list = $("#queue-list");
+  const control = guestControl();
   $("#queue-meta").textContent = queue.length ? queueSummaryText(state) : "";
-  const key = queue
-    .map((item) =>
-      [item.id, item.phase, item.tier, item.singer, item.title, item.artist, isMine(item.id) ? "1" : "0"].join("~"),
-    )
-    .join("|");
+  const key =
+    (control ? "ctrl|" : "own|") +
+    queue
+      .map((item) =>
+        [item.id, item.phase, item.tier, item.singer, item.title, item.artist, isMine(item.id) || control ? "1" : "0"].join("~"),
+      )
+      .join("|");
   if (key !== queueKey) {
     const top = list.scrollTop;
     list.innerHTML = queue.length
       ? queue
-          .map((item, index) => queueCardMarkup(item, index, { mine: isMine(item.id) }))
+          .map((item, index) => {
+            const mine = isMine(item.id);
+            return queueCardMarkup(item, index, { mine, removable: mine || control });
+          })
           .join("")
       : '<p class="muted small q-empty">Queue is empty. Add the first song.</p>';
     queueKey = key;
     list.scrollTop = top;
   }
   for (const item of queue) patchProgress(list, item);
+  applySwipeState();
 }
 
 function renderRecent() {
@@ -264,6 +276,118 @@ function patchProgress(root, item) {
   const label = row.querySelector(".g-prog-label");
   if (fill) fill.style.width = `${pct}%`;
   if (label) label.textContent = `${pct}%`;
+}
+
+/* Swipe actions: reveal Remove on removable waiting songs and Skip on the playing song */
+let openSwipeId = null;
+let swipeDrag = null;
+
+function applySwipeState() {
+  let found = false;
+  document.querySelectorAll(".swipe-row[data-swipe]").forEach((row) => {
+    const card = row.querySelector(".g-card");
+    const id = card?.dataset.songId || "";
+    const open = Boolean(openSwipeId) && id === openSwipeId;
+    row.classList.toggle("is-open", open);
+    const action = row.querySelector(".swipe-action");
+    if (action) action.tabIndex = open ? 0 : -1;
+    if (open) found = true;
+  });
+  if (!found) openSwipeId = null;
+}
+
+function openSwipeRow(row, id, width) {
+  row.style.setProperty("--swipe-w", `${Math.round(width)}px`);
+  openSwipeId = id;
+  applySwipeState();
+}
+
+function closeOpenSwipe() {
+  openSwipeId = null;
+  applySwipeState();
+}
+
+function installSwipe(container) {
+  container.addEventListener("pointerdown", (event) => {
+    if (event.button !== undefined && event.button !== 0) return;
+    if (event.target.closest(".swipe-action")) return;
+    const card = event.target.closest(".swipe-row[data-swipe] > .g-card");
+    if (!card) {
+      if (openSwipeId) closeOpenSwipe();
+      return;
+    }
+    const row = card.parentElement;
+    const id = card.dataset.songId || "";
+    const width = row.querySelector(".swipe-actions")?.getBoundingClientRect().width || 92;
+    const startOpen = openSwipeId === id;
+    if (openSwipeId && !startOpen) closeOpenSwipe();
+    swipeDrag = {
+      row,
+      card,
+      id,
+      width,
+      startX: event.clientX,
+      startY: event.clientY,
+      base: startOpen ? -width : 0,
+      decided: false,
+      horizontal: false,
+    };
+  });
+}
+
+function onSwipeMove(event) {
+  const drag = swipeDrag;
+  if (!drag) return;
+  const dx = event.clientX - drag.startX;
+  const dy = event.clientY - drag.startY;
+  if (!drag.decided) {
+    if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return;
+    drag.decided = true;
+    if (Math.abs(dy) >= Math.abs(dx)) {
+      swipeDrag = null;
+      return;
+    }
+    drag.horizontal = true;
+    drag.row.classList.add("is-dragging");
+  }
+  if (!drag.horizontal) return;
+  const offset = Math.min(0, Math.max(-drag.width, drag.base + dx));
+  drag.card.style.transform = `translateX(${offset}px)`;
+}
+
+function onSwipeEnd() {
+  const drag = swipeDrag;
+  swipeDrag = null;
+  if (!drag) return;
+  drag.row.classList.remove("is-dragging");
+  const match = /translateX\((-?[\d.]+)px\)/.exec(drag.card.style.transform || "");
+  const offset = match ? Number(match[1]) : drag.base;
+  drag.card.style.transform = "";
+  if (!drag.horizontal) {
+    if (openSwipeId === drag.id) closeOpenSwipe();
+    return;
+  }
+  if (offset <= -drag.width * 0.45) openSwipeRow(drag.row, drag.id, drag.width);
+  else if (openSwipeId === drag.id) closeOpenSwipe();
+  else applySwipeState();
+}
+
+async function skipNow(songId) {
+  const title = state?.now_playing?.title || "Song";
+  try {
+    const response = await fetch("/api/queue/skip", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ room, device: getDevice(), song_id: songId }),
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.detail || "Could not skip the song.");
+    openSwipeId = null;
+    applyState(data);
+    showToast(`Skipped ${title}`);
+  } catch (error) {
+    showToast(error.message || "Could not skip the song.");
+  }
 }
 
 /* Live state stream */
@@ -310,6 +434,7 @@ function renderRecentSearches() {
 function openSearch(mode = "song") {
   const input = $("#search-input");
   const link = mode === "link";
+  closeOpenSwipe();
   $("#search-overlay").hidden = false;
   input.placeholder = link ? "Paste a YouTube link" : "Song or artist";
   input.setAttribute("aria-label", link ? "Paste a YouTube link" : "Search or paste a YouTube link");
@@ -604,6 +729,15 @@ function boot() {
   $("#confirm-sheet").addEventListener("submit", addSelected);
   $("#confirm-cancel").addEventListener("click", closeConfirm);
   $("#confirm-edit").addEventListener("click", toggleEditFields);
+  $("#now-card").addEventListener("click", (event) => {
+    const button = event.target.closest("[data-skip-now]");
+    if (button) skipNow(button.dataset.skipNow);
+  });
+  installSwipe($("#queue-list"));
+  installSwipe($("#now-card"));
+  window.addEventListener("pointermove", onSwipeMove);
+  window.addEventListener("pointerup", onSwipeEnd);
+  window.addEventListener("pointercancel", onSwipeEnd);
   $("#scrim").addEventListener("click", () => {
     if (!$("#name-sheet").hidden) {
       skipNamePrompt();

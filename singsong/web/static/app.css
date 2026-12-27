@@ -1345,19 +1345,50 @@ label { display: flex; flex-direction: column; gap: 6px; font-size: 0.8rem; colo
 .g-bar { flex: 1; height: 3px; border-radius: var(--ss-radius-pill); background: rgba(255, 255, 255, 0.1); overflow: hidden; }
 .g-bar > span { display: block; height: 100%; border-radius: var(--ss-radius-pill); background: var(--ss-accent); }
 .g-prog-label { font-family: var(--ss-font-mono); white-space: nowrap; }
-.g-remove {
+.swipe-row { position: relative; overflow: hidden; flex: none; border-radius: var(--ss-radius-card); }
+.swipe-row > .g-card {
   position: relative;
-  align-self: start;
-  padding: 6px 9px;
-  font-size: 0.72rem;
-  font-weight: 600;
-  color: var(--ss-muted);
-  background: transparent;
-  border: 1px solid transparent;
-  border-radius: 8px;
+  z-index: 1;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  background-color: var(--ss-surface);
+  background-image: linear-gradient(90deg, rgba(232, 235, 239, 0.075), rgba(255, 255, 255, 0.045) 46%);
+  transition: transform 0.22s var(--ss-ease);
 }
-.g-remove::after { content: ""; position: absolute; inset: -8px -4px; }
-.g-remove:hover { color: var(--ss-text); border-color: var(--ss-line-strong); }
+.swipe-row.now-swipe > .g-card {
+  background-image: linear-gradient(90deg, rgba(232, 235, 239, 0.085), rgba(255, 255, 255, 0.045) 44%);
+}
+.swipe-row.is-dragging > .g-card { transition: none; }
+.swipe-row.is-open > .g-card { transform: translateX(calc(-1 * var(--swipe-w, 96px))); }
+.swipe-actions { position: absolute; inset: 0 0 0 auto; display: flex; }
+.swipe-action {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  width: 96px;
+  padding: 0;
+  border: none;
+  font-family: var(--ss-font-body);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+.swipe-action.remove {
+  color: var(--ss-bad);
+  background: color-mix(in srgb, var(--ss-bad) 20%, var(--ss-surface));
+  border-left: 1px solid color-mix(in srgb, var(--ss-bad) 35%, transparent);
+}
+.swipe-action.skip {
+  color: var(--ss-warn);
+  background: color-mix(in srgb, var(--ss-warn) 18%, var(--ss-surface));
+  border-left: 1px solid color-mix(in srgb, var(--ss-warn) 32%, transparent);
+}
+.swipe-action:hover { filter: brightness(1.18); }
+.swipe-action:active { filter: brightness(0.94); }
+.swipe-hint { display: inline-flex; align-items: center; align-self: start; padding: 5px 2px 0; color: var(--ss-muted); opacity: 0.75; }
 
 .again {
   flex: none;

@@ -95,6 +95,9 @@ test("progressVisible and progressRowMarkup cover only preparing phases", () => 
 
 test("nowCardMarkup shows the song, singer, tier and progress for the playing song", () => {
   const html = nowCardMarkup(READY, { mine: true });
+  assert.ok(html.includes('class="swipe-row now-swipe"'));
+  assert.ok(html.includes('data-skip-now="s1"'));
+  assert.ok(html.includes("<span>Skip</span>"));
   assert.ok(html.includes('class="g-card now tier-verified"'));
   assert.ok(html.includes("g-live"));
   assert.ok(html.includes("Wonderwall"));
@@ -111,6 +114,8 @@ test("nowCardMarkup shows the song, singer, tier and progress for the playing so
   assert.ok(preparing.includes('data-progress="s2"'));
   assert.ok(preparing.includes("width:64%"));
   assert.ok(!preparing.includes("you-chip"));
+  assert.ok(!preparing.includes("data-skip-now"));
+  assert.ok(!preparing.includes("swipe-row"));
 });
 
 test("nowCardMarkup escapes the song fields", () => {
@@ -120,12 +125,15 @@ test("nowCardMarkup escapes the song fields", () => {
   assert.ok(html.includes("x&quot;y"));
 });
 
-test("queueCardMarkup adds Remove only for your own songs", () => {
+test("queueCardMarkup wraps your own songs in a swipe row with a Remove action", () => {
   const mine = queueCardMarkup({ ...WAITING, singer: "Alex" }, 0, { mine: true });
-  assert.ok(mine.includes("g-card tier-wait mine"));
+  assert.ok(mine.includes('class="swipe-row"'));
+  assert.ok(mine.includes('class="swipe-action remove"'));
+  assert.ok(mine.includes("<span>Remove</span>"));
+  assert.ok(mine.includes("swipe-hint"));
+  assert.ok(mine.includes('class="g-card tier-wait mine"'));
   assert.ok(mine.includes("you-chip"));
   assert.ok(mine.includes('data-remove="s3"'));
-  assert.ok(mine.includes(">Remove</button>"));
   assert.ok(mine.includes("Waiting"));
 
   const other = queueCardMarkup(WAITING, 1, { mine: false });
@@ -133,6 +141,8 @@ test("queueCardMarkup adds Remove only for your own songs", () => {
   assert.ok(other.includes("Jordan"));
   assert.ok(!other.includes("you-chip"));
   assert.ok(!other.includes("data-remove"));
+  assert.ok(!other.includes("swipe-row"));
+  assert.ok(!other.includes("swipe-hint"));
 
   const ready = queueCardMarkup({ ...READY, id: "s4" }, 2, { mine: false });
   assert.ok(ready.includes(">3<"));
@@ -141,6 +151,25 @@ test("queueCardMarkup adds Remove only for your own songs", () => {
 
   const preparing = queueCardMarkup(PREPARING, 3);
   assert.ok(preparing.includes('data-progress="s2"'));
+});
+
+test("guest control makes every waiting song and the playing song swipeable", () => {
+  const foreign = queueCardMarkup(WAITING, 0, { mine: false, removable: true });
+  assert.ok(foreign.includes('class="swipe-row"'));
+  assert.ok(foreign.includes('data-remove="s3"'));
+  assert.ok(foreign.includes("<span>Remove</span>"));
+  assert.ok(!foreign.includes(" mine\""));
+  assert.ok(!foreign.includes("you-chip"));
+
+  const now = nowCardMarkup(READY, { mine: false, swipeable: true });
+  assert.ok(now.includes('class="swipe-row now-swipe"'));
+  assert.ok(now.includes('data-skip-now="s1"'));
+  assert.ok(now.includes("<span>Skip</span>"));
+  assert.ok(!now.includes("you-chip"));
+
+  const plain = nowCardMarkup(READY, { mine: false, swipeable: false });
+  assert.ok(!plain.includes("data-skip-now"));
+  assert.ok(!plain.includes("swipe-row"));
 });
 
 test("legacy songs without a singer keep the artist line clean", () => {

@@ -1,3 +1,5 @@
+import json
+
 import pytest
 
 from singsong.models import LyricLine, LyricsDoc, Phase, Playback, RoomState, SongInput, SongItem, Tier
@@ -395,3 +397,23 @@ def test_restore_without_now_playing_promotes_the_song(tmp_path):
     item = store.add_song(song("origAAAAAAA"), index=3)
     assert store.state.now_playing is not None
     assert store.state.now_playing.id == item.id
+
+
+def test_request_ownership_survives_reload_without_entering_state(tmp_path):
+    store = RoomStore(tmp_path / "state.json", room_code="ABCD")
+    first = store.add_song(song("origAAAAAAA"), added_by="device-1")
+    second = store.add_song(song("origBBBBBBB"), added_by="device-2")
+    assert "device-1" not in (tmp_path / "state.json").read_text(encoding="utf-8")
+    owners_file = tmp_path / "state.owners.json"
+    assert owners_file.exists()
+
+    reloaded = RoomStore(tmp_path / "state.json")
+    assert reloaded.owner_of(first.id) == "device-1"
+    assert reloaded.owner_of(second.id) == "device-2"
+
+    reloaded.remove_queued(second.id)
+    reloaded.advance()
+    again = RoomStore(tmp_path / "state.json")
+    assert again.owner_of(second.id) == ""
+    assert again.owner_of(first.id) == ""
+    assert json.loads(owners_file.read_text(encoding="utf-8")) == {}

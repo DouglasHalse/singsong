@@ -132,6 +132,7 @@ function setupPayload({
   setup_complete = true,
   youtube_confirmed = true,
   network_confirmed = true,
+  guest_control = false,
   mic_device_ids = [],
   missing = [],
 } = {}) {
@@ -140,6 +141,7 @@ function setupPayload({
       setup_complete,
       youtube_confirmed,
       network_confirmed,
+      guest_control,
       mic_device_ids,
       advertise_host: null,
       cast_app_id: null,
@@ -993,6 +995,35 @@ test("network confirmation updates both the guide step and the Guests card", () 
   assert.equal(el("network-confirm").disabled, true);
   assert.equal(el("network-confirm").textContent, "Checked");
   assert.equal(el("step-network").classList.contains("done"), true);
+});
+
+test("Queue control toggle PATCHes guest_control and follows the saved config", async () => {
+  const requests = [];
+  let guestControl = false;
+  globalThis.fetch = async (path, options = {}) => {
+    const body = options.body ? JSON.parse(options.body) : null;
+    requests.push({ path, method: options.method || "GET", body });
+    if (body && "guest_control" in body) guestControl = body.guest_control;
+    return { ok: true, json: async () => setupPayload({ guest_control: guestControl }) };
+  };
+  const popup = resetDom();
+  popup.applyPayload(setupPayload());
+  assert.match(popup.root.innerHTML, /id="guest-control-card"/);
+  assert.match(popup.root.innerHTML, /Let any guest skip the playing song and remove any waiting song/);
+  const toggle = el("guest-control-toggle");
+  assert.equal(toggle.checked, false);
+
+  toggle.checked = true;
+  toggle.emit("change", { target: toggle });
+  await nextTick();
+  assert.deepEqual(requests, [
+    { path: "/api/setup", method: "PATCH", body: { guest_control: true } },
+  ]);
+  assert.equal(el("guest-control-toggle").checked, true);
+  assert.match(el("guest-control-status").textContent, /skip the playing song and remove any waiting song/);
+
+  popup.applyPayload(setupPayload({ guest_control: false }));
+  assert.equal(el("guest-control-toggle").checked, false);
 });
 
 test("Display pane shows the Remote display address and copies it", async () => {
