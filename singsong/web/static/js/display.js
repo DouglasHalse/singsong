@@ -38,6 +38,7 @@ function renderAll() {
     lastKey = key;
     lastLine = frame.lineIdx;
     lastWord = frame.wordIdx;
+    app.classList.remove("display-missing");
     app.innerHTML = displayMarkup(snapshot, frame.lineIdx, {
       stale,
       timeSec: frame.timeSec,
@@ -77,7 +78,7 @@ window.addEventListener("resize", () => {
 
 async function boot() {
   if (!room) {
-    app.textContent = "Open /display?room=CODE from the host screen.";
+    app.innerHTML = '<div class="display-status">Open /display?room=CODE from the host screen.</div>';
     return;
   }
   try {
@@ -95,8 +96,8 @@ async function boot() {
     });
     requestAnimationFrame(tick);
   } catch {
-    app.textContent =
-      "Could not load the SingSong display. Check the room code and that the host is running.";
+    app.innerHTML =
+      '<div class="display-status">Could not load the SingSong display. Check the room code and that the host is running.</div>';
   }
 }
 

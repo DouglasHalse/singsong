@@ -1,0 +1,60 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+
+// Layout regression guards for the responsive host sidebar, queue rail and TV display.
+// They assert the CSS rules that keep every widget visible across sizes and aspect ratios
+// stay in place (see the layout matrix in the PR that introduced them).
+const appCss = readFileSync("singsong/web/static/app.css", "utf8");
+const displayCss = readFileSync("cast/receiver/display.css", "utf8");
+const displayHtml = readFileSync("singsong/web/display.html", "utf8");
+const receiverHtml = readFileSync("cast/receiver/index.html", "utf8");
+const displayJs = readFileSync("singsong/web/static/js/display.js", "utf8");
+
+function block(css, selector) {
+  const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const match = new RegExp(`(?:^|\\n)${escaped} \\{([^}]*)\\}`).exec(css);
+  assert.ok(match, `missing rule ${selector}`);
+  return match[0];
+}
+
+test("host sidebar scales with viewport height and scrolls instead of clipping", () => {
+  const side = block(appCss, ".side");
+  assert.match(side, /min-width: 0/);
+  assert.match(side, /overflow-y: auto/);
+  assert.match(side, /clamp\([^)]*vh/);
+  assert.match(block(appCss, ".now-title"), /overflow-wrap: anywhere/);
+  assert.match(block(appCss, ".now-card .badge"), /white-space: normal/);
+  assert.match(block(appCss, ".now-card .backing"), /flex-wrap: wrap/);
+  assert.match(block(appCss, ".join-qr"), /min\([^)]*vh/);
+  assert.match(appCss, /@media \(max-height: 680px\)/);
+});
+
+test("queue rail keeps readable card widths and scrolls horizontally", () => {
+  const rail = block(appCss, ".queue-rail");
+  assert.match(rail, /overflow-x: auto/);
+  assert.match(rail, /min-height: clamp/);
+  assert.match(block(appCss, ".q-card"), /min-width: clamp\(/);
+  assert.match(block(appCss, ".host-shell"), /grid-template-rows: 68px minmax\(0, 1fr\) auto/);
+});
+
+test("narrow host layouts stack the sidebar row and keep header actions in view", () => {
+  assert.match(appCss, /@media \(max-width: 900px\)/);
+  assert.match(appCss, /\.host-shell \.side \{[^}]*flex-direction: row/s);
+  assert.match(appCss, /\.host-shell \.side \.now-card \{[^}]*width: auto/s);
+  assert.match(appCss, /@media \(max-width: 700px\)/);
+  assert.match(block(appCss, ".update-card"), /width: min\(380px, calc\(100vw - 32px\)\)/);
+});
+
+test("TV display fills the viewport and never relies on :has for placeholder padding", () => {
+  const shell = block(displayCss, ".display-shell");
+  assert.match(shell, /grid-template-columns: minmax\(0, 1fr\)/);
+  assert.match(block(displayCss, ".disp-queue"), /overflow-x: auto/);
+  assert.match(block(displayCss, ".disp-q-card"), /min-width: clamp\(/);
+  assert.match(displayCss, /\.display-status \{ padding: 40px/);
+  assert.doesNotMatch(displayCss, /\.display-missing\s*\{/);
+  assert.match(displayHtml, /class="display-status"/);
+  assert.match(receiverHtml, /class="display-status"/);
+  assert.match(displayJs, /classList\.remove\("display-missing"\)/);
+  assert.match(displayJs, /class="display-status">Could not load/);
+});
