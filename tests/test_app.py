@@ -1503,3 +1503,17 @@ def test_update_install_needs_an_appimage_on_linux(tmp_path, monkeypatch):
     with TestClient(app) as client:
         assert client.get("/api/update").json()["shell"] is True
         assert client.post("/api/update/install", json={}).json()["state"] == "requested"
+
+
+def test_update_install_detects_the_appimage_mount_point(tmp_path, monkeypatch):
+    import sys
+
+    # The desktop shell strips APPIMAGE from the sidecar environment; the AppImage mount
+    # point in --app-exe is what identifies an AppImage install.
+    shell = ShellContext(app_exe="/tmp/.mount_SingSoAbCdEf/usr/bin/singsong")
+    app, prep, youtube, store, setup, firewall = make_app(tmp_path, shell=shell)
+    monkeypatch.setattr(sys, "platform", "linux")
+    monkeypatch.delenv("APPIMAGE", raising=False)
+    with TestClient(app) as client:
+        assert client.get("/api/update").json()["shell"] is True
+        assert client.post("/api/update/install", json={}).json()["state"] == "requested"

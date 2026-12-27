@@ -208,8 +208,12 @@ def create_app(
         if not desktop_shell:
             return False
         # The Tauri updater replaces AppImage files; a .deb install is upgraded with apt instead.
-        if sys.platform.startswith("linux") and not os.environ.get("APPIMAGE"):
-            return False
+        # The shell strips APPIMAGE from the sidecar environment, so the AppImage mount point in
+        # --app-exe ("/tmp/.mount_<id>/usr/bin/singsong") is what tells the two apart.
+        if sys.platform.startswith("linux"):
+            app_exe = shell.app_exe or ""
+            if not (os.environ.get("APPIMAGE") or "/.mount_" in app_exe):
+                return False
         return True
 
     def _update_snapshot() -> dict[str, Any]:

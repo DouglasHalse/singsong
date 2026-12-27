@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.3.2]
+
+- In-app updates on Linux AppImage installs: the update card shows **Install v<new>** again (it had fallen back to the release-page link because the desktop shell strips `APPIMAGE` from the sidecar environment); the server now also recognises the AppImage mount point in `--app-exe` (`/.mount_<id>/usr/bin/singsong`). A `.deb` install still upgrades with apt.
+
 ## [0.3.1]
 
 - In-app updates are back in the desktop app: with an update available the version card's **Install v<new>** button asks the local server (`POST /api/update/install`), the Tauri shell picks the request up (`GET /api/update`), runs the signed Tauri updater against `latest.json`, reports `Downloading … n%` / `Installing…` / `Restarting…` back through `POST /api/update/report` and restarts SingSong (AppImage replaced in place on Linux, NSIS installer on Windows). Running the server alone (`python -m singsong`) or a `.deb` install keeps the **Download v<new>** release-page link.
