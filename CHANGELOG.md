@@ -1,5 +1,11 @@
 # Changelog
 
+## [Unreleased]
+
+- Vocal remover processing options are now **Local processing** and **Remote processing** (was This PC / Another PC); the server-sharing section is now **Host processing** (was Share this PC) and its checkbox explains that this PC accepts remote processing requests; the redundant status lines under Backing track are gone; the **Port** field uses the standard input style at a compact width. Remote processing drops the **Save server** and **Test connection** buttons: the server URL and token save when the field is left, and a status pill shows the connection with the server's version (Connected · v0.3.8) or the failure reason.
+- **Host processing** section drops **Save share settings** too: Port and Token save when the field is left, the status is a pill (Serving on http://<ip>:<port> / the error text), and firewall feedback sits beside the firewall button.
+- The Vocal remover description drops its "Takes a little longer while preparing." sentence.
+
 ## [0.3.8]
 
 - Host page layout fits any window size and aspect ratio: the Now singing / join QR sidebar scales type, spacing and QR with both viewport width and height, wraps long titles, artist names, tier badges and the backing row inside the card (no more clipped "Use original" or long badges), and scrolls only as a last resort; the queue rail keeps a readable minimum card width and scrolls horizontally instead of squeezing titles to a few letters, and sizes to its cards instead of a fixed height.

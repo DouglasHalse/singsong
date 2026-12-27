@@ -162,7 +162,7 @@ test("Generated lyrics setting exists only while Vocal remover is selected, acro
   assert.equal(box.hidden, true);
   assert.equal(box.firstChild, null);
   assert.deepEqual(radios(), []);
-  assert.match(el("backing-status").textContent, /Instrumental search is on/);
+  assert.equal(el("backing-status").textContent, "");
 
   popup.applyPayload(setupPayload({ backing_mode: "vocal_remover", llm: false }));
   assert.equal(box.hidden, false);
@@ -438,7 +438,7 @@ function remotePayload({
   return payload;
 }
 
-test("Another PC processing shows the server fields and keeps Vocal remover selectable without a local install", () => {
+test("Remote processing shows the server fields and keeps Vocal remover selectable without a local install", () => {
   const popup = resetDom();
   popup.applyPayload(remotePayload({ location: "remote", url: "https://singsong.example.com" }));
   const box = el("remover-location");
@@ -449,11 +449,11 @@ test("Another PC processing shows the server fields and keeps Vocal remover sele
   assert.equal(el("remover-remote-fields").hidden, false);
   assert.equal(el("remover-remote-url").value, "https://singsong.example.com");
   assert.equal(el("remover-remote-hint").hidden, true);
-  assert.match(
-    el("backing-status").textContent,
-    /processed by the other PC at https:\/\/singsong\.example\.com/,
-  );
-  assert.equal(el("state-backing").textContent, "Vocal remover (another PC)");
+  // A configured server is probed automatically; the pill starts in the checking state.
+  assert.equal(el("remover-remote-status").dataset.state, "checking");
+  assert.equal(el("remover-remote-status-text").textContent, "Checking connection…");
+  assert.equal(el("backing-status").textContent, "");
+  assert.equal(el("state-backing").textContent, "Vocal remover (remote processing)");
   // LLM URL/model belong to the local remover; remote processing uses the server's own LLM.
   assert.equal(el("lyrics-source-llm-fields").hidden, true);
   const removerRadio = popup.root
@@ -464,12 +464,23 @@ test("Another PC processing shows the server fields and keeps Vocal remover sele
   assert.equal(el("backing-install").hidden, false);
 });
 
-test("switching to Another PC and saving the server PATCHes the remote settings", async () => {
+test("switching to Remote processing auto-saves the server and the status pill shows the version", async () => {
   const requests = [];
   let payload = remotePayload({ location: "local" });
   globalThis.fetch = async (path, options = {}) => {
     const body = options.body ? JSON.parse(options.body) : null;
     requests.push({ path, method: options.method || "GET", body });
+    if (path === "/api/remover/remote/test") {
+      return {
+        ok: true,
+        json: async () => ({
+          ok: true,
+          message: "Remote vocal remover ready (0.3.0; LLM lyrics enabled).",
+          version: "0.3.0",
+          llm: true,
+        }),
+      };
+    }
     if (body) {
       if ("remover_location" in body) payload.config.remover_location = body.remover_location;
       if ("remover_remote_url" in body) {
@@ -506,78 +517,51 @@ test("switching to Another PC and saving the server PATCHes the remote settings"
     });
     assert.equal(el("remover-remote-fields").hidden, false);
     assert.equal(el("remover-remote-hint").hidden, false);
-    assert.match(el("backing-status").textContent, /Enter the other PC's remover server URL/);
+    assert.match(el("backing-status").textContent, /Enter the remote processing server URL/);
+    // No URL yet: idle pill and no probe.
+    assert.equal(el("remover-remote-status").dataset.state, "idle");
+    assert.equal(el("remover-remote-status-text").textContent, "No server configured");
+    assert.equal(requests.some((r) => r.path === "/api/remover/remote/test"), false);
 
+    // Leaving the URL field saves URL and token (the Save server button is gone).
     el("remover-remote-url").value = " singsong.douglashalse.com ";
     el("remover-remote-token").value = " s3cret ";
-    const saveTarget = { closest: (selector) => (selector === "#remover-remote-save" ? saveTarget : null) };
-    box.emit("click", { target: saveTarget });
+    const urlTarget = { closest: (selector) => (selector === "#remover-remote-url" ? urlTarget : null) };
+    box.emit("change", { target: urlTarget });
     await nextTick();
-    assert.deepEqual(requests.pop(), {
-      path: "/api/setup",
-      method: "PATCH",
-      body: { remover_remote_url: "singsong.douglashalse.com", remover_remote_token: "s3cret" },
-    });
-    assert.equal(el("remover-remote-status").textContent, "Server saved.");
-    assert.equal(el("remover-remote-hint").hidden, true);
-  } finally {
-    delete globalThis.fetch;
-  }
-});
-
-test("Test connection for Another PC posts the typed URL/token and shows the result", async () => {
-  const requests = [];
-  let release;
-  const gate = new Promise((resolve) => {
-    release = resolve;
-  });
-  globalThis.fetch = async (path, options = {}) => {
-    const body = options.body ? JSON.parse(options.body) : null;
-    requests.push({ path, method: options.method || "GET", body });
-    await gate;
-    return {
-      ok: true,
-      json: async () => ({
-        ok: true,
-        message: "Remote vocal remover ready (0.3.0; no LLM configured (raw Whisper lyrics)).",
-      }),
-    };
-  };
-  try {
-    const popup = resetDom();
-    popup.applyPayload(remotePayload({ location: "remote", url: "https://singsong.example.com" }));
-    el("remover-remote-url").value = " https://singsong.example.com ";
-    el("remover-remote-token").value = "";
-    const button = el("remover-remote-test");
-    button.textContent = "Test connection";
-    const target = { closest: (selector) => (selector === "#remover-remote-test" ? target : null) };
-    el("remover-location").emit("click", { target });
     await nextTick();
-    assert.deepEqual(requests, [
+    assert.deepEqual(
+      requests.find((r) => r.path === "/api/setup" && r.body && "remover_remote_url" in r.body),
       {
-        path: "/api/remover/remote/test",
-        method: "POST",
-        body: { url: "https://singsong.example.com", token: "" },
+        path: "/api/setup",
+        method: "PATCH",
+        body: { remover_remote_url: "singsong.douglashalse.com", remover_remote_token: "s3cret" },
       },
-    ]);
-    assert.equal(button.disabled, true);
-    assert.equal(button.textContent, "Testing…");
-
-    release();
-    await nextTick();
-    assert.equal(button.disabled, false);
-    assert.equal(button.textContent, "Test connection");
-    assert.equal(
-      el("remover-remote-status").textContent,
-      "Remote vocal remover ready (0.3.0; no LLM configured (raw Whisper lyrics)).",
     );
-    assert.equal(el("remover-remote-status").className, "small ok");
+    assert.deepEqual(requests.filter((r) => r.path === "/api/remover/remote/test").pop(), {
+      path: "/api/remover/remote/test",
+      method: "POST",
+      body: { url: "singsong.douglashalse.com", token: "s3cret" },
+    });
+    assert.equal(el("remover-remote-status").dataset.state, "ok");
+    assert.equal(el("remover-remote-status-text").textContent, "Connected · v0.3.0");
+    assert.equal(
+      el("remover-remote-status").title,
+      "Remote vocal remover ready (0.3.0; LLM lyrics enabled).",
+    );
+    assert.equal(el("remover-remote-hint").hidden, true);
+
+    // A later payload for the same server keeps the result without probing again.
+    popup.applyPayload(payload);
+    await nextTick();
+    assert.equal(requests.filter((r) => r.path === "/api/remover/remote/test").length, 1);
+    assert.equal(el("remover-remote-status-text").textContent, "Connected · v0.3.0");
   } finally {
     delete globalThis.fetch;
   }
 });
 
-test("Test connection for Another PC shows a failure message", async () => {
+test("the remote status pill shows a failed probe message", async () => {
   globalThis.fetch = async () => ({
     ok: true,
     json: async () => ({ ok: false, message: "Could not reach https://singsong.example.com: timed out" }),
@@ -585,11 +569,40 @@ test("Test connection for Another PC shows a failure message", async () => {
   try {
     const popup = resetDom();
     popup.applyPayload(remotePayload({ location: "remote", url: "https://singsong.example.com" }));
-    const target = { closest: (selector) => (selector === "#remover-remote-test" ? target : null) };
-    el("remover-location").emit("click", { target });
+    assert.equal(el("remover-remote-status").dataset.state, "checking");
     await nextTick();
-    assert.match(el("remover-remote-status").textContent, /Could not reach/);
-    assert.equal(el("remover-remote-status").className, "small error");
+    await nextTick();
+    assert.equal(el("remover-remote-status").dataset.state, "error");
+    assert.equal(
+      el("remover-remote-status-text").textContent,
+      "Could not reach https://singsong.example.com: timed out",
+    );
+  } finally {
+    delete globalThis.fetch;
+  }
+});
+
+test("re-entering the same server does not PATCH again", async () => {
+  const requests = [];
+  const payload = remotePayload({ location: "remote", url: "https://singsong.example.com" });
+  globalThis.fetch = async (path, options = {}) => {
+    const body = options.body ? JSON.parse(options.body) : null;
+    requests.push({ path, method: options.method || "GET", body });
+    if (path === "/api/remover/remote/test") {
+      return { ok: true, json: async () => ({ ok: true, message: "ready", version: null }) };
+    }
+    return { ok: true, json: async () => payload };
+  };
+  try {
+    const popup = resetDom();
+    popup.applyPayload(payload);
+    el("remover-remote-url").value = " https://singsong.example.com ";
+    const urlTarget = { closest: (selector) => (selector === "#remover-remote-url" ? urlTarget : null) };
+    el("remover-location").emit("change", { target: urlTarget });
+    await nextTick();
+    assert.equal(requests.some((r) => r.path === "/api/setup"), false);
+    assert.equal(el("remover-remote-status").dataset.state, "ok");
+    assert.equal(el("remover-remote-status-text").textContent, "Connected");
   } finally {
     delete globalThis.fetch;
   }
@@ -615,7 +628,7 @@ function sharePayload({ enabled = false, running = false, port = 8790, error = n
   return payload;
 }
 
-test("Share this PC shows the serving URL while the worker runs", () => {
+test("Host processing shows the serving URL in a status pill while the worker runs", () => {
   const popup = resetDom();
   popup.applyPayload(sharePayload({ enabled: true, running: true }));
   assert.equal(el("remover-share").hidden, false);
@@ -623,35 +636,50 @@ test("Share this PC shows the serving URL while the worker runs", () => {
   assert.equal(el("remover-share-toggle").disabled, false);
   assert.equal(el("remover-share-fields").hidden, false);
   assert.equal(el("remover-share-port").value, "8790");
+  assert.equal(el("remover-share-status").dataset.state, "ok");
+  assert.equal(el("remover-share-status-text").textContent, "Serving on http://192.168.1.50:8790");
   assert.equal(
-    el("remover-share-status").textContent,
-    "Serving on http://192.168.1.50:8790 — on the other PC choose Vocal remover, Another PC and enter this URL.",
+    el("remover-share-status").title,
+    "On the other computer choose Vocal remover, Remote processing and enter http://192.168.1.50:8790.",
   );
-  assert.equal(el("remover-share-status").className, "small ok");
 });
 
-test("Share this PC is disabled with a hint when the vocal remover is not installed", () => {
-  const popup = resetDom();
+test("Host processing idle pill states", () => {
+  let popup = resetDom();
+  popup.applyPayload(sharePayload({ enabled: false, localAvailable: true }));
+  assert.equal(el("remover-share-toggle").disabled, false);
+  assert.equal(el("remover-share-status").dataset.state, "idle");
+  assert.equal(el("remover-share-status-text").textContent, "Not sharing this PC");
+
+  popup = resetDom();
   popup.applyPayload(sharePayload({ enabled: false, localAvailable: false }));
   assert.equal(el("remover-share-toggle").disabled, true);
   assert.equal(el("remover-share-fields").hidden, true);
+  assert.equal(el("remover-share-status").dataset.state, "idle");
   assert.equal(
-    el("remover-share-status").textContent,
+    el("remover-share-status-text").textContent,
     "Install the vocal remover on this PC before sharing it.",
   );
 });
 
-test("Share this PC surfaces the share error from the server", () => {
+test("Host processing surfaces the share error from the server", () => {
   const popup = resetDom();
   popup.applyPayload(
     sharePayload({ enabled: true, running: false, error: "Port 8790 is already in use." }),
   );
   assert.equal(el("remover-share-toggle").checked, true);
-  assert.equal(el("remover-share-status").textContent, "Port 8790 is already in use.");
-  assert.equal(el("remover-share-status").className, "small error");
+  assert.equal(el("remover-share-status").dataset.state, "error");
+  assert.equal(el("remover-share-status-text").textContent, "Port 8790 is already in use.");
 });
 
-test("toggling Share this PC PATCHes the share settings and then shows the serving URL", async () => {
+test("Host processing shows an error pill when the worker is enabled but not running", () => {
+  const popup = resetDom();
+  popup.applyPayload(sharePayload({ enabled: true, running: false }));
+  assert.equal(el("remover-share-status").dataset.state, "error");
+  assert.equal(el("remover-share-status-text").textContent, "The remover server is not running.");
+});
+
+test("toggling Host processing PATCHes the share settings and then shows the serving URL", async () => {
   const requests = [];
   let payload = sharePayload({ enabled: false, localAvailable: true });
   globalThis.fetch = async (path, options = {}) => {
@@ -671,6 +699,7 @@ test("toggling Share this PC PATCHes the share settings and then shows the servi
     popup.applyPayload(payload);
     const toggle = el("remover-share-toggle");
     assert.equal(toggle.checked, false);
+    assert.equal(el("remover-share-status-text").textContent, "Not sharing this PC");
     toggle.checked = true;
     el("remover-location").emit("change", {
       target: { closest: (selector) => (selector === "#remover-share-toggle" ? toggle : null) },
@@ -682,13 +711,78 @@ test("toggling Share this PC PATCHes the share settings and then shows the servi
       body: { remover_share: true, remover_share_port: 8790, remover_share_token: null },
     });
     assert.equal(el("remover-share-fields").hidden, false);
-    assert.match(el("remover-share-status").textContent, /Serving on http:\/\/192\.168\.1\.50:8790/);
+    assert.equal(el("remover-share-status").dataset.state, "ok");
+    assert.equal(el("remover-share-status-text").textContent, "Serving on http://192.168.1.50:8790");
   } finally {
     delete globalThis.fetch;
   }
 });
 
-test("opening the share firewall port POSTs to the share firewall endpoint", async () => {
+test("leaving the Port field saves the share settings; unchanged values do not PATCH", async () => {
+  const requests = [];
+  let payload = sharePayload({ enabled: true, running: true, port: 8790 });
+  globalThis.fetch = async (path, options = {}) => {
+    const body = options.body ? JSON.parse(options.body) : null;
+    requests.push({ path, method: options.method || "GET", body });
+    if (body && "remover_share_port" in body) {
+      payload = sharePayload({ enabled: true, running: true, port: body.remover_share_port });
+      payload.config.remover_share_token = body.remover_share_token;
+    }
+    return { ok: true, json: async () => payload };
+  };
+  try {
+    const popup = resetDom();
+    popup.applyPayload(payload);
+    const box = el("remover-location");
+    // Same port re-entered: no request.
+    el("remover-share-port").value = " 8790 ";
+    const portTarget = { closest: (selector) => (selector === "#remover-share-port" ? portTarget : null) };
+    box.emit("change", { target: portTarget });
+    await nextTick();
+    assert.equal(requests.length, 0);
+    assert.equal(el("remover-share-status-text").textContent, "Serving on http://192.168.1.50:8790");
+
+    // New port + token: saved on change, no Save button.
+    el("remover-share-port").value = "8795";
+    el("remover-share-token").value = " s3cret ";
+    const tokenTarget = { closest: (selector) => (selector === "#remover-share-token" ? tokenTarget : null) };
+    box.emit("change", { target: tokenTarget });
+    await nextTick();
+    assert.deepEqual(requests.pop(), {
+      path: "/api/setup",
+      method: "PATCH",
+      body: { remover_share_port: 8795, remover_share_token: "s3cret" },
+    });
+    assert.equal(el("remover-share-status").dataset.state, "ok");
+    assert.equal(el("remover-share-status-text").textContent, "Serving on http://192.168.1.50:8795");
+    assert.match(el("remover-share-status").title, /with the token/);
+  } finally {
+    delete globalThis.fetch;
+  }
+});
+
+test("an out-of-range share port is rejected without a request", async () => {
+  const requests = [];
+  globalThis.fetch = async (path, options = {}) => {
+    requests.push({ path, options });
+    return { ok: true, json: async () => sharePayload({ enabled: true, running: true }) };
+  };
+  try {
+    const popup = resetDom();
+    popup.applyPayload(sharePayload({ enabled: true, running: true }));
+    el("remover-share-port").value = "80";
+    const portTarget = { closest: (selector) => (selector === "#remover-share-port" ? portTarget : null) };
+    el("remover-location").emit("change", { target: portTarget });
+    await nextTick();
+    assert.equal(requests.length, 0);
+    assert.equal(el("remover-share-status").dataset.state, "error");
+    assert.equal(el("remover-share-status-text").textContent, "Port must be between 1024 and 65535.");
+  } finally {
+    delete globalThis.fetch;
+  }
+});
+
+test("opening the share firewall port POSTs and writes the guidance beside the button", async () => {
   const requests = [];
   globalThis.fetch = async (path, options = {}) => {
     requests.push({ path, method: options.method || "GET" });
@@ -701,8 +795,11 @@ test("opening the share firewall port POSTs to the share firewall endpoint", asy
     el("remover-location").emit("click", { target: button });
     await nextTick();
     assert.deepEqual(requests.pop(), { path: "/api/remover/share/firewall", method: "POST" });
-    assert.equal(el("remover-share-status").textContent, "Approve the prompt.");
-    assert.equal(el("remover-share-status").className, "small ok");
+    assert.equal(el("remover-share-firewall-status").textContent, "Approve the prompt.");
+    assert.equal(el("remover-share-firewall-status").className, "small ok");
+    // the serving pill is left alone
+    assert.equal(el("remover-share-status-text").textContent, "Serving on http://192.168.1.50:8790");
+    assert.equal(el("remover-share-status").dataset.state, "ok");
   } finally {
     delete globalThis.fetch;
   }

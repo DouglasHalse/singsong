@@ -48,7 +48,7 @@ class SetupConfig(BaseModel):
     remover_location: RemoverLocation = REMOVER_LOCATION_LOCAL
     remover_remote_url: str | None = None
     remover_remote_token: str | None = None
-    # Share this PC as a remover worker for other SingSong hosts on the network
+    # Host processing: share this PC as a remover worker for other SingSong hosts
     # (singsong/remover_share.py serves the remover_server API inside the app process).
     remover_share: bool = False
     remover_share_port: int = Field(default=8790, ge=1024, le=65535)

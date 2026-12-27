@@ -1,6 +1,6 @@
 """Serve the vocal remover worker API from inside the SingSong app.
 
-Setup -> Backing track -> Vocal remover -> Share this PC turns this host into the same worker
+Setup -> Backing track -> Vocal remover -> Host processing turns this host into the same worker
 `singsong/remover_server.py` runs standalone: the worker HTTP API on its own port (default
 8790) inside the app process. It shares this app's data dir (models, audio cache, backing work
 dir), the local remover instance and the configured LLM, so other SingSong hosts on the

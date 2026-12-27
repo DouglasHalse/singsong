@@ -270,6 +270,8 @@ def test_check_remote_remover_reports_ready_and_failure_modes():
     assert ok["ok"] is True
     assert "Remote vocal remover ready" in ok["message"]
     assert "9.9.9" in ok["message"]
+    assert ok["version"] == "9.9.9"
+    assert ok["llm"] is True
 
     wrong_app = check_remote_remover(
         "https://x.example",

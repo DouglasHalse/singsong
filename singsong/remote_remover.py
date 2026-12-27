@@ -58,7 +58,7 @@ def check_remote_remover(
     timeout: float = DEFAULT_CHECK_TIMEOUT_SEC,
     client_factory: Callable[..., httpx.Client] | None = None,
 ) -> dict[str, Any]:
-    """Probe `{url}/api/health` for the Setup "Test connection" button."""
+    """Probe `{url}/api/health` for the Setup remote-processing connection status."""
     try:
         normalized = normalize_remote_url(url)
     except ValueError as exc:
@@ -83,9 +83,15 @@ def check_remote_remover(
     if data.get("status") != "ready":
         reason = data.get("reason") or "the remover environment is missing"
         return {"ok": False, "message": f"Remote server is not ready: {reason}."}
-    version = data.get("server_version") or data.get("version") or "unknown version"
-    llm = "LLM lyrics enabled" if data.get("llm") else "no LLM configured (raw Whisper lyrics)"
-    return {"ok": True, "message": f"Remote vocal remover ready ({version}; {llm})."}
+    version = data.get("server_version") or data.get("version") or None
+    llm = bool(data.get("llm"))
+    llm_label = "LLM lyrics enabled" if llm else "no LLM configured (raw Whisper lyrics)"
+    return {
+        "ok": True,
+        "message": f"Remote vocal remover ready ({version or 'unknown version'}; {llm_label}).",
+        "version": version,
+        "llm": llm,
+    }
 
 
 class RemoteBackingRemover:

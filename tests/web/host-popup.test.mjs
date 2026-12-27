@@ -219,7 +219,7 @@ test("removerLocationView is only visible for vocal remover and defaults to this
   );
 });
 
-test("removerLocationView shows the remote fields and server URL for another PC", () => {
+test("removerLocationView shows the remote fields and server URL for remote processing", () => {
   const view = removerLocationView(
     {
       backing_mode: "vocal_remover",
@@ -249,12 +249,15 @@ test("removerLocationHtml renders both processing choices and the remote server 
   const html = removerLocationHtml();
   assert.match(html, /name="remover-location" value="local"/);
   assert.match(html, /name="remover-location" value="remote"/);
+  assert.match(html, />Local processing</);
+  assert.match(html, />Remote processing</);
+  assert.match(html, /Request processing from remote processing server/);
   assert.match(html, /id="remover-remote-url"/);
   assert.match(html, /id="remover-remote-token"/);
-  assert.match(html, /id="remover-remote-save"/);
-  assert.match(html, /id="remover-remote-test"/);
-  assert.match(html, />Test connection</);
-  assert.match(html, /Tailscale/);
+  assert.match(html, /id="remover-remote-status"/);
+  assert.match(html, /id="remover-remote-status-text">No server configured</);
+  assert.doesNotMatch(html, /remover-remote-save|remover-remote-test/);
+  assert.doesNotMatch(html, /Save server|Test connection/);
 });
 
 test("removerShareView gates the share toggle on Vocal remover and local availability", () => {
@@ -306,11 +309,16 @@ test("removerShareView gates the share toggle on Vocal remover and local availab
 
 test("removerLocationHtml renders the share block with port, token and firewall actions", () => {
   const html = removerLocationHtml();
-  assert.match(html, />Share this PC</);
+  assert.match(html, />Host processing</);
+  assert.match(html, /class="lyrics-llm-fields share-fields"/);
+  assert.match(html, /Accept remote processing requests from other SingSong hosts on this network/);
   assert.match(html, /id="remover-share-toggle"/);
   assert.match(html, /id="remover-share-port"/);
   assert.match(html, /id="remover-share-token"/);
-  assert.match(html, /id="remover-share-save"/);
   assert.match(html, /id="remover-share-firewall"/);
   assert.match(html, />Open firewall for this port</);
+  assert.match(html, /id="remover-share-firewall-status"/);
+  assert.match(html, /class="status-pill" id="remover-share-status" data-state="idle"/);
+  assert.match(html, /id="remover-share-status-text"/);
+  assert.doesNotMatch(html, /remover-share-save|Save share settings/);
 });
