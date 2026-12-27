@@ -13,7 +13,7 @@ const STEP_LABELS = {
   microphones: "Microphones",
   network: "Phones and network",
 };
-const ABOUT_HTML = `SingSong is a private karaoke host. The application code was written with Hermes Agent (Nous Research) under human direction; the human set requirements, tested the TV/mics/Cast hardware, and judged the results. Third-party libraries and services are not AI work — see <code>THIRD_PARTY_NOTICES.md</code>. Audio stays on this laptop when the TV display is cast.`;
+const REPO_URL = "https://github.com/DouglasHalse/singsong";
 
 export function setupBannerText(config, missing = []) {
   if (missing.length > 0) {
@@ -48,7 +48,7 @@ export const LLM_REFINE_WARNING =
   "LLM refine is selected, but the LLM URL and model name are not set: generated lyrics stay as the raw Whisper transcript. Enter both above, or choose Raw Whisper transcript.";
 
 export function lyricsSourceView(config, remover) {
-  const visible = (config?.backing_mode || "instrumental_search") === "vocal_remover";
+  const visible = (config?.backing_mode || "vocal_remover") === "vocal_remover";
   const source = config?.lyrics_source === "raw_whisper" ? "raw_whisper" : "llm_refine";
   const showLlmFields = visible && source === "llm_refine";
   const llmUrl = (config?.llm_base_url || "").trim();
@@ -84,7 +84,7 @@ export function lyricsSourceHtml() {
 }
 
 export function removerLocationView(config, remover) {
-  const visible = (config?.backing_mode || "instrumental_search") === "vocal_remover";
+  const visible = (config?.backing_mode || "vocal_remover") === "vocal_remover";
   const location = config?.remover_location === "remote" ? "remote" : "local";
   const remote = remover?.remote || {};
   const url = (remote.url ?? config?.remover_remote_url ?? "").trim();
@@ -104,7 +104,7 @@ export function removerLocationView(config, remover) {
 // Remote processing only runs for Vocal remover, so the pill stays hidden until Vocal remover,
 // Remote processing and a server URL are all saved — the mic pill's hidden-until-configured rule.
 export function remotePillView(config, remover, probe) {
-  const mode = config?.backing_mode || "instrumental_search";
+  const mode = config?.backing_mode || "vocal_remover";
   const location = config?.remover_location === "remote" ? "remote" : "local";
   const remote = remover?.remote || {};
   const url = (remote.url ?? config?.remover_remote_url ?? "").trim();
@@ -162,7 +162,7 @@ export function removerLocationHtml() {
 }
 
 export function removerShareView(config, remover) {
-  const visible = (config?.backing_mode || "instrumental_search") === "vocal_remover";
+  const visible = (config?.backing_mode || "vocal_remover") === "vocal_remover";
   const share = remover?.share || {};
   const localAvailable = Boolean(remover?.local?.available ?? remover?.available);
   const enabled = Boolean(config?.remover_share);
@@ -291,16 +291,16 @@ function playbackPaneHtml() {
 <section class="settings-card" id="step-backing">
   <div class="card-head">
     <h3>Backing track</h3>
-    <span class="step-state" id="state-backing">Instrumental search</span>
+    <span class="step-state" id="state-backing">Vocal remover</span>
   </div>
   <div class="backing-options" role="radiogroup" aria-label="Backing track source">
-    <label class="backing-option" id="backing-option-search">
-      <input type="radio" name="backing-mode" value="instrumental_search" id="backing-search">
-      <span><strong>Instrumental search</strong><span class="small muted">Find a karaoke or instrumental video on YouTube and verify it against the song.</span></span>
-    </label>
     <label class="backing-option" id="backing-option-remover">
       <input type="radio" name="backing-mode" value="vocal_remover" id="backing-remover">
       <span><strong>Vocal remover</strong><span class="small muted">Generate the instrumental from the song's own audio with neural vocal separation. When no lyrics are found, Whisper transcribes the vocals and an optional LLM polishes the lyrics.</span></span>
+    </label>
+    <label class="backing-option" id="backing-option-search">
+      <input type="radio" name="backing-mode" value="instrumental_search" id="backing-search">
+      <span><strong>Instrumental search</strong><span class="small muted">Find a karaoke or instrumental video on YouTube and verify it against the song.</span></span>
     </label>
   </div>
   <p class="small muted" id="backing-status"></p>
@@ -492,7 +492,7 @@ function appPaneHtml() {
     <div class="card-head">
       <h3>About</h3>
     </div>
-    <div class="about"><p class="small muted">${ABOUT_HTML}</p></div>
+    <div class="about"><p class="small muted"><a href="${REPO_URL}" target="_blank" rel="noopener">github.com/DouglasHalse/singsong</a></p></div>
     <div class="step-actions">
       <button class="btn ghost" id="quit-app" type="button">Quit SingSong</button>
     </div>
@@ -650,7 +650,7 @@ export class HostPopup {
     $("#open-logs").addEventListener("click", () => this.openFolder("logs"));
     $("#clear-audio").addEventListener("click", () => this.clearCache("audio"));
     $("#clear-prep").addEventListener("click", () => this.clearCache("prep"));
-    $("#show-diagnostics").addEventListener("click", () => this.showDiagnostics());
+    $("#show-diagnostics").addEventListener("click", () => this.toggleDiagnostics());
     $("#autostart-toggle").addEventListener("change", (event) =>
       this.setAutostart(event.target),
     );
@@ -866,7 +866,7 @@ export class HostPopup {
     const local = remover.local || { available: remover.available, reason: remover.reason };
     const install = remover.install || { state: "idle", percent: 0, stage: "", error: null };
     const installing = install.state === "installing";
-    const mode = config.backing_mode || "instrumental_search";
+    const mode = config.backing_mode || "vocal_remover";
     const location = removerLocationView(config, remover);
     const usingRemote = mode === "vocal_remover" && location.location === "remote";
     const searchInput = $("#backing-search");
@@ -1657,13 +1657,20 @@ export class HostPopup {
     }
   }
 
-  async showDiagnostics() {
+  async toggleDiagnostics() {
+    const node = $("#diagnostics");
+    const button = $("#show-diagnostics");
+    if (!node.hidden) {
+      node.hidden = true;
+      button.textContent = "Show diagnostics";
+      return;
+    }
     this.setAppError("");
     try {
       const data = await api("/api/support/diagnostics");
-      const node = $("#diagnostics");
       node.textContent = data.text || "";
       node.hidden = false;
+      button.textContent = "Close diagnostics";
     } catch (error) {
       this.setAppError(error.message || "Could not load diagnostics.");
     }

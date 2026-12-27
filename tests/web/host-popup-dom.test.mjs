@@ -123,7 +123,7 @@ function resetDom() {
 }
 
 function setupPayload({
-  backing_mode = "instrumental_search",
+  backing_mode = "vocal_remover",
   lyrics_source = "llm_refine",
   llm = false,
   available = true,
@@ -1042,4 +1042,69 @@ test("Display pane shows the Remote display address and copies it", async () => 
   } finally {
     delete globalThis.navigator.clipboard;
   }
+});
+
+test("Playback lists Vocal remover above Instrumental search", () => {
+  const popup = resetDom();
+  const html = popup.root.innerHTML;
+  const remover = html.indexOf('id="backing-option-remover"');
+  const search = html.indexOf('id="backing-option-search"');
+  assert.ok(remover >= 0 && search >= 0, "both backing track options exist");
+  assert.ok(remover < search, "Vocal remover sits above Instrumental search");
+});
+
+test("a config without backing_mode selects Vocal remover, the default", () => {
+  const popup = resetDom();
+  const payload = setupPayload();
+  delete payload.config.backing_mode;
+  popup.applyPayload(payload);
+  assert.equal(el("backing-remover").checked, true);
+  assert.equal(el("backing-search").checked, false);
+  assert.equal(el("state-backing").textContent, "Vocal remover (local processing)");
+  assert.equal(el("remover-location").hidden, false);
+  assert.equal(el("lyrics-source").hidden, false);
+
+  popup.applyPayload(setupPayload({ backing_mode: "instrumental_search" }));
+  assert.equal(el("state-backing").textContent, "Instrumental search");
+  assert.equal(el("backing-remover").checked, false);
+  assert.equal(el("backing-search").checked, true);
+  assert.equal(el("remover-location").hidden, true);
+});
+
+test("Show diagnostics turns into Close diagnostics and closes the panel", async () => {
+  globalThis.fetch = async () => ({
+    ok: true,
+    json: async () => ({ text: "server: ok\nplatform: win32" }),
+  });
+  try {
+    resetDom();
+    const button = el("show-diagnostics");
+    const panel = el("diagnostics");
+    button.textContent = "Show diagnostics";
+    panel.hidden = true;
+
+    button.emit("click");
+    await nextTick();
+    assert.equal(panel.hidden, false);
+    assert.equal(panel.textContent, "server: ok\nplatform: win32");
+    assert.equal(button.textContent, "Close diagnostics");
+
+    button.emit("click");
+    await nextTick();
+    assert.equal(panel.hidden, true);
+    assert.equal(button.textContent, "Show diagnostics");
+  } finally {
+    delete globalThis.fetch;
+  }
+});
+
+test("About shows only the GitHub repository link", () => {
+  const popup = resetDom();
+  const html = popup.root.innerHTML;
+  assert.match(
+    html,
+    /<a href="https:\/\/github\.com\/DouglasHalse\/singsong" target="_blank" rel="noopener">github\.com\/DouglasHalse\/singsong<\/a>/,
+  );
+  assert.ok(!html.includes("Hermes Agent"));
+  assert.ok(!html.includes("THIRD_PARTY_NOTICES"));
 });

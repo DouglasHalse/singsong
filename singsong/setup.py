@@ -37,7 +37,7 @@ class SetupConfig(BaseModel):
     mic_device_ids: list[str] = Field(default_factory=list, max_length=2)
     advertise_host: str | None = None
     cast_app_id: str | None = None
-    backing_mode: BackingMode = "instrumental_search"
+    backing_mode: BackingMode = "vocal_remover"
     # llm_refine keeps today's behaviour: refine when an LLM is configured, raw transcript otherwise.
     lyrics_source: LyricsSource = "llm_refine"
     # OpenAI-compatible endpoint used for LLM-refined lyrics; the SINGSONG_LLM_* env vars remain a fallback.

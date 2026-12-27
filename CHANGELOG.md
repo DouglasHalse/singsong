@@ -1,5 +1,11 @@
 # Changelog
 
+## [Unreleased]
+
+- Vocal remover is now the default **Backing track** source and is listed above Instrumental search in Settings → Playback; a saved Instrumental search choice is kept.
+- Settings → App: **Show diagnostics** turns into **Close diagnostics** while the diagnostics text is open, so the panel can be closed again.
+- Settings → App → About now shows only a link to the GitHub repository (github.com/DouglasHalse/singsong).
+
 ## [0.4.0]
 
 - Lyrics lookup no longer serves another track of the same artist when Better Lyrics' album-less cache entry is wrong (EVIL showed VOID's lyrics): LRCLIB is queried first for album and canonical metadata, Better Lyrics is requested with the album in the cache key, and an album-less Better Lyrics hit is only a fallback that must agree with the LRCLIB text. `PREP_VERSION` is 11, so cached songs are prepared again on update.

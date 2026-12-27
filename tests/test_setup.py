@@ -25,6 +25,17 @@ def test_defaults_and_updates_persist(tmp_path):
     assert again.mic_device_ids == ["mic-1"]
 
 
+def test_backing_mode_defaults_to_vocal_remover_unless_a_config_picks_search(tmp_path):
+    store = SetupStore(tmp_path / "config.json")
+    assert store.config.backing_mode == "vocal_remover"
+    saved = store.update(backing_mode="instrumental_search")
+    assert saved.backing_mode == "instrumental_search"
+    assert SetupStore(tmp_path / "config.json").config.backing_mode == "instrumental_search"
+    legacy = tmp_path / "legacy.json"
+    legacy.write_text(json.dumps({"setup_complete": True}), encoding="utf-8")
+    assert SetupStore(legacy).config.backing_mode == "vocal_remover"
+
+
 def test_more_than_two_mics_rejected(tmp_path):
     store = SetupStore(tmp_path / "config.json")
     with pytest.raises(ValidationError):

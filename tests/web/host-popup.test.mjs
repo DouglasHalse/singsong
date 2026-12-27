@@ -119,13 +119,20 @@ test("removerInstallView clamps bogus percentages to 0..100", () => {
   assert.equal(install(undefined), 0);
 });
 
-test("lyricsSourceView hides the setting whenever vocal remover is off", () => {
-  for (const mode of [undefined, "instrumental_search"]) {
-    const view = lyricsSourceView({ backing_mode: mode, lyrics_source: "llm_refine" }, { llm: false });
-    assert.equal(view.visible, false);
-    assert.equal(view.showLlmFields, false);
-    assert.equal(view.warning, "");
-  }
+test("lyricsSourceView hides the setting when Instrumental search is selected", () => {
+  const view = lyricsSourceView(
+    { backing_mode: "instrumental_search", lyrics_source: "llm_refine" },
+    { llm: false },
+  );
+  assert.equal(view.visible, false);
+  assert.equal(view.showLlmFields, false);
+  assert.equal(view.warning, "");
+});
+
+test("lyricsSourceView treats a missing backing_mode as the Vocal remover default", () => {
+  const view = lyricsSourceView({ lyrics_source: "llm_refine" }, { llm: true });
+  assert.equal(view.visible, true);
+  assert.equal(view.showLlmFields, true);
 });
 
 test("lyricsSourceView shows LLM fields only for llm_refine and warns without an LLM", () => {
@@ -195,15 +202,18 @@ test("lyricsSourceHtml renders both lyrics sources and the LLM URL/model inputs"
 });
 
 test("removerLocationView is only visible for vocal remover and defaults to this PC", () => {
-  for (const mode of [undefined, "instrumental_search"]) {
-    const view = removerLocationView(
-      { backing_mode: mode },
-      { remote: { configured: false, url: null } },
-    );
-    assert.equal(view.visible, false);
-    assert.equal(view.showRemoteFields, false);
-    assert.equal(view.location, "local");
-  }
+  const search = removerLocationView(
+    { backing_mode: "instrumental_search" },
+    { remote: { configured: false, url: null } },
+  );
+  assert.equal(search.visible, false);
+  assert.equal(search.showRemoteFields, false);
+  assert.equal(search.location, "local");
+  assert.equal(
+    removerLocationView({}, {}).visible,
+    true,
+    "a missing backing_mode defaults to Vocal remover",
+  );
   assert.deepEqual(
     removerLocationView(
       { backing_mode: "vocal_remover" },
@@ -263,6 +273,7 @@ test("removerLocationHtml renders both processing choices and the remote server 
 
 test("removerShareView gates the share toggle on Vocal remover and local availability", () => {
   assert.equal(removerShareView({ backing_mode: "instrumental_search" }, {}).visible, false);
+  assert.equal(removerShareView({}, {}).visible, true);
   const off = removerShareView(
     { backing_mode: "vocal_remover" },
     { local: { available: true }, share: { running: false, port: 8790, url: "http://192.168.1.50:8790", error: null } },
