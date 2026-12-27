@@ -4,6 +4,7 @@ import asyncio
 import json
 import logging
 import mimetypes
+import os
 import shutil
 import sys
 import time
@@ -21,6 +22,7 @@ from .backing_remover import MEDIA_NAME_RE, NeuralBackingRemover
 from .config import Settings
 from .events import EventHub
 from .firewall import firewall_command, firewall_status, request_firewall_rule
+from .llm import check_llm_connection
 from .lyrics import LyricsService
 from .models import Phase, RoomState, SongInput, Tier
 from .network import candidate_lan_ips, detect_lan_ip
@@ -65,12 +67,20 @@ class SetupUpdate(BaseModel):
     advertise_host: str | None = None
     cast_app_id: str | None = None
     backing_mode: str | None = None
+    lyrics_source: str | None = None
+    llm_base_url: str | None = None
+    llm_model: str | None = None
 
 
 class PlaybackReport(BaseModel):
     song_id: str | None = None
     playing: bool = False
     position_sec: float = Field(default=0.0, ge=0)
+
+
+class LlmTestRequest(BaseModel):
+    base_url: str | None = None
+    model: str | None = None
 
 
 class FolderRequest(BaseModel):
@@ -122,7 +132,11 @@ def create_app(
     setup_store = setup_store or SetupStore(settings.config_path)
     firewall_requester = firewall_requester or request_firewall_rule
     firewall_info = firewall_info or firewall_status
-    remover = remover if remover is not None else NeuralBackingRemover.autodetect(settings)
+    remover = remover if remover is not None else NeuralBackingRemover.autodetect(
+        settings,
+        llm_base_url=lambda: setup_store.config.llm_base_url,
+        llm_model=lambda: setup_store.config.llm_model,
+    )
     installer = (
         remover_installer
         if remover_installer is not None
@@ -253,6 +267,7 @@ def create_app(
             vocal_cache=vocal_cache or VocalCache(settings.vocal_cache_dir),
             vocal_timeout_sec=settings.vocal_check_timeout_sec,
             backing_mode=lambda: setup_store.config.backing_mode,
+            lyrics_source=lambda: setup_store.config.lyrics_source,
             remover=remover,
             remover_timeout_sec=settings.remover_timeout_sec,
         )
@@ -351,10 +366,12 @@ def create_app(
         require_local(request)
         changes = update.model_dump(exclude_unset=True)
         for key, value in changes.items():
-            if key not in {"advertise_host", "cast_app_id"} and value is None:
+            if key not in {"advertise_host", "cast_app_id", "llm_base_url", "llm_model"} and value is None:
                 raise HTTPException(status_code=422, detail=f"{key} cannot be null")
         previous_host = setup_store.config.advertise_host
         previous_mode = setup_store.config.backing_mode
+        previous_source = setup_store.config.lyrics_source
+        previous_llm = (setup_store.config.llm_base_url, setup_store.config.llm_model)
         if (
             "advertise_host" in changes
             and changes["advertise_host"] != previous_host
@@ -366,14 +383,49 @@ def create_app(
         except ValidationError as exc:
             raise HTTPException(status_code=422, detail=exc.errors()) from exc
         if (
-            "backing_mode" in changes
-            and setup_store.config.backing_mode != previous_mode
+            ("backing_mode" in changes and setup_store.config.backing_mode != previous_mode)
+            or (
+                "lyrics_source" in changes
+                and setup_store.config.lyrics_source != previous_source
+            )
+            or (
+                (setup_store.config.llm_base_url, setup_store.config.llm_model)
+                != previous_llm
+            )
         ):
-            # Waiting songs carry outcomes from the old backing source: prepare them again.
+            # Waiting songs carry outcomes from the old backing source, lyrics mode or LLM: prepare them again.
             store.requeue_queue_outcomes()
             await broadcast(store.state)
             prep.kick()
         return setup_payload()
+
+    @app.post("/api/llm/test")
+    def test_llm(payload: LlmTestRequest, request: Request):
+        require_local(request)
+        config = setup_store.config
+        base_url = (
+            (payload.base_url or "").strip()
+            or (config.llm_base_url or "").strip()
+            or os.environ.get("SINGSONG_LLM_BASE_URL", "").strip()
+        )
+        model = (
+            (payload.model or "").strip()
+            or (config.llm_model or "").strip()
+            or os.environ.get("SINGSONG_LLM_MODEL", "").strip()
+        )
+        disable_thinking = os.environ.get("SINGSONG_LLM_DISABLE_THINKING", "").strip().lower() in {
+            "1",
+            "true",
+            "yes",
+            "on",
+        }
+        result = check_llm_connection(
+            base_url,
+            model,
+            api_key=os.environ.get("SINGSONG_LLM_API_KEY") or None,
+            disable_thinking=disable_thinking,
+        )
+        return result.as_dict()
 
     @app.post("/api/remover/install")
     def install_remover(request: Request):

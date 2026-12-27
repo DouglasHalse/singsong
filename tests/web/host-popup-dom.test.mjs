@@ -1,0 +1,417 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+
+// Minimal DOM for host-popup.js: an element registry keyed by id, plus <input> elements parsed
+// out of innerHTML. Enough to drive the Setup tab's Generated lyrics gating (renderBacking,
+// renderLyricsSource and the radio change handlers bind() wires up).
+function makeInput(attrs) {
+  return {
+    id: attrs.id || "",
+    type: attrs.type || "text",
+    name: attrs.name || "",
+    value: attrs.value || "",
+    checked: "checked" in attrs,
+    disabled: false,
+    dataset: {},
+    style: {},
+    classList: { toggle() {}, add() {}, remove() {} },
+    _listeners: {},
+    addEventListener(type, fn) {
+      (this._listeners[type] ||= []).push(fn);
+    },
+    emit(type) {
+      for (const fn of this._listeners[type] || []) fn({ target: this });
+    },
+    closest(selector) {
+      const wanted = /^input\[name="([^"]+)"\]$/.exec(selector);
+      return wanted && wanted[1] === this.name ? this : null;
+    },
+    setAttribute() {},
+    focus() {},
+  };
+}
+
+function parseInputs(html) {
+  const inputs = [];
+  for (const match of String(html).matchAll(/<input\b[^>]*>/g)) {
+    const attrs = Object.fromEntries(
+      [...match[0].matchAll(/([\w-]+)="([^"]*)"/g)].map((m) => [m[1], m[2]]),
+    );
+    inputs.push(makeInput(attrs));
+  }
+  return inputs;
+}
+
+class FakeElement {
+  constructor(id = "") {
+    this.id = id;
+    this.hidden = false;
+    this.disabled = false;
+    this.checked = false;
+    this.value = "";
+    this.textContent = "";
+    this.dataset = {};
+    this.style = {};
+    this._html = "";
+    this._inputs = [];
+    this._listeners = {};
+    this.classList = { toggle() {}, add() {}, remove() {} };
+  }
+  get innerHTML() {
+    return this._html;
+  }
+  set innerHTML(html) {
+    this._html = String(html);
+    this._inputs = parseInputs(this._html);
+  }
+  get firstChild() {
+    return this._html.length ? {} : null;
+  }
+  querySelector(selector) {
+    return globalThis.document.querySelector(selector);
+  }
+  querySelectorAll(selector) {
+    const wanted = /^input\[name="([^"]+)"\]$/.exec(selector);
+    if (wanted) return this._inputs.filter((input) => input.name === wanted[1]);
+    return [];
+  }
+  addEventListener(type, fn) {
+    (this._listeners[type] ||= []).push(fn);
+  }
+  emit(type, event) {
+    for (const fn of this._listeners[type] || []) fn(event);
+  }
+  setAttribute() {}
+  focus() {}
+}
+
+let ids = new Map();
+const el = (id) => {
+  if (!ids.has(id)) ids.set(id, new FakeElement(id));
+  return ids.get(id);
+};
+
+globalThis.document = {
+  activeElement: null,
+  querySelector(selector) {
+    const match = /^#([\w-]+)$/.exec(selector);
+    return match ? el(match[1]) : null;
+  },
+  addEventListener() {},
+};
+globalThis.window = { confirm: () => true };
+globalThis.requestAnimationFrame = () => 0;
+
+const { HostPopup, LLM_REFINE_WARNING } = await import(
+  "../../singsong/web/static/js/host-popup.js"
+);
+
+function resetDom() {
+  ids = new Map();
+  return new HostPopup(new FakeElement("root"));
+}
+
+function setupPayload({
+  backing_mode = "instrumental_search",
+  lyrics_source = "llm_refine",
+  llm = false,
+  available = true,
+  llm_base_url = null,
+  llm_model = null,
+} = {}) {
+  return {
+    config: {
+      setup_complete: true,
+      youtube_confirmed: true,
+      network_confirmed: true,
+      mic_device_ids: [],
+      advertise_host: null,
+      cast_app_id: null,
+      backing_mode,
+      lyrics_source,
+      llm_base_url,
+      llm_model,
+    },
+    missing: [],
+    room_code: "ABCD",
+    guest_url: "http://192.168.1.50:8765/guest",
+    qr_svg: "<svg></svg>",
+    detected_ip: "192.168.1.50",
+    candidate_ips: ["192.168.1.50"],
+    firewall: { platform: "win32" },
+    vocal_remover: {
+      available,
+      reason: available ? null : "Vocal remover is not installed yet.",
+      llm,
+      installable: !available,
+      install: { state: "idle", percent: 0, stage: "", error: null },
+    },
+  };
+}
+
+const nextTick = () => new Promise((resolve) => setTimeout(resolve, 0));
+
+test("Generated lyrics setting exists only while Vocal remover is selected, across toggles", () => {
+  const popup = resetDom();
+  const box = el("lyrics-source");
+  const warning = el("lyrics-source-warning");
+  const radios = () => box.querySelectorAll('input[name="lyrics-source"]');
+  const selected = () => radios().filter((input) => input.checked).map((input) => input.value);
+
+  popup.applyPayload(setupPayload({ backing_mode: "instrumental_search" }));
+  assert.equal(box.hidden, true);
+  assert.equal(box.firstChild, null);
+  assert.deepEqual(radios(), []);
+  assert.match(el("backing-status").textContent, /Instrumental search is on/);
+
+  popup.applyPayload(setupPayload({ backing_mode: "vocal_remover", llm: false }));
+  assert.equal(box.hidden, false);
+  assert.deepEqual(radios().map((input) => input.value), ["llm_refine", "raw_whisper"]);
+  assert.deepEqual(selected(), ["llm_refine"]);
+  assert.equal(el("lyrics-source-llm-fields").hidden, false);
+  assert.equal(el("llm-base-url").value, "");
+  assert.equal(el("llm-model").value, "");
+  assert.equal(warning.hidden, false);
+  assert.equal(warning.textContent, LLM_REFINE_WARNING);
+  assert.match(warning.textContent, /LLM URL/);
+  assert.match(warning.textContent, /model name/);
+  assert.doesNotMatch(el("backing-status").textContent, /No text-prediction LLM/);
+
+  popup.applyPayload(setupPayload({ backing_mode: "instrumental_search", llm: false }));
+  assert.equal(box.hidden, true);
+  assert.deepEqual(radios(), []);
+
+  popup.applyPayload(
+    setupPayload({ backing_mode: "vocal_remover", lyrics_source: "raw_whisper", llm: false }),
+  );
+  assert.equal(box.hidden, false);
+  assert.deepEqual(radios().map((input) => input.value), ["llm_refine", "raw_whisper"]);
+  assert.deepEqual(selected(), ["raw_whisper"]);
+  assert.equal(el("lyrics-source-llm-fields").hidden, true);
+  assert.equal(warning.hidden, true);
+  assert.equal(warning.textContent, "");
+
+  popup.applyPayload(setupPayload({ backing_mode: "instrumental_search", lyrics_source: "raw_whisper" }));
+  assert.equal(box.hidden, true);
+  assert.deepEqual(radios(), []);
+
+  popup.applyPayload(
+    setupPayload({
+      backing_mode: "vocal_remover",
+      lyrics_source: "llm_refine",
+      llm: true,
+      llm_base_url: "http://127.0.0.1:8081/v1",
+      llm_model: "Qwen4",
+    }),
+  );
+  assert.equal(box.hidden, false);
+  assert.deepEqual(selected(), ["llm_refine"]);
+  assert.equal(el("lyrics-source-llm-fields").hidden, false);
+  assert.equal(el("llm-base-url").value, "http://127.0.0.1:8081/v1");
+  assert.equal(el("llm-model").value, "Qwen4");
+  assert.equal(warning.hidden, true);
+});
+
+test("picking a lyrics radio PATCHes lyrics_source; picking Vocal remover PATCHes backing_mode", async () => {
+  const requests = [];
+  let lyricsSource = "llm_refine";
+  let backingMode = "instrumental_search";
+  globalThis.fetch = async (path, options = {}) => {
+    const body = options.body ? JSON.parse(options.body) : null;
+    requests.push({ path, method: options.method || "GET", body });
+    lyricsSource = body?.lyrics_source ?? lyricsSource;
+    backingMode = body?.backing_mode ?? backingMode;
+    return {
+      ok: true,
+      json: async () => setupPayload({ backing_mode: backingMode, lyrics_source: lyricsSource }),
+    };
+  };
+  try {
+    const popup = resetDom();
+    popup.applyPayload(setupPayload({ backing_mode: "instrumental_search" }));
+    const box = el("lyrics-source");
+    const rootRadios = popup.root.querySelectorAll('input[name="backing-mode"]');
+    const vocal = rootRadios.find((input) => input.value === "vocal_remover");
+    vocal.checked = true;
+    vocal.emit("change");
+    await nextTick();
+    assert.deepEqual(requests, [
+      { path: "/api/setup", method: "PATCH", body: { backing_mode: "vocal_remover" } },
+    ]);
+    assert.equal(box.hidden, false);
+    assert.deepEqual(
+      box.querySelectorAll('input[name="lyrics-source"]').map((input) => input.value),
+      ["llm_refine", "raw_whisper"],
+    );
+
+    const raw = box
+      .querySelectorAll('input[name="lyrics-source"]')
+      .find((input) => input.value === "raw_whisper");
+    raw.checked = true;
+    box.emit("change", { target: raw });
+    await nextTick();
+    assert.deepEqual(requests[1], {
+      path: "/api/setup",
+      method: "PATCH",
+      body: { lyrics_source: "raw_whisper" },
+    });
+    assert.deepEqual(
+      box
+        .querySelectorAll('input[name="lyrics-source"]')
+        .filter((input) => input.checked)
+        .map((input) => input.value),
+      ["raw_whisper"],
+    );
+    assert.equal(el("lyrics-source-warning").hidden, true);
+    assert.equal(el("lyrics-source-llm-fields").hidden, true);
+  } finally {
+    delete globalThis.fetch;
+  }
+});
+
+test("saving LLM URL and model PATCHes the fields and clears the warning", async () => {
+  const requests = [];
+  let saved = { llm_base_url: null, llm_model: null, llm: false };
+  globalThis.fetch = async (path, options = {}) => {
+    const body = options.body ? JSON.parse(options.body) : null;
+    requests.push({ path, method: options.method || "GET", body });
+    if (body) {
+      saved = {
+        llm_base_url: body.llm_base_url,
+        llm_model: body.llm_model,
+        llm: Boolean(body.llm_base_url && body.llm_model),
+      };
+    }
+    return {
+      ok: true,
+      json: async () =>
+        setupPayload({
+          backing_mode: "vocal_remover",
+          lyrics_source: "llm_refine",
+          llm: saved.llm,
+          llm_base_url: saved.llm_base_url,
+          llm_model: saved.llm_model,
+        }),
+    };
+  };
+  try {
+    const popup = resetDom();
+    popup.applyPayload(setupPayload({ backing_mode: "vocal_remover", llm: false }));
+    assert.equal(el("lyrics-source-llm-fields").hidden, false);
+    assert.equal(el("lyrics-source-warning").hidden, false);
+
+    el("llm-base-url").value = "  http://127.0.0.1:8081/v1  ";
+    el("llm-model").value = " Qwen4 ";
+    const save = { closest: (selector) => (selector === "#lyrics-source-save" ? save : null) };
+    el("lyrics-source").emit("click", { target: save });
+    await nextTick();
+    assert.deepEqual(requests, [
+      {
+        path: "/api/setup",
+        method: "PATCH",
+        body: { llm_base_url: "http://127.0.0.1:8081/v1", llm_model: "Qwen4" },
+      },
+    ]);
+    assert.equal(el("llm-base-url").value, "http://127.0.0.1:8081/v1");
+    assert.equal(el("llm-model").value, "Qwen4");
+    assert.equal(el("lyrics-source-warning").hidden, true);
+    assert.equal(el("lyrics-source-status").textContent, "LLM settings saved.");
+
+    el("llm-model").value = "OtherModel";
+    const field = {
+      closest: (selector) => (selector === "#lyrics-source-llm-fields" ? field : null),
+    };
+    el("lyrics-source").emit("keydown", { key: "Enter", target: field, preventDefault() {} });
+    await nextTick();
+    assert.deepEqual(requests[1], {
+      path: "/api/setup",
+      method: "PATCH",
+      body: { llm_base_url: "http://127.0.0.1:8081/v1", llm_model: "OtherModel" },
+    });
+  } finally {
+    delete globalThis.fetch;
+  }
+});
+
+test("Test connection posts the typed URL/model and shows a ready result", async () => {
+  const requests = [];
+  let release;
+  const gate = new Promise((resolve) => {
+    release = resolve;
+  });
+  globalThis.fetch = async (path, options = {}) => {
+    const body = options.body ? JSON.parse(options.body) : null;
+    requests.push({ path, method: options.method || "GET", body });
+    await gate;
+    return {
+      ok: true,
+      json: async () => ({
+        ok: true,
+        message: "Connection ready — Qwen4 responded in 0.1 s.",
+        latency_ms: 100,
+      }),
+    };
+  };
+  try {
+    const popup = resetDom();
+    popup.applyPayload(
+      setupPayload({ backing_mode: "vocal_remover", lyrics_source: "llm_refine" }),
+    );
+    el("llm-base-url").value = "  http://127.0.0.1:8081/v1  ";
+    el("llm-model").value = " Qwen4 ";
+    const button = el("lyrics-source-test");
+    button.textContent = "Test connection";
+    const target = { closest: (selector) => (selector === "#lyrics-source-test" ? target : null) };
+    el("lyrics-source").emit("click", { target });
+    await nextTick();
+    assert.deepEqual(requests, [
+      {
+        path: "/api/llm/test",
+        method: "POST",
+        body: { base_url: "http://127.0.0.1:8081/v1", model: "Qwen4" },
+      },
+    ]);
+    assert.equal(button.disabled, true);
+    assert.equal(button.textContent, "Testing…");
+    assert.equal(el("lyrics-source-status").textContent, "Testing connection…");
+
+    release();
+    await nextTick();
+    assert.equal(button.disabled, false);
+    assert.equal(button.textContent, "Test connection");
+    assert.equal(
+      el("lyrics-source-status").textContent,
+      "Connection ready — Qwen4 responded in 0.1 s.",
+    );
+    assert.equal(el("lyrics-source-status").className, "small ok");
+  } finally {
+    delete globalThis.fetch;
+  }
+});
+
+test("Test connection shows a failed probe message and restores the button", async () => {
+  globalThis.fetch = async () => ({
+    ok: true,
+    json: async () => ({
+      ok: false,
+      message:
+        "LLM returned HTTP 404: model not found — check that the URL includes the API prefix (e.g. http://127.0.0.1:8081/v1).",
+      latency_ms: 5,
+    }),
+  });
+  try {
+    const popup = resetDom();
+    popup.applyPayload(setupPayload({ backing_mode: "vocal_remover" }));
+    const button = el("lyrics-source-test");
+    button.textContent = "Test connection";
+    const target = { closest: (selector) => (selector === "#lyrics-source-test" ? target : null) };
+    el("lyrics-source").emit("click", { target });
+    await nextTick();
+    assert.equal(button.disabled, false);
+    assert.equal(button.textContent, "Test connection");
+    assert.match(el("lyrics-source-status").textContent, /HTTP 404/);
+    assert.equal(el("lyrics-source-status").className, "small error");
+  } finally {
+    delete globalThis.fetch;
+  }
+});

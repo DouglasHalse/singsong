@@ -376,3 +376,119 @@ this card.
 ### QA harness (worker scratch, not committed)
 
 `qa1.py` (fresh-config setup flow, highlight lifecycle, screenshots a–d), `qa2.py` (update widget: available stub, offline stub, restored live check, screenshot e + cards), `qa3.py` (vocal-remover install panel with a fetch stub + popup tab screenshots), `qa4.py` (5 s `/api/health` poll with out-of-band PATCH), `qa_pr.py` (loads PR #15 and checks image pixels), all driving headless Chromium over CDP against the real sidecar on port 8877; microphone flows use Chrome's fake audio device plus a `enumerateDevices` stub for a second input. Chrome logs: DCL 35–36 ms throughout, zero page errors.
+
+## Raw transcript vs LLM refine setting — card t_254fd7b8
+
+- **Date:** 2026-12-27
+- **Branch:** `wt/t_254fd7b8`, based on `main` (`1b7f85a`, after PR #15 merged).
+- **Default:** `lyrics_source = "llm_refine"`. Today's behaviour is kept: when `SINGSONG_LLM_BASE_URL` / `SINGSONG_LLM_MODEL` are configured the transcript is refined; when they are not, the pipeline still keeps the raw Whisper transcript (same output as before, now with an inline warning in Setup instead of the old hardcoded status sentence).
+
+### What changed
+
+- `singsong/setup.py`: `LyricsSource = Literal["raw_whisper", "llm_refine"]`, `SetupConfig.lyrics_source` (persisted in `config.json` next to `backing_mode`).
+- `singsong/app.py`: `SetupUpdate.lyrics_source` (validated by `SetupConfig`, 422 on unknown values); changing it requeues waiting songs and kicks prep like `backing_mode`; `PrepManager` reads it from the setup store.
+- `singsong/prep.py`: passes `lyrics_source` to `NeuralBackingRemover.generate()`; `prep_cache_key()` includes it so raw and refined outcomes cache separately.
+- `singsong/backing_remover.py`: non-instrumental runs pass `--lyrics-source <value>` to the CLI; `--instrumental-only` runs do not.
+- `singsong/neural_karaoke.py`: `PipelineConfig.lyrics_source`, `--lyrics-source {raw_whisper,llm_refine}` CLI flag (`--no-llm` still forces `raw_whisper`); `raw_whisper` builds no predictor, so no LLM request is made and the raw transcript is kept.
+- `singsong/web/static/js/host-popup.js` + `app.css`: **Generated lyrics** block (`#lyrics-source`, `lyricsSourceView()`, `lyricsSourceHtml()`) under Backing track, shown only while Vocal remover is selected; the block is hidden and emptied (radios removed from the DOM) when Instrumental search is selected; **LLM refine** (default) / **Raw Whisper transcript** radios PATCH `lyrics_source`; amber inline warning when `llm_refine` is selected and `vocal_remover.llm` is false. The retired hardcoded status sentence about an unconfigured LLM is gone from the tree.
+- `docs/neural-karaoke.md`, `README.md`: setting, `--lyrics-source`, cache key, test counts (464 pytest, 83 node).
+
+### Acceptance rows
+
+| # | Check | Result | Evidence |
+|---:|---|---|---|
+| L1 | Offline suites | **Verified** | `uv run pytest -q` → `464 passed, 50 deselected` (453 before; 11 new); `node --test tests/web/*.test.mjs` → `tests 83, pass 83, fail 0` (80 before; 3 new). |
+| L2 | Toggling vocal remover shows/hides the setting | **Verified (browser)** | Real server (`uv run python -m singsong --port 8766`, `SINGSONG_NEURAL_KARAOKE_DIR` = repo `neural_karaoke`) + `/host` in Chromium: Instrumental search → `#lyrics-source` hidden, 0 child nodes, 0 `input[name="lyrics-source"]` in the DOM; Vocal remover → block visible with `llm_refine` checked; back to Instrumental search → hidden and radios gone; Vocal remover again → radios back with the persisted selection (`raw_whisper`). |
+| L3 | Raw vs refined actually changes generated lyrics | **Verified (unit + CLI)** | Pipeline tests with a fake predictor: `lyrics_source="raw_whisper"` → predictor never called, `prediction.applied=False`, lines `word0…`; `llm_refine` → predictor called once, lines `WORD0…` (changed). `backing_remover` tests: full run passes `--lyrics-source raw_whisper` / `llm_refine`, `--instrumental-only` never does. `neural_karaoke/run.py --help` shows the flag. `prep` tests: setting reaches `remover.generate()` and raw/refined cache entries differ; `PATCH /api/setup {lyrics_source}` requeues waiting songs. |
+| L4 | Inline warning when llm_refine has no LLM | **Verified (browser)** | Server without LLM env (`vocal_remover.llm: false`): `llm_refine` selected → `#lyrics-source-warning` visible with "LLM refine is selected, but SINGSONG_LLM_BASE_URL and SINGSONG_LLM_MODEL are not set: generated lyrics stay as the raw Whisper transcript. Set both variables on this PC, or choose Raw Whisper transcript."; `raw_whisper` → warning hidden. Server with `SINGSONG_LLM_BASE_URL` / `SINGSONG_LLM_MODEL` set (`llm: true`): `llm_refine` → warning hidden. |
+| L5 | Old hardcoded sentence removed | **Verified** | Full-tree case-insensitive grep for the retired status copy (the old "Vocal remover is on. …" LLM sentence) → 0 matches; it is not referenced in code, tests or docs. The status line now says "Vocal remover is on: queued songs are prepared from the song's own audio." |
+| L6 | Default preserves current behaviour | **Verified** | `SetupConfig().lyrics_source == "llm_refine"` (`test_setup.py`); `config_from_args` with no flag and LLM env set → `llm_refine` + env endpoint, no flag and no env → `llm_refine` with no predictor (raw transcript kept); `--no-llm` → `raw_whisper`. |
+
+## Test and verify the vocal-remover-gated lyrics setting — card t_ef63715e
+
+- **Date:** 2026-12-27
+- **Branch:** `wt/t_ef63715e`, based on `main` (`afebb88`) with the implementation commit `3f1df55` cherry-picked (one conflict in `docs/neural-karaoke.md`'s cache paragraph, resolved to keep `PREP_VERSION` 10 and `RoomStore.reset_in_progress` while adding the lyrics source to `prep_cache_key`).
+
+### Tests added
+
+- `tests/web/host-popup-dom.test.mjs` (new, 2 tests): a minimal fake DOM (element registry keyed by id, `<input>` elements parsed from `innerHTML`) drives a real `HostPopup` via `applyPayload()`. Instrumental search → `#lyrics-source` hidden, `firstChild === null`, no `input[name="lyrics-source"]`; Vocal remover → block visible with both radios, persisted selection checked, `#lyrics-source-warning` visible with `LLM_REFINE_WARNING` when `vocal_remover.llm` is false; toggled Instrumental → Vocal → Instrumental → Vocal; `raw_whisper` and `llm_refine` with `llm: true` both hide the warning. Second test: picking the Vocal remover backing radio PATCHes `{backing_mode: "vocal_remover"}` and shows the block; picking the `raw_whisper` radio PATCHes `{lyrics_source: "raw_whisper"}`, re-renders with it checked and hides the warning.
+- `tests/test_neural_karaoke.py` (3 new): raw vs refine over an `httpx.MockTransport` — `raw_whisper` makes zero LLM requests and its lyrics equal the no-LLM baseline; `llm_refine` posts once to `/chat/completions` and returns the LLM's lines (`refined0…refined8`); default `lyrics_source == "llm_refine"`, refining when an LLM is configured and keeping the raw transcript otherwise; CLI `config_from_args` with `SINGSONG_LLM_*` unset → `llm_refine` with no endpoint/model.
+- `tests/test_backing_remover.py` (1 new): `RemoverStatus.llm` is true only when both `SINGSONG_LLM_BASE_URL` and `SINGSONG_LLM_MODEL` are non-empty (6 env cases).
+- `tests/test_app.py` (1 new): `/api/setup` reports `vocal_remover.llm` false/true from a real `NeuralBackingRemover` with the env pair unset/set (the data behind the inline warning), with `config.lyrics_source` at its default.
+- `tests/test_setup.py` (1 new): a `config.json` written before the setting existed loads `lyrics_source == "llm_refine"`.
+- `tests/test_prep.py` (1 new): `PrepManager` passes `lyrics_source="llm_refine"` to `remover.generate()` when no resolver is configured.
+- `README.md`: test counts 480 pytest / 85 node.
+
+### Acceptance rows
+
+| # | Check | Result | Evidence |
+|---:|---|---|---|
+| T1 | (a) setting renders with vocal remover on, absent from the DOM when off, across toggles | **Verified** | `tests/web/host-popup-dom.test.mjs` — `node --test tests/web/host-popup-dom.test.mjs` → `tests 2, pass 2, fail 0`. |
+| T2 | (b) raw mode returns the Whisper transcript unmodified, no LLM request | **Verified** | `test_pipeline_raw_whisper_vs_llm_refine_over_http`: mock-transport request list stays empty, `prediction.applied is False`, lines `word0…word8` equal the no-LLM baseline's `LyricsDoc`. |
+| T3 | (c) refine mode invokes the LLM and returns the refined output | **Verified** | Same test: one POST to `http://127.0.0.1:8081/v1/chat/completions`, `prediction.applied is True`, `prediction.model == "Qwen4"`, lines `refined0…refined8` with `synced is True`. |
+| T4 | (d) refine without `SINGSONG_LLM_BASE_URL` / `SINGSONG_LLM_MODEL` shows the inline warning, not a silent fallback | **Verified** | `#lyrics-source-warning` visible with `LLM_REFINE_WARNING` (names both env vars) when `vocal_remover.llm` is false and `llm_refine` is selected (DOM test); `/api/setup` reports `vocal_remover.llm: False` from a real remover with the env unset and `True` with both set (`test_app.py`); remover `status()` needs both vars (`test_backing_remover.py`); CLI with env unset keeps `lyrics_source="llm_refine"` and no endpoint (`test_cli_lyrics_source_defaults_without_llm_env`), so the pipeline keeps the raw transcript rather than calling anything. |
+| T5 | (e) default preserves previous behavior | **Verified** | `PipelineConfig` default `llm_refine`: refines when an LLM is configured, keeps the raw transcript when not (`test_default_lyrics_source_matches_the_previous_behaviour`); legacy `config.json` loads as `llm_refine` (`test_setup.py`); `PrepManager` default passes `llm_refine` (`test_prep.py`); `SetupConfig().lyrics_source == "llm_refine"` (existing test). |
+| T6 | New tests fail without the implementation | **Verified** | Detached worktree at pre-implementation `afebb88` with only the test files from `39baafa`: `node --test tests/web/host-popup-dom.test.mjs` → 2 failed; the new pytest tests → 6 failed, 1 passed. The pass is `test_status_llm_flag_requires_both_llm_env_vars`, which pins the pre-existing `RemoverStatus.llm` computation the warning depends on (not new behavior). |
+| T7 | Full suites / lint / typecheck | **Verified** | `uv run pytest -q` → `480 passed, 50 deselected in 6.96s` (473 before; 7 new); `node --test tests/web/*.test.mjs` → `tests 85, pass 85, fail 0` (83 before; 2 new). No lint/typecheck config exists in the repo (CI runs `uv run pytest -q` and `node --test tests/web/*.test.mjs` only; no ruff/mypy/eslint/tsconfig). |
+
+## LLM URL and model inputs under Generated lyrics — PR #16 update
+
+- **Date:** 2026-12-27
+- **Branch:** `wt/t_f00c05cb` (PR #16), based on `main` (`158681a`).
+- **What changed:** with **LLM refine** selected under Setup → Backing track → Generated lyrics, the block now shows **LLM URL** and **Model name** input boxes and a **Save LLM settings** button (Enter in either field saves too). Saving PATCHes `llm_base_url` / `llm_model` to `/api/setup` (persisted in `config.json`), requeues waiting songs, kicks prep, and removes the amber warning once both values are set; **Raw Whisper transcript** hides the inputs. The remover passes the saved pair to the neural karaoke CLI as `--llm-base-url` / `--llm-model` on full-pipeline `llm_refine` runs (`SINGSONG_LLM_BASE_URL` / `SINGSONG_LLM_MODEL` stay as dev fallbacks; saved Setup values win). `prep_cache_key()` includes the URL/model signature for `llm_refine` outcomes.
+
+### Code changes
+
+- `singsong/setup.py`: `SetupConfig.llm_base_url` / `llm_model` default `None`; `SetupStore.update()` trims them and stores empty input as `None`, next to `lyrics_source` in `config.json`.
+- `singsong/app.py`: `SetupUpdate` accepts `llm_base_url` / `llm_model` (explicit `null` clears); changing either requeues waiting songs and kicks prep like `backing_mode` / `lyrics_source`; the default remover is created with config callables so `vocal_remover.llm` in `/api/setup` follows the saved values.
+- `singsong/backing_remover.py`: `_llm_settings()` resolves saved Setup values over `SINGSONG_LLM_BASE_URL` / `SINGSONG_LLM_MODEL`; `llm_signature()` returns the configured pair for cache keys; `command()` adds `--llm-base-url` / `--llm-model` only on full-pipeline `llm_refine` runs when both are present; `status().llm` reflects the resolved pair.
+- `singsong/prep.py`: `prep_cache_key(..., llm_signature="")`; `PrepManager._cache_key()` passes the remover's signature for `llm_refine` only.
+- `singsong/web/static/js/host-popup.js` + `app.css`: `#lyrics-source-llm-fields` with `#llm-base-url`, `#llm-model`, `#lyrics-source-save`, `#lyrics-source-status`; `lyricsSourceView()` adds `showLlmFields`, `llmUrl`, `llmModel`; fields render only while `llm_refine` is selected (whole block still hidden/emptied for Instrumental search); warning copy now asks for the fields above instead of naming `SINGSONG_LLM_*` variables; the redundant intro paragraph was removed so the Backing track step fits the popup viewport at 1920×1080.
+- `README.md`, `docs/neural-karaoke.md`: updated setting description, CLI flags, cache key and test counts.
+
+### Tests added / changed
+
+- `tests/test_setup.py` (+1): LLM URL/model persist trimmed, reload, and clear to `None`.
+- `tests/test_backing_remover.py` (+3): saved config wins over env and reaches the CLI command; env fallback still works and incomplete pairs are skipped; `raw_whisper` and `--instrumental-only` runs never pass LLM flags.
+- `tests/test_app.py` (+2): `/api/setup` `vocal_remover.llm` follows PATCHed LLM settings through the default-remover wiring; PATCHing LLM settings requeues waiting songs, leaves the now-playing song alone, is a no-op on identical saves, and clears with `null`.
+- `tests/test_prep.py` (+1 plus `FakeRemover.llm_signature`): `llm_refine` outcomes cache separately per URL/model signature; `raw_whisper` ignores it.
+- `tests/web/host-popup.test.mjs`: `lyricsSourceView` field/warning assertions and `lyricsSourceHtml` input/Save-button assertions.
+- `tests/web/host-popup-dom.test.mjs` (+1): fields shown for `llm_refine`, hidden for `raw_whisper` and Instrumental search, input values from saved config; clicking **Save LLM settings** and pressing Enter PATCH the trimmed `llm_base_url` / `llm_model` and show "LLM settings saved.".
+
+### Acceptance rows
+
+| # | Check | Result | Evidence |
+|---:|---|---|---|
+| U1 | Input boxes appear only with LLM refine selected (and Vocal remover on) | **Verified (browser)** | Real sidecar (`uv run python -m singsong --port 8881`, worktree build) + `/host` in headless Chromium 1920×1080: Instrumental search → `#lyrics-source` hidden, 0 children; Vocal remover + LLM refine → `#lyrics-source-llm-fields` visible with empty LLM URL / Model name inputs; Raw Whisper transcript → fields hidden, warning hidden; back to LLM refine → fields visible again. |
+| U2 | Saving URL and model persists, requeues and clears the warning | **Verified (browser + tests)** | Typed `http://127.0.0.1:8081/v1` and `Qwen4` into the two inputs and clicked **Save LLM settings**: `PATCH /api/setup` returned `config.llm_base_url = http://127.0.0.1:8081/v1`, `config.llm_model = Qwen4`, `vocal_remover.llm: true`, `#lyrics-source-warning` hidden, button status "LLM settings saved."; `config.json` on disk held both values. Reload → same inputs restored, still no warning. `test_app.py`: PATCH requeues waiting songs and kicks prep, leaves the now-playing song untouched, identical save does not kick again, `null` clears. |
+| U3 | Missing pair still warns | **Verified (browser + tests)** | Empty inputs with env unset: amber `#lyrics-source-warning` visible with "LLM refine is selected, but the LLM URL and model name are not set: generated lyrics stay as the raw Whisper transcript. Enter both above, or choose Raw Whisper transcript."; hidden once saved. Remover `status().llm` needs both values (`test_backing_remover.py`: env fallback and incomplete pairs). |
+| U4 | Saved LLM reaches the CLI for full-pipeline refine runs | **Verified (unit)** | `test_backing_remover.py`: saved values win over env and produce `--llm-base-url http://app/v1 --llm-model app-model`; env fallback still passed; incomplete pair adds neither flag; `raw_whisper` and `--instrumental-only` runs add neither. `test_prep.py`: LLM signature changes cache keys for `llm_refine`, not for `raw_whisper`. |
+| U5 | Offline suites | **Verified** | `uv run pytest -q` → `487 passed, 50 deselected` (480 before; 7 new); `node --test tests/web/*.test.mjs` → `tests 86, pass 86, fail 0` (85 before; 1 new). Browser run: 0 page errors, 0 console errors. |
+
+## Test connection button for the LLM settings — PR #16 update
+
+- **Date:** 2026-12-27
+- **Branch:** `wt/t_f00c05cb` (PR #16), based on `main` (`158681a`).
+- **What changed:** the **LLM URL** / **Model name** row under Generated lyrics now has a **Test connection** button beside **Save LLM settings**. It POSTs the values currently typed in the two fields to `POST /api/llm/test`, which sends one minimal OpenAI-compatible chat completion (`POST {LLM URL}/chat/completions`, `model` = the typed/saved/env model, `max_tokens: 16`, 30 s timeout) and answers `{ok, message, latency_ms}`. The UI shows “Testing connection…” with the button disabled and “Testing…” on it while the probe runs, then a green “Connection ready — <model> responded in N s.” or the HTTP/connection error inline, and restores the button. The probe does not save the fields; it uses the typed values first, falls back to the saved `config.json` pair and then `SINGSONG_LLM_BASE_URL` / `SINGSONG_LLM_MODEL`, and forwards `SINGSONG_LLM_API_KEY` and `SINGSONG_LLM_DISABLE_THINKING` when set.
+
+### Code changes
+
+- `singsong/llm.py` (new): `LlmConnectionResult` (`ok`, `message`, `latency_ms`, `as_dict()`) and `check_llm_connection(base_url, model, *, api_key=None, disable_thinking=False, timeout_sec=30.0, transport=None)`. Rejects an incomplete pair or non-http(s) URL without a request; maps timeouts, connect/HTTP errors (404 hints the `/v1` API prefix, 401/403 hints `SINGSONG_LLM_API_KEY`), non-chat 200 bodies, and success with latency.
+- `singsong/app.py`: `LlmTestRequest`; host-local `POST /api/llm/test` (typed → saved → env resolution, env API key / thinking flag) returning `LlmConnectionResult.as_dict()`.
+- `singsong/web/static/js/host-popup.js` + `app.css`: **Test connection** button (`#lyrics-source-test`) inside `#lyrics-source`, delegated click handler, `testLlmConnection()` posting `/api/llm/test` with the trimmed field values, in-flight disabled state, status styling (`.ok` green / `.error` red, `.muted` for saved/in-flight), plus save-failure error styling.
+- `tests/test_llm.py` (new, 16 tests): request shape/URL/model/messages, API key + `chat_template_kwargs`, 404/401/500 hints, non-chat 200 body, connect error, timeout, missing pair and non-http URLs (no request).
+- `tests/test_app.py` (+3): endpoint resolution precedence typed → saved → env plus API key / thinking flag forwarding; missing-pair result; real probe against a local `HTTPServer` stub checking path `/v1/chat/completions` and body; remote 403 added to the local-only test.
+- `tests/web/host-popup.test.mjs`: `lyricsSourceHtml` includes the Test connection button.
+- `tests/web/host-popup-dom.test.mjs` (+2): clicking Test connection POSTs typed values, shows in-flight state, then the ready message with `small ok`; a failed probe shows the HTTP error with `small error` and restores the button.
+- `README.md`, `docs/neural-karaoke.md`: Test connection button / `/api/llm/test` description, test counts.
+
+### Acceptance rows
+
+| # | Check | Result | Evidence |
+|---:|---|---|---|
+| C1 | Test connection button next to the URL/model fields | **Verified (browser)** | Real sidecar (`uv run python -m singsong --port 8881`, worktree build) + `/host` at 1920×1080: with Vocal remover + LLM refine the fields row shows **Test connection** beside **Save LLM settings**; hidden with Raw Whisper transcript and Instrumental search with the rest of the block. `lyricsSourceHtml` unit test asserts the button. |
+| C2 | Successful probe reports ready | **Verified (browser + real HTTP)** | Local OpenAI-compatible stub HTTP server (random port) entered as `LLM URL` with model `Qwen4`: clicking **Test connection** showed green “Connection ready — Qwen4 responded in 0.0 s.”; the stub received `POST /v1/chat/completions` with `{"model":"Qwen4","temperature":0,"max_tokens":16,...}`; button disabled/text “Testing…” only while in flight. `test_app.py` runs the real `check_llm_connection` against a local `HTTPServer` stub; `tests/test_llm.py` covers the request shape. (Stub server, not a real model inference.) |
+| C3 | Failure paths are reported inline and the button recovers | **Verified (browser + tests)** | Browser: unreachable `http://127.0.0.1:1/v1` → red “Could not reach the LLM at http://127.0.0.1:1/v1: … actively refused it”, button restored to “Test connection”. `tests/test_llm.py`: HTTP 404/401/500 with hints, non-chat 200 body, connect error, timeout (`No response within 5 s`), missing pair and non-http(s) URL without sending a request. `host-popup-dom.test.mjs`: failed probe shows `small error`, restores the button. |
+| C4 | Typed values win; saved and env fallbacks work; env API key/thinking flag forwarded | **Verified** | `test_llm_test_endpoint_uses_typed_values_over_saved_and_env`: typed body beats saved config; empty body uses saved `llm_base_url`/`llm_model`; after clearing config it falls back to `SINGSONG_LLM_*` env; `api_key` and `disable_thinking=True` reach the probe. |
+| C5 | Endpoint is host-local | **Verified** | `test_setup_and_host_endpoints_are_local_only`: `POST /api/llm/test` from 192.168.1.20 → 403. |
+| C6 | Offline suites | **Verified** | `uv run pytest -q` → `506 passed, 50 deselected` (487 before; 19 new); `node --test tests/web/*.test.mjs` → `tests 88, pass 88, fail 0` (86 before; 2 new). Browser run: 0 page errors, 0 console errors. |

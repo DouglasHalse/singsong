@@ -103,12 +103,15 @@ Use the **Setup** button in the host header. Microphone IDs, the advertised LAN 
 
 ## Neural karaoke (Backing track → Vocal remover)
 
-The **Backing track** step in the host screen's Setup & settings popup selects how a queued song gets its instrumental: **Instrumental search**
-(the default YouTube instrumental search) or **Vocal remover**, which generates the backing from the
-song's own audio: neural vocal separation (Mel-Band RoFormer on CUDA GPUs with 4 GB+ VRAM, public
-MDX-Net ONNX on CPU / small GPUs), faster-whisper `large-v3-turbo` transcription of the isolated vocal
-stem, and LLM text prediction that turns the word-timed transcript into corrected, line-synced lyrics
-when no lyrics are found. While a song is prepared its compatibility badge shows the 0–100% progress.
+The **Backing track** step in the host screen's Setup & settings popup selects how a queued song gets its instrumental: **Instrumental search**
+(the default YouTube instrumental search) or **Vocal remover**, which generates the backing from the
+song's own audio: neural vocal separation (Mel-Band RoFormer on CUDA GPUs with 4 GB+ VRAM, public
+MDX-Net ONNX on CPU / small GPUs), faster-whisper `large-v3-turbo` transcription of the isolated vocal
+stem, and line-synced lyrics when no lyrics are found. While Vocal remover is selected, a
+**Generated lyrics** setting chooses **Raw Whisper transcript** (keep Whisper's output verbatim,
+no LLM call) or **LLM refine** (default; an LLM polishes the transcript into corrected lyric lines,
+with **LLM URL** and **Model name** fields, a **Test connection** button that checks the endpoint answers, and an inline warning while either is empty). While a song
+is prepared its compatibility badge shows the 0–100% progress.
 Details, measurements and limits: [docs/neural-karaoke.md](docs/neural-karaoke.md).
 
 The vocal remover runs from its own environment in the SingSong data folder. In the installed app,
@@ -144,8 +147,8 @@ uv run pytest -q
 node --test tests/web/*.test.mjs
 ```
 
-- `uv run pytest -q` runs the offline Python suite and prints `453 passed, 50 deselected`. It does not touch the network.
-- `node --test tests/web/*.test.mjs` runs the pure browser/desktop-helper tests (escaping, metadata parsing, playback clock, lyric lookup/markup including word-token highlighting and escaping, host backing-source/fallback markup, queue marquee metrics, microphone constraints/mixer logic, display/Cast clock sync, word-timing stripping and snapshots, setup popup banner copy and remover install panel view, firewall setup helpers, cross-surface design-token parity) and prints `# pass 80`.
+- `uv run pytest -q` runs the offline Python suite and prints `506 passed, 50 deselected`. It does not touch the network.
+- `node --test tests/web/*.test.mjs` runs the pure browser/desktop-helper tests (escaping, metadata parsing, playback clock, lyric lookup/markup including word-token highlighting and escaping, host backing-source/fallback markup, queue marquee metrics, microphone constraints/mixer logic, display/Cast clock sync, word-timing stripping and snapshots, setup popup banner copy, remover install panel view and lyrics-source/LLM settings gating and LLM connection test, firewall setup helpers, cross-surface design-token parity) and prints `# pass 88`.
 - Live diagnostics, network required: `uv run pytest -o addopts="" -m live -q`.
 - Labeled lyrics/instrumental testset: `tests/fixtures/lyrics_testset.json` holds 37 songs sampled from the "Undemanding Wubs" YouTube Music playlist, with verified `expected_lyrics` (`synced`/`plain`/`none`), `expected_word_sync`, and manually reviewed `instrumental_available` labels plus evidence. Run its live checks with `uv run pytest -o addopts="" -m live -q tests/test_lyrics_testset.py`.
 - Instrumental ranking fixtures: `tests/fixtures/instrumental_search/` holds the recorded YouTube search metadata (queries, titles, channels, durations, view counts, descriptions; no audio) for the 37-song testset plus the two known hard cases (Grouplove "Welcome To Your Life", Caesars "Jerk It Out"), annotated with manual review labels in `manifest.json`; `tests/test_instrumental_search.py` reproduces the ranking offline and checks the recorded baseline-versus-current metrics.

@@ -1,6 +1,12 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { removerInstallView, setupBannerText } from "../../singsong/web/static/js/host-popup.js";
+import {
+  LLM_REFINE_WARNING,
+  lyricsSourceHtml,
+  lyricsSourceView,
+  removerInstallView,
+  setupBannerText,
+} from "../../singsong/web/static/js/host-popup.js";
 
 test("setupBannerText reports remaining steps in order", () => {
   assert.equal(
@@ -107,4 +113,79 @@ test("removerInstallView clamps bogus percentages to 0..100", () => {
   assert.equal(install(-5), 0);
   assert.equal(install("nope"), 0);
   assert.equal(install(undefined), 0);
+});
+
+test("lyricsSourceView hides the setting whenever vocal remover is off", () => {
+  for (const mode of [undefined, "instrumental_search"]) {
+    const view = lyricsSourceView({ backing_mode: mode, lyrics_source: "llm_refine" }, { llm: false });
+    assert.equal(view.visible, false);
+    assert.equal(view.showLlmFields, false);
+    assert.equal(view.warning, "");
+  }
+});
+
+test("lyricsSourceView shows LLM fields only for llm_refine and warns without an LLM", () => {
+  const refine = { backing_mode: "vocal_remover", lyrics_source: "llm_refine" };
+  assert.deepEqual(lyricsSourceView(refine, { llm: true }), {
+    visible: true,
+    source: "llm_refine",
+    showLlmFields: true,
+    llmUrl: "",
+    llmModel: "",
+    warning: "",
+  });
+  assert.deepEqual(lyricsSourceView(refine, { llm: false }), {
+    visible: true,
+    source: "llm_refine",
+    showLlmFields: true,
+    llmUrl: "",
+    llmModel: "",
+    warning: LLM_REFINE_WARNING,
+  });
+  assert.deepEqual(
+    lyricsSourceView({ backing_mode: "vocal_remover", lyrics_source: "raw_whisper" }, { llm: false }),
+    {
+      visible: true,
+      source: "raw_whisper",
+      showLlmFields: false,
+      llmUrl: "",
+      llmModel: "",
+      warning: "",
+    },
+  );
+  assert.deepEqual(
+    lyricsSourceView(
+      {
+        backing_mode: "vocal_remover",
+        lyrics_source: "llm_refine",
+        llm_base_url: " http://127.0.0.1:8081/v1 ",
+        llm_model: " Qwen4 ",
+      },
+      { llm: false },
+    ),
+    {
+      visible: true,
+      source: "llm_refine",
+      showLlmFields: true,
+      llmUrl: "http://127.0.0.1:8081/v1",
+      llmModel: "Qwen4",
+      warning: LLM_REFINE_WARNING,
+    },
+  );
+  assert.equal(lyricsSourceView({ backing_mode: "vocal_remover" }, { llm: true }).source, "llm_refine");
+  assert.match(LLM_REFINE_WARNING, /LLM URL/);
+  assert.match(LLM_REFINE_WARNING, /model name/);
+  assert.doesNotMatch(LLM_REFINE_WARNING, /SINGSONG_LLM_/);
+});
+
+test("lyricsSourceHtml renders both lyrics sources and the LLM URL/model inputs", () => {
+  const html = lyricsSourceHtml();
+  assert.match(html, /name="lyrics-source" value="llm_refine"/);
+  assert.match(html, /name="lyrics-source" value="raw_whisper"/);
+  assert.match(html, /id="llm-base-url"/);
+  assert.match(html, /id="llm-model"/);
+  assert.match(html, /id="lyrics-source-save"/);
+  assert.match(html, /id="lyrics-source-test"/);
+  assert.match(html, />Test connection</);
+  assert.ok(!html.includes("Vocal remover is on"));
 });
