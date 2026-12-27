@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.3.3]
+
+- Maintenance release with no code changes: 0.3.2 installs it in place from the version card (signed in-app update on Windows and Linux AppImage).
+
 ## [0.3.2]
 
 - In-app updates on Linux AppImage installs: the update card shows **Install v<new>** again (it had fallen back to the release-page link because the desktop shell strips `APPIMAGE` from the sidecar environment); the server now also recognises the AppImage mount point in `--app-exe` (`/.mount_<id>/usr/bin/singsong`). A `.deb` install still upgrades with apt.
