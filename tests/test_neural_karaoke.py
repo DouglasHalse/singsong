@@ -846,6 +846,182 @@ def test_pipeline_without_llm_keeps_raw_transcript(tmp_path):
     assert result.lyrics.lines[0].text == "word0"
 
 
+def test_pipeline_raw_whisper_skips_the_llm_and_keeps_the_transcript(tmp_path):
+    predictor = FakePredictor()
+    pipeline = NeuralKaraokePipeline(
+        separator=FakeSeparator(),
+        transcriber=FakeTranscriber(_transcript()),
+        predictor=predictor,
+        device_probe=lambda: DeviceInfo("cpu", "cpu"),
+        to_wav=_fake_to_wav,
+        activity_from_file=lambda path: VocalActivity([], 0.05, -50.0),
+        duration_probe=_fake_duration,
+    )
+    result = pipeline.run(
+        _write_source(tmp_path),
+        artist="a",
+        title="t",
+        duration_sec=60,
+        config=_pipeline_config(
+            tmp_path,
+            lyrics_source="raw_whisper",
+            llm_base_url="http://llm/v1",
+            llm_model="m",
+        ),
+    )
+    assert predictor.calls == []
+    assert result.prediction.applied is False
+    assert result.lyrics.lines[0].text == "word0"
+
+
+def test_pipeline_llm_refine_calls_the_llm_and_changes_the_lines(tmp_path):
+    predictor = FakePredictor(transform=str.upper)
+    pipeline = NeuralKaraokePipeline(
+        separator=FakeSeparator(),
+        transcriber=FakeTranscriber(_transcript()),
+        predictor=predictor,
+        device_probe=lambda: DeviceInfo("cpu", "cpu"),
+        to_wav=_fake_to_wav,
+        activity_from_file=lambda path: VocalActivity([], 0.05, -50.0),
+        duration_probe=_fake_duration,
+    )
+    result = pipeline.run(
+        _write_source(tmp_path),
+        artist="a",
+        title="t",
+        duration_sec=60,
+        config=_pipeline_config(tmp_path, lyrics_source="llm_refine"),
+    )
+    assert len(predictor.calls) == 1
+    assert result.prediction.applied is True
+    assert result.lyrics.lines[0].text == "WORD0"
+
+
+def test_pipeline_raw_whisper_vs_llm_refine_over_http(tmp_path):
+    requests: list[str] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        requests.append(str(request.url))
+        payload = json.loads(json.loads(request.content)["messages"][1]["content"])
+        lines = [
+            {"first": index, "last": index, "text": f"refined{index}"}
+            for index in range(len(payload["words"]))
+        ]
+        return httpx.Response(
+            200, json={"choices": [{"message": {"content": json.dumps({"lines": lines})}}]}
+        )
+
+    def run(folder, *, llm=True, **overrides):
+        Path(folder).mkdir(parents=True, exist_ok=True)
+        values = (
+            {"llm_base_url": "http://127.0.0.1:8081/v1", "llm_model": "Qwen4"} if llm else {}
+        )
+        values.update(overrides)
+        predictor = (
+            OpenAICompatiblePredictor(
+                "http://127.0.0.1:8081/v1", "Qwen4", transport=httpx.MockTransport(handler)
+            )
+            if llm
+            else None
+        )
+        pipeline = NeuralKaraokePipeline(
+            separator=FakeSeparator(),
+            transcriber=FakeTranscriber(_transcript()),
+            predictor=predictor,
+            device_probe=lambda: DeviceInfo("cpu", "cpu"),
+            to_wav=_fake_to_wav,
+            activity_from_file=lambda path: VocalActivity([], 0.05, -50.0),
+            duration_probe=_fake_duration,
+        )
+        return pipeline.run(
+            _write_source(folder),
+            artist="a",
+            title="t",
+            duration_sec=60,
+            config=_pipeline_config(folder, **values),
+        )
+
+    raw_transcript = [f"word{index}" for index in range(9)]
+
+    raw = run(tmp_path / "raw", lyrics_source="raw_whisper")
+    assert requests == []
+    assert raw.prediction.applied is False
+    assert raw.prediction.model is None
+    assert [line.text for line in raw.lyrics.lines] == raw_transcript
+
+    # Without an LLM the default mode also keeps the raw transcript: raw mode adds no drift.
+    baseline = run(tmp_path / "baseline", llm=False)
+    assert requests == []
+    assert baseline.prediction.applied is False
+    assert baseline.lyrics.model_dump() == raw.lyrics.model_dump()
+
+    refined = run(tmp_path / "refine", lyrics_source="llm_refine")
+    assert requests == ["http://127.0.0.1:8081/v1/chat/completions"]
+    assert refined.prediction.applied is True
+    assert refined.prediction.model == "Qwen4"
+    assert refined.lyrics.synced is True
+    assert [line.text for line in refined.lyrics.lines] == [
+        f"refined{index}" for index in range(9)
+    ]
+
+
+def test_default_lyrics_source_matches_the_previous_behaviour(tmp_path):
+    assert _pipeline_config(tmp_path).lyrics_source == "llm_refine"
+
+    predictor = FakePredictor(transform=str.upper)
+    pipeline = NeuralKaraokePipeline(
+        separator=FakeSeparator(),
+        transcriber=FakeTranscriber(_transcript()),
+        predictor=predictor,
+        device_probe=lambda: DeviceInfo("cpu", "cpu"),
+        to_wav=_fake_to_wav,
+        activity_from_file=lambda path: VocalActivity([], 0.05, -50.0),
+        duration_probe=_fake_duration,
+    )
+    configured = pipeline.run(
+        _write_source(tmp_path),
+        artist="a",
+        title="t",
+        duration_sec=60,
+        config=_pipeline_config(tmp_path / "configured", llm_base_url="http://llm/v1", llm_model="m"),
+    )
+    assert len(predictor.calls) == 1
+    assert configured.prediction.applied is True
+    assert configured.lyrics.lines[0].text == "WORD0"
+
+    plain = NeuralKaraokePipeline(
+        separator=FakeSeparator(),
+        transcriber=FakeTranscriber(_transcript()),
+        device_probe=lambda: DeviceInfo("cpu", "cpu"),
+        to_wav=_fake_to_wav,
+        activity_from_file=lambda path: VocalActivity([], 0.05, -50.0),
+        duration_probe=_fake_duration,
+    )
+    kept = plain.run(
+        _write_source(tmp_path),
+        artist="a",
+        title="t",
+        duration_sec=60,
+        config=_pipeline_config(tmp_path / "plain"),
+    )
+    assert kept.prediction.applied is False
+    assert kept.prediction.error is None
+    assert kept.lyrics.lines[0].text == "word0"
+
+
+def test_cli_lyrics_source_defaults_without_llm_env(monkeypatch):
+    for name in ("SINGSONG_LLM_BASE_URL", "SINGSONG_LLM_MODEL", "SINGSONG_LLM_API_KEY"):
+        monkeypatch.delenv(name, raising=False)
+    base = ["--video-id", "wi1zMj-RXlU", "--artist", "Bad Suns", "--title", "Twenty Years",
+            "--duration", "162", "--out", "out"]
+    default = config_from_args(build_parser().parse_args(base))
+    assert default.lyrics_source == "llm_refine"
+    assert default.llm_base_url is None and default.llm_model is None and default.llm_api_key is None
+    refine = config_from_args(build_parser().parse_args([*base, "--lyrics-source", "llm_refine"]))
+    assert refine.lyrics_source == "llm_refine"
+    assert refine.llm_base_url is None and refine.llm_model is None
+
+
 def test_pipeline_silence_gate_and_noise_lines_apply_to_transcript(tmp_path):
     transcript = words(
         ("Thank", 0.0, 0.2), ("you", 0.2, 0.4), ("for", 0.4, 0.6), ("watching.", 0.6, 0.9),
@@ -940,6 +1116,37 @@ def test_build_predictor_returns_none_without_llm_config(tmp_path):
     )
     assert isinstance(predictor, OpenAICompatiblePredictor)
     assert predictor.disable_thinking is True
+    assert (
+        pipeline._predictor_for(
+            _pipeline_config(
+                tmp_path,
+                lyrics_source="raw_whisper",
+                llm_base_url="http://localhost:8081/v1",
+                llm_model="local",
+            )
+        )
+        is None
+    )
+
+
+def test_cli_lyrics_source_overrides_the_llm_env(monkeypatch):
+    monkeypatch.setenv("SINGSONG_LLM_BASE_URL", "http://127.0.0.1:8081/v1")
+    monkeypatch.setenv("SINGSONG_LLM_MODEL", "Qwen4")
+    base = ["--video-id", "wi1zMj-RXlU", "--artist", "Bad Suns", "--title", "Twenty Years",
+            "--duration", "162", "--out", "out"]
+    raw = config_from_args(build_parser().parse_args([*base, "--lyrics-source", "raw_whisper"]))
+    assert raw.lyrics_source == "raw_whisper"
+    assert raw.llm_base_url is None and raw.llm_model is None
+    refined = config_from_args(build_parser().parse_args([*base, "--lyrics-source", "llm_refine"]))
+    assert refined.lyrics_source == "llm_refine"
+    assert refined.llm_base_url == "http://127.0.0.1:8081/v1"
+    assert refined.llm_model == "Qwen4"
+    default = config_from_args(build_parser().parse_args(base))
+    assert default.lyrics_source == "llm_refine"
+    assert default.llm_base_url == "http://127.0.0.1:8081/v1"
+    no_llm = config_from_args(build_parser().parse_args([*base, "--no-llm"]))
+    assert no_llm.lyrics_source == "raw_whisper"
+    assert no_llm.llm_base_url is None
 
 
 # --- CLI config -------------------------------------------------------------

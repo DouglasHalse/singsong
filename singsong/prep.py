@@ -10,7 +10,11 @@ from typing import Awaitable, Callable
 
 from pydantic import BaseModel
 
-from .backing_remover import BackingRemoval, NeuralBackingRemover
+from .backing_remover import (
+    LYRICS_SOURCE_LLM_REFINE,
+    BackingRemoval,
+    NeuralBackingRemover,
+)
 from .instrumental import build_queries, rank_instrumentals
 from .models import (
     Alignment,
@@ -54,10 +58,15 @@ class PreparedOutcome(BaseModel):
     alignment: Alignment | None = None
 
 
-def prep_cache_key(item: SongItem, backing_mode: str = BACKING_INSTRUMENTAL_SEARCH) -> str:
+def prep_cache_key(
+    item: SongItem,
+    backing_mode: str = BACKING_INSTRUMENTAL_SEARCH,
+    lyrics_source: str = LYRICS_SOURCE_LLM_REFINE,
+    llm_signature: str = "",
+) -> str:
     raw = (
-        f"{PREP_VERSION}|{backing_mode}|{item.video_id}|{item.artist.strip().lower()}|"
-        f"{item.title.strip().lower()}|{item.duration_sec}"
+        f"{PREP_VERSION}|{backing_mode}|{lyrics_source}|{llm_signature}|{item.video_id}|"
+        f"{item.artist.strip().lower()}|{item.title.strip().lower()}|{item.duration_sec}"
     )
     return hashlib.sha256(raw.encode("utf-8")).hexdigest()[:24]
 
@@ -100,6 +109,7 @@ class PrepManager:
         vocal_timeout_sec: float = 180.0,
         search_budget_sec: float = SEARCH_BUDGET_SEC,
         backing_mode: Callable[[], str] | None = None,
+        lyrics_source: Callable[[], str] | None = None,
         remover: NeuralBackingRemover | None = None,
         remover_timeout_sec: float = 1800.0,
     ) -> None:
@@ -116,6 +126,7 @@ class PrepManager:
         self._vocal_timeout_sec = vocal_timeout_sec
         self._search_budget_sec = search_budget_sec
         self._backing_mode = backing_mode or (lambda: BACKING_INSTRUMENTAL_SEARCH)
+        self._lyrics_source = lyrics_source or (lambda: LYRICS_SOURCE_LLM_REFINE)
         self._remover = remover
         self._remover_timeout_sec = remover_timeout_sec
         self._task: asyncio.Task[None] | None = None
@@ -125,6 +136,15 @@ class PrepManager:
             return
         self._task = asyncio.create_task(self._drain(), name="singsong-prep")
         self._task.add_done_callback(self._on_task_done)
+
+    def _cache_key(self, item: SongItem) -> str:
+        source = self._lyrics_source()
+        signature = ""
+        if source == LYRICS_SOURCE_LLM_REFINE and self._remover is not None:
+            resolver = getattr(self._remover, "llm_signature", None)
+            if callable(resolver):
+                signature = str(resolver() or "")
+        return prep_cache_key(item, self._backing_mode(), source, signature)
 
     def _on_task_done(self, task: asyncio.Task[None]) -> None:
         if self._task is task:
@@ -218,7 +238,11 @@ class PrepManager:
         lyrics_known = doc is not None and doc.synced
         worker = asyncio.create_task(
             asyncio.to_thread(
-                remover.generate, item, lyrics_known=lyrics_known, on_progress=on_progress
+                remover.generate,
+                item,
+                lyrics_known=lyrics_known,
+                lyrics_source=self._lyrics_source(),
+                on_progress=on_progress,
             )
         )
         pump_task = asyncio.create_task(pump())
@@ -411,7 +435,7 @@ class PrepManager:
             return
 
         mode = self._backing_mode()
-        cache_key = prep_cache_key(item, mode)
+        cache_key = self._cache_key(item)
         if self._cache is not None:
             cached = self._cache.get(cache_key)
             if cached is not None:
@@ -510,7 +534,7 @@ class PrepManager:
             alignment=alignment if decision.instrumental_video_id else None,
         )
         if self._cache is not None:
-            self._cache.put(prep_cache_key(item, self._backing_mode()), outcome)
+            self._cache.put(self._cache_key(item), outcome)
         await self._apply(song_id, outcome)
 
     async def _apply(self, song_id: str, outcome: PreparedOutcome) -> None:

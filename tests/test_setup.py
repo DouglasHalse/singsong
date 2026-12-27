@@ -1,3 +1,5 @@
+import json
+
 import pytest
 from pydantic import ValidationError
 
@@ -61,3 +63,55 @@ def test_corrupt_config_file_falls_back_to_defaults(tmp_path):
     path = tmp_path / "config.json"
     path.write_text("{not json", encoding="utf-8")
     assert SetupStore(path).config == SetupConfig()
+
+
+def test_lyrics_source_defaults_to_llm_refine_and_persists(tmp_path):
+    path = tmp_path / "config.json"
+    store = SetupStore(path)
+    assert store.config.lyrics_source == "llm_refine"
+    updated = store.update(lyrics_source="raw_whisper")
+    assert updated.lyrics_source == "raw_whisper"
+    assert SetupStore(path).config.lyrics_source == "raw_whisper"
+    assert store.update(lyrics_source="llm_refine").lyrics_source == "llm_refine"
+
+
+def test_unknown_lyrics_source_rejected(tmp_path):
+    store = SetupStore(tmp_path / "config.json")
+    with pytest.raises(ValidationError):
+        store.update(lyrics_source="whisper-plus")
+
+
+def test_llm_settings_persist_trimmed_and_clear_to_none(tmp_path):
+    path = tmp_path / "config.json"
+    store = SetupStore(path)
+    assert store.config.llm_base_url is None and store.config.llm_model is None
+    updated = store.update(
+        llm_base_url="  http://127.0.0.1:8081/v1  ", llm_model=" Qwen4 "
+    )
+    assert updated.llm_base_url == "http://127.0.0.1:8081/v1"
+    assert updated.llm_model == "Qwen4"
+    reloaded = SetupStore(path)
+    assert reloaded.config.llm_base_url == "http://127.0.0.1:8081/v1"
+    assert reloaded.config.llm_model == "Qwen4"
+    cleared = reloaded.update(llm_base_url="", llm_model="   ")
+    assert cleared.llm_base_url is None and cleared.llm_model is None
+
+
+def test_config_without_lyrics_source_keeps_the_previous_default(tmp_path):
+    path = tmp_path / "config.json"
+    path.write_text(
+        json.dumps(
+            {
+                "setup_complete": True,
+                "youtube_confirmed": True,
+                "network_confirmed": True,
+                "mic_device_ids": ["mic-1"],
+                "backing_mode": "vocal_remover",
+            }
+        ),
+        encoding="utf-8",
+    )
+    config = SetupStore(path).config
+    assert config.backing_mode == "vocal_remover"
+    assert config.lyrics_source == "llm_refine"
+    assert config.llm_base_url is None and config.llm_model is None

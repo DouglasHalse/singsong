@@ -36,6 +36,8 @@ MEDIA_NAME_RE = re.compile(r"^[A-Za-z0-9_-]{11}\.mp3$")
 PROGRESS_PREFIX = "@@progress "
 ENV_REMOVER_PYTHON = "SINGSONG_NEURAL_KARAOKE_PYTHON"
 ENV_REMOVER_DIR = "SINGSONG_NEURAL_KARAOKE_DIR"
+LYRICS_SOURCE_RAW_WHISPER = "raw_whisper"
+LYRICS_SOURCE_LLM_REFINE = "llm_refine"
 REMOVER_PROJECT_DIRNAME = "neural_karaoke"
 REMOVER_SOURCE_MODULES = (
     "__init__.py",
@@ -203,6 +205,8 @@ class NeuralBackingRemover:
         popen: Callable[..., Any] = subprocess.Popen,
         encode: Callable[[Path, Path], None] | None = None,
         root: Path | None = None,
+        llm_base_url: Callable[[], str | None] | None = None,
+        llm_model: Callable[[], str | None] | None = None,
     ) -> None:
         self.python = Path(python) if python is not None else None
         self.script = Path(script)
@@ -214,9 +218,17 @@ class NeuralBackingRemover:
         self._popen = popen
         self._encode = encode or _encode_mp3
         self._root = Path(root) if root is not None else repo_root()
+        self._llm_base_url = llm_base_url
+        self._llm_model = llm_model
 
     @classmethod
-    def autodetect(cls, settings: Any) -> "NeuralBackingRemover":
+    def autodetect(
+        cls,
+        settings: Any,
+        *,
+        llm_base_url: Callable[[], str | None] | None = None,
+        llm_model: Callable[[], str | None] | None = None,
+    ) -> "NeuralBackingRemover":
         python, script = default_remover_paths(runtime_dir=getattr(settings, "data_dir", None))
         return cls(
             python=python,
@@ -225,6 +237,8 @@ class NeuralBackingRemover:
             models_dir=settings.models_dir,
             audio_cache_dir=settings.audio_cache_dir,
             timeout_sec=getattr(settings, "remover_timeout_sec", 1800.0),
+            llm_base_url=llm_base_url,
+            llm_model=llm_model,
         )
 
     def refresh(self) -> None:
@@ -239,6 +253,26 @@ class NeuralBackingRemover:
         env = dict(os.environ if self._env is None else self._env)
         env.setdefault("PYTHONIOENCODING", "utf-8")
         return env
+
+    def _llm_settings(self) -> tuple[str | None, str | None]:
+        """In-app Setup values win; SINGSONG_LLM_BASE_URL / SINGSONG_LLM_MODEL stay the dev fallback."""
+        env = self._environment()
+
+        def pick(resolver: Callable[[], str | None] | None, env_name: str) -> str | None:
+            value = resolver() if resolver is not None else None
+            text = str(value).strip() if value is not None else ""
+            if not text:
+                text = str(env.get(env_name) or "").strip()
+            return text or None
+
+        return (
+            pick(self._llm_base_url, "SINGSONG_LLM_BASE_URL"),
+            pick(self._llm_model, "SINGSONG_LLM_MODEL"),
+        )
+
+    def llm_signature(self) -> str:
+        base_url, model = self._llm_settings()
+        return f"{base_url or ''}|{model or ''}" if base_url and model else ""
 
     def status(self) -> RemoverStatus:
         if self.python is None or not self.python.is_file():
@@ -259,11 +293,17 @@ class NeuralBackingRemover:
                     f"({ENV_REMOVER_DIR} must point at the neural_karaoke folder)."
                 ),
             )
-        env = self._environment()
-        llm = bool(env.get("SINGSONG_LLM_BASE_URL") and env.get("SINGSONG_LLM_MODEL"))
-        return RemoverStatus(available=True, reason=None, llm=llm)
+        base_url, model = self._llm_settings()
+        return RemoverStatus(available=True, reason=None, llm=bool(base_url and model))
 
-    def command(self, item: SongItem, work_dir: Path, *, lyrics_known: bool) -> list[str]:
+    def command(
+        self,
+        item: SongItem,
+        work_dir: Path,
+        *,
+        lyrics_known: bool,
+        lyrics_source: str = LYRICS_SOURCE_LLM_REFINE,
+    ) -> list[str]:
         assert self.python is not None
         cmd = [
             str(self.python),
@@ -286,6 +326,12 @@ class NeuralBackingRemover:
         ]
         if lyrics_known:
             cmd.append("--instrumental-only")
+        else:
+            cmd.extend(["--lyrics-source", lyrics_source])
+            if lyrics_source != LYRICS_SOURCE_RAW_WHISPER:
+                base_url, model = self._llm_settings()
+                if base_url and model:
+                    cmd.extend(["--llm-base-url", base_url, "--llm-model", model])
         return cmd
 
     def generate(
@@ -293,6 +339,7 @@ class NeuralBackingRemover:
         item: SongItem,
         *,
         lyrics_known: bool,
+        lyrics_source: str = LYRICS_SOURCE_LLM_REFINE,
         on_progress: Callable[[int], None] | None = None,
     ) -> BackingRemoval:
         if self.python is None or not self.python.is_file():
@@ -301,7 +348,9 @@ class NeuralBackingRemover:
         work_dir.mkdir(parents=True, exist_ok=True)
         started = time.monotonic()
         stderr_path = work_dir / "remover.stderr.log"
-        cmd = self.command(item, work_dir, lyrics_known=lyrics_known)
+        cmd = self.command(
+            item, work_dir, lyrics_known=lyrics_known, lyrics_source=lyrics_source
+        )
         with open(stderr_path, "w", encoding="utf-8") as stderr_file:
             process = self._popen(
                 cmd,

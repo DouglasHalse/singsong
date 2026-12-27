@@ -54,7 +54,8 @@ class FakeProcess:
 
 
 def make_remover(tmp_path, *, lines=(), returncode=0, report=None, write_instrumental=True,
-                 write_stderr="", env=None):
+                 write_stderr="", env=None, llm_base_url=None, llm_model=None):
+    tmp_path.mkdir(parents=True, exist_ok=True)
     (tmp_path / "python.exe").write_bytes(b"")
     (tmp_path / "run.py").write_text("# cli", encoding="utf-8")
     calls = {}
@@ -83,6 +84,8 @@ def make_remover(tmp_path, *, lines=(), returncode=0, report=None, write_instrum
         encode=lambda src, dest: dest.write_bytes(b"mp3:" + src.name.encode()),
         root=tmp_path,
         env=env,
+        llm_base_url=llm_base_url,
+        llm_model=llm_model,
     )
     return remover, calls
 
@@ -138,6 +141,111 @@ def test_full_pipeline_without_known_lyrics_omits_instrumental_only_and_parses_l
     assert "--instrumental-only" not in calls["cmd"]
     assert removal.lyrics is None
     assert removal.instrumental_audio == "/media/backing/wi1zMj-RXlU.mp3"
+
+
+def test_full_pipeline_passes_lyrics_source_to_the_cli(tmp_path):
+    report = {"lyrics": None, "separation": {"model": "m", "instrumental_path": ""}, "device": {"device": "cpu"}}
+    remover, calls = make_remover(tmp_path, report=report)
+    remover.generate(make_item(), lyrics_known=False, lyrics_source="raw_whisper")
+    cmd = calls["cmd"]
+    assert cmd[cmd.index("--lyrics-source") + 1] == "raw_whisper"
+
+    other = tmp_path / "other"
+    other.mkdir()
+    remover2, calls2 = make_remover(other, report=report)
+    remover2.generate(make_item(), lyrics_known=False)
+    cmd2 = calls2["cmd"]
+    assert cmd2[cmd2.index("--lyrics-source") + 1] == "llm_refine"
+
+
+def test_instrumental_only_runs_never_pass_a_lyrics_source(tmp_path):
+    remover, calls = make_remover(tmp_path, report={"lyrics": None})
+    remover.generate(make_item(), lyrics_known=True, lyrics_source="raw_whisper")
+    cmd = calls["cmd"]
+    assert "--instrumental-only" in cmd
+    assert "--lyrics-source" not in cmd
+
+
+def test_full_pipeline_passes_saved_llm_settings_over_the_env(tmp_path):
+    report = {"lyrics": None, "separation": {"model": "m", "instrumental_path": ""}, "device": {"device": "cpu"}}
+    remover, calls = make_remover(
+        tmp_path,
+        report=report,
+        env={
+            "SINGSONG_LLM_BASE_URL": "http://env/v1",
+            "SINGSONG_LLM_MODEL": "env-model",
+        },
+        llm_base_url=lambda: "http://app/v1",
+        llm_model=lambda: " app-model ",
+    )
+    assert remover.status().llm is True
+    assert remover.llm_signature() == "http://app/v1|app-model"
+    remover.generate(make_item(), lyrics_known=False, lyrics_source="llm_refine")
+    cmd = calls["cmd"]
+    assert cmd[cmd.index("--llm-base-url") + 1] == "http://app/v1"
+    assert cmd[cmd.index("--llm-model") + 1] == "app-model"
+
+
+def test_llm_settings_fall_back_to_env_and_skip_incomplete_pairs(tmp_path):
+    report = {"lyrics": None, "separation": {"model": "m", "instrumental_path": ""}, "device": {"device": "cpu"}}
+    env_only, calls = make_remover(
+        tmp_path / "env",
+        report=report,
+        env={"SINGSONG_LLM_BASE_URL": "http://env/v1", "SINGSONG_LLM_MODEL": "env-model"},
+        llm_base_url=lambda: "",
+        llm_model=lambda: None,
+    )
+    assert env_only.status().llm is True
+    env_only.generate(make_item(), lyrics_known=False)
+    assert calls["cmd"][calls["cmd"].index("--llm-model") + 1] == "env-model"
+
+    partial, calls2 = make_remover(
+        tmp_path / "partial",
+        report=report,
+        env={},
+        llm_base_url=lambda: "http://app/v1",
+        llm_model=lambda: "",
+    )
+    assert partial.status().llm is False
+    assert partial.llm_signature() == ""
+    partial.generate(make_item(), lyrics_known=False)
+    assert "--llm-base-url" not in calls2["cmd"]
+    assert "--llm-model" not in calls2["cmd"]
+
+
+def test_raw_whisper_and_instrumental_only_runs_never_pass_llm_settings(tmp_path):
+    report = {"lyrics": None, "separation": {"model": "m", "instrumental_path": ""}, "device": {"device": "cpu"}}
+    configured = dict(
+        env={}, llm_base_url=lambda: "http://app/v1", llm_model=lambda: "app-model"
+    )
+    remover, calls = make_remover(tmp_path / "raw", report=report, **configured)
+    remover.generate(make_item(), lyrics_known=False, lyrics_source="raw_whisper")
+    assert "--llm-base-url" not in calls["cmd"]
+    assert "--llm-model" not in calls["cmd"]
+
+    remover2, calls2 = make_remover(tmp_path / "inst", report=report, **configured)
+    remover2.generate(make_item(), lyrics_known=True, lyrics_source="llm_refine")
+    assert "--instrumental-only" in calls2["cmd"]
+    assert "--llm-base-url" not in calls2["cmd"]
+    assert "--llm-model" not in calls2["cmd"]
+
+
+def test_status_llm_flag_requires_both_llm_env_vars(tmp_path):
+    cases = [
+        ({}, False),
+        ({"SINGSONG_LLM_BASE_URL": "http://127.0.0.1:8081/v1"}, False),
+        ({"SINGSONG_LLM_MODEL": "Qwen4"}, False),
+        ({"SINGSONG_LLM_BASE_URL": "", "SINGSONG_LLM_MODEL": "Qwen4"}, False),
+        ({"SINGSONG_LLM_MODEL": ""}, False),
+        ({"SINGSONG_LLM_BASE_URL": "http://127.0.0.1:8081/v1", "SINGSONG_LLM_MODEL": "Qwen4"}, True),
+    ]
+    for index, (env, expected) in enumerate(cases):
+        folder = tmp_path / f"case{index}"
+        folder.mkdir()
+        remover, _ = make_remover(folder, env=env)
+        status = remover.status()
+        assert status.available is True, env
+        assert status.llm is expected, env
 
 
 def test_failure_raises_with_stderr_tail_and_keeps_existing_lyrics(tmp_path):

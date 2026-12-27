@@ -405,6 +405,7 @@ def test_setup_and_host_endpoints_are_local_only(tmp_path):
         assert remote.patch("/api/setup", json={"youtube_confirmed": True}).status_code == 403
         assert remote.post("/api/setup/complete").status_code == 403
         assert remote.post("/api/setup/firewall").status_code == 403
+        assert remote.post("/api/llm/test", json={}).status_code == 403
         assert remote.post("/api/host/advance?room=ABCD").status_code == 403
         assert remote.post("/api/host/fallback?room=ABCD").status_code == 403
         assert remote.get("/api/room").status_code == 403
@@ -790,6 +791,96 @@ def test_setup_payload_reports_vocal_remover_availability(tmp_path):
     }
 
 
+def test_setup_payload_llm_flag_reflects_the_llm_env_behind_the_inline_warning(tmp_path):
+    from singsong.backing_remover import NeuralBackingRemover
+
+    def real_remover(folder, env):
+        folder.mkdir(parents=True, exist_ok=True)
+        (folder / "python.exe").write_bytes(b"")
+        (folder / "run.py").write_text("# cli", encoding="utf-8")
+        return NeuralBackingRemover(
+            python=folder / "python.exe",
+            script=folder / "run.py",
+            data_dir=folder / "data",
+            models_dir=folder / "models",
+            audio_cache_dir=folder / "cache",
+            env=env,
+            root=folder,
+        )
+
+    app, *rest = make_app(
+        tmp_path / "no-llm", remover=real_remover(tmp_path / "no-llm-remover", {})
+    )
+    with TestClient(app) as client:
+        body = client.get("/api/setup").json()
+    assert body["config"]["lyrics_source"] == "llm_refine"
+    assert body["vocal_remover"]["available"] is True
+    assert body["vocal_remover"]["llm"] is False
+
+    app2, *rest2 = make_app(
+        tmp_path / "llm",
+        remover=real_remover(
+            tmp_path / "llm-remover",
+            {
+                "SINGSONG_LLM_BASE_URL": "http://127.0.0.1:8081/v1",
+                "SINGSONG_LLM_MODEL": "Qwen4",
+            },
+        ),
+    )
+    with TestClient(app2) as client:
+        body2 = client.get("/api/setup").json()
+    assert body2["config"]["lyrics_source"] == "llm_refine"
+    assert body2["vocal_remover"]["llm"] is True
+
+
+def test_setup_payload_llm_flag_tracks_saved_llm_settings(tmp_path, monkeypatch):
+    from singsong.backing_remover import NeuralBackingRemover
+
+    folder = tmp_path / "remover"
+    folder.mkdir()
+    (folder / "python.exe").write_bytes(b"")
+    (folder / "run.py").write_text("# cli", encoding="utf-8")
+
+    def fake_autodetect(settings, *, llm_base_url=None, llm_model=None):
+        return NeuralBackingRemover(
+            python=folder / "python.exe",
+            script=folder / "run.py",
+            data_dir=settings.data_dir,
+            models_dir=settings.models_dir,
+            audio_cache_dir=settings.audio_cache_dir,
+            env={},
+            root=folder,
+            llm_base_url=llm_base_url,
+            llm_model=llm_model,
+        )
+
+    monkeypatch.setattr(NeuralBackingRemover, "autodetect", staticmethod(fake_autodetect))
+    monkeypatch.delenv("SINGSONG_LLM_BASE_URL", raising=False)
+    monkeypatch.delenv("SINGSONG_LLM_MODEL", raising=False)
+    app = create_app(
+        Settings(data_dir=tmp_path / "data", port=8765),
+        setup_store=SetupStore(tmp_path / "config.json"),
+        prep=FakePrep(),
+        remover_installer=FakeInstaller(),
+    )
+    with TestClient(app) as client:
+        assert client.get("/api/setup").json()["vocal_remover"]["llm"] is False
+        patched = client.patch(
+            "/api/setup",
+            json={
+                "llm_base_url": "http://127.0.0.1:8081/v1",
+                "llm_model": "Qwen4",
+            },
+        )
+        assert patched.status_code == 200
+        assert patched.json()["vocal_remover"]["llm"] is True
+        cleared = client.patch(
+            "/api/setup", json={"llm_base_url": None, "llm_model": None}
+        )
+        assert cleared.status_code == 200
+        assert cleared.json()["vocal_remover"]["llm"] is False
+
+
 def test_remover_install_endpoint_starts_install_and_reports_progress(tmp_path):
     remover = FakeRemover(available=False, reason="Vocal remover is not installed yet.")
     installer = FakeInstaller()
@@ -886,6 +977,214 @@ def test_patch_backing_mode_requeues_waiting_songs_and_kicks_prep(tmp_path):
         # An unknown backing mode is rejected.
         bad = client.patch("/api/setup", json={"backing_mode": "sing-along"})
         assert bad.status_code == 422
+
+
+def test_patch_lyrics_source_requeues_waiting_songs_and_rejects_unknown(tmp_path):
+    app, prep, youtube, store, setup, firewall = make_app(tmp_path)
+    with TestClient(app) as client:
+        assert client.get("/api/setup").json()["config"]["lyrics_source"] == "llm_refine"
+        first = client.post(
+            "/api/queue", json={"room": "ABCD", "song": song_json("origAAAAAAA")}
+        ).json()
+        second = client.post(
+            "/api/queue",
+            json={"room": "ABCD", "song": song_json("origBBBBBBB", title="Other")},
+        ).json()
+        now_id = first["now_playing"]["id"]
+        queued_id = second["queue"][0]["id"]
+        store.update_song(
+            now_id, phase=Phase.READY, tier=Tier.INSTRUMENTAL_GENERATED, playback=Playback.GENERATED, progress=100
+        )
+        store.update_song(
+            queued_id, phase=Phase.READY, tier=Tier.INSTRUMENTAL_GENERATED, playback=Playback.GENERATED, progress=100
+        )
+        before = prep.kicks
+
+        patched = client.patch("/api/setup", json={"lyrics_source": "raw_whisper"})
+        assert patched.status_code == 200
+        assert patched.json()["config"]["lyrics_source"] == "raw_whisper"
+        assert prep.kicks == before + 1
+        assert store.state.now_playing.tier is Tier.INSTRUMENTAL_GENERATED  # playing song untouched
+        requeued = store.find_song(queued_id)
+        assert requeued is not None
+        assert requeued.phase is Phase.QUEUED
+        assert requeued.tier is None and requeued.progress == 0
+
+        # Saving the same lyrics source again neither requeues nor kicks.
+        again = client.patch("/api/setup", json={"lyrics_source": "raw_whisper"})
+        assert again.status_code == 200
+        assert prep.kicks == before + 1
+
+        # An unknown lyrics source is rejected.
+        bad = client.patch("/api/setup", json={"lyrics_source": "whisper-plus"})
+        assert bad.status_code == 422
+
+
+def test_patch_llm_settings_requeues_waiting_songs_and_allows_clearing(tmp_path):
+    app, prep, youtube, store, setup, firewall = make_app(tmp_path)
+    with TestClient(app) as client:
+        first = client.post(
+            "/api/queue", json={"room": "ABCD", "song": song_json("origAAAAAAA")}
+        ).json()
+        second = client.post(
+            "/api/queue",
+            json={"room": "ABCD", "song": song_json("origBBBBBBB", title="Other")},
+        ).json()
+        now_id = first["now_playing"]["id"]
+        queued_id = second["queue"][0]["id"]
+        store.update_song(
+            now_id, phase=Phase.READY, tier=Tier.INSTRUMENTAL_GENERATED, playback=Playback.GENERATED, progress=100
+        )
+        store.update_song(
+            queued_id, phase=Phase.READY, tier=Tier.INSTRUMENTAL_GENERATED, playback=Playback.GENERATED, progress=100
+        )
+        before = prep.kicks
+
+        patched = client.patch(
+            "/api/setup",
+            json={
+                "llm_base_url": "  http://127.0.0.1:8081/v1  ",
+                "llm_model": "Qwen4",
+            },
+        )
+        assert patched.status_code == 200
+        config = patched.json()["config"]
+        assert config["llm_base_url"] == "http://127.0.0.1:8081/v1"
+        assert config["llm_model"] == "Qwen4"
+        assert prep.kicks == before + 1
+        assert store.state.now_playing.tier is Tier.INSTRUMENTAL_GENERATED  # playing song untouched
+        requeued = store.find_song(queued_id)
+        assert requeued is not None
+        assert requeued.phase is Phase.QUEUED
+        assert requeued.tier is None and requeued.progress == 0
+
+        # Saving the same LLM settings again neither requeues nor kicks.
+        again = client.patch(
+            "/api/setup",
+            json={
+                "llm_base_url": "http://127.0.0.1:8081/v1",
+                "llm_model": "Qwen4",
+            },
+        )
+        assert again.status_code == 200
+        assert prep.kicks == before + 1
+
+        cleared = client.patch(
+            "/api/setup", json={"llm_base_url": None, "llm_model": None}
+        )
+        assert cleared.status_code == 200
+        assert cleared.json()["config"]["llm_base_url"] is None
+        assert cleared.json()["config"]["llm_model"] is None
+        assert prep.kicks == before + 2
+
+
+def test_llm_test_endpoint_uses_typed_values_over_saved_and_env(tmp_path, monkeypatch):
+    from singsong.llm import LlmConnectionResult
+
+    monkeypatch.setenv("SINGSONG_LLM_BASE_URL", "http://env/v1")
+    monkeypatch.setenv("SINGSONG_LLM_MODEL", "env-model")
+    monkeypatch.setenv("SINGSONG_LLM_API_KEY", "secret")
+    monkeypatch.setenv("SINGSONG_LLM_DISABLE_THINKING", "1")
+    calls = []
+
+    def fake_probe(base_url, model, **kwargs):
+        calls.append({"base_url": base_url, "model": model, **kwargs})
+        return LlmConnectionResult(
+            ok=True, message=f"Connection ready — {model} responded in 0.0 s.", latency_ms=12
+        )
+
+    monkeypatch.setattr("singsong.app.check_llm_connection", fake_probe)
+    app, prep, youtube, store, setup, firewall = make_app(tmp_path)
+    with TestClient(app) as client:
+        typed = client.post(
+            "/api/llm/test",
+            json={"base_url": " http://typed/v1 ", "model": " typed-model "},
+        )
+        assert typed.status_code == 200
+        assert typed.json() == {
+            "ok": True,
+            "message": "Connection ready — typed-model responded in 0.0 s.",
+            "latency_ms": 12,
+        }
+        assert calls[0] == {
+            "base_url": "http://typed/v1",
+            "model": "typed-model",
+            "api_key": "secret",
+            "disable_thinking": True,
+        }
+
+        client.patch(
+            "/api/setup",
+            json={"llm_base_url": "http://saved/v1", "llm_model": "saved-model"},
+        )
+        saved = client.post("/api/llm/test", json={})
+        assert saved.json()["ok"] is True
+        assert calls[1]["base_url"] == "http://saved/v1"
+        assert calls[1]["model"] == "saved-model"
+
+        client.patch("/api/setup", json={"llm_base_url": None, "llm_model": None})
+        env_only = client.post("/api/llm/test", json={"base_url": None, "model": ""})
+        assert env_only.json()["ok"] is True
+        assert calls[2]["base_url"] == "http://env/v1"
+        assert calls[2]["model"] == "env-model"
+
+
+def test_llm_test_endpoint_reports_missing_pair_without_calling_out(tmp_path, monkeypatch):
+    monkeypatch.delenv("SINGSONG_LLM_BASE_URL", raising=False)
+    monkeypatch.delenv("SINGSONG_LLM_MODEL", raising=False)
+    app, prep, youtube, store, setup, firewall = make_app(tmp_path)
+    with TestClient(app) as client:
+        body = client.post("/api/llm/test", json={}).json()
+    assert body == {
+        "ok": False,
+        "message": "Enter both the LLM URL and model name, then test again.",
+        "latency_ms": None,
+    }
+
+
+def test_llm_test_endpoint_runs_a_real_probe_against_a_local_stub(tmp_path, monkeypatch):
+    import threading
+    from http.server import BaseHTTPRequestHandler, HTTPServer
+
+    monkeypatch.delenv("SINGSONG_LLM_BASE_URL", raising=False)
+    monkeypatch.delenv("SINGSONG_LLM_MODEL", raising=False)
+    seen = []
+
+    class Handler(BaseHTTPRequestHandler):
+        def do_POST(self):
+            length = int(self.headers.get("Content-Length", "0"))
+            body = self.rfile.read(length)
+            seen.append({"path": self.path, "body": body})
+            payload = b'{"choices": [{"message": {"content": "OK"}}]}'
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(payload)))
+            self.end_headers()
+            self.wfile.write(payload)
+
+        def log_message(self, *args):
+            pass
+
+    server = HTTPServer(("127.0.0.1", 0), Handler)
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    port = server.server_address[1]
+    try:
+        app, prep, youtube, store, setup, firewall = make_app(tmp_path)
+        with TestClient(app) as client:
+            body = client.post(
+                "/api/llm/test",
+                json={"base_url": f"http://127.0.0.1:{port}/v1", "model": "Qwen4"},
+            ).json()
+    finally:
+        server.shutdown()
+        server.server_close()
+        thread.join(timeout=5)
+    assert body["ok"] is True
+    assert body["message"].startswith("Connection ready — Qwen4 responded in ")
+    assert body["latency_ms"] is not None and body["latency_ms"] >= 0
+    assert seen and seen[0]["path"] == "/v1/chat/completions"
+    assert b'"model":"Qwen4"' in seen[0]["body"]
 
 
 def test_backing_media_route_serves_mp3_with_ranges_and_rejects_bad_names(tmp_path):

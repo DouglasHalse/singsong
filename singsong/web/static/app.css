@@ -111,6 +111,8 @@ code { font-family: var(--ss-font-mono); font-size: 0.8rem; color: var(--ss-text
 .muted { color: var(--ss-muted); }
 .small { font-size: 0.82rem; }
 .error { color: var(--ss-bad); }
+.ok { color: var(--ss-ok); }
+.warning { color: var(--ss-warn); line-height: 1.45; }
 .hidden { display: none !important; }
 
 :focus-visible { outline: 2px solid var(--ss-accent); outline-offset: 2px; }
@@ -1176,6 +1178,20 @@ label { display: flex; flex-direction: column; gap: 6px; font-size: 0.8rem; colo
 .backing-option strong { display: block; font-size: 0.95rem; }
 .backing-option .small { display: block; margin-top: 2px; }
 .backing-option.is-disabled { opacity: 0.55; cursor: not-allowed; }
+.lyrics-source {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 4px;
+  padding: 12px 14px;
+  border: 1px solid var(--ss-line);
+  border-radius: var(--ss-radius-control);
+  background: rgba(255, 255, 255, 0.015);
+}
+.lyrics-source .backing-option { background: rgba(255, 255, 255, 0.02); }
+.lyrics-llm { display: flex; flex-direction: column; gap: 8px; }
+.lyrics-llm[hidden] { display: none; }
+.lyrics-llm-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 8px; }
 .remover-install { display: flex; flex-direction: column; gap: 10px; margin-top: 4px; }
 .remover-install .prep-bar { width: 100%; margin-top: 2px; }
 .remover-install #backing-install-progress { display: flex; flex-direction: column; gap: 6px; }
