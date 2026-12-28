@@ -120,3 +120,6 @@ class RoomState(BaseModel):
     now_playing: SongItem | None = None
     queue: list[SongItem] = Field(default_factory=list)
     history: list[PlayedSong] = Field(default_factory=list)
+    # Full ready snapshots of earlier songs (newest first) so the host's Back button can
+    # replay one instantly with its prepared lyrics, backing and tier.
+    played: list[SongItem] = Field(default_factory=list)

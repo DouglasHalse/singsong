@@ -330,6 +330,40 @@ label { display: flex; flex-direction: column; gap: 6px; font-size: 0.8rem; colo
 .join-hint:hover svg { opacity: 1; }
 .join-hint-text { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .top-actions { margin-left: auto; display: flex; gap: clamp(6px, 0.7vw, 10px); align-items: center; min-width: 0; }
+.transport {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  background: var(--ss-glass);
+  border: 1px solid var(--ss-line);
+  border-radius: var(--ss-radius-pill);
+}
+.transport-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  color: var(--ss-text);
+  background: transparent;
+  border: 0;
+  border-radius: var(--ss-radius-pill);
+  transition: background 0.15s var(--ss-ease), color 0.15s var(--ss-ease);
+}
+.transport-btn:hover { background: var(--ss-glass-strong); }
+.transport-btn:active { transform: translateY(1px); }
+.transport-btn .tp-play,
+.transport-btn .tp-pause { display: block; }
+.transport-btn .tp-pause { display: none; }
+.transport-btn[data-playing="true"] .tp-play { display: none; }
+.transport-btn[data-playing="true"] .tp-pause { display: block; }
+.transport-btn.play {
+  color: var(--ss-accent-contrast);
+  background: var(--ss-accent);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+.transport-btn.play:hover { background: #FFFFFF; }
 .mic-pill {
   display: inline-flex;
   align-items: center;
@@ -2035,6 +2069,7 @@ label { display: flex; flex-direction: column; gap: 6px; font-size: 0.8rem; colo
   .host-shell .host-top .btn,
   .host-shell .mic-pill,
   .host-shell .version-widget { padding: 9px 11px; font-size: 0.8rem; }
+  .host-shell .transport-btn { width: 32px; height: 32px; }
   .host-shell .remote-pill { padding: 9px 11px; font-size: 0.8rem; min-width: 40px; max-width: clamp(96px, 24vw, 190px); gap: 6px; }
   .host-shell .stage { grid-column: 1; grid-row: 2; padding: 16px; }
   .host-shell .side {
@@ -2095,6 +2130,7 @@ label { display: flex; flex-direction: column; gap: 6px; font-size: 0.8rem; colo
   .host-shell .host-top .btn,
   .host-shell .mic-pill,
   .host-shell .version-widget { padding: 8px 9px; font-size: 0.76rem; }
+  .host-shell .transport-btn { width: 28px; height: 28px; }
   .host-shell .remote-pill { padding: 8px 9px; font-size: 0.76rem; max-width: min(112px, 24vw); }
 }
 

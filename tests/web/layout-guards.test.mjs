@@ -158,3 +158,15 @@ test("the host search dialogs sit on opaque panels above the host surfaces", () 
   assert.match(hostJs, /if \(event\.target\.closest\("\[data-open-search\]"\)\)/);
   assert.match(hostJs, /hostSearch\.sync\(\);/);
 });
+
+test("host header uses Back, Play/Pause and Skip forward transport buttons instead of text Pause/Skip", () => {
+  assert.doesNotMatch(hostJs, /id="host-pause"/);
+  assert.match(hostJs, /import \{[^}]*transportMarkup[^}]*\} from "\.\/host-view\.js"/);
+  assert.match(hostJs, /\$\{transportMarkup\(\)\}/);
+  assert.match(hostJs, /const RESTART_WINDOW_SEC = 3;/);
+  assert.match(hostJs, /\/api\/host\/previous\?room=/);
+  const transport = block(appCss, ".transport");
+  assert.match(transport, /border-radius: var\(--ss-radius-pill\)/);
+  assert.match(appCss, /\.transport-btn\[data-playing="true"\] \.tp-play \{ display: none; \}/);
+  assert.match(appCss, /\.transport-btn\[data-playing="true"\] \.tp-pause \{ display: block; \}/);
+});

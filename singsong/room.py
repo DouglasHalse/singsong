@@ -21,6 +21,7 @@ from .models import (
 
 ROOM_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ"  # no I/O
 HISTORY_LIMIT = 12
+PLAYED_LIMIT = 12
 
 
 class DuplicateSongError(ValueError):
@@ -103,6 +104,12 @@ class RoomStore:
             changed = changed or updated is not item
             queue.append(updated)
         state.queue = queue
+        played = []
+        for item in state.played:
+            updated = safe(item)
+            changed = changed or updated is not item
+            played.append(updated)
+        state.played = played
         return changed
 
     def _write(self, state: RoomState) -> None:
@@ -209,10 +216,32 @@ class RoomStore:
             return None
         if self._state.now_playing is not None:
             self._remember_played(self._state.now_playing)
+            self._remember_previous(self._state.now_playing)
             self._owners.pop(self._state.now_playing.id, None)
         self._state.now_playing = self._state.queue.pop(0) if self._state.queue else None
         self.save()
         return self._state.now_playing
+
+    def _remember_previous(self, item: SongItem) -> None:
+        snapshot = item.model_copy(deep=True)
+        played = [snapshot] + [song for song in self._state.played if song.id != snapshot.id]
+        self._state.played = played[:PLAYED_LIMIT]
+
+    def previous(self) -> SongItem | None:
+        """Replay the last played song; the interrupted song goes to the front of the queue."""
+        if not self._state.played:
+            return None
+        item = self._state.played.pop(0)
+        self._state.history = [song for song in self._state.history if song.video_id != item.video_id]
+        if self._state.now_playing is not None:
+            interrupted = self._state.now_playing
+            self._owners.pop(interrupted.id, None)
+            self._state.queue = [song for song in self._state.queue if song.video_id != interrupted.video_id]
+            self._state.queue.insert(0, interrupted)
+        self._state.queue = [song for song in self._state.queue if song.video_id != item.video_id]
+        self._state.now_playing = item
+        self.save()
+        return item
 
     def next_unprepared_id(self) -> str | None:
         if self._state.now_playing is not None and self._state.now_playing.phase is not Phase.READY:
@@ -272,6 +301,14 @@ class RoomStore:
             if stale(item):
                 self._state.queue[index] = self._reset_item(item)
                 changed = True
+        played = []
+        for item in self._state.played:
+            if stale(item):
+                played.append(self._reset_item(item))
+                changed = True
+            else:
+                played.append(item)
+        self._state.played = played
         if changed:
             self.save()
 

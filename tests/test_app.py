@@ -456,6 +456,7 @@ def test_setup_and_host_endpoints_are_local_only(tmp_path):
         assert remote.post("/api/setup/firewall").status_code == 403
         assert remote.post("/api/llm/test", json={}).status_code == 403
         assert remote.post("/api/host/advance?room=ABCD").status_code == 403
+        assert remote.post("/api/host/previous?room=ABCD").status_code == 403
         assert remote.post("/api/host/backing?room=ABCD&source=instrumental").status_code == 403
         assert remote.post("/api/host/fallback?room=ABCD").status_code == 403
         assert remote.delete("/api/host/queue/anything?room=ABCD").status_code == 403
@@ -536,6 +537,68 @@ def test_advance_promotes_next_and_kicks(tmp_path):
         assert body["now_playing"]["video_id"] == "origBBBBBBB"
         assert body["queue"] == []
         assert prep.kicks == before + 1
+
+
+def test_host_previous_replays_last_played_song_and_keeps_guest_payloads_lean(tmp_path):
+    app, prep, youtube, store, setup, firewall = make_app(tmp_path)
+    with TestClient(app) as client:
+        first = client.post(
+            "/api/queue",
+            json={"room": "ABCD", "singer": "Alex", "song": song_json("origAAAAAAA")},
+        ).json()
+        assert "played" not in first
+        client.post(
+            "/api/queue",
+            json={"room": "ABCD", "singer": "Jordan", "song": song_json("origBBBBBBB", title="Other")},
+        )
+        client.post(
+            "/api/queue",
+            json={"room": "ABCD", "song": song_json("origCCCCCCC", title="Third")},
+        )
+        store.update_song(
+            first["now_playing"]["id"],
+            phase=Phase.READY,
+            tier=Tier.VOCAL_SYNCED,
+            playback=Playback.ORIGINAL,
+            lyrics=LyricsDoc(
+                source="test",
+                synced=True,
+                lines=[LyricLine(start_sec=1.0, text="hello")],
+            ),
+        )
+        client.post("/api/host/advance?room=ABCD")
+        client.post("/api/host/advance?room=ABCD")
+        before = prep.kicks
+        response = client.post("/api/host/previous?room=ABCD")
+        assert response.status_code == 200
+        body = response.json()
+        assert body["went_back"] is True
+        assert body["now_playing"]["video_id"] == "origBBBBBBB"
+        assert [item["video_id"] for item in body["queue"]] == ["origCCCCCCC"]
+        assert [item["video_id"] for item in body["played"]] == ["origAAAAAAA"]
+        assert [entry["video_id"] for entry in body["history"]] == ["origAAAAAAA"]
+        assert prep.kicks == before + 1
+
+        older = client.post("/api/host/previous?room=ABCD").json()
+        assert older["went_back"] is True
+        assert older["now_playing"]["video_id"] == "origAAAAAAA"
+        assert older["now_playing"]["lyrics"]["lines"][0]["text"] == "hello"
+        assert [item["video_id"] for item in older["queue"]] == ["origBBBBBBB", "origCCCCCCC"]
+
+
+def test_host_previous_without_history_is_a_noop(tmp_path):
+    app, prep, youtube, store, setup, firewall = make_app(tmp_path)
+    with TestClient(app) as client:
+        added = client.post(
+            "/api/queue", json={"room": "ABCD", "song": song_json("origAAAAAAA")}
+        ).json()
+        before = prep.kicks
+        body = client.post("/api/host/previous?room=ABCD").json()
+        assert body["went_back"] is False
+        assert body["now_playing"]["id"] == added["now_playing"]["id"]
+        assert body["played"] == []
+        assert prep.kicks == before
+        assert client.post("/api/host/previous?room=NOPE").status_code == 403
 
 
 def test_fallback_switches_instrumental_to_original(tmp_path):

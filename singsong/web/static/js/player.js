@@ -283,6 +283,19 @@ export class HostPlayer {
     else this.player.playVideo();
   }
 
+  restart() {
+    this.clock.reset(0);
+    if (this.mode === "local") {
+      try {
+        if (this.audio) this.audio.currentTime = 0;
+      } catch {}
+      return;
+    }
+    try {
+      this.player?.seekTo?.(0, true);
+    } catch {}
+  }
+
   playbackState() {
     if (this.mode === "local") {
       const element = this.audio;
