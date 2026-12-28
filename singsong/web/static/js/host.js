@@ -1,6 +1,7 @@
 import { esc, isStaleState, itemStatus, PHASE_LABEL, setupMarquees, writeClipboard } from "./shared.js";
-import { joinCardMarkup, joinHintMarkup, nowCardMarkup, playerHeadMarkup, queueRailMarkup, transportMarkup } from "./host-view.js";
+import { joinCardMarkup, joinHintMarkup, nowCardMarkup, playerHeadMarkup, queueRailMarkup, timelineMarkup, transportMarkup } from "./host-view.js";
 import { HostPlayer } from "./player.js";
+import { mountHostTimeline } from "./host-timeline.js";
 import { HostPopup } from "./host-popup.js";
 import { CastSender } from "./cast-sender.js";
 import { mountVersionWidget } from "./update-widget.js";
@@ -93,6 +94,11 @@ const player = new HostPlayer({
     showToast(message);
     advance();
   },
+});
+const timeline = mountHostTimeline($("#stage"), {
+  player,
+  getNow: () => state?.now_playing || null,
+  onSeek: () => window.setTimeout(reportPlayback, 200),
 });
 const hostSearch = mountHostSearch($("#host-search"), {
   getRoom: () => room,
@@ -262,7 +268,9 @@ async function reportPlayback() {
       body: JSON.stringify({
         song_id: now.id,
         playing: sessionStarted && playback.playing,
-        position_sec: sessionStarted ? playback.positionSec : 0,
+        // The lyric clock holds a timeline seek target while the player catches up, so the
+        // display follows a scrub release at the same moment the host does.
+        position_sec: sessionStarted ? player.positionSec() : 0,
       }),
     });
     if (response.ok) await pushCastDisplay();
@@ -539,6 +547,7 @@ function renderStage(mode, now) {
   stage.innerHTML = `<section class="screen player-screen">
     <div class="player-head">${playerHeadMarkup(now)}</div>
     <div id="lyrics" class="lyrics"></div>
+    ${timelineMarkup(now)}
   </section>`;
 }
 
@@ -613,6 +622,7 @@ function render() {
     renderedStageKey = stageKey;
     renderedHeadKey = mode === "player" ? playerStateKey(now) : "";
     renderStage(mode, now);
+    timeline.refresh();
   } else if (mode === "preparing") {
     updatePrepProgress(now);
   } else if (mode === "player") {

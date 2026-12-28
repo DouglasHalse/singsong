@@ -349,6 +349,7 @@ def create_app(
                 "title": now.title,
                 "artist": now.artist,
                 "singer": now.singer,
+                "duration_sec": now.duration_sec,
                 "phase": now.phase.value,
                 "tier": now.tier.value if now.tier else None,
                 "skip_suggested": now.skip_suggested,

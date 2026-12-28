@@ -120,6 +120,7 @@ def test_playback_report_updates_display_snapshot(tmp_path):
     assert body["mode"] == "player"
     assert body["now"]["id"] == song_id
     assert body["now"]["tier"] == "instrumental_verified"
+    assert body["now"]["duration_sec"] == 200
     assert body["now"]["shift_sec"] == 4.2
     assert body["now"]["lyrics"]["synced"] is True
     playback = body["playback"]

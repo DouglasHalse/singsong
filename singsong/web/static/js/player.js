@@ -11,6 +11,10 @@ import {
 
 let ytApiPromise = null;
 
+// After seekTo the YouTube player keeps reporting the old position for a moment; the lyric
+// clock holds the seek target for up to this long so the view does not snap back.
+const SEEK_HOLD_MS = 1500;
+
 function loadYouTubeApi() {
   if (window.YT?.Player) return Promise.resolve();
   if (ytApiPromise) return ytApiPromise;
@@ -53,6 +57,9 @@ export class HostPlayer {
     this.mode = "youtube"; // "youtube" or "local" (generated vocal-removed backing)
     this.audio = null;
     this.clock = new PlaybackClock();
+    this._scrubTime = null;
+    this._seekHold = null;
+    this._seekHoldUntil = 0;
     this._raf = this._raf.bind(this);
     requestAnimationFrame(this._raf);
   }
@@ -95,6 +102,8 @@ export class HostPlayer {
     this.videoKey = key;
     this.errorKey = null;
     this.clock.reset(0);
+    this._scrubTime = null;
+    this._seekHold = null;
     if (songChanged) {
       this.lastLine = -2;
       this.lastWord = -2;
@@ -139,6 +148,8 @@ export class HostPlayer {
     this.videoKey = key;
     this.errorKey = null;
     this.clock.reset(0);
+    this._scrubTime = null;
+    this._seekHold = null;
     if (songChanged) {
       this.lastLine = -2;
       this.lastWord = -2;
@@ -258,6 +269,8 @@ export class HostPlayer {
     this.pendingVideoId = null;
     this.lyricsBox = null;
     this.lyricsKey = null;
+    this._scrubTime = null;
+    this._seekHold = null;
     this._lyricsObserver?.disconnect?.();
     this._lyricsObserver = null;
     if (this.mode === "local") {
@@ -284,6 +297,8 @@ export class HostPlayer {
   }
 
   restart() {
+    this._scrubTime = null;
+    this._seekHold = null;
     this.clock.reset(0);
     if (this.mode === "local") {
       try {
@@ -317,6 +332,82 @@ export class HostPlayer {
     }
   }
 
+  // Media duration of what is actually playing (instrumental video / generated MP3), falling
+  // back to the queued song's duration until the player reports one.
+  durationSec() {
+    if (this.mode === "local") {
+      const value = Number(this.audio?.duration);
+      if (Number.isFinite(value) && value > 0) return value;
+    } else if (this.player && this.ready) {
+      try {
+        const value = Number(this.player.getDuration?.());
+        if (Number.isFinite(value) && value > 0) return value;
+      } catch {}
+    }
+    const fallback = Number(this.item?.duration_sec);
+    return Number.isFinite(fallback) && fallback > 0 ? fallback : 0;
+  }
+
+  // Media position for the host timeline: the lyric clock extrapolates between player frames
+  // and stays at the seek target while the player catches up.
+  positionSec() {
+    return Math.max(0, Number(this.clock.time()) || 0);
+  }
+
+  _clampTime(sec) {
+    const value = Number(sec);
+    if (!Number.isFinite(value)) return 0;
+    const duration = this.durationSec();
+    return Math.max(0, duration > 0 ? Math.min(value, duration) : value);
+  }
+
+  // Preview a timeline drag: move the lyric view to `sec` without touching the media.
+  scrub(sec) {
+    if (!this.item) return;
+    const target = this._clampTime(sec);
+    this._scrubTime = target;
+    this._seekHold = null;
+    this._paintTime(target);
+  }
+
+  // Commit a timed seek from the timeline or a keyboard step.
+  seek(sec) {
+    if (!this.item) return;
+    const target = this._clampTime(sec);
+    this._scrubTime = null;
+    const playing = this.playbackState().playing;
+    this.clock.reset(target);
+    this.clock.sync(target, playing);
+    this._seekHold = target;
+    this._seekHoldUntil = performance.now() + SEEK_HOLD_MS;
+    if (this.mode === "local") {
+      try {
+        if (this.audio) this.audio.currentTime = target;
+      } catch {}
+    } else {
+      try {
+        this.player?.seekTo?.(target, true);
+      } catch {}
+    }
+    this._paintTime(target);
+  }
+
+  // Paint the synced lyric view for a media time, word state included.
+  _paintTime(timeSec) {
+    const item = this.item;
+    if (!item?.lyrics?.synced || !Array.isArray(item.lyrics.lines)) return;
+    const lyricTime = timeSec - (Number(item.shift_sec) || 0);
+    const idx = activeLineIndex(item.lyrics.lines, lyricTime);
+    const line = idx >= 0 ? item.lyrics.lines[idx] : null;
+    const words = Array.isArray(line?.words) && line.words.length > 0 ? line.words : null;
+    const wordIdx = words ? activeWordIndex(words, lyricTime) : -1;
+    if (idx !== this.lastLine || wordIdx !== this.lastWord) {
+      this.lastLine = idx;
+      this.lastWord = wordIdx;
+      this._paintLyrics(idx, lyricTime);
+    }
+  }
+
   _raf() {
     requestAnimationFrame(this._raf);
     const item = this.item;
@@ -334,6 +425,18 @@ export class HostPlayer {
       t = Number(this.player.getCurrentTime()) || 0;
       playing = this.player.getPlayerState?.() === window.YT?.PlayerState?.PLAYING;
     }
+    // A timeline drag owns the lyric view: keep it on the pointer and leave the media alone.
+    if (this._scrubTime != null) return;
+    if (this._seekHold != null) {
+      // After seekTo the YouTube player reports the old time for a moment; hold the view on
+      // the target (extrapolating through the clock) until the media time arrives.
+      if (Math.abs(t - this._seekHold) <= 1 || performance.now() >= this._seekHoldUntil) {
+        this._seekHold = null;
+      } else {
+        this._paintTime(this.clock.time());
+        return;
+      }
+    }
     this.clock.sync(t, playing);
 
     if (!item.lyrics?.synced) {
@@ -344,15 +447,6 @@ export class HostPlayer {
       }
       return;
     }
-    const lyricTime = this.clock.time() - (Number(item.shift_sec) || 0);
-    const idx = activeLineIndex(item.lyrics.lines, lyricTime);
-    const line = idx >= 0 ? item.lyrics.lines[idx] : null;
-    const words = Array.isArray(line?.words) && line.words.length > 0 ? line.words : null;
-    const wordIdx = words ? activeWordIndex(words, lyricTime) : -1;
-    if (idx !== this.lastLine || wordIdx !== this.lastWord) {
-      this.lastLine = idx;
-      this.lastWord = wordIdx;
-      this._paintLyrics(idx, lyricTime);
-    }
+    this._paintTime(this.clock.time());
   }
 }

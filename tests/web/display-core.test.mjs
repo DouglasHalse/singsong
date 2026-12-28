@@ -24,6 +24,9 @@ import {
   stageStructureKey,
   stripWordTiming,
   structureKey,
+  timelineMarkup,
+  timelineTickIndex,
+  timelineTicks,
   updatePreparingView,
   updateQueueView,
 } from "../../cast/receiver/display-core.js";
@@ -43,6 +46,7 @@ function snapshot(overrides = {}) {
       phase: "ready",
       tier: "instrumental_verified",
       skip_suggested: false,
+      duration_sec: 30,
       shift_sec: 5,
       lyrics: {
         synced: true,
@@ -493,14 +497,35 @@ function fakeSurfaceRoot() {
   const bar = { value: "", getAttribute() { return this.value; }, setAttribute(_n, v) { this.value = v; } };
   const fill = { style: {}, parentElement: bar };
   const phase = { textContent: "" };
+  const tickEls = [0, 10, 20].map((start) => {
+    const classes = new Set();
+    return {
+      dataset: { start: String(start) },
+      classes,
+      classList: {
+        toggle(name, force) {
+          if (force) classes.add(name);
+          else classes.delete(name);
+        },
+        contains(name) {
+          return classes.has(name);
+        },
+      },
+    };
+  });
+  const timelineFill = { style: {} };
+  const timelineRail = {
+    querySelector: (selector) => (selector === ".tl-fill" ? timelineFill : null),
+    querySelectorAll: (selector) => (selector === ".tl-tick" ? tickEls : []),
+  };
   const root = {
     innerHTML: "",
     classList: { removed: [], remove(name) { this.removed.push(name); } },
     querySelector: (selector) =>
-      ({ ".disp-queue": footer, ".disp-bar-fill": fill, ".disp-phase": phase })[selector] ?? null,
+      ({ ".disp-queue": footer, ".disp-bar-fill": fill, ".disp-phase": phase, ".disp-timeline": timelineRail })[selector] ?? null,
     querySelectorAll: () => [],
   };
-  return { root, footer, fill, phase };
+  return { root, footer, fill, phase, timelineFill, tickEls };
 }
 
 test("display surface patches the queue and prep progress without rebuilding the stage", () => {
@@ -678,4 +703,126 @@ test("display surface re-renders the queue head when the queue changes", () => {
   assert.ok(footer.innerHTML.includes('<span class="avatar sm">J</span>Jordan'));
   assert.ok(head.outerHTML.includes("1 song · ~4 min"));
   assert.ok(head.outerHTML.includes("Up next"));
+});
+
+test("timelineTicks times lyric lines on the media clock inside the song duration", () => {
+  assert.deepEqual(timelineTicks(snapshot()), [
+    { start: 5, text: "first" },
+    { start: 15, text: "second" },
+    { start: 25, text: "third" },
+  ]);
+  const base = snapshot();
+  const filtered = snapshot({
+    now: {
+      ...base.now,
+      duration_sec: 24,
+      lyrics: {
+        synced: true,
+        lines: [
+          { start_sec: 0, text: "  first   line " },
+          { start_sec: 4, text: "   " },
+          { start_sec: -20, text: "before zero" },
+          { start_sec: 20, text: "past the end" },
+          { start_sec: 18.5, text: "kept" },
+        ],
+        plain_text: null,
+      },
+    },
+  });
+  assert.deepEqual(timelineTicks(filtered), [
+    { start: 5, text: "first line" },
+    { start: 23.5, text: "kept" },
+  ]);
+  assert.deepEqual(
+    timelineTicks(snapshot({ now: { ...base.now, lyrics: { synced: false, plain_text: "a\nb" } } })),
+    [],
+  );
+  assert.deepEqual(timelineTicks(snapshot({ now: { ...base.now, duration_sec: 0 } })), []);
+  assert.deepEqual(timelineTicks(null), []);
+});
+
+test("timelineTickIndex finds the line at or before a time", () => {
+  const ticks = [{ start: 5 }, { start: 15 }, { start: 25 }];
+  assert.equal(timelineTickIndex(ticks, 0), -1);
+  assert.equal(timelineTickIndex(ticks, 5), 0);
+  assert.equal(timelineTickIndex(ticks, 14.9), 0);
+  assert.equal(timelineTickIndex(ticks, 15), 1);
+  assert.equal(timelineTickIndex(ticks, 500), 2);
+  assert.equal(timelineTickIndex([], 5), -1);
+});
+
+test("timelineMarkup lays ticks and the playhead against the duration", () => {
+  const html = timelineMarkup(snapshot(), 17);
+  assert.ok(html.includes('class="tl disp-timeline" data-duration="30"'));
+  assert.ok(html.includes('<div class="tl-base"></div>'));
+  assert.ok(html.includes('<div class="tl-fill" style="width:56.67%"></div>'));
+  // Ticks sit on the media clock (shift 5 s): 5 s = 16.67 %, 15 s = 50 %, 25 s = 83.33 %.
+  assert.ok(html.includes('class="tl-tick on" data-start="5" style="left:16.67%"'));
+  assert.ok(html.includes('class="tl-tick on cur" data-start="15" style="left:50.00%"'));
+  assert.ok(html.includes('class="tl-tick" data-start="25" style="left:83.33%"'));
+
+  const before = timelineMarkup(snapshot(), 2);
+  assert.ok(before.includes('<div class="tl-fill" style="width:6.67%"></div>'));
+  assert.ok(before.includes('class="tl-tick" data-start="5"'));
+  assert.ok(!before.includes("tl-tick on"));
+  assert.ok(!before.includes("cur"));
+
+  const plain = snapshot({
+    now: { ...snapshot().now, lyrics: { synced: false, plain_text: "just words" } },
+  });
+  const plainHtml = timelineMarkup(plain, 6);
+  assert.ok(plainHtml.includes('class="tl disp-timeline"'));
+  assert.ok(!plainHtml.includes('<i class="tl-tick'));
+  assert.equal(
+    timelineMarkup(snapshot({ now: { ...snapshot().now, duration_sec: undefined } }), 0),
+    "",
+  );
+  assert.equal(timelineMarkup(null, 0), "");
+});
+
+test("player display renders the passive timeline under the lyrics; other screens do not", () => {
+  // timeSec 12 is lyric time; the playhead is on the media clock (12 + shift 5 = 17 s of 30).
+  const html = displayMarkup(snapshot(), 0, { timeSec: 12 });
+  assert.ok(html.includes('class="tl disp-timeline" data-duration="30"'));
+  assert.ok(html.includes('<div class="tl-fill" style="width:56.67%"></div>'));
+  assert.ok(html.includes('<div class="disp-lyrics-col">'));
+  const lyricsAt = html.indexOf('id="disp-lyrics"');
+  const railAt = html.indexOf('class="tl disp-timeline"');
+  const sideAt = html.indexOf('<aside class="disp-side">');
+  assert.ok(lyricsAt >= 0 && railAt > lyricsAt && sideAt > railAt);
+
+  const lobby = displayMarkup(snapshot({ mode: "lobby", now: null, playback: null }), -1);
+  assert.ok(!lobby.includes("disp-timeline"));
+  const preparing = displayMarkup(
+    snapshot({
+      mode: "preparing",
+      now: { ...snapshot().now, phase: "aligning", tier: null, lyrics: null },
+    }),
+    -1,
+  );
+  assert.ok(!preparing.includes("disp-timeline"));
+});
+
+test("display surface moves the passive timeline and its lit ticks with the playback clock", () => {
+  const { root, timelineFill, tickEls } = fakeSurfaceRoot();
+  const surface = createDisplaySurface(root);
+  const at = (position, hostNowMs) =>
+    snapshot({
+      playback: { song_id: "s1", playing: true, position_sec: position, at_ms: hostNowMs },
+    });
+  surface.draw(at(7, 1000), 1000); // ticks at 5 / 15 / 25 s of 30
+  assert.ok(root.innerHTML.includes('class="tl disp-timeline"'));
+  assert.equal(timelineFill.style.width, "23.33%");
+  assert.deepEqual(tickEls.map((el) => el.classes.has("cur")), [true, false, false]);
+  assert.deepEqual(tickEls.map((el) => el.classes.has("on")), [true, false, false]);
+
+  surface.draw(at(17.5, 2000), 3000); // 17.5 + 1 s of extrapolation → 18.5 s
+  assert.equal(timelineFill.style.width, "61.67%");
+  assert.deepEqual(tickEls.map((el) => el.classes.has("cur")), [false, true, false]);
+  assert.deepEqual(tickEls.map((el) => el.classes.has("on")), [true, true, false]);
+
+  surface.draw(at(27, 4000), 4000);
+  assert.equal(timelineFill.style.width, "90.00%");
+  assert.deepEqual(tickEls.map((el) => el.classes.has("cur")), [false, false, true]);
+  assert.deepEqual(tickEls.map((el) => el.classes.has("on")), [true, true, true]);
 });

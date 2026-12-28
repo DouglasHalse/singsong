@@ -235,3 +235,123 @@ test("restart seeks the local audio and the YouTube player back to the start", a
     delete globalThis.window.YT;
   }
 });
+
+test("scrub previews the lyric view and seek holds it on the target while YouTube catches up", async () => {
+  const seeks = [];
+  let mediaTime = 4.2;
+  globalThis.window.YT = {
+    PlayerState: { PLAYING: 1, ENDED: 0 },
+    Player: function FakeYoutubePlayer(id, options) {
+      this.playVideo = () => {};
+      this.loadVideoById = () => {};
+      this.pauseVideo = () => {};
+      this.stopVideo = () => {};
+      this.getDuration = () => 214;
+      this.seekTo = (seconds, allowSeekAhead) => seeks.push([seconds, allowSeekAhead]);
+      this.getPlayerState = () => 1;
+      this.getCurrentTime = () => mediaTime;
+      queueMicrotask(() => options.events.onReady());
+    },
+  };
+  try {
+    const player = new HostPlayer({});
+    const painted = [];
+    player._paintLyrics = (idx, time) => painted.push([idx, Math.round(time * 10) / 10]);
+    const item = generatedItem({
+      id: "song-seek",
+      tier: "vocal_synced",
+      playback: "original",
+      instrumental_audio: null,
+      duration_sec: 214,
+      lyrics: {
+        source: "lrclib",
+        synced: true,
+        timing: "line",
+        lines: [
+          { start_sec: 5, end_sec: 9, text: "first line" },
+          { start_sec: 60, end_sec: 64, text: "second line" },
+          { start_sec: 120, end_sec: 125, text: "third line" },
+        ],
+      },
+    });
+    await player.setSong(item);
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    assert.equal(player.mode, "youtube");
+    assert.equal(player.durationSec(), 214);
+
+    // A drag previews the line under the pointer without seeking the player.
+    player.scrub(130);
+    assert.deepEqual(painted.at(-1), [2, 130]);
+    assert.deepEqual(seeks, []);
+    player._raf();
+    assert.deepEqual(painted.at(-1), [2, 130]);
+    assert.equal(player._scrubTime, 130);
+
+    // Release: one seek, and the lyric view stays on the target while the player still
+    // reports the old position.
+    player.seek(130);
+    assert.deepEqual(seeks, [[130, true]]);
+    assert.equal(player._scrubTime, null);
+    assert.ok(Math.abs(player.positionSec() - 130) < 0.5);
+    player._raf();
+    assert.equal(player.lastLine, 2);
+    assert.ok(Math.abs(player.positionSec() - 130) < 0.5);
+
+    // Once the media time is near the target the hold clears and the clock syncs normally.
+    mediaTime = 131.5;
+    player._seekHoldUntil = 0;
+    player._raf();
+    assert.equal(player._seekHold, null);
+    assert.ok(Math.abs(player.positionSec() - 131.5) < 0.35);
+    assert.equal(player.lastLine, 2);
+    player.stop();
+  } finally {
+    delete globalThis.window.YT;
+  }
+});
+
+test("seek moves the local audio element and timeline times clamp to the media duration", async () => {
+  const player = new HostPlayer({});
+  player._paintLyrics = () => {};
+  const item = generatedItem({
+    id: "song-local-seek",
+    duration_sec: 180,
+    lyrics: {
+      source: "neural-karaoke",
+      synced: true,
+      lines: [
+        { start_sec: 10, text: "a" },
+        { start_sec: 60, text: "b" },
+        { start_sec: 120, text: "c" },
+      ],
+    },
+  });
+  await player.setSong(item);
+  assert.equal(player.mode, "local");
+  // Without a media duration the queued song's duration stands in.
+  assert.equal(player.durationSec(), 180);
+  const previousDuration = audio.duration;
+  audio.duration = 175;
+  try {
+    assert.equal(player.durationSec(), 175);
+    audio.currentTime = 3;
+    player.scrub(90);
+    assert.equal(player._scrubTime, 90);
+    assert.equal(player.lastLine, 1);
+    assert.equal(audio.currentTime, 3); // the media element is left alone during a drag
+
+    player.seek(90);
+    assert.equal(audio.currentTime, 90);
+    assert.ok(Math.abs(player.positionSec() - 90) < 0.5);
+    assert.equal(player.lastLine, 1);
+
+    player.seek(1000);
+    assert.equal(audio.currentTime, 175);
+    player.seek(-4);
+    assert.equal(audio.currentTime, 0);
+    assert.equal(player.positionSec() >= 0, true);
+  } finally {
+    audio.duration = previousDuration;
+  }
+  player.stop();
+});

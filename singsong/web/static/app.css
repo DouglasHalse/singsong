@@ -753,6 +753,153 @@ label { display: flex; flex-direction: column; gap: 6px; font-size: 0.8rem; colo
   font-weight: 500;
 }
 
+/* Host lyrics timeline: a hairline progress rail on the bottom edge of the lyrics with a tick
+   per lyric line. The negative margin cancels the player-screen gap so the rail sits on the
+   lyrics edge while the lyrics box keeps the stage height. */
+.tl {
+  position: relative;
+  z-index: 2;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.tl-rail {
+  flex: none;
+  align-self: stretch;
+  margin-top: calc(-1 * clamp(18px, 2.8vh, 30px));
+  margin-bottom: -14px;
+}
+.tl-bar {
+  position: relative;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  touch-action: none;
+}
+.tl-bar:focus-visible { outline: 2px solid var(--ss-accent); outline-offset: 3px; border-radius: 6px; }
+.tl-base,
+.tl-fill {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  height: 3px;
+  transform: translateY(-50%);
+  border-radius: 999px;
+  pointer-events: none;
+}
+.tl-base {
+  right: 0;
+  background: rgba(255, 255, 255, 0.09);
+  transition: height 0.16s var(--ss-ease), background 0.16s var(--ss-ease);
+}
+.tl-fill {
+  width: 0%;
+  background: var(--ss-accent);
+  opacity: 0.55;
+  transition: height 0.16s var(--ss-ease), opacity 0.16s var(--ss-ease);
+}
+.tl.is-hot .tl-base,
+.tl.is-drag .tl-base { height: 5px; background: rgba(255, 255, 255, 0.15); }
+.tl.is-hot .tl-fill,
+.tl.is-drag .tl-fill { height: 5px; opacity: 1; }
+.tl-ticks { position: absolute; inset: 0; pointer-events: none; }
+.tl-tick {
+  position: absolute;
+  top: 50%;
+  left: 0%;
+  width: 2px;
+  height: 9px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.17);
+  transform: translate(-50%, -50%);
+  transition: height 0.16s var(--ss-ease), background 0.16s var(--ss-ease);
+}
+.tl.is-hot .tl-tick,
+.tl.is-drag .tl-tick { height: 12px; }
+.tl-tick.on { background: rgba(232, 235, 239, 0.5); }
+.tl-tick.cur { background: var(--ss-accent); height: 12px; }
+.tl-tick.near { background: var(--ss-accent); height: 15px; }
+.tl.is-hot .tl-tick.cur,
+.tl.is-drag .tl-tick.cur { height: 14px; }
+.tl.is-hot .tl-tick.near { height: 15px; }
+.tl-hover {
+  position: absolute;
+  top: 50%;
+  left: 0%;
+  width: 5px;
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.85);
+  transform: translate(-50%, -50%);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.12s linear;
+}
+.tl.is-hot .tl-hover { opacity: 1; }
+.tl.is-drag .tl-hover { opacity: 0; }
+.tl-knob {
+  position: absolute;
+  top: 50%;
+  left: 0%;
+  width: 13px;
+  height: 13px;
+  border-radius: 999px;
+  background: var(--ss-accent);
+  box-shadow: 0 1px 8px rgba(0, 0, 0, 0.55);
+  transform: translate(-50%, -50%) scale(0.55);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.16s var(--ss-ease), transform 0.16s var(--ss-ease);
+}
+.tl.is-hot .tl-knob,
+.tl.is-drag .tl-knob { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+.tl.is-drag .tl-knob { transform: translate(-50%, -50%) scale(1.16); }
+.tl-card {
+  position: absolute;
+  left: 0;
+  bottom: 26px;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  max-width: min(360px, 50vw);
+  padding: 7px 11px 8px;
+  text-align: left;
+  background: #141821;
+  border: 1px solid var(--ss-line-strong);
+  border-radius: 10px;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.12s linear;
+}
+.tl.is-hot .tl-card,
+.tl.is-drag .tl-card { opacity: 1; }
+.tl-card-time {
+  font-family: var(--ss-font-mono);
+  font-size: 0.66rem;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+  color: var(--ss-muted);
+}
+.tl-card-line {
+  font-family: var(--ss-font-display);
+  font-size: 0.95rem;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+  color: var(--ss-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tl-card.is-empty .tl-card-line {
+  color: var(--ss-muted);
+  font-family: var(--ss-font-body);
+  font-size: 0.84rem;
+  font-weight: 400;
+}
+
 .side {
   grid-column: 2;
   grid-row: 2;

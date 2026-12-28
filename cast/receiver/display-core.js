@@ -211,6 +211,57 @@ export function lyricFrame(snapshot, hostNowMs) {
   return { timeSec, lineIdx, wordIdx };
 }
 
+// One tick per synced lyric line that has text, timed on the media clock the host reports
+// (lyric start plus the instrumental shift) and kept inside the song duration.
+export function timelineTicks(snapshot) {
+  const now = snapshot?.now;
+  const duration = Number(now?.duration_sec) || 0;
+  if (!(duration > 0)) return [];
+  const shiftSec = Number(now?.shift_sec) || 0;
+  const ticks = [];
+  for (const line of Array.isArray(now?.lyrics?.lines) ? now.lyrics.lines : []) {
+    const start = Number(line?.start_sec) + shiftSec;
+    const text = String(line?.text ?? "").replace(/\s+/g, " ").trim();
+    if (!Number.isFinite(start) || start < 0 || start > duration || !text) continue;
+    ticks.push({ start, text });
+  }
+  return ticks;
+}
+
+// Index of the last tick that has started, or -1 before the first line.
+export function timelineTickIndex(ticks, timeSec) {
+  let lo = 0;
+  let hi = ticks.length - 1;
+  let ans = -1;
+  while (lo <= hi) {
+    const mid = (lo + hi) >> 1;
+    if (ticks[mid].start <= timeSec) {
+      ans = mid;
+      lo = mid + 1;
+    } else {
+      hi = mid - 1;
+    }
+  }
+  return ans;
+}
+
+// Passive lyrics timeline under the display stage: the host scrubs the same rail; the TV only
+// shows the playhead and the lit ticks.
+export function timelineMarkup(snapshot, positionSec = 0) {
+  const duration = Number(snapshot?.now?.duration_sec) || 0;
+  if (!(duration > 0)) return "";
+  const ticks = timelineTicks(snapshot);
+  const position = Math.max(0, Math.min(Number(positionSec) || 0, duration));
+  const active = timelineTickIndex(ticks, position);
+  const marks = ticks
+    .map(
+      (tick, index) =>
+        `<i class="tl-tick${index <= active ? " on" : ""}${index === active ? " cur" : ""}" data-start="${tick.start}" style="left:${((tick.start / duration) * 100).toFixed(2)}%"></i>`,
+    )
+    .join("");
+  return `<div class="tl disp-timeline" data-duration="${duration}" aria-hidden="true"><div class="tl-base"></div><div class="tl-fill" style="width:${((position / duration) * 100).toFixed(2)}%"></div><div class="tl-ticks">${marks}</div></div>`;
+}
+
 export function wordMarkup(words, timeSec) {
   const active = activeWordIndex(words, timeSec);
   return words
@@ -501,10 +552,16 @@ export function displayMarkup(snapshot, lineIdx = -1, { stale = false, paused = 
     const singer = String(now?.singer || "").trim()
       ? `<span class="disp-singer">${singerChipMarkup(now.singer)}</span>`
       : "";
+    // timeSec is the lyric clock; the timeline playhead is on the media clock.
+    const positionSec =
+      (Number.isFinite(Number(timeSec)) ? Number(timeSec) : 0) + (Number(now?.shift_sec) || 0);
     stage = `<section class="disp-stage disp-player">
       <div class="disp-meta">${eq}<span class="badge ${meta.cls}">${esc(meta.label)}</span><span class="disp-track">${esc(now?.title || "")} · ${esc(now?.artist || "")}</span>${singer}</div>
       <div class="disp-player-body">
-        <div id="disp-lyrics" class="disp-lyrics">${lyricsMarkup(snapshot, lineIdx, timeSec)}</div>
+        <div class="disp-lyrics-col">
+          <div id="disp-lyrics" class="disp-lyrics">${lyricsMarkup(snapshot, lineIdx, timeSec)}</div>
+          ${timelineMarkup(snapshot, positionSec)}
+        </div>
         ${joinRailMarkup(snapshot)}
       </div>
     </section>`;
@@ -566,6 +623,35 @@ export function createDisplaySurface(root) {
   let lastProgressKey = "";
   let lastLine = -2;
   let lastWord = -2;
+  let timeline = { fill: null, ticks: [], active: -2 };
+
+  function bindTimeline() {
+    const rail = root.querySelector(".disp-timeline");
+    const fill = rail ? rail.querySelector(".tl-fill") : null;
+    const tickEls = rail ? Array.from(rail.querySelectorAll(".tl-tick")) : [];
+    timeline = {
+      fill,
+      ticks: tickEls.map((el) => ({ start: Number(el.dataset?.start) || 0, el })),
+      active: -2,
+    };
+  }
+
+  function paintTimeline(snapshot, hostNowMs) {
+    if (!timeline.fill) return;
+    const duration = Number(snapshot?.now?.duration_sec) || 0;
+    if (!(duration > 0)) return;
+    const time = playbackTimeSec(snapshot, hostNowMs);
+    const position = Math.max(0, Math.min(time === null ? 0 : time, duration));
+    const width = `${((position / duration) * 100).toFixed(2)}%`;
+    if (timeline.fill.style.width !== width) timeline.fill.style.width = width;
+    const active = timelineTickIndex(timeline.ticks, position);
+    if (active === timeline.active) return;
+    timeline.active = active;
+    timeline.ticks.forEach((tick, index) => {
+      tick.el.classList.toggle("on", index <= active);
+      tick.el.classList.toggle("cur", index === active);
+    });
+  }
 
   function draw(snapshot, hostNowMs) {
     if (!snapshot || !root) return;
@@ -590,6 +676,8 @@ export function createDisplaySurface(root) {
       if (box) positionLyricsView(box, { animate: false });
       setupMarquees(root);
       globalThis.document?.fonts?.ready?.then(() => setupMarquees(root));
+      bindTimeline();
+      paintTimeline(snapshot, hostNowMs);
       return;
     }
     const queueKey = queueStructureKey(snapshot);
@@ -624,6 +712,7 @@ export function createDisplaySurface(root) {
         });
       }
     }
+    if (snapshot.mode === "player") paintTimeline(snapshot, hostNowMs);
   }
 
   return { draw };
