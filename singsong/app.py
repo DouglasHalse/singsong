@@ -30,7 +30,8 @@ from .events import EventHub
 from .firewall import firewall_command, firewall_status, request_firewall_rule
 from .llm import check_llm_connection
 from .lyrics import LyricsService
-from .models import Phase, RoomState, SongInput, Tier
+from .metadata import parse_video_song
+from .models import Phase, RoomState, SearchResult, SongInput, Tier
 from .network import candidate_lan_ips, detect_lan_ip
 from .prep import PrepCache, PrepManager
 from .quality import PREP_VERSION
@@ -53,6 +54,12 @@ from .support import (
 )
 from .vocal_detect import VocalCache, WhisperVocalDetector
 from .youtube import YouTubeError, YouTubeGateway, extract_video_id
+from .ytmusic import (
+    YouTubeMusicError,
+    YouTubeMusicGateway,
+    match_official_audio,
+    merge_search_results,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -155,6 +162,7 @@ def create_app(
     hub: EventHub | None = None,
     prep=None,
     youtube=None,
+    ytmusic=None,
     lyrics=None,
     aligner=None,
     cache=None,
@@ -178,6 +186,7 @@ def create_app(
         settings.audio_cache_dir,
         cookies_from_browser=settings.cookies_from_browser,
     )
+    ytmusic = ytmusic or YouTubeMusicGateway()
     local_remover = remover if remover is not None else NeuralBackingRemover.autodetect(
         settings,
         llm_base_url=lambda: setup_store.config.llm_base_url,
@@ -885,6 +894,28 @@ def create_app(
         require_room(room)
         return store.state.model_dump(mode="json")
 
+    async def prefer_official_audio(result: SearchResult) -> SearchResult:
+        """Play the official song edit in place of a video of the same recording."""
+        artist, title = parse_video_song(result.title, result.channel)
+        if not artist or not title:
+            return result
+        try:
+            songs = await asyncio.to_thread(ytmusic.search_songs, f"{artist} {title}", 8)
+        except YouTubeMusicError as exc:
+            logger.warning("official audio match failed for %s: %s", result.video_id, exc)
+            return result
+        match = match_official_audio(artist, title, result.duration_sec, songs)
+        if match is None:
+            return result
+        logger.info(
+            "lookup %s (%r) resolved to official song %s (%r)",
+            result.video_id,
+            result.title,
+            match.video_id,
+            match.title,
+        )
+        return match
+
     @app.get("/api/search")
     async def search(
         room: str = Query(...),
@@ -898,14 +929,30 @@ def create_app(
         if cached is not None:
             search_cache.pop(key, None)
         try:
-            results = await asyncio.wait_for(
-                asyncio.to_thread(youtube.search, q, 8),
+            video_result, song_result = await asyncio.wait_for(
+                asyncio.gather(
+                    asyncio.to_thread(youtube.search, q, 10),
+                    asyncio.to_thread(ytmusic.search_songs, q, 8),
+                    return_exceptions=True,
+                ),
                 timeout=SEARCH_TIMEOUT_SEC,
             )
         except asyncio.TimeoutError as exc:
             raise HTTPException(status_code=504, detail="Search timed out — try again.") from exc
-        except YouTubeError as exc:
-            raise HTTPException(status_code=502, detail=str(exc)) from exc
+        if isinstance(song_result, Exception):
+            logger.warning("YouTube Music song search failed for %r: %s", q, song_result)
+            song_result = []
+        if isinstance(video_result, Exception):
+            if not song_result:
+                detail = (
+                    str(video_result)
+                    if isinstance(video_result, YouTubeError)
+                    else "YouTube search failed."
+                )
+                raise HTTPException(status_code=502, detail=detail)
+            logger.warning("YouTube search failed for %r: %s", q, video_result)
+            video_result = []
+        results = merge_search_results(q, song_result, video_result, limit=8)
         payload = [result.model_dump(mode="json") for result in results]
         search_cache[key] = (time.monotonic(), payload)
         while len(search_cache) > SEARCH_CACHE_MAX:
@@ -930,6 +977,7 @@ def create_app(
             raise HTTPException(status_code=504, detail="Lookup timed out — try again.") from exc
         except YouTubeError as exc:
             raise HTTPException(status_code=502, detail=str(exc)) from exc
+        result = await prefer_official_audio(result)
         return {"results": [result.model_dump(mode="json")]}
 
     @app.post("/api/queue", status_code=201)

@@ -68,6 +68,7 @@ class SearchResult(BaseModel):
     channel_id: str = ""
     channel_is_verified: bool = False
     description: str = ""
+    kind: Literal["song", "video"] = "video"
 
 
 class SongInput(BaseModel):
@@ -76,6 +77,7 @@ class SongInput(BaseModel):
     artist: str = Field(min_length=1, max_length=200)
     duration_sec: int = Field(ge=1, le=4 * 60 * 60)
     thumbnail_url: str = Field(max_length=500)
+    kind: Literal["song", "video"] = "video"
 
 
 class PlayedSong(SongInput):

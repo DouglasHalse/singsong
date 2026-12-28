@@ -24,6 +24,7 @@ from singsong.room import RoomStore
 from singsong.setup import SetupStore
 from singsong.support import ShellContext
 from singsong.youtube import YouTubeError
+from singsong.ytmusic import YouTubeMusicError
 
 
 class FakePrep:
@@ -64,6 +65,19 @@ class FakeYouTube:
             duration_sec=239,
             thumbnail_url=f"https://i.ytimg.com/vi/{video_id}/mqdefault.jpg",
         )
+
+
+class FakeYouTubeMusic:
+    def __init__(self, rows=None, fail=False):
+        self.rows = list(rows or [])
+        self.fail = fail
+        self.queries = []
+
+    def search_songs(self, query, limit=8):
+        self.queries.append(query)
+        if self.fail:
+            raise YouTubeMusicError("music search blocked")
+        return self.rows[:limit]
 
 
 class FakeRemoverStatus:
@@ -188,6 +202,17 @@ def song_json(video_id, title="Creep", artist="Radiohead"):
     }
 
 
+def music_song(video_id, title, channel, duration):
+    return SearchResult(
+        video_id=video_id,
+        title=title,
+        channel=channel,
+        duration_sec=duration,
+        thumbnail_url=f"https://i.ytimg.com/vi/{video_id}/mqdefault.jpg",
+        kind="song",
+    )
+
+
 def make_app(
     tmp_path,
     *,
@@ -198,6 +223,7 @@ def make_app(
     shell=None,
     autostart=None,
     folder_opener=None,
+    ytmusic=None,
 ):
     ids = iter([f"s{i}" for i in range(1, 30)])
     store = RoomStore(
@@ -210,6 +236,7 @@ def make_app(
         setup.update(advertise_host=seed_host)
     prep = FakePrep()
     youtube = FakeYouTube(fail=fail_search)
+    ytmusic = ytmusic or FakeYouTubeMusic()
     firewall = FakeFirewall()
     firewall_info = FakeFirewallInfo()
     settings = Settings(data_dir=tmp_path, port=8765)
@@ -221,6 +248,7 @@ def make_app(
         hub=EventHub(),
         prep=prep,
         youtube=youtube,
+        ytmusic=ytmusic,
         setup_store=setup,
         firewall_requester=firewall,
         firewall_info=firewall_info,
@@ -769,6 +797,144 @@ def test_quit_endpoint_flags_uvicorn_server_and_is_noop_without_one(tmp_path):
         time.sleep(0.4)
     assert server.should_exit is True
     assert app2.state.shutdown_requested is True
+
+
+def test_search_puts_official_song_rows_first_and_collapses_matching_videos(tmp_path):
+    music = FakeYouTubeMusic([music_song("songAAAAAAA", "Creep", "Radiohead", 239)])
+    app, prep, youtube, store, setup, firewall = make_app(tmp_path, ytmusic=music)
+
+    def videos(query, limit=8):
+        youtube.queries.append(query)
+        return [
+            SearchResult(
+                video_id="origAAAAAAA",
+                title="Radiohead - Creep (Official Video)",
+                channel="Radiohead",
+                duration_sec=246,
+                thumbnail_url="https://i.ytimg.com/vi/origAAAAAAA/mqdefault.jpg",
+            ),
+            SearchResult(
+                video_id="liveBBBBBBB",
+                title="Radiohead - Creep (Live at Glastonbury)",
+                channel="Radiohead",
+                duration_sec=291,
+                thumbnail_url="https://i.ytimg.com/vi/liveBBBBBBB/mqdefault.jpg",
+            ),
+        ]
+
+    youtube.search = videos
+    with TestClient(app) as client:
+        response = client.get("/api/search", params={"room": "ABCD", "q": "Creep Radiohead"})
+    assert response.status_code == 200
+    rows = response.json()["results"]
+    assert [(row["video_id"], row["kind"]) for row in rows] == [
+        ("songAAAAAAA", "song"),
+        ("liveBBBBBBB", "video"),
+    ]
+    assert music.queries == ["Creep Radiohead"]
+
+
+def test_search_keeps_video_results_when_the_music_search_fails(tmp_path):
+    music = FakeYouTubeMusic(fail=True)
+    app, *rest = make_app(tmp_path, ytmusic=music)
+    with TestClient(app) as client:
+        response = client.get("/api/search", params={"room": "ABCD", "q": "Creep"})
+    assert response.status_code == 200
+    assert response.json()["results"][0]["video_id"] == "origAAAAAAA"
+    assert music.queries == ["Creep"]
+
+
+def test_search_returns_song_rows_when_youtube_search_fails(tmp_path):
+    music = FakeYouTubeMusic([music_song("songAAAAAAA", "Creep", "Radiohead", 239)])
+    app, *rest = make_app(tmp_path, fail_search=True, ytmusic=music)
+    with TestClient(app) as client:
+        response = client.get("/api/search", params={"room": "ABCD", "q": "Creep"})
+    assert response.status_code == 200
+    rows = response.json()["results"]
+    assert [(row["video_id"], row["kind"]) for row in rows] == [("songAAAAAAA", "song")]
+
+
+def test_search_fails_when_both_catalogues_fail(tmp_path):
+    app, *rest = make_app(tmp_path, fail_search=True, ytmusic=FakeYouTubeMusic(fail=True))
+    with TestClient(app) as client:
+        response = client.get("/api/search", params={"room": "ABCD", "q": "Creep"})
+    assert response.status_code == 502
+
+
+def test_lookup_prefers_the_official_song_track_for_a_music_video_link(tmp_path):
+    music = FakeYouTubeMusic([music_song("songAAAAAAA", "Creep", "Radiohead", 239)])
+    app, prep, youtube, store, setup, firewall = make_app(tmp_path, ytmusic=music)
+
+    def lookup(video_id):
+        youtube.queries.append(("lookup", video_id))
+        return SearchResult(
+            video_id=video_id,
+            title="Radiohead - Creep (Official Video)",
+            channel="Radiohead",
+            duration_sec=246,
+            thumbnail_url="https://i.ytimg.com/vi/origAAAAAAA/mqdefault.jpg",
+        )
+
+    youtube.lookup = lookup
+    with TestClient(app) as client:
+        response = client.get(
+            "/api/lookup", params={"room": "ABCD", "url": "https://youtu.be/origAAAAAAA"}
+        )
+    assert response.status_code == 200
+    row = response.json()["results"][0]
+    assert (row["video_id"], row["kind"], row["title"], row["duration_sec"]) == (
+        "songAAAAAAA",
+        "song",
+        "Creep",
+        239,
+    )
+    assert music.queries == ["Radiohead Creep"]
+
+
+def test_lookup_keeps_a_live_video_link(tmp_path):
+    music = FakeYouTubeMusic([music_song("songAAAAAAA", "Creep", "Radiohead", 239)])
+    app, prep, youtube, store, setup, firewall = make_app(tmp_path, ytmusic=music)
+
+    def lookup(video_id):
+        youtube.queries.append(("lookup", video_id))
+        return SearchResult(
+            video_id=video_id,
+            title="Radiohead - Creep (Live at Glastonbury)",
+            channel="Radiohead",
+            duration_sec=291,
+            thumbnail_url="https://i.ytimg.com/vi/origAAAAAAA/mqdefault.jpg",
+        )
+
+    youtube.lookup = lookup
+    with TestClient(app) as client:
+        response = client.get(
+            "/api/lookup", params={"room": "ABCD", "url": "https://youtu.be/origAAAAAAA"}
+        )
+    assert response.status_code == 200
+    row = response.json()["results"][0]
+    assert (row["video_id"], row["kind"]) == ("origAAAAAAA", "video")
+
+
+def test_lookup_keeps_the_video_when_the_music_search_fails(tmp_path):
+    music = FakeYouTubeMusic(fail=True)
+    app, prep, youtube, store, setup, firewall = make_app(tmp_path, ytmusic=music)
+    with TestClient(app) as client:
+        response = client.get("/api/lookup", params={"room": "ABCD", "url": "origAAAAAAA"})
+    assert response.status_code == 200
+    row = response.json()["results"][0]
+    assert (row["video_id"], row["kind"]) == ("origAAAAAAA", "video")
+    assert music.queries == ["Radiohead Creep"]
+
+
+def test_queue_keeps_the_song_kind(tmp_path):
+    app, prep, youtube, store, setup, firewall = make_app(tmp_path)
+    payload = {**song_json("songAAAAAAA"), "kind": "song"}
+    with TestClient(app) as client:
+        response = client.post("/api/queue", json={"room": "ABCD", "song": payload})
+    assert response.status_code == 201
+    body = response.json()
+    assert body["now_playing"]["kind"] == "song"
+    assert store.state.now_playing is not None and store.state.now_playing.kind == "song"
 
 
 def test_search_gateway_error_returns_502(tmp_path):

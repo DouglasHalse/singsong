@@ -1,4 +1,10 @@
-from singsong.metadata import normalize_album, normalize_artist, normalize_title, tokenize
+from singsong.metadata import (
+    normalize_album,
+    normalize_artist,
+    normalize_title,
+    parse_video_song,
+    tokenize,
+)
 
 
 def test_normalize_artist_strips_channel_decorations():
@@ -47,3 +53,36 @@ def test_tokenize_drops_punctuation_and_accents():
     assert tokenize("Mori Calliope / 森カリオペ") == ["mori", "calliope"]
     assert tokenize("Beyoncé") == ["beyonce"]
     assert tokenize("") == []
+
+
+def test_parse_video_song_splits_artist_and_title_like_the_guest_page():
+    assert parse_video_song("Sabrina Carpenter - Espresso (Official Video)", "Sabrina Carpenter") == (
+        "Sabrina Carpenter",
+        "Espresso",
+    )
+    assert parse_video_song("Espresso", "Sabrina Carpenter - Topic") == (
+        "Sabrina Carpenter",
+        "Espresso",
+    )
+    assert parse_video_song("Off With Their Heads - Calliope Mori", "Mori Calliope Ch. hololive") == (
+        "Mori Calliope",
+        "Off With Their Heads",
+    )
+    assert parse_video_song("Iggy Pop - Private Hell", "Iggy Pop Official") == (
+        "Iggy Pop",
+        "Private Hell",
+    )
+    assert parse_video_song("Lady Gaga, Bruno Mars - Die With A Smile", "Lady Gaga") == (
+        "Lady Gaga, Bruno Mars",
+        "Die With A Smile",
+    )
+
+
+def test_parse_video_song_keeps_version_brackets():
+    artist, title = parse_video_song(
+        "Sabrina Carpenter - Espresso (Live at Coachella 2026)", "Sabrina Carpenter"
+    )
+    assert (artist, title) == ("Sabrina Carpenter", "Espresso (Live at Coachella 2026)")
+    artist, title = parse_video_song("Sabrina Carpenter - Espresso [Remix]", "Sabrina Carpenter")
+    assert (artist, title) == ("Sabrina Carpenter", "Espresso [Remix]")
+    assert parse_video_song("", "") == ("", "")

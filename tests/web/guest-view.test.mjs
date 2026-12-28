@@ -223,6 +223,11 @@ test("resultState and resultRowMarkup know what is already playing or queued", (
   assert.ok(addable.includes("res-add"));
   assert.ok(addable.includes("Wonderwall (Live)"));
   assert.ok(addable.includes("Oasis · 4:18"));
+  assert.ok(!addable.includes("res-kind"));
+
+  const audio = resultRowMarkup({ ...fresh, kind: "song" }, STATE);
+  assert.ok(audio.includes('<span class="res-kind">Audio</span>'));
+  assert.ok(audio.includes("Oasis · 4:18"));
 });
 
 test("resultRowMarkup escapes titles and thumbnails", () => {
