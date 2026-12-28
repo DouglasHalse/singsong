@@ -185,6 +185,15 @@ body {
   min-height: 0;
 }
 .disp-player-body .disp-lyrics { flex: 1 1 0; width: auto; min-width: 0; }
+.disp-lyrics-col {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: clamp(10px, 1.5vh, 18px);
+}
 .disp-side { flex: 0 0 auto; display: flex; align-items: center; justify-content: center; }
 .disp-join-card {
   display: flex;
@@ -343,6 +352,38 @@ body {
   font-size: clamp(1.8rem, 3.5vw, 3.6rem);
   font-weight: 500;
 }
+
+/* Passive lyrics timeline: the same hairline rail the host scrubs, with a tick per lyric line;
+   the TV shows only the playhead and the lit ticks. */
+.disp-timeline {
+  position: relative;
+  flex: none;
+  width: 100%;
+  height: clamp(22px, 2.8vh, 34px);
+}
+.disp-timeline .tl-base,
+.disp-timeline .tl-fill {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  height: clamp(4px, 0.5vh, 6px);
+  transform: translateY(-50%);
+  border-radius: 999px;
+}
+.disp-timeline .tl-base { right: 0; background: rgba(255, 255, 255, 0.10); }
+.disp-timeline .tl-fill { background: var(--ss-accent); opacity: 0.85; }
+.disp-timeline .tl-ticks { position: absolute; inset: 0; }
+.disp-timeline .tl-tick {
+  position: absolute;
+  top: 50%;
+  width: clamp(2px, 0.22vw, 4px);
+  height: clamp(12px, 1.5vh, 22px);
+  transform: translate(-50%, -50%);
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.18);
+}
+.disp-timeline .tl-tick.on { background: rgba(232, 235, 239, 0.5); }
+.disp-timeline .tl-tick.cur { background: var(--ss-accent); height: clamp(16px, 2vh, 28px); }
 .disp-stale {
   position: absolute;
   top: 20px;

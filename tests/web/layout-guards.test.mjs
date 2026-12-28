@@ -182,3 +182,39 @@ test("equalizers stop animating while the host has the song paused", () => {
   assert.match(guestJs, /function syncNowLive\(playing\)/);
   assert.match(guestHtml, /class="sec-meta live-meta"><i class="live-dot"><\/i><span class="live-label">Live<\/span><\/span>/);
 });
+
+test("host lyrics timeline keeps its hairline rail, tick emphasis and hover preview", () => {
+  assert.match(hostJs, /import \{[^}]*timelineMarkup[^}]*\} from "\.\/host-view\.js"/);
+  assert.match(hostJs, /import \{ mountHostTimeline \} from "\.\/host-timeline\.js"/);
+  assert.match(hostJs, /mountHostTimeline\(\$\("#stage"\), \{/);
+  assert.match(hostJs, /\$\{timelineMarkup\(now\)\}/);
+  assert.match(hostJs, /renderStage\(mode, now\);\s*\n?\s*timeline\.refresh\(\);/);
+  const rail = block(appCss, ".tl-rail");
+  assert.match(rail, /align-self: stretch/);
+  assert.match(rail, /margin-top: calc\(-1 \* clamp\(18px, 2\.8vh, 30px\)\)/);
+  const bar = block(appCss, ".tl-bar");
+  assert.match(bar, /height: 30px/);
+  assert.match(bar, /touch-action: none/);
+  assert.match(block(appCss, ".tl-tick"), /height: 9px/);
+  assert.match(appCss, /\.tl-tick\.cur \{ background: var\(--ss-accent\); height: 12px; \}/);
+  assert.match(appCss, /\.tl\.is-hot \.tl-tick\.near \{ height: 15px; \}/);
+  assert.match(appCss, /\.tl\.is-hot \.tl-card,\s*\r?\n\.tl\.is-drag \.tl-card \{ opacity: 1; \}/);
+  assert.match(block(appCss, ".tl-card"), /pointer-events: none/);
+  assert.match(block(appCss, ".tl-knob"), /opacity: 0/);
+});
+
+test("TV display carries the passive lyrics timeline under the lyrics", () => {
+  const displayCss = readFileSync("cast/receiver/display.css", "utf8");
+  assert.match(displayCss, /\.disp-lyrics-col \{[\s\S]*?flex-direction: column/);
+  const rail = block(displayCss, ".disp-timeline");
+  assert.match(rail, /flex: none/);
+  assert.match(rail, /height: clamp\(22px, 2\.8vh, 34px\)/);
+  assert.match(displayCss, /\.disp-timeline \.tl-tick\.on \{ background: rgba\(232, 235, 239, 0\.5\); \}/);
+  assert.match(displayCss, /\.disp-timeline \.tl-tick\.cur \{ background: var\(--ss-accent\);/);
+  assert.match(displayCoreJs, /export function timelineMarkup\(snapshot, positionSec = 0\)/);
+  assert.match(displayCoreJs, /export function timelineTicks\(snapshot\)/);
+  assert.match(displayCoreJs, /<div class="disp-lyrics-col">/);
+  assert.match(displayCoreJs, /\$\{timelineMarkup\(snapshot, positionSec\)\}/);
+  assert.match(displayCoreJs, /bindTimeline\(\);/);
+  assert.match(displayCoreJs, /paintTimeline\(snapshot, hostNowMs\)/);
+});

@@ -11,6 +11,38 @@ export function playerHeadMarkup(now) {
   return `<span class="badge ${meta.cls}">${esc(meta.label)}</span><span class="track">${esc(now.title)} · ${esc(now.artist)}</span>`;
 }
 
+// One tick per lyric line that has text, timed in the lyric document's own clock. The hover
+// card previews the line text; untimed lyrics produce no ticks.
+export function lyricTicks(now) {
+  const lines = Array.isArray(now?.lyrics?.lines) ? now.lyrics.lines : [];
+  const ticks = [];
+  for (const line of lines) {
+    const start = Number(line?.start_sec);
+    const text = String(line?.text ?? "").replace(/\s+/g, " ").trim();
+    if (!Number.isFinite(start) || start < 0 || !text) continue;
+    ticks.push({ start, text });
+  }
+  return ticks;
+}
+
+// Subtle seek rail under the lyrics; host-timeline.js lays the ticks out against the
+// player's duration and drives the scrub preview.
+export function timelineMarkup(now) {
+  const ticks = lyricTicks(now)
+    .map((tick) => `<i class="tl-tick" data-start="${tick.start}" data-text="${esc(tick.text)}"></i>`)
+    .join("");
+  return `<div class="tl tl-rail" id="timeline">
+      <div class="tl-bar" role="slider" tabindex="0" aria-label="Seek in song" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0" aria-valuetext="0:00">
+        <div class="tl-base"></div>
+        <div class="tl-fill"></div>
+        <div class="tl-ticks" aria-hidden="true">${ticks}</div>
+        <div class="tl-hover" aria-hidden="true"></div>
+        <div class="tl-knob" aria-hidden="true"></div>
+        <div class="tl-card" aria-hidden="true"><span class="tl-card-time"></span><span class="tl-card-line"></span></div>
+      </div>
+    </div>`;
+}
+
 export function nowCardMarkup(now) {
   const meta = itemStatus(now);
   const singer = String(now.singer || "").trim();

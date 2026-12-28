@@ -5,10 +5,12 @@ import {
   hostSearchMarkup,
   joinCardMarkup,
   joinHintMarkup,
+  lyricTicks,
   nowCardMarkup,
   playerHeadMarkup,
   queueCardMarkup,
   queueRailMarkup,
+  timelineMarkup,
   transportMarkup,
 } from "../../singsong/web/static/js/host-view.js";
 
@@ -340,4 +342,64 @@ test("hostSearchMarkup renders the search, add-to-queue and video-track dialogs"
   assert.ok(html.includes("Don't show this again"));
   assert.equal((html.match(/class="search-backdrop/g) || []).length, 3);
   assert.equal((html.match(/ add-backdrop"/g) || []).length, 2);
+});
+
+test("lyricTicks keeps timed lines that have text, in the lyric clock", () => {
+  const ticks = lyricTicks({
+    lyrics: {
+      synced: true,
+      lines: [
+        { start_sec: 0, text: "  Hello   world\n" },
+        { start_sec: 4.5, text: "   " },
+        { start_sec: 8, text: "" },
+        { start_sec: 12.25, text: "Second line" },
+        { text: "no time" },
+        { start_sec: -3, text: "before zero" },
+      ],
+    },
+  });
+  assert.deepEqual(ticks, [
+    { start: 0, text: "Hello world" },
+    { start: 12.25, text: "Second line" },
+  ]);
+  assert.deepEqual(lyricTicks({ lyrics: { synced: false, lines: [] } }), []);
+  assert.deepEqual(lyricTicks({ lyrics: { synced: false, plain_text: "a\nb" } }), []);
+  assert.deepEqual(lyricTicks(null), []);
+  assert.deepEqual(lyricTicks({}), []);
+});
+
+test("timelineMarkup renders the seek rail with a tick per lyric line", () => {
+  const html = timelineMarkup({
+    lyrics: {
+      synced: true,
+      lines: [
+        { start_sec: 10, text: "Rock <&> Roll" },
+        { start_sec: 40, text: 'She said "go"' },
+      ],
+    },
+  });
+  assert.ok(html.includes('id="timeline"'));
+  assert.ok(html.includes('class="tl tl-rail"'));
+  assert.ok(html.includes('class="tl-bar" role="slider" tabindex="0"'));
+  assert.ok(html.includes('aria-label="Seek in song"'));
+  assert.ok(html.includes('data-start="10" data-text="Rock &lt;&amp;&gt; Roll"'));
+  assert.ok(html.includes('data-start="40" data-text="She said &quot;go&quot;"'));
+  assert.equal((html.match(/class="tl-tick"/g) || []).length, 2);
+  for (const part of [
+    "tl-base",
+    "tl-fill",
+    "tl-ticks",
+    "tl-hover",
+    "tl-knob",
+    "tl-card",
+    "tl-card-time",
+    "tl-card-line",
+  ]) {
+    assert.ok(html.includes(`class="${part}"`), `missing .${part}`);
+  }
+
+  // Plain lyrics keep the rail (it still seeks) with no ticks to show.
+  const plain = timelineMarkup({ lyrics: { synced: false, plain_text: "just words" } });
+  assert.ok(plain.includes('id="timeline"'));
+  assert.ok(!plain.includes('class="tl-tick"'));
 });
