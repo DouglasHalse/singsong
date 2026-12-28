@@ -16,6 +16,11 @@ export function needsNamePrompt(name, asked) {
   return !String(name || "").trim() && !asked;
 }
 
+// Picking a video row warns that audio tracks sync best, until the guest ticks "Don't show this again".
+export function videoNoticeNeeded(result, ack) {
+  return (result?.kind || "video") === "video" && String(ack || "") !== "1";
+}
+
 // Join URL for this room on the origin the guest is already using (same shape as the QR link).
 export function joinUrl(origin, room) {
   const base = String(origin || "").replace(/\/+$/, "");
@@ -140,7 +145,9 @@ export function resultState(result, state) {
 
 export function resultRowMarkup(result, state) {
   const st = resultState(result, state);
-  const kind = result.kind === "song" ? '<span class="res-kind">Audio</span>' : "";
+  const kind = result.kind === "song"
+    ? '<span class="res-kind" title="Official audio track">Audio</span>'
+    : '<span class="res-kind is-video" title="YouTube video upload">Video</span>';
   const trailing = st === "now"
     ? `<span class="res-state tier-verified">${ICON.check}Now singing</span>`
     : st === "queued"
