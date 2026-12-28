@@ -139,6 +139,7 @@ test("lyricsSourceView treats a missing backing_mode as the Vocal remover defaul
 
 test("lyricsSourceView shows LLM fields only for llm_refine and warns without an LLM", () => {
   const refine = { backing_mode: "vocal_remover", lyrics_source: "llm_refine" };
+  const quiet = { showAsr: false, asrNote: "", asrError: false, asrInstallVisible: false };
   assert.deepEqual(lyricsSourceView(refine, { llm: true }), {
     visible: true,
     source: "llm_refine",
@@ -146,6 +147,7 @@ test("lyricsSourceView shows LLM fields only for llm_refine and warns without an
     llmUrl: "",
     llmModel: "",
     warning: "",
+    ...quiet,
   });
   assert.deepEqual(lyricsSourceView(refine, { llm: false }), {
     visible: true,
@@ -154,6 +156,7 @@ test("lyricsSourceView shows LLM fields only for llm_refine and warns without an
     llmUrl: "",
     llmModel: "",
     warning: LLM_REFINE_WARNING,
+    ...quiet,
   });
   assert.deepEqual(
     lyricsSourceView({ backing_mode: "vocal_remover", lyrics_source: "raw_whisper" }, { llm: false }),
@@ -164,6 +167,7 @@ test("lyricsSourceView shows LLM fields only for llm_refine and warns without an
       llmUrl: "",
       llmModel: "",
       warning: "",
+      ...quiet,
     },
   );
   assert.deepEqual(
@@ -183,6 +187,7 @@ test("lyricsSourceView shows LLM fields only for llm_refine and warns without an
       llmUrl: "http://127.0.0.1:8081/v1",
       llmModel: "Qwen4",
       warning: LLM_REFINE_WARNING,
+      ...quiet,
     },
   );
   assert.equal(lyricsSourceView({ backing_mode: "vocal_remover" }, { llm: true }).source, "llm_refine");
@@ -191,10 +196,50 @@ test("lyricsSourceView shows LLM fields only for llm_refine and warns without an
   assert.doesNotMatch(LLM_REFINE_WARNING, /SINGSONG_LLM_/);
 });
 
-test("lyricsSourceHtml renders both lyrics sources and the LLM URL/model inputs", () => {
+test("lyricsSourceView reports the Qwen3-ASR runtime state and install action", () => {
+  const qwen = { backing_mode: "vocal_remover", lyrics_source: "qwen_asr" };
+  const ready = lyricsSourceView(qwen, { asr: { ready: true, installable: false } });
+  assert.equal(ready.source, "qwen_asr");
+  assert.equal(ready.showLlmFields, false);
+  assert.equal(ready.showAsr, true);
+  assert.equal(ready.asrInstallVisible, false);
+  assert.match(ready.asrNote, /installed/);
+
+  const missing = lyricsSourceView(qwen, { asr: { ready: false, installable: true } });
+  assert.equal(missing.asrInstallVisible, true);
+  assert.match(missing.asrNote, /2\.5 GB/);
+
+  const installing = lyricsSourceView(qwen, {
+    asr: { ready: false, installable: true },
+    install: { state: "installing", percent: 93, stage: "Downloading speech model (2.5 GB)…" },
+  });
+  assert.equal(installing.asrInstallVisible, false);
+  assert.equal(installing.asrNote, "Downloading speech model (2.5 GB)… · 93%");
+
+  const failed = lyricsSourceView(qwen, {
+    asr: { ready: false, installable: true },
+    install: { state: "error", percent: 40, stage: "", error: "disk full" },
+  });
+  assert.equal(failed.asrError, true);
+  assert.match(failed.asrNote, /Install failed: disk full/);
+
+  const unavailable = lyricsSourceView(qwen, { asr: { ready: false, installable: false } });
+  assert.equal(unavailable.asrInstallVisible, false);
+  assert.match(unavailable.asrNote, /not installed/);
+
+  const hidden = lyricsSourceView({ backing_mode: "instrumental_search", lyrics_source: "qwen_asr" }, {});
+  assert.equal(hidden.showAsr, false);
+  assert.equal(hidden.asrNote, "");
+});
+
+test("lyricsSourceHtml renders the lyrics sources and the LLM URL/model inputs", () => {
   const html = lyricsSourceHtml();
   assert.match(html, /name="lyrics-source" value="llm_refine"/);
+  assert.match(html, /name="lyrics-source" value="qwen_asr"/);
   assert.match(html, /name="lyrics-source" value="raw_whisper"/);
+  assert.match(html, /id="lyrics-source-asr"/);
+  assert.match(html, /id="lyrics-source-asr-install"/);
+  assert.match(html, /id="lyrics-source-asr-note"/);
   assert.match(html, /id="llm-base-url"/);
   assert.match(html, /id="llm-model"/);
   assert.match(html, /id="lyrics-source-save"/);

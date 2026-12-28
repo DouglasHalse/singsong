@@ -24,6 +24,7 @@ import logging
 import os
 import re
 import subprocess
+import sys
 import threading
 import time
 from dataclasses import dataclass
@@ -47,6 +48,12 @@ ENV_REMOVER_PYTHON = "SINGSONG_NEURAL_KARAOKE_PYTHON"
 ENV_REMOVER_DIR = "SINGSONG_NEURAL_KARAOKE_DIR"
 LYRICS_SOURCE_RAW_WHISPER = "raw_whisper"
 LYRICS_SOURCE_LLM_REFINE = "llm_refine"
+LYRICS_SOURCE_QWEN = "qwen_asr"
+ASR_MODEL_DIRNAME = "qwen3-asr"
+ASR_MODEL_FILENAME = "Qwen3-ASR-1.7B-Q8_0.gguf"
+ASR_MMPROJ_FILENAME = "mmproj-Qwen3-ASR-1.7B-Q8_0.gguf"
+ASR_SIGNATURE = "qwen3-asr-1.7b-q8"
+ENV_ASR_BASE_URL = "SINGSONG_ASR_BASE_URL"
 REMOVER_PROJECT_DIRNAME = "neural_karaoke"
 REMOVER_SOURCE_MODULES = (
     "__init__.py",
@@ -68,6 +75,7 @@ class RemoverStatus:
     available: bool
     reason: str | None = None
     llm: bool = False
+    asr: bool = False
 
 
 @dataclass(frozen=True)
@@ -102,6 +110,32 @@ def remover_venv_python(project_dir: Path) -> Path | None:
 def runtime_remover_dir(data_dir: Path) -> Path:
     """Where the app installs the neural karaoke project: `<data_dir>/neural_karaoke`."""
     return Path(data_dir) / REMOVER_PROJECT_DIRNAME
+
+
+def llama_runtime_dir(data_dir: Path) -> Path:
+    """llama.cpp `llama-server` and its DLLs (installed by the app): `<data_dir>/tools/llama`."""
+    return Path(data_dir) / "tools" / "llama"
+
+
+def llama_server_name(platform_name: str | None = None) -> str:
+    return "llama-server.exe" if (platform_name or sys.platform) == "win32" else "llama-server"
+
+
+def asr_model_dir(models_dir: Path) -> Path:
+    return Path(models_dir) / ASR_MODEL_DIRNAME
+
+
+def asr_runtime_paths(
+    data_dir: Path, models_dir: Path | None = None, *, platform_name: str | None = None
+) -> tuple[Path, Path, Path] | None:
+    """(llama-server binary, Qwen3-ASR model, projector) when the speech runtime is installed."""
+    models = Path(models_dir) if models_dir is not None else Path(data_dir) / "models"
+    binary = llama_runtime_dir(data_dir) / llama_server_name(platform_name)
+    model = asr_model_dir(models) / ASR_MODEL_FILENAME
+    mmproj = asr_model_dir(models) / ASR_MMPROJ_FILENAME
+    if binary.is_file() and model.is_file() and mmproj.is_file():
+        return binary, model, mmproj
+    return None
 
 
 def default_remover_paths(
@@ -327,6 +361,14 @@ class NeuralBackingRemover:
         base_url, model = self._llm_settings()
         return f"{base_url or ''}|{model or ''}" if base_url and model else ""
 
+    def _asr_available(self) -> bool:
+        return asr_runtime_paths(self.data_dir, self.models_dir) is not None or bool(
+            self._environment().get(ENV_ASR_BASE_URL, "").strip()
+        )
+
+    def asr_signature(self) -> str:
+        return ASR_SIGNATURE if self._asr_available() else ""
+
     def status(self) -> RemoverStatus:
         if self.python is None or not self.python.is_file():
             if not self.script.is_file():
@@ -347,7 +389,7 @@ class NeuralBackingRemover:
                 ),
             )
         base_url, model = self._llm_settings()
-        return RemoverStatus(available=True, reason=None, llm=bool(base_url and model))
+        return RemoverStatus(available=True, reason=None, llm=bool(base_url and model), asr=self._asr_available())
 
     def command(
         self,
@@ -384,10 +426,21 @@ class NeuralBackingRemover:
             cmd.append("--instrumental-only")
         else:
             cmd.extend(["--lyrics-source", lyrics_source])
-            if lyrics_source != LYRICS_SOURCE_RAW_WHISPER:
+            if lyrics_source == LYRICS_SOURCE_LLM_REFINE:
                 base_url, model = self._llm_settings()
                 if base_url and model:
                     cmd.extend(["--llm-base-url", base_url, "--llm-model", model])
+            elif lyrics_source == LYRICS_SOURCE_QWEN:
+                paths = asr_runtime_paths(self.data_dir, self.models_dir)
+                if paths is not None:
+                    binary, model_path, mmproj = paths
+                    cmd.extend(
+                        [
+                            "--asr-bin", str(binary),
+                            "--asr-model", str(model_path),
+                            "--asr-mmproj", str(mmproj),
+                        ]
+                    )
         return cmd
 
     def generate(
@@ -606,6 +659,11 @@ class BackingRemoverChoice:
     def llm_signature(self) -> str:
         target = self.active()
         resolver = getattr(target, "llm_signature", None)
+        return str(resolver() or "") if callable(resolver) else ""
+
+    def asr_signature(self) -> str:
+        target = self.active()
+        resolver = getattr(target, "asr_signature", None)
         return str(resolver() or "") if callable(resolver) else ""
 
     def cache_signature(self) -> str:

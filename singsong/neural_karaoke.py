@@ -33,7 +33,7 @@ import sys
 import time
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Callable, Literal, Protocol, Sequence
+from typing import Any, Callable, Literal, Mapping, Protocol, Sequence
 
 import httpx
 from pydantic import BaseModel
@@ -761,6 +761,584 @@ def render_lrc(doc: LyricsDoc) -> str:
 
 
 # ---------------------------------------------------------------------------
+# Qwen3-ASR lyric engine: paragraph transcript + Whisper word clock -> lines
+# ---------------------------------------------------------------------------
+
+QWEN_ASR_ALIAS = "qwen3-asr"
+QWEN_ASR_CHARS_PER_SECOND_LIMIT = 25.0
+QWEN_ASR_MIN_LOOP_CHARS = 2000
+QWEN_ASR_CHUNK_SEC = 30.0
+QWEN_ASR_CHUNK_MAX_TOKENS_PER_SEC = 12
+QWEN_ASR_CHUNK_MAX_TOKENS_MIN = 160
+QWEN_ASR_SERVER_START_TIMEOUT_SEC = 120.0
+QWEN_ASR_SERVER_CTX_CUDA = 16384
+QWEN_ASR_SERVER_CTX_CPU = 8192
+QWEN_ASR_LINE_GAP_SEC = 0.3
+
+_SENTENCE_END_RE = re.compile(r"[.?!\u2026]+[\"'\u201d\u2019)\]]*$")
+_SENTENCE_SPACE_RE = re.compile(r"(?<=[.?!\u2026])(?=[^\W\d_])")
+_CLAUSE_SPACE_RE = re.compile(r"(?<=[,;])(?=[^\W\d_])")
+_TOKEN_START_RE = re.compile(r"[^\W_]", re.UNICODE)
+_TOKEN_CORE_RE = re.compile(r"[^\W_]+(?:['\u2019][^\W_]+)*(?:-[^\W_]+)*", re.UNICODE)
+_UPPER_CUE_EXCEPTIONS = frozenset({"i", "i'm", "i'll", "i've", "i'd"})
+
+
+class QwenAsrError(RuntimeError):
+    pass
+
+
+def _qwen_token_key(text: str) -> str:
+    """Comparison key for token alignment: case/diacritic/apostrophe-insensitive."""
+    import unicodedata
+
+    decomposed = unicodedata.normalize("NFKD", text)
+    stripped = "".join(ch for ch in decomposed if not unicodedata.combining(ch)).casefold()
+    stripped = stripped.replace("\u2019", "'").replace("\u2018", "'")
+    return "".join(ch for ch in stripped if ch.isalnum() or ch == "'")
+
+
+def tokenize_transcript_paragraph(text: str | None) -> list[str]:
+    """Split a paragraph transcript into display tokens; punctuation stays attached.
+
+    Qwen3-ASR sometimes misses the space after sentence punctuation ("okay.Next").
+    """
+    cleaned = (text or "").replace("\n", " ")
+    cleaned = _SENTENCE_SPACE_RE.sub(" ", cleaned)
+    cleaned = _CLAUSE_SPACE_RE.sub(" ", cleaned)
+    tokens: list[str] = []
+    for piece in cleaned.split():
+        rest, lead = piece, ""
+        while rest and not _TOKEN_START_RE.match(rest[0]):
+            lead += rest[0]
+            rest = rest[1:]
+        if not rest:
+            if tokens:
+                tokens[-1] += lead
+            continue
+        match = _TOKEN_CORE_RE.match(rest)
+        if match is None:
+            if tokens:
+                tokens[-1] += lead + rest
+            continue
+        tokens.append(lead + match.group(0) + rest[match.end():])
+    return tokens
+
+
+def clock_words(words: Sequence[TranscribedWord]) -> list[TranscribedWord]:
+    """Whisper words usable as the timing clock: cleaned, non-empty, elisions merged.
+
+    Whisper splits French/English elisions ("t", "'es"); Qwen writes "t'es". Joining the
+    fragments keeps the two token streams comparable for alignment.
+    """
+    cleaned: list[TranscribedWord] = []
+    for word in words:
+        text = _clean_word_text(word.text)
+        if not text or not _qwen_token_key(text):
+            continue
+        cleaned.append(
+            TranscribedWord(
+                text=text,
+                start_sec=max(0.0, float(word.start_sec)),
+                end_sec=max(0.0, float(word.end_sec)),
+                probability=word.probability,
+            )
+        )
+    merged: list[TranscribedWord] = []
+    for word in cleaned:
+        if merged:
+            previous = merged[-1]
+            prev_text = previous.text
+            if (
+                len(prev_text) == 1
+                and prev_text.isalpha()
+                and word.text[:1] in ("'", "\u2019")
+            ) or (prev_text.endswith(("'", "\u2019")) and len(prev_text) <= 3):
+                merged[-1] = TranscribedWord(
+                    text=prev_text + word.text,
+                    start_sec=previous.start_sec,
+                    end_sec=max(previous.end_sec, word.end_sec),
+                )
+                continue
+        merged.append(word)
+    return merged
+
+
+def _align_token_pairs(clock_keys: Sequence[str], token_keys: Sequence[str]) -> dict[int, int]:
+    """Order-preserving global DP alignment; returns {transcript_index: clock_index} for equal keys."""
+    n, m = len(clock_keys), len(token_keys)
+    if n == 0 or m == 0:
+        return {}
+    match, mismatch, gap = 2, -1, -1
+    previous = [gap * j for j in range(m + 1)]
+    pointers: list[bytearray] = [bytearray(m + 1) for _ in range(n + 1)]
+    for i in range(1, n + 1):
+        current = [0] * (m + 1)
+        current[0] = gap * i
+        clock_key = clock_keys[i - 1]
+        row = pointers[i]
+        for j in range(1, m + 1):
+            diagonal = previous[j - 1] + (match if clock_key == token_keys[j - 1] else mismatch)
+            up = previous[j] + gap
+            left = current[j - 1] + gap
+            if diagonal >= up and diagonal >= left:
+                current[j] = diagonal
+                row[j] = 0
+            elif up >= left:
+                current[j] = up
+                row[j] = 1
+            else:
+                current[j] = left
+                row[j] = 2
+        previous = current
+    anchors: dict[int, int] = {}
+    i, j = n, m
+    while i > 0 and j > 0:
+        step = pointers[i][j]
+        if step == 0:
+            if clock_keys[i - 1] == token_keys[j - 1]:
+                anchors[j - 1] = i - 1
+            i -= 1
+            j -= 1
+        elif step == 1:
+            i -= 1
+        else:
+            j -= 1
+    return anchors
+
+
+def _starts_upper_cue(text: str, language: str | None) -> bool:
+    if (language or "").lower().startswith("de"):
+        return False
+    stripped = text.lstrip("\"'\u201c\u2018\u00ab([")
+    if not stripped or not stripped[0].isalpha() or not stripped[0].isupper():
+        return False
+    return _qwen_token_key(stripped).strip("'") not in _UPPER_CUE_EXCEPTIONS
+
+
+def _clock_break_indices(
+    clock: Sequence[TranscribedWord], language: str | None, gap_sec: float = QWEN_ASR_LINE_GAP_SEC
+) -> set[int]:
+    """Deterministic line-break rule on the Whisper word stream: sentence end,
+    capitalised next word, or a silence gap of at least `gap_sec`."""
+    breaks: set[int] = set()
+    for index, word in enumerate(clock):
+        if index == len(clock) - 1:
+            break
+        following = clock[index + 1]
+        if (
+            _SENTENCE_END_RE.search(word.text)
+            or _starts_upper_cue(following.text, language)
+            or (following.start_sec - word.end_sec) >= gap_sec
+        ):
+            breaks.add(index)
+    return breaks
+
+
+def _map_clock_boundary(anchors: Sequence[tuple[int, int]], clock_index: int, token_count: int) -> int:
+    """Map a clock break-after index onto a transcript break-after index (piecewise linear
+    between anchors, so weakly anchored passages spread breaks instead of collapsing)."""
+    previous: tuple[int, int] | None = None
+    following: tuple[int, int] | None = None
+    for token_index, clock_pos in anchors:
+        if clock_pos <= clock_index:
+            previous = (token_index, clock_pos)
+        else:
+            following = (token_index, clock_pos)
+            break
+    if previous is None and following is None:
+        return -1
+    if previous is None:
+        token_index, clock_pos = following  # type: ignore[misc]
+        mapped = token_index - (clock_pos - clock_index)
+    elif following is None:
+        token_index, clock_pos = previous
+        mapped = token_index + (clock_index - clock_pos)
+    else:
+        token_a, clock_a = previous
+        token_b, clock_b = following
+        if clock_b <= clock_a:
+            mapped = token_a
+        else:
+            mapped = int(token_a + (clock_index - clock_a) * (token_b - token_a) / (clock_b - clock_a))
+    return max(0, min(token_count - 2, mapped))
+
+
+def _interpolated_token_times(
+    tokens: Sequence[str], clock: Sequence[TranscribedWord], anchors: Mapping[int, int]
+) -> list[tuple[float, float]]:
+    """Word times for the transcript tokens: anchors take the Whisper times, the rest are
+    spread between their neighbouring anchors."""
+    count = len(tokens)
+    times: list[tuple[float, float] | None] = [None] * count
+    for token_index, clock_index in anchors.items():
+        word = clock[clock_index]
+        start = max(0.0, word.start_sec)
+        times[token_index] = (start, max(start, word.end_sec))
+    durations = [end - start for item in times if item is not None for start, end in [item] if end - start > 0.02]
+    durations.sort()
+    average = durations[len(durations) // 2] if durations else 0.35
+    anchor_indices = sorted(anchors)
+    if not anchor_indices:
+        return [(index * average, (index + 1) * average) for index in range(count)]
+    first = anchor_indices[0]
+    first_start = times[first][0]  # type: ignore[index]
+    if first:
+        step = min(average, first_start / first) if first_start > 0 else average
+        for index in range(first - 1, -1, -1):
+            end = first_start - (first - 1 - index) * step
+            start = max(0.0, end - step)
+            times[index] = (start, max(start, end))
+    for left, right in zip(anchor_indices, anchor_indices[1:]):
+        gap = right - left - 1
+        if gap <= 0:
+            continue
+        left_end = times[left][1]  # type: ignore[index]
+        right_start = times[right][0]  # type: ignore[index]
+        span = max(0.0, right_start - left_end)
+        step = span / gap if span > 0 else average
+        for offset in range(gap):
+            index = left + 1 + offset
+            start = left_end + offset * step
+            times[index] = (start, start + step)
+    last = anchor_indices[-1]
+    last_end = times[last][1]  # type: ignore[index]
+    for index in range(last + 1, count):
+        start = last_end + (index - last - 1) * average
+        times[index] = (start, start + average)
+    return [item if item is not None else (0.0, average) for item in times]
+
+
+def qwen_lyric_lines(
+    text: str | None,
+    words: Sequence[TranscribedWord],
+    language: str | None = None,
+    *,
+    gap_sec: float = QWEN_ASR_LINE_GAP_SEC,
+) -> list[LyricLine]:
+    """Timed lyric lines from a Qwen3-ASR paragraph + Whisper word clock.
+
+    Breaks come from the deterministic rule on the Whisper stream (sentence end,
+    capitalised next word, silence gap) mapped through the token alignment, plus the
+    transcript's own sentence punctuation; line times come from the aligned tokens.
+    """
+    tokens = tokenize_transcript_paragraph(text)
+    clock = clock_words(words)
+    if not tokens or not clock:
+        return []
+    clock_keys = [_qwen_token_key(word.text) for word in clock]
+    token_keys = [_qwen_token_key(token) for token in tokens]
+    anchors = _align_token_pairs(clock_keys, token_keys)
+    times = _interpolated_token_times(tokens, clock, anchors)
+    break_after: set[int] = set()
+    ordered = sorted((token_index, clock_pos) for token_index, clock_pos in anchors.items())
+    for clock_index in _clock_break_indices(clock, language, gap_sec):
+        mapped = _map_clock_boundary(ordered, clock_index, len(tokens))
+        if 0 <= mapped < len(tokens) - 1:
+            break_after.add(mapped)
+    for index, token in enumerate(tokens[:-1]):
+        if _SENTENCE_END_RE.search(token):
+            break_after.add(index)
+
+    lines: list[LyricLine] = []
+    start_index = 0
+    for index in range(len(tokens)):
+        if index in break_after or index == len(tokens) - 1:
+            text_line = " ".join(tokens[start_index : index + 1]).strip()
+            if text_line and not is_noise_line(text_line):
+                lines.append(
+                    LyricLine(
+                        start_sec=round(times[start_index][0], 3),
+                        end_sec=round(times[index][1], 3),
+                        text=text_line,
+                    )
+                )
+            start_index = index + 1
+    for line, following in zip(lines, lines[1:]):
+        if line.end_sec is not None and line.end_sec > following.start_sec:
+            line.end_sec = following.start_sec
+    return lines
+
+
+def looks_like_repetition_loop(text: str, duration_sec: float) -> bool:
+    """Runaway Qwen3-ASR output (repetition loops) is far denser than sung lyrics."""
+    if duration_sec <= 0:
+        return False
+    return len(text) > max(QWEN_ASR_CHARS_PER_SECOND_LIMIT * duration_sec, QWEN_ASR_MIN_LOOP_CHARS)
+
+
+def _write_16k_wav(path: Path, samples: Any) -> None:
+    import wave
+
+    import numpy as np
+
+    clipped = np.clip(np.asarray(samples, dtype=np.float32), -1.0, 1.0)
+    pcm = (clipped * 32767.0).astype("<i2")
+    with wave.open(str(path), "wb") as handle:
+        handle.setnchannels(1)
+        handle.setsampwidth(2)
+        handle.setframerate(SAMPLE_RATE)
+        handle.writeframes(pcm.tobytes())
+
+
+class QwenAsrClient:
+    """OpenAI-compatible client for a llama.cpp server running Qwen3-ASR."""
+
+    def __init__(
+        self,
+        base_url: str,
+        *,
+        model: str = QWEN_ASR_ALIAS,
+        timeout_sec: float = 300.0,
+        transport: httpx.BaseTransport | None = None,
+    ) -> None:
+        self.base_url = base_url.rstrip("/")
+        self.model = model
+        self.timeout_sec = timeout_sec
+        self._transport = transport
+
+    def _client(self) -> httpx.Client:
+        return httpx.Client(timeout=self.timeout_sec, transport=self._transport)
+
+    def _transcription(self, wav_path: Path) -> str:
+        try:
+            with self._client() as client, wav_path.open("rb") as handle:
+                response = client.post(
+                    f"{self.base_url}/v1/audio/transcriptions",
+                    files={"file": (wav_path.name, handle, "audio/wav")},
+                    data={"model": self.model, "response_format": "json"},
+                )
+        except (httpx.HTTPError, OSError) as exc:
+            raise QwenAsrError(f"speech model request failed: {exc}") from exc
+        if response.status_code != 200:
+            raise QwenAsrError(
+                f"speech model returned HTTP {response.status_code}: {response.text[:200]}"
+            )
+        try:
+            payload = response.json()
+        except ValueError:
+            payload = {}
+        return str(payload.get("text") or "").strip() if isinstance(payload, dict) else ""
+
+    def _chunk_transcription(self, wav_path: Path, max_tokens: int) -> str:
+        import base64
+
+        encoded = base64.b64encode(wav_path.read_bytes()).decode("ascii")
+        payload = {
+            "model": self.model,
+            "messages": [
+                {
+                    "role": "user",
+                    "content": [
+                        {"type": "input_audio", "input_audio": {"data": encoded, "format": "wav"}},
+                        {"type": "text", "text": "Transcribe the audio."},
+                    ],
+                }
+            ],
+            "temperature": 0,
+            "max_tokens": max_tokens,
+        }
+        try:
+            with self._client() as client:
+                response = client.post(f"{self.base_url}/v1/chat/completions", json=payload)
+        except httpx.HTTPError as exc:
+            raise QwenAsrError(f"speech model request failed: {exc}") from exc
+        if response.status_code != 200:
+            raise QwenAsrError(
+                f"speech model returned HTTP {response.status_code}: {response.text[:200]}"
+            )
+        try:
+            content = response.json()["choices"][0]["message"].get("content")
+        except (ValueError, KeyError, IndexError, TypeError):
+            content = None
+        return str(content or "").strip()
+
+    def transcribe_samples(self, samples: Any, *, work_dir: Path) -> tuple[str, float]:
+        """Full-file transcription; runaway output or a request failure falls back to
+        30 s chunks through the chat endpoint (token-capped, silent chunks return empty)."""
+        started = time.monotonic()
+        work_dir = Path(work_dir)
+        work_dir.mkdir(parents=True, exist_ok=True)
+        duration = len(samples) / float(SAMPLE_RATE) if len(samples) else 0.0
+        wav_path = work_dir / "qwen_input.wav"
+        try:
+            _write_16k_wav(wav_path, samples)
+            try:
+                text = self._transcription(wav_path)
+            except QwenAsrError as exc:
+                logger.info("qwen3-asr full-file request failed (%s); retrying in %.0f s chunks", exc, QWEN_ASR_CHUNK_SEC)
+                return self._transcribe_chunks(samples, work_dir), time.monotonic() - started
+            if looks_like_repetition_loop(text, duration):
+                logger.info(
+                    "qwen3-asr transcript looks like a repetition loop (%d chars / %.0fs); retrying in %.0f s chunks",
+                    len(text), duration, QWEN_ASR_CHUNK_SEC,
+                )
+                return self._transcribe_chunks(samples, work_dir), time.monotonic() - started
+            return text, time.monotonic() - started
+        finally:
+            wav_path.unlink(missing_ok=True)
+
+    def _transcribe_chunks(self, samples: Any, work_dir: Path) -> str:
+        parts: list[str] = []
+        chunk_len = max(1, int(QWEN_ASR_CHUNK_SEC * SAMPLE_RATE))
+        chunk_path = work_dir / "qwen_chunk.wav"
+        total = len(samples)
+        start = 0
+        try:
+            while start < total:
+                end = min(total, start + chunk_len)
+                chunk_seconds = (end - start) / float(SAMPLE_RATE)
+                if chunk_seconds < 0.5:
+                    break
+                _write_16k_wav(chunk_path, samples[start:end])
+                max_tokens = max(
+                    QWEN_ASR_CHUNK_MAX_TOKENS_MIN,
+                    int(round(chunk_seconds * QWEN_ASR_CHUNK_MAX_TOKENS_PER_SEC)),
+                )
+                text = self._chunk_transcription(chunk_path, max_tokens)
+                if text:
+                    parts.append(text)
+                start = end
+        finally:
+            chunk_path.unlink(missing_ok=True)
+        if not parts:
+            raise QwenAsrError("speech model returned no text")
+        return " ".join(parts)
+
+
+def _free_local_port() -> int:
+    import socket
+
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
+        sock.bind(("127.0.0.1", 0))
+        return int(sock.getsockname()[1])
+
+
+class QwenAsrServer:
+    """Runs llama.cpp's llama-server with Qwen3-ASR for the lifetime of one pipeline run."""
+
+    def __init__(
+        self,
+        binary: Path,
+        model: Path,
+        mmproj: Path,
+        *,
+        device_kind: str = "cpu",
+        context_size: int | None = None,
+        threads: int | None = None,
+        log_path: Path | None = None,
+        popen: Callable[..., Any] = subprocess.Popen,
+        start_timeout_sec: float = QWEN_ASR_SERVER_START_TIMEOUT_SEC,
+    ) -> None:
+        self.binary = Path(binary)
+        self.model = Path(model)
+        self.mmproj = Path(mmproj)
+        self.device_kind = device_kind
+        self.context_size = context_size or (
+            QWEN_ASR_SERVER_CTX_CUDA if device_kind == "cuda" else QWEN_ASR_SERVER_CTX_CPU
+        )
+        self.threads = threads
+        self.log_path = Path(log_path) if log_path is not None else None
+        self._popen = popen
+        self._start_timeout_sec = start_timeout_sec
+        self._process: Any | None = None
+        self._log_handle: Any | None = None
+        self.base_url: str | None = None
+
+    def command(self, port: int) -> list[str]:
+        command = [
+            str(self.binary),
+            "-m", str(self.model),
+            "-mm", str(self.mmproj),
+            "--alias", QWEN_ASR_ALIAS,
+            "--host", "127.0.0.1",
+            "--port", str(port),
+            "-c", str(self.context_size),
+            "-ngl", "99" if self.device_kind == "cuda" else "0",
+            "--no-webui",
+            "--log-colors", "off",
+        ]
+        if self.threads:
+            command.extend(["-t", str(self.threads)])
+        return command
+
+    def log_tail(self, limit: int = 400) -> str:
+        if self.log_path is None:
+            return ""
+        try:
+            return " ".join(self.log_path.read_text(encoding="utf-8", errors="replace")[-limit:].split())
+        except OSError:
+            return ""
+
+    def start(self) -> str:
+        for path, label in (
+            (self.binary, "llama.cpp server binary"),
+            (self.model, "Qwen3-ASR model"),
+            (self.mmproj, "Qwen3-ASR projector"),
+        ):
+            if not path.is_file():
+                raise QwenAsrError(f"{label} is missing: {path}")
+        port = _free_local_port()
+        if self.log_path is not None:
+            self.log_path.parent.mkdir(parents=True, exist_ok=True)
+            self._log_handle = open(self.log_path, "w", encoding="utf-8", errors="replace")
+        target: Any = self._log_handle if self._log_handle is not None else subprocess.DEVNULL
+        try:
+            self._process = self._popen(
+                self.command(port),
+                stdout=target,
+                stderr=subprocess.STDOUT,
+                stdin=subprocess.DEVNULL,
+            )
+        except OSError as exc:
+            raise QwenAsrError(f"could not start the speech model server: {exc}") from exc
+        self.base_url = f"http://127.0.0.1:{port}"
+        deadline = time.monotonic() + self._start_timeout_sec
+        while time.monotonic() < deadline:
+            if self._process.poll() is not None:
+                code = self._process.returncode
+                self.stop()
+                raise QwenAsrError(f"speech model server exited with code {code}: {self.log_tail()}")
+            try:
+                response = httpx.get(f"{self.base_url}/health", timeout=2.0)
+                if response.status_code == 200 and "ok" in response.text:
+                    return self.base_url
+            except httpx.HTTPError:
+                pass
+            time.sleep(0.5)
+        self.stop()
+        raise QwenAsrError(
+            f"speech model server did not become ready within {self._start_timeout_sec:.0f} s: {self.log_tail()}"
+        )
+
+    def stop(self) -> None:
+        process = self._process
+        self._process = None
+        if process is not None:
+            try:
+                process.terminate()
+                process.wait(timeout=10)
+            except Exception:
+                try:
+                    process.kill()
+                except Exception:
+                    pass
+        handle = self._log_handle
+        self._log_handle = None
+        if handle is not None:
+            try:
+                handle.close()
+            except OSError:
+                pass
+
+    def __enter__(self) -> "QwenAsrServer":
+        self.start()
+        return self
+
+    def __exit__(self, *exc: object) -> None:
+        self.stop()
+
+
+# ---------------------------------------------------------------------------
 # Text prediction (LLM segmentation + correction of the word-timed transcript)
 # ---------------------------------------------------------------------------
 
@@ -1100,6 +1678,13 @@ class PipelineConfig:
     llm_api_key: str | None = None
     llm_disable_thinking: bool = False
     llm_timeout_sec: float = 180.0
+    # Qwen3-ASR engine (lyrics_source == "qwen_asr"): either an already running
+    # OpenAI-compatible llama.cpp server, or the paths the CLI launches itself.
+    asr_base_url: str | None = None
+    asr_bin: str | None = None
+    asr_model: str | None = None
+    asr_mmproj: str | None = None
+    asr_timeout_sec: float = 300.0
     instrumental_only: bool = False
     # Called with a 0..1 fraction of the whole run and the stage name (decode, separate, transcribe, predict).
     progress: Callable[[float, str], None] | None = None
@@ -1128,6 +1713,10 @@ class TranscriptionReport(BaseModel):
     seconds: float
     words: int
     lines: int
+    # Qwen3-ASR lyric engine (lyrics_source == "qwen_asr"); None when it was not used.
+    text_model: str | None = None
+    text_seconds: float | None = None
+    text_error: str | None = None
 
 
 class PredictionReport(BaseModel):
@@ -1171,6 +1760,7 @@ class NeuralKaraokePipeline:
         separator: StemSeparator | None = None,
         transcriber: VocalTranscriber | None = None,
         predictor: LyricPredictor | None = None,
+        qwen_client: Any | None = None,
         device_probe: Callable[[], DeviceInfo] = probe_device,
         cuda_supported: Callable[[], bool] | None = None,
         to_wav: Callable[[Path, Path], Path] = _ffmpeg_to_wav,
@@ -1180,6 +1770,7 @@ class NeuralKaraokePipeline:
         self._separator = separator
         self._transcriber = transcriber
         self._predictor = predictor
+        self._qwen_client = qwen_client
         self._device_probe = device_probe
         self._cuda_supported = (
             cuda_supported
@@ -1204,7 +1795,7 @@ class NeuralKaraokePipeline:
         return probed
 
     def _predictor_for(self, config: PipelineConfig) -> LyricPredictor | None:
-        if config.lyrics_source == "raw_whisper":
+        if config.lyrics_source in {"raw_whisper", "qwen_asr"}:
             return None
         if self._predictor is not None:
             return self._predictor
@@ -1217,6 +1808,48 @@ class NeuralKaraokePipeline:
             timeout_sec=config.llm_timeout_sec,
             disable_thinking=config.llm_disable_thinking,
         )
+
+    def _qwen_lines(
+        self,
+        config: PipelineConfig,
+        out_dir: Path,
+        vocals_path: Path,
+        transcription: Transcription,
+        device: DeviceInfo,
+        report: Callable[[float, str], None],
+    ) -> tuple[list[LyricLine] | None, str | None, float | None, str | None]:
+        """Qwen3-ASR paragraph text on the vocal stem, aligned to the Whisper word clock."""
+        server: QwenAsrServer | None = None
+        started = time.monotonic()
+        try:
+            client = self._qwen_client
+            if client is None:
+                base_url = config.asr_base_url
+                if not base_url:
+                    if not (config.asr_bin and config.asr_model and config.asr_mmproj):
+                        raise QwenAsrError("Qwen3-ASR runtime is not installed")
+                    server = QwenAsrServer(
+                        Path(config.asr_bin),
+                        Path(config.asr_model),
+                        Path(config.asr_mmproj),
+                        device_kind=device.kind,
+                        log_path=out_dir / "qwen_server.log",
+                    )
+                    base_url = server.start()
+                client = QwenAsrClient(base_url, timeout_sec=config.asr_timeout_sec)
+            samples = decode_audio_16k(Path(vocals_path))
+            text, seconds = client.transcribe_samples(samples, work_dir=out_dir)
+            lines = qwen_lyric_lines(text, transcription.words, transcription.language)
+            report(0.98, "transcribe")
+            if not lines:
+                raise QwenAsrError("speech model transcript had no usable words")
+            return lines, QWEN_ASR_ALIAS, round(seconds, 2), None
+        except Exception as exc:
+            logger.warning("qwen3-asr lyrics failed: %s", exc)
+            return None, None, round(time.monotonic() - started, 2), str(exc)[:300]
+        finally:
+            if server is not None:
+                server.stop()
 
     def run_for_video(
         self,
@@ -1348,6 +1981,20 @@ class NeuralKaraokePipeline:
         prediction = PredictionOutcome(lines=[], applied=False)
         lines = heuristic_lines
         used_predictor = False
+        text_model: str | None = None
+        text_seconds: float | None = None
+        text_error: str | None = None
+        if config.lyrics_source == "qwen_asr" and transcription.words:
+            report(0.88, "transcribe")
+            qwen_lines, text_model, text_seconds, text_error = self._qwen_lines(
+                config, out_dir, stems.vocals, transcription, device, report
+            )
+            if qwen_lines:
+                lines = qwen_lines
+            else:
+                logger.warning(
+                    "qwen3-asr produced no lyric lines; keeping the Whisper transcript"
+                )
         if predictor is not None and selected:
             used_predictor = True
             report(0.90, "predict")
@@ -1409,6 +2056,9 @@ class NeuralKaraokePipeline:
                 seconds=round(transcription.seconds, 2),
                 words=len(transcription.words),
                 lines=len(lines),
+                text_model=text_model,
+                text_seconds=text_seconds,
+                text_error=text_error,
             ),
             prediction=PredictionReport(
                 applied=prediction.applied,
@@ -1469,10 +2119,11 @@ def build_parser() -> argparse.ArgumentParser:
     llm = parser.add_argument_group("text prediction (OpenAI-compatible chat completions)")
     llm.add_argument(
         "--lyrics-source",
-        choices=("raw_whisper", "llm_refine"),
+        choices=("raw_whisper", "llm_refine", "qwen_asr"),
         help=(
             "raw_whisper keeps the Whisper transcript as-is; llm_refine polishes it "
-            "with the configured LLM (default: llm_refine)"
+            "with the configured LLM; qwen_asr transcribes the vocal stem with Qwen3-ASR "
+            "and breaks lines with the Whisper word clock (no LLM)"
         ),
     )
     llm.add_argument("--llm-base-url", help="e.g. http://127.0.0.1:8081/v1 (env SINGSONG_LLM_BASE_URL)")
@@ -1481,6 +2132,17 @@ def build_parser() -> argparse.ArgumentParser:
     llm.add_argument("--llm-disable-thinking", action="store_true", help="send enable_thinking=false")
     llm.add_argument("--llm-timeout", type=float, default=180.0, help="request timeout in seconds")
     llm.add_argument("--no-llm", action="store_true", help="skip text prediction, keep the raw transcript")
+    asr = parser.add_argument_group("Qwen3-ASR lyric engine (--lyrics-source qwen_asr)")
+    asr.add_argument(
+        "--asr-base-url",
+        help="URL of a running Qwen3-ASR llama.cpp server (env SINGSONG_ASR_BASE_URL)",
+    )
+    asr.add_argument(
+        "--asr-bin",
+        help="llama.cpp llama-server binary (env SINGSONG_ASR_BIN); started for the run",
+    )
+    asr.add_argument("--asr-model", help="Qwen3-ASR GGUF model file (env SINGSONG_ASR_MODEL)")
+    asr.add_argument("--asr-mmproj", help="Qwen3-ASR multimodal projector (env SINGSONG_ASR_MMPROJ)")
     return parser
 
 
@@ -1494,7 +2156,7 @@ def _stdout_progress(fraction: float, stage: str) -> None:
 
 def config_from_args(args: argparse.Namespace) -> PipelineConfig:
     lyrics_source = "raw_whisper" if args.no_llm else (args.lyrics_source or "llm_refine")
-    use_llm = lyrics_source != "raw_whisper"
+    use_llm = lyrics_source == "llm_refine"
     llm_base_url = None if not use_llm else (args.llm_base_url or os.environ.get("SINGSONG_LLM_BASE_URL"))
     llm_model = None if not use_llm else (args.llm_model or os.environ.get("SINGSONG_LLM_MODEL"))
     llm_api_key = None if not use_llm else (args.llm_api_key or os.environ.get("SINGSONG_LLM_API_KEY"))
@@ -1515,6 +2177,18 @@ def config_from_args(args: argparse.Namespace) -> PipelineConfig:
             args.llm_disable_thinking or _env_truthy("SINGSONG_LLM_DISABLE_THINKING")
         ),
         llm_timeout_sec=float(args.llm_timeout),
+        asr_base_url=(args.asr_base_url or os.environ.get("SINGSONG_ASR_BASE_URL") or None)
+        if lyrics_source == "qwen_asr"
+        else None,
+        asr_bin=(args.asr_bin or os.environ.get("SINGSONG_ASR_BIN") or None)
+        if lyrics_source == "qwen_asr"
+        else None,
+        asr_model=(args.asr_model or os.environ.get("SINGSONG_ASR_MODEL") or None)
+        if lyrics_source == "qwen_asr"
+        else None,
+        asr_mmproj=(args.asr_mmproj or os.environ.get("SINGSONG_ASR_MMPROJ") or None)
+        if lyrics_source == "qwen_asr"
+        else None,
         instrumental_only=bool(args.instrumental_only),
         progress=_stdout_progress if args.progress_stdout else None,
     )
@@ -1536,6 +2210,14 @@ def main(argv: Sequence[str] | None = None) -> int:
     config = config_from_args(args)
     if config.llm_base_url and not config.llm_model:
         parser.error("--llm-base-url needs --llm-model (or SINGSONG_LLM_MODEL)")
+    if (
+        config.lyrics_source == "qwen_asr"
+        and not config.asr_base_url
+        and not (config.asr_bin and config.asr_model and config.asr_mmproj)
+    ):
+        parser.error(
+            "--lyrics-source qwen_asr needs --asr-base-url or --asr-bin with --asr-model and --asr-mmproj"
+        )
 
     pipeline = NeuralKaraokePipeline()
     try:
@@ -1573,6 +2255,9 @@ def main(argv: Sequence[str] | None = None) -> int:
                 "language": result.transcription.language,
                 "lines": result.transcription.lines,
                 "seconds": result.transcription.seconds,
+                "text_model": result.transcription.text_model,
+                "text_seconds": result.transcription.text_seconds,
+                "text_error": result.transcription.text_error,
             }
             if result.transcription is not None
             else None

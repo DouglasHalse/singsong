@@ -7,13 +7,17 @@ from pathlib import Path
 import pytest
 
 from singsong.backing_remover import (
+    ASR_MMPROJ_FILENAME,
+    ASR_MODEL_FILENAME,
     BackingRemoval,
     BackingRemovalError,
     BackingRemoverChoice,
     NeuralBackingRemover,
     RemoverStatus,
+    asr_runtime_paths,
     backing_audio_url,
     default_remover_paths,
+    llama_server_name,
     parse_progress,
     parse_progress_percent,
     runtime_remover_dir,
@@ -706,3 +710,79 @@ def test_choice_remover_reports_the_active_remover_status_and_errors():
     with pytest.raises(BackingRemovalError, match="environment is not available"):
         empty.generate(make_item(), lyrics_known=True)
     assert empty.cache_signature() == "remote"
+
+
+def stage_asr_runtime(root):
+    llama_dir = root / "data" / "tools" / "llama"
+    llama_dir.mkdir(parents=True, exist_ok=True)
+    binary = llama_dir / llama_server_name()
+    binary.write_bytes(b"exe")
+    model_dir = root / "models" / "qwen3-asr"
+    model_dir.mkdir(parents=True, exist_ok=True)
+    model = model_dir / ASR_MODEL_FILENAME
+    mmproj = model_dir / ASR_MMPROJ_FILENAME
+    model.write_bytes(b"model")
+    mmproj.write_bytes(b"mmproj")
+    return binary, model, mmproj
+
+
+def test_asr_runtime_paths_need_all_three_files(tmp_path):
+    assert asr_runtime_paths(tmp_path / "data", tmp_path / "models") is None
+    binary, model, mmproj = stage_asr_runtime(tmp_path)
+    assert asr_runtime_paths(tmp_path / "data", tmp_path / "models") == (binary, model, mmproj)
+    model.unlink()
+    assert asr_runtime_paths(tmp_path / "data", tmp_path / "models") is None
+
+
+def test_qwen_asr_status_signature_and_cli_flags_when_runtime_installed(tmp_path):
+    report = {
+        "lyrics": generated_lyrics().model_dump(mode="json"),
+        "separation": {"model": "vocals_mel_band_roformer.ckpt", "instrumental_path": ""},
+        "device": {"device": "cuda"},
+    }
+    remover, calls = make_remover(tmp_path, report=report, env={})
+    assert remover.status().asr is False
+    assert remover.asr_signature() == ""
+
+    binary, model, mmproj = stage_asr_runtime(tmp_path)
+    assert remover.status().asr is True
+    assert remover.asr_signature() == "qwen3-asr-1.7b-q8"
+
+    remover.generate(make_item(), lyrics_known=False, lyrics_source="qwen_asr")
+    cmd = calls["cmd"]
+    assert cmd[cmd.index("--lyrics-source") + 1] == "qwen_asr"
+    assert cmd[cmd.index("--asr-bin") + 1] == str(binary)
+    assert cmd[cmd.index("--asr-model") + 1] == str(model)
+    assert cmd[cmd.index("--asr-mmproj") + 1] == str(mmproj)
+    assert "--llm-base-url" not in cmd
+
+
+def test_qwen_asr_without_runtime_still_passes_the_source(tmp_path):
+    report = {"lyrics": None, "separation": {"model": "m", "instrumental_path": ""}, "device": {"device": "cpu"}}
+    remover, calls = make_remover(tmp_path, report=report, env={})
+    remover.generate(make_item(), lyrics_known=False, lyrics_source="qwen_asr")
+    cmd = calls["cmd"]
+    assert cmd[cmd.index("--lyrics-source") + 1] == "qwen_asr"
+    assert "--asr-bin" not in cmd and "--asr-model" not in cmd and "--asr-mmproj" not in cmd
+
+    env_remover, _ = make_remover(
+        tmp_path / "env", report=report, env={"SINGSONG_ASR_BASE_URL": "http://127.0.0.1:8099/v1"}
+    )
+    assert env_remover.status().asr is True
+    assert env_remover.asr_signature() == "qwen3-asr-1.7b-q8"
+
+
+def test_llm_refine_command_no_longer_attaches_asr_paths(tmp_path):
+    report = {"lyrics": None, "separation": {"model": "m", "instrumental_path": ""}, "device": {"device": "cpu"}}
+    remover, calls = make_remover(
+        tmp_path,
+        report=report,
+        env={},
+        llm_base_url=lambda: "http://127.0.0.1:8081/v1",
+        llm_model=lambda: "Qwen4",
+    )
+    stage_asr_runtime(tmp_path)
+    remover.generate(make_item(), lyrics_known=False, lyrics_source="llm_refine")
+    cmd = calls["cmd"]
+    assert cmd[cmd.index("--llm-base-url") + 1] == "http://127.0.0.1:8081/v1"
+    assert "--asr-bin" not in cmd

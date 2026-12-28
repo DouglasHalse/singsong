@@ -60,7 +60,7 @@ class JobRequest(BaseModel):
     title: str = Field(min_length=1, max_length=300)
     duration_sec: int = Field(ge=1, le=4 * 60 * 60)
     lyrics_known: bool = False
-    lyrics_source: str = Field(default=LYRICS_SOURCE_LLM_REFINE, pattern=r"^(llm_refine|raw_whisper)$")
+    lyrics_source: str = Field(default=LYRICS_SOURCE_LLM_REFINE, pattern=r"^(llm_refine|raw_whisper|qwen_asr)$")
 
 
 @dataclass

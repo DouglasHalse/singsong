@@ -370,3 +370,15 @@ def test_delete_running_job_cancels_the_remover(tmp_path):
         assert remover.cancelled == ["wi1zMj-RXlU"]
         assert client.get(f"/api/jobs/{job_id}").status_code == 404
         wait.set()
+
+
+def test_job_request_accepts_the_qwen_asr_lyrics_source(tmp_path):
+    app, remover = make_server(tmp_path)
+    with TestClient(app) as client:
+        job_id = create_job(client, spec={**SPEC, "lyrics_source": "qwen_asr"})
+        upload_audio(client, job_id)
+        job = wait_for_state(client, job_id)
+        assert job["state"] == "done"
+        bad = client.post("/api/jobs", json={**SPEC, "lyrics_source": "whisper-plus"})
+        assert bad.status_code == 422
+    assert remover.calls[-1]["lyrics_source"] == "qwen_asr"

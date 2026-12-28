@@ -139,8 +139,9 @@ class RemoteBackingRemover:
         if not url:
             return RemoverStatus(available=False, reason="Remote vocal remover URL is not set.")
         # Reachability is checked at generate time (and by the Setup Test connection button);
-        # status() stays offline so /api/setup never waits on the network.
-        return RemoverStatus(available=True, reason=None, llm=True)
+        # status() stays offline so /api/setup never waits on the network. The worker's own
+        # runtime decides whether qwen_asr or an LLM is available there.
+        return RemoverStatus(available=True, reason=None, llm=True, asr=True)
 
     def _client(self) -> httpx.Client:
         return self._client_factory(

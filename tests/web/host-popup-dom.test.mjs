@@ -127,6 +127,8 @@ function setupPayload({
   lyrics_source = "llm_refine",
   llm = false,
   available = true,
+  asr = { ready: true, installable: false },
+  install = { state: "idle", percent: 0, stage: "", error: null },
   llm_base_url = null,
   llm_model = null,
   setup_complete = true,
@@ -163,7 +165,8 @@ function setupPayload({
       reason: available ? null : "Vocal remover is not installed yet.",
       llm,
       installable: !available,
-      install: { state: "idle", percent: 0, stage: "", error: null },
+      install,
+      asr,
     },
   };
 }
@@ -185,7 +188,7 @@ test("Generated lyrics setting exists only while Vocal remover is selected, acro
 
   popup.applyPayload(setupPayload({ backing_mode: "vocal_remover", llm: false }));
   assert.equal(box.hidden, false);
-  assert.deepEqual(radios().map((input) => input.value), ["llm_refine", "raw_whisper"]);
+  assert.deepEqual(radios().map((input) => input.value), ["llm_refine", "qwen_asr", "raw_whisper"]);
   assert.deepEqual(selected(), ["llm_refine"]);
   assert.equal(el("lyrics-source-llm-fields").hidden, false);
   assert.equal(el("llm-base-url").value, "");
@@ -204,7 +207,7 @@ test("Generated lyrics setting exists only while Vocal remover is selected, acro
     setupPayload({ backing_mode: "vocal_remover", lyrics_source: "raw_whisper", llm: false }),
   );
   assert.equal(box.hidden, false);
-  assert.deepEqual(radios().map((input) => input.value), ["llm_refine", "raw_whisper"]);
+  assert.deepEqual(radios().map((input) => input.value), ["llm_refine", "qwen_asr", "raw_whisper"]);
   assert.deepEqual(selected(), ["raw_whisper"]);
   assert.equal(el("lyrics-source-llm-fields").hidden, true);
   assert.equal(warning.hidden, true);
@@ -260,7 +263,7 @@ test("picking a lyrics radio PATCHes lyrics_source; picking Vocal remover PATCHe
     assert.equal(box.hidden, false);
     assert.deepEqual(
       box.querySelectorAll('input[name="lyrics-source"]').map((input) => input.value),
-      ["llm_refine", "raw_whisper"],
+      ["llm_refine", "qwen_asr", "raw_whisper"],
     );
 
     const raw = box
@@ -283,6 +286,88 @@ test("picking a lyrics radio PATCHes lyrics_source; picking Vocal remover PATCHe
     );
     assert.equal(el("lyrics-source-warning").hidden, true);
     assert.equal(el("lyrics-source-llm-fields").hidden, true);
+  } finally {
+    delete globalThis.fetch;
+  }
+});
+
+test("Qwen3-ASR selection renders the speech model note and install action", async () => {
+  const popup = resetDom();
+  popup.applyPayload(
+    setupPayload({
+      backing_mode: "vocal_remover",
+      lyrics_source: "qwen_asr",
+      asr: { ready: false, installable: true },
+    }),
+  );
+  assert.equal(el("lyrics-source-llm-fields").hidden, true);
+  assert.equal(el("lyrics-source-asr").hidden, false);
+  assert.match(el("lyrics-source-asr-note").textContent, /2\.5 GB/);
+  assert.equal(el("lyrics-source-asr-install").hidden, false);
+
+  popup.applyPayload(
+    setupPayload({
+      backing_mode: "vocal_remover",
+      lyrics_source: "qwen_asr",
+      asr: { ready: false, installable: true },
+      install: { state: "installing", percent: 93, stage: "Downloading speech model (2.5 GB)…", error: null },
+    }),
+  );
+  assert.equal(el("lyrics-source-asr-install").hidden, true);
+  assert.equal(el("lyrics-source-asr-note").textContent, "Downloading speech model (2.5 GB)… · 93%");
+
+  popup.applyPayload(
+    setupPayload({
+      backing_mode: "vocal_remover",
+      lyrics_source: "qwen_asr",
+      asr: { ready: true, installable: false },
+    }),
+  );
+  assert.match(el("lyrics-source-asr-note").textContent, /installed/);
+  assert.equal(el("lyrics-source-asr-install").hidden, true);
+
+  popup.applyPayload(setupPayload({ backing_mode: "vocal_remover", lyrics_source: "llm_refine" }));
+  assert.equal(el("lyrics-source-asr").hidden, true);
+  assert.equal(el("lyrics-source-llm-fields").hidden, false);
+});
+
+test("the speech model install button posts to /api/remover/install", async () => {
+  const requests = [];
+  globalThis.fetch = async (path, options = {}) => {
+    requests.push({ path, method: options.method || "GET" });
+    return {
+      ok: true,
+      json: async () =>
+        setupPayload({
+          backing_mode: "vocal_remover",
+          lyrics_source: "qwen_asr",
+          asr: { ready: false, installable: true },
+          install: { state: "installing", percent: 90, stage: "Downloading llama.cpp runtime…", error: null },
+        }),
+    };
+  };
+  try {
+    const popup = resetDom();
+    popup.applyPayload(
+      setupPayload({
+        backing_mode: "vocal_remover",
+        lyrics_source: "qwen_asr",
+        asr: { ready: false, installable: true },
+      }),
+    );
+    const button = { closest: (selector) => (selector === "#lyrics-source-asr-install" ? button : null) };
+    el("lyrics-source").emit("click", { target: button });
+    await nextTick();
+    assert.deepEqual(requests, [{ path: "/api/remover/install", method: "POST" }]);
+    assert.equal(el("lyrics-source-asr-note").textContent, "Downloading llama.cpp runtime… · 90%");
+    // Installing starts the install poll interval; settle on a finished payload to clear it.
+    popup.applyPayload(
+      setupPayload({
+        backing_mode: "vocal_remover",
+        lyrics_source: "qwen_asr",
+        asr: { ready: true, installable: false },
+      }),
+    );
   } finally {
     delete globalThis.fetch;
   }

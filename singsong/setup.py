@@ -8,7 +8,7 @@ from urllib.parse import urlsplit
 from pydantic import BaseModel, Field, field_validator
 
 BackingMode = Literal["instrumental_search", "vocal_remover"]
-LyricsSource = Literal["raw_whisper", "llm_refine"]
+LyricsSource = Literal["raw_whisper", "llm_refine", "qwen_asr"]
 RemoverLocation = Literal["local", "remote"]
 REMOVER_LOCATION_LOCAL = "local"
 REMOVER_LOCATION_REMOTE = "remote"
@@ -41,6 +41,8 @@ class SetupConfig(BaseModel):
     cast_app_id: str | None = None
     backing_mode: BackingMode = "vocal_remover"
     # llm_refine keeps today's behaviour: refine when an LLM is configured, raw transcript otherwise.
+    # qwen_asr transcribes with the local Qwen3-ASR speech model and breaks lines with the
+    # Whisper word clock (no LLM).
     lyrics_source: LyricsSource = "llm_refine"
     # OpenAI-compatible endpoint used for LLM-refined lyrics; the SINGSONG_LLM_* env vars remain a fallback.
     llm_base_url: str | None = None
