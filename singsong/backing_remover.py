@@ -357,6 +357,9 @@ class NeuralBackingRemover:
 
     def _environment(self) -> dict[str, str]:
         env = dict(os.environ if self._env is None else self._env)
+        # Inherited python variables would shadow the remover venv's own packages.
+        for name in ("PYTHONPATH", "PYTHONHOME", "VIRTUAL_ENV"):
+            env.pop(name, None)
         env.setdefault("PYTHONIOENCODING", "utf-8")
         return env
 
