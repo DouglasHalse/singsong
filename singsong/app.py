@@ -292,15 +292,22 @@ def create_app(
         data["current"] = __version__
         return data
     folder_opener = folder_opener or open_folder
+
+    def autostart_speech_runtime_if_needed() -> bool:
+        if installer is None:
+            return False
+        try:
+            return autostart_speech_runtime(installer, local_remover, setup_store.config)
+        except Exception:
+            logger.warning("could not start the speech runtime download", exc_info=True)
+            return False
+
     if installer is not None:
         try:
             installer.sync_sources()
         except Exception:  # never block startup on a stale staged copy
             logger.warning("could not refresh the installed vocal remover sources", exc_info=True)
-        try:
-            autostart_speech_runtime(installer, local_remover, setup_store.config)
-        except Exception:
-            logger.warning("could not start the speech runtime download", exc_info=True)
+        autostart_speech_runtime_if_needed()
     display_hub = EventHub()
     playback_state: dict | None = None
 
@@ -683,6 +690,8 @@ def create_app(
                 port=share_config.remover_share_port,
                 token=share_config.remover_share_token,
             )
+        if changes.keys() & {"lyrics_source", "remover_location", "remover_share"}:
+            autostart_speech_runtime_if_needed()
         return setup_payload()
 
     @app.post("/api/llm/test")

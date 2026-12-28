@@ -2478,6 +2478,69 @@ def test_autostart_speech_runtime_fetches_when_the_default_engine_needs_it(tmp_p
     assert autostart_speech_runtime(Installer(), remover, remote) is False
 
 
+def test_patch_setup_starts_the_speech_runtime_when_it_becomes_needed(tmp_path):
+    python = tmp_path / "python.exe"
+    python.write_bytes(b"")
+
+    class LocalRemover(FakeRemover):
+        def __init__(self):
+            super().__init__(available=True)
+            self.python = python
+
+    class SpeechInstaller(FakeInstaller):
+        def __init__(self):
+            super().__init__()
+            self.ready = False
+
+        def speech_runtime_ready(self):
+            return self.ready
+
+    remote_dir = tmp_path / "remote"
+    remote_dir.mkdir()
+    setup_remote = SetupStore(remote_dir / "config.json")
+    setup_remote.update(remover_location="remote", remover_remote_url="http://worker.example:8790")
+    remover = LocalRemover()
+    installer = SpeechInstaller()
+    app = create_app(
+        Settings(data_dir=remote_dir, port=8765),
+        setup_store=setup_remote,
+        prep=FakePrep(),
+        remover=remover,
+        remover_installer=installer,
+    )
+    with TestClient(app) as client:
+        assert installer.speech_only_starts == []
+        patched = client.patch("/api/setup", json={"remover_location": "local"})
+        assert patched.status_code == 200
+        assert installer.starts == [remover.refresh]
+        assert installer.speech_only_starts == [True]
+        assert patched.json()["vocal_remover"]["install"]["state"] == "installing"
+        installer.ready = True
+        installer.status_value = {"state": "idle", "percent": 0, "stage": "", "error": None}
+        again = client.patch("/api/setup", json={"remover_location": "local"})
+        assert again.status_code == 200
+        assert installer.speech_only_starts == [True]
+
+    local_dir = tmp_path / "local"
+    local_dir.mkdir()
+    setup_local = SetupStore(local_dir / "config.json")
+    setup_local.update(lyrics_source="raw_whisper")
+    remover_b = LocalRemover()
+    installer_b = SpeechInstaller()
+    app_b = create_app(
+        Settings(data_dir=local_dir, port=8765),
+        setup_store=setup_local,
+        prep=FakePrep(),
+        remover=remover_b,
+        remover_installer=installer_b,
+    )
+    with TestClient(app_b) as client:
+        assert installer_b.speech_only_starts == []
+        patched = client.patch("/api/setup", json={"lyrics_source": "qwen_asr"})
+        assert patched.status_code == 200
+        assert installer_b.speech_only_starts == [True]
+
+
 def test_patch_force_generated_lyrics_requeues_waiting_songs(tmp_path):
     app, prep, youtube, store, setup, firewall = make_app(tmp_path)
     with TestClient(app) as client:
