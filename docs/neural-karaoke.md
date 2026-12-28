@@ -133,7 +133,7 @@ the song's own timeline). The app encodes `instrumental.wav` to MP3 (`libmp3lame
 The host player (`player.js`) plays a generated backing through an `<audio id="local-audio">`
 element instead of the YouTube IFrame: same pause/resume/skip, same lyric clock and
 active-line highlight (shift 0), ended → advance, error → switch back to the original. The
-header and now card show a **Backing:** **Instrumental / Original** toggle;
+**Now singing** card shows a **Backing:** **Instrumental / Original** toggle;
 `POST /api/host/backing?room=<code>&source=original` downgrades to the original video
 (`instrumental_audio` is cleared while the generated backing stays in `SongItem.backing`), and
 `source=instrumental` restores it. The same toggle restores a verified instrumental track

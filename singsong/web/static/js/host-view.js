@@ -8,7 +8,7 @@ const SEARCH_ICON =
 
 export function playerHeadMarkup(now) {
   const meta = itemStatus(now);
-  return `<span class="badge ${meta.cls}">${esc(meta.label)}</span><span class="track">${esc(now.title)} · ${esc(now.artist)}</span>${backingMarkup(now)}`;
+  return `<span class="badge ${meta.cls}">${esc(meta.label)}</span><span class="track">${esc(now.title)} · ${esc(now.artist)}</span>`;
 }
 
 export function nowCardMarkup(now) {

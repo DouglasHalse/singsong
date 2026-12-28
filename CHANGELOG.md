@@ -1,5 +1,9 @@
 # Changelog
 
+## [Unreleased]
+
+- The backing toggle now appears only in the **Now singing** card; the lyric header keeps just the tier badge and track title, so it stays on one line at small window sizes.
+
 ## [0.4.4]
 
 - The host header and **Now singing** card replace the **Use original** button with a **Backing:** **Instrumental / Original** toggle: switch between the prepared instrumental (a found instrumental track or a vocal-removed backing) and the original video at any time, and back again, with the quality badge and synced lyrics following the active backing (`POST /api/host/backing`, `source=original|instrumental`). Songs without an instrumental show **Backing: Original**.
