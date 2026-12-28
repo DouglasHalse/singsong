@@ -390,6 +390,7 @@ async function queueSong(song, { index = null, done = "Queued song" } = {}) {
         artist: song.artist,
         duration_sec: song.duration_sec,
         thumbnail_url: song.thumbnail_url,
+        kind: song.kind || "video",
       },
       singer: song.singer || "",
       device: "",

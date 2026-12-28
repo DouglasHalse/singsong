@@ -15,7 +15,7 @@ from .backing_remover import (
     BackingRemoval,
 )
 from .instrumental import build_queries, rank_instrumentals
-from .lyric_timing import estimate_offset, shift_lyrics
+from .lyric_timing import estimate_offset, shift_lyrics, timing_check_skip_reason
 from .models import (
     Alignment,
     LyricsDoc,
@@ -199,13 +199,20 @@ class PrepManager:
             return None
 
     async def _fit_lyric_timing(
-        self, item: SongItem, doc: LyricsDoc | None
+        self, song_id: str, item: SongItem, doc: LyricsDoc | None
     ) -> LyricsDoc | None:
         """Shift a synced doc that timestamps another edit of the song onto this video's audio."""
         detector = self._timing_detector
         fetch_audio = getattr(self._youtube, "fetch_audio", None)
         if detector is None or fetch_audio is None or doc is None or not doc.synced:
             return doc
+        reason = timing_check_skip_reason(
+            doc, kind=item.kind, duration_sec=item.duration_sec
+        )
+        if reason is not None:
+            logger.info("lyric timing check skipped for %r: %s", item.title, reason)
+            return doc
+        await self._set_progress(song_id, 5)
         try:
             audio_path = await asyncio.wait_for(
                 asyncio.to_thread(fetch_audio, item.video_id), timeout=self._timeout_sec
@@ -494,7 +501,7 @@ class PrepManager:
         if not await self._set_phase(song_id, Phase.FINDING_LYRICS, progress=2):
             return
         doc = sanitize_lyrics(await self._lookup_lyrics(item), item.duration_sec)
-        doc = await self._fit_lyric_timing(item, doc)
+        doc = await self._fit_lyric_timing(song_id, item, doc)
 
         if mode == BACKING_VOCAL_REMOVER:
             removal = await self._generate_backing(song_id, item, doc)

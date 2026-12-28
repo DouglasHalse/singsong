@@ -584,6 +584,7 @@ async function addSelected(event) {
           artist,
           duration_sec: result.duration_sec,
           thumbnail_url: result.thumbnail_url,
+          kind: result.kind || "video",
         },
       }),
     });
@@ -642,6 +643,7 @@ async function undoRemove() {
           artist: item.artist,
           duration_sec: item.duration_sec,
           thumbnail_url: item.thumbnail_url,
+          kind: item.kind || "video",
         },
       }),
     });
@@ -673,6 +675,7 @@ async function singAgain(videoId) {
           artist: item.artist,
           duration_sec: item.duration_sec,
           thumbnail_url: item.thumbnail_url,
+          kind: item.kind || "video",
         },
       }),
     });

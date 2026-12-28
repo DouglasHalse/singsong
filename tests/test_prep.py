@@ -23,13 +23,14 @@ from singsong.vocal_detect import VocalCache, VocalCheckResult, lyric_fingerprin
 DEFAULT_DETECTOR = object()
 
 
-def make_song(video_id="origAAAAAAA", title="Creep", artist="Radiohead", duration=200):
+def make_song(video_id="origAAAAAAA", title="Creep", artist="Radiohead", duration=200, kind="video"):
     return SongInput(
         video_id=video_id,
         title=title,
         artist=artist,
         duration_sec=duration,
         thumbnail_url="x",
+        kind=kind,
     )
 
 
@@ -331,6 +332,50 @@ async def test_lyric_timing_skips_plain_lyrics(tmp_path):
     got = store.find_song(item.id)
     assert got is not None and got.tier is Tier.PLAIN_LYRICS
     assert detector.calls == [] and youtube.audio_fetches == []
+
+
+async def test_lyric_timing_is_skipped_for_the_official_song_track(tmp_path):
+    doc = timed_doc()
+    detector = FakeTimingDetector(transcript_words(doc, shift=12.0))
+    manager, store, lyrics, youtube, aligner, events = build(
+        tmp_path, docs={"Creep": doc}, candidates=[], timing_detector=detector
+    )
+    item = store.add_song(make_song(kind="song"))
+    await manager.drain()
+    got = store.find_song(item.id)
+    assert got is not None and got.lyrics is not None
+    assert got.lyrics.lines[0].start_sec == pytest.approx(5.0)
+    assert detector.calls == []
+    assert youtube.audio_fetches == []
+
+
+async def test_lyric_timing_is_skipped_for_a_word_synced_record_at_the_tracks_duration(tmp_path):
+    doc = timed_doc().model_copy(update={"timing": "word"})
+    detector = FakeTimingDetector(transcript_words(doc, shift=12.0))
+    manager, store, lyrics, youtube, aligner, events = build(
+        tmp_path, docs={"Creep": doc}, candidates=[], timing_detector=detector
+    )
+    item = store.add_song(make_song())
+    await manager.drain()
+    got = store.find_song(item.id)
+    assert got is not None and got.lyrics is not None
+    assert got.lyrics.lines[0].start_sec == pytest.approx(5.0)
+    assert detector.calls == []
+    assert youtube.audio_fetches == []
+
+
+async def test_lyric_timing_runs_for_a_word_synced_record_of_another_duration(tmp_path):
+    doc = timed_doc().model_copy(update={"timing": "word", "duration_sec": 204.0})
+    detector = FakeTimingDetector(transcript_words(timed_doc(), shift=10.0))
+    manager, store, lyrics, youtube, aligner, events = build(
+        tmp_path, docs={"Creep": doc}, candidates=[], timing_detector=detector
+    )
+    item = store.add_song(make_song())
+    await manager.drain()
+    got = store.find_song(item.id)
+    assert got is not None and got.lyrics is not None
+    assert got.lyrics.lines[0].start_sec == pytest.approx(15.0)
+    assert detector.calls == ["origAAAAAAA"]
 
 
 async def test_verified_instrumental_outcome(tmp_path):

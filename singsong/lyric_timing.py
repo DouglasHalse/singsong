@@ -32,6 +32,14 @@ MIN_TIMING_SPAN_SHARE = 0.4
 # Smaller offsets are ordinary provider and transcript timestamp jitter, not another edit.
 MIN_SHIFT_SEC = 1.5
 MAX_SHIFT_SEC = 60.0
+# Inliers must sit tightly around their median, and the first and second half of the song
+# must agree on the same shift: a noisy transcript or a mid-song cut can gather enough
+# lines otherwise, and shifting a doc by a few seconds when it was fine is worse than none.
+MAX_CLUSTER_MAD_SEC = 0.6
+MAX_HALF_SHIFT_SEC = 1.0
+# A provider doc at the track's own duration is the canonical edit when the song track is
+# official or the record carries word timing (aligned by its contributor to that audio).
+TRUSTED_TIMING_DELTA_SEC = 3.0
 
 
 @dataclass(frozen=True)
@@ -72,6 +80,29 @@ def _winning_cluster(offsets: Sequence[tuple[int, float]]) -> tuple[float, list[
             best_center = candidate
     inliers = [item for item in ranked if abs(item[1] - best_center) <= TIMING_TOLERANCE_SEC]
     return statistics.median(value for _, value in inliers), inliers
+
+
+def timing_check_skip_reason(
+    doc: LyricsDoc | None, *, kind: str, duration_sec: int
+) -> str | None:
+    """Why `doc` needs no audio timing check, or None when the check should run.
+
+    The check exists because a queued video can be another edit than the one the provider
+    timed against. A doc whose declared length is the queued track's own length is trusted
+    when the track is an official YouTube Music song row (the catalogue edit) or the record
+    carries word timing (its contributor aligned it to audio of that length). Line-level
+    docs for video playback are always checked: an LRCLIB record can declare a video's
+    duration while its lines were written against the album edit.
+    """
+    if doc is None or not doc.synced or doc.duration_sec is None:
+        return None
+    if abs(float(doc.duration_sec) - float(duration_sec)) > TRUSTED_TIMING_DELTA_SEC:
+        return None
+    if kind == "song":
+        return "official song track"
+    if doc.timing in {"word", "syllable"}:
+        return "word-synced record at this duration"
+    return None
 
 
 def estimate_offset(
@@ -118,6 +149,19 @@ def estimate_offset(
     if len(inliers) < MIN_TIMING_LINES or len(inliers) < MIN_TIMING_SHARE * len(per_line):
         return None
     if not MIN_SHIFT_SEC <= abs(center) <= MAX_SHIFT_SEC:
+        return None
+    deviations = [abs(value - center) for _, value in inliers]
+    if statistics.median(deviations) > MAX_CLUSTER_MAD_SEC:
+        return None
+    midpoint = len(lines) / 2
+    first_half = [value for index, value in inliers if index < midpoint]
+    second_half = [value for index, value in inliers if index >= midpoint]
+    if (
+        len(first_half) >= 2
+        and len(second_half) >= 2
+        and abs(statistics.median(first_half) - statistics.median(second_half))
+        > MAX_HALF_SHIFT_SEC
+    ):
         return None
     span = max(index for index, _ in inliers) - min(index for index, _ in inliers)
     if span < MIN_TIMING_SPAN_SHARE * max(1, len(lines) - 1):

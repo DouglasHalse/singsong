@@ -140,6 +140,7 @@ export function resultState(result, state) {
 
 export function resultRowMarkup(result, state) {
   const st = resultState(result, state);
+  const kind = result.kind === "song" ? '<span class="res-kind">Audio</span>' : "";
   const trailing = st === "now"
     ? `<span class="res-state tier-verified">${ICON.check}Now singing</span>`
     : st === "queued"
@@ -148,7 +149,7 @@ export function resultRowMarkup(result, state) {
   const attrs = st ? " disabled" : ` data-result="${esc(result.video_id)}"`;
   return `<button type="button" class="res${st ? " is-set" : ""}"${attrs}>
     <img src="${esc(result.thumbnail_url)}" alt="" loading="lazy">
-    <span class="res-txt"><span class="res-title">${esc(result.title)}</span><span class="res-sub">${esc(result.channel)} · ${formatDuration(result.duration_sec)}</span></span>
+    <span class="res-txt"><span class="res-title">${esc(result.title)}</span><span class="res-sub">${kind}${esc(result.channel)} · ${formatDuration(result.duration_sec)}</span></span>
     ${trailing}
   </button>`;
 }

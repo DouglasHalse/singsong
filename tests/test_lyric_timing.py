@@ -4,12 +4,15 @@ from pathlib import Path
 import pytest
 
 from singsong.lyric_timing import (
+    MAX_CLUSTER_MAD_SEC,
+    MAX_HALF_SHIFT_SEC,
     MAX_SHIFT_SEC,
     MIN_SHIFT_SEC,
     MIN_SYNCED_LINES,
     MIN_TIMING_LINES,
     estimate_offset,
     shift_lyrics,
+    timing_check_skip_reason,
 )
 from singsong.models import LyricLine, LyricsDoc, LyricWord
 
@@ -190,3 +193,40 @@ def test_shift_drops_word_times_that_fall_before_zero():
     assert shifted.lines[0].start_sec == pytest.approx(0.05)
     assert shifted.lines[0].words is None
     assert shifted.lines[1].start_sec == pytest.approx(4.95)
+
+
+def test_a_noisy_cluster_is_rejected():
+    """Offsets spread across the whole tolerance window must not shift the doc."""
+    doc = make_doc(n=20)
+    assert MAX_CLUSTER_MAD_SEC < 1.0
+    words = transcript_for(doc, lambda index: 12.2 + (index % 4) * 0.9)
+    assert estimate_offset(doc.lines, words) is None
+
+
+def test_halves_that_disagree_are_rejected():
+    """A mid-song cut shifts one half against the other; the median is not an edit offset."""
+    doc = make_doc(n=20)
+    assert MAX_HALF_SHIFT_SEC < 1.5
+    words = transcript_for(doc, lambda index: 13.0 if index < 10 else 14.1)
+    assert estimate_offset(doc.lines, words) is None
+
+
+def test_skip_reason_trusts_official_songs_and_word_records_at_their_duration():
+    line_doc = make_doc(n=12, duration=200.0).model_copy(update={"timing": "line"})
+    word_doc = line_doc.model_copy(update={"timing": "word"})
+    plain_doc = line_doc.model_copy(update={"synced": False})
+
+    assert timing_check_skip_reason(line_doc, kind="song", duration_sec=200) == "official song track"
+    assert timing_check_skip_reason(line_doc, kind="song", duration_sec=202) == "official song track"
+    assert timing_check_skip_reason(line_doc, kind="song", duration_sec=204) is None
+    assert timing_check_skip_reason(line_doc, kind="video", duration_sec=200) is None
+    assert (
+        timing_check_skip_reason(word_doc, kind="video", duration_sec=202)
+        == "word-synced record at this duration"
+    )
+    assert timing_check_skip_reason(word_doc, kind="video", duration_sec=204) is None
+    assert timing_check_skip_reason(word_doc, kind="song", duration_sec=204) is None
+    assert timing_check_skip_reason(plain_doc, kind="song", duration_sec=200) is None
+    assert timing_check_skip_reason(None, kind="video", duration_sec=200) is None
+    no_duration = line_doc.model_copy(update={"duration_sec": None})
+    assert timing_check_skip_reason(no_duration, kind="song", duration_sec=200) is None

@@ -49,6 +49,42 @@ def normalize_title(value: str) -> str:
     return title
 
 
+def _token_similarity(side: list[str], channel: list[str]) -> float:
+    if not side or not channel:
+        return 0.0
+    if "".join(side) == "".join(channel):
+        return 1.0
+    channel_set = set(channel)
+    matched = sum(1 for token in side if token in channel_set)
+    if not matched:
+        return 0.0
+    recall = matched / len(side)
+    precision = matched / len(channel_set)
+    return 2 * recall * precision / (recall + precision)
+
+
+def parse_video_song(video_title: str, channel: str) -> tuple[str, str]:
+    """Artist and title of a YouTube video, read from its title and channel.
+
+    Mirrors parseSongMetadata() in shared.js; the difference is that only noise brackets
+    ("(Official Video)") are removed. A version bracket such as "(Live)" stays in the title
+    so callers can tell the upload is another edit of the song.
+    """
+    channel_artist = normalize_artist(channel)
+    title = normalize_title(video_title)
+    match = re.match(r"^(.+?)\s+[-–—]\s+(.+)$", title)
+    if match:
+        left = match.group(1).strip()
+        right = match.group(2).strip().strip('"“”')
+        channel_tokens = tokenize(channel_artist)
+        left_score = _token_similarity(tokenize(left), channel_tokens)
+        right_score = _token_similarity(tokenize(right), channel_tokens)
+        if right_score >= 0.5 and right_score > left_score:
+            return channel_artist or right, left
+        return normalize_artist(left), right or match.group(2).strip()
+    return channel_artist, title.strip('"“”') or str(video_title or "").strip()
+
+
 def normalize_album(value) -> str:
     if not isinstance(value, str):
         return ""
