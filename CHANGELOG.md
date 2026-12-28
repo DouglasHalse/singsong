@@ -2,11 +2,12 @@
 
 ## [Unreleased]
 
-- New **Qwen3-ASR** generated-lyrics engine: Settings → Playback → Generated lyrics can now
-  transcribe the vocal stem with the Qwen3-ASR speech model and break lines with the Whisper
-  word clock, without an LLM (16.0% WER vs 25.0% for LLM refine on the Jam-ALT benchmark;
-  lyric jobs take 23–31 s instead of 47–95 s). The vocal-remover install also fetches the
-  speech runtime (~2.5 GB); existing installs get an **Install speech model** button.
+- Generated lyrics now default to the new **Qwen3-ASR** engine: the vocal stem is transcribed
+  with the Qwen3-ASR speech model and lines are broken with the Whisper word clock, no LLM
+  needed (16.0% WER vs 25.0% for LLM refine on the Jam-ALT benchmark; lyric jobs take 23–31 s
+  instead of 47–95 s). The vocal-remover install also fetches the ~2.5 GB speech runtime,
+  existing installs download it in the background on startup, and configs still on the previous
+  default switch to Qwen3-ASR unless an LLM endpoint is configured.
 - Vocal-remover jobs that crash or stall on the processing PC now fail within minutes with the
   reason instead of leaving the song stuck on “Removing vocals” until the 30-minute timeout; deleting
   a running job stops its remover process.

@@ -76,10 +76,10 @@ def test_corrupt_config_file_falls_back_to_defaults(tmp_path):
     assert SetupStore(path).config == SetupConfig()
 
 
-def test_lyrics_source_defaults_to_llm_refine_and_persists(tmp_path):
+def test_lyrics_source_defaults_to_qwen_asr_and_persists(tmp_path):
     path = tmp_path / "config.json"
     store = SetupStore(path)
-    assert store.config.lyrics_source == "llm_refine"
+    assert store.config.lyrics_source == "qwen_asr"
     updated = store.update(lyrics_source="raw_whisper")
     assert updated.lyrics_source == "raw_whisper"
     assert SetupStore(path).config.lyrics_source == "raw_whisper"
@@ -108,7 +108,7 @@ def test_llm_settings_persist_trimmed_and_clear_to_none(tmp_path):
     assert cleared.llm_base_url is None and cleared.llm_model is None
 
 
-def test_config_without_lyrics_source_keeps_the_previous_default(tmp_path):
+def test_config_without_lyrics_source_gets_the_default_engine(tmp_path):
     path = tmp_path / "config.json"
     path.write_text(
         json.dumps(
@@ -124,8 +124,58 @@ def test_config_without_lyrics_source_keeps_the_previous_default(tmp_path):
     )
     config = SetupStore(path).config
     assert config.backing_mode == "vocal_remover"
-    assert config.lyrics_source == "llm_refine"
+    assert config.lyrics_source == "qwen_asr"
+    assert config.config_version == 2
     assert config.llm_base_url is None and config.llm_model is None
+
+
+def test_legacy_llm_refine_without_an_llm_migrates_once_to_qwen_asr(tmp_path):
+    path = tmp_path / "config.json"
+    path.write_text(
+        json.dumps({"setup_complete": True, "lyrics_source": "llm_refine"}),
+        encoding="utf-8",
+    )
+    store = SetupStore(path)
+    assert store.config.lyrics_source == "qwen_asr"
+    written = json.loads(path.read_text(encoding="utf-8"))
+    assert written["lyrics_source"] == "qwen_asr"
+    assert written["config_version"] == 2
+    # After the migration an explicit llm_refine choice sticks, even without an LLM set.
+    store.update(lyrics_source="llm_refine")
+    assert SetupStore(path).config.lyrics_source == "llm_refine"
+
+
+def test_legacy_llm_refine_with_an_llm_endpoint_keeps_llm_refine(tmp_path):
+    path = tmp_path / "config.json"
+    path.write_text(
+        json.dumps(
+            {
+                "lyrics_source": "llm_refine",
+                "llm_base_url": "http://127.0.0.1:8081/v1",
+                "llm_model": "Qwen4",
+            }
+        ),
+        encoding="utf-8",
+    )
+    config = SetupStore(path).config
+    assert config.lyrics_source == "llm_refine"
+    assert config.config_version == 2
+
+
+def test_legacy_llm_refine_with_llm_env_keeps_llm_refine(tmp_path, monkeypatch):
+    monkeypatch.setenv("SINGSONG_LLM_BASE_URL", "http://127.0.0.1:8081/v1")
+    path = tmp_path / "config.json"
+    path.write_text(json.dumps({"lyrics_source": "llm_refine"}), encoding="utf-8")
+    assert SetupStore(path).config.lyrics_source == "llm_refine"
+
+
+def test_legacy_explicit_sources_other_than_llm_refine_are_kept(tmp_path):
+    for source in ("raw_whisper", "qwen_asr"):
+        path = tmp_path / f"{source}.json"
+        path.write_text(json.dumps({"lyrics_source": source}), encoding="utf-8")
+        config = SetupStore(path).config
+        assert config.lyrics_source == source
+        assert config.config_version == 2
 
 
 def test_remover_location_defaults_to_local_and_normalizes_the_remote_url(tmp_path):

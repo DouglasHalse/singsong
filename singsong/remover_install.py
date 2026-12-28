@@ -267,14 +267,21 @@ class RemoverInstaller:
                 shutil.rmtree(cache, ignore_errors=True)
         return changed
 
-    def start(self, on_done: Callable[[], None] | None = None) -> bool:
-        """Begin installing in the background; False when an install is already running."""
+    def start(self, on_done: Callable[[], None] | None = None, *, speech_only: bool = False) -> bool:
+        """Begin installing in the background; False when an install is already running.
+
+        `speech_only` fetches just the llama.cpp runtime and Qwen3-ASR weights, for installs
+        that already have the vocal remover environment.
+        """
         with self._lock:
             if self._progress.state == "installing":
                 return False
             self._progress = InstallProgress(state="installing", percent=0, stage="Starting…")
         thread = threading.Thread(
-            target=self._run, args=(on_done,), name="remover-install", daemon=True
+            target=self._run,
+            args=(on_done, speech_only),
+            name="remover-install",
+            daemon=True,
         )
         self._thread = thread
         thread.start()
@@ -292,9 +299,9 @@ class RemoverInstaller:
             if stage is not None:
                 self._progress.stage = stage
 
-    def _run(self, on_done: Callable[[], None] | None) -> None:
+    def _run(self, on_done: Callable[[], None] | None, speech_only: bool = False) -> None:
         try:
-            self.install()
+            self.install(speech_only=speech_only)
         except Exception as exc:  # surfaced in /api/setup
             logger.warning("vocal remover installation failed: %s", exc)
             with self._lock:
@@ -313,16 +320,22 @@ class RemoverInstaller:
             except Exception:
                 logger.exception("vocal remover install callback failed")
 
-    def install(self) -> None:
-        """Run a full install synchronously; raises RemoverInstallError."""
-        self._update(2, "Preparing files…")
-        self._stage_files()
-        self._update(8, "Locating uv…")
-        uv = self._ensure_uv()
-        self._update(15, "Installing packages (large one-time download)…")
-        self._uv_sync(uv)
-        if remover_venv_python(self.project_dir) is None:
-            raise RemoverInstallError("uv sync finished but the virtual environment is missing")
+    def install(self, *, speech_only: bool = False) -> None:
+        """Run a full install synchronously; raises RemoverInstallError.
+
+        `speech_only` skips the Python environment and only ensures the speech runtime.
+        """
+        if speech_only:
+            self._update(90, "Downloading llama.cpp runtime…")
+        else:
+            self._update(2, "Preparing files…")
+            self._stage_files()
+            self._update(8, "Locating uv…")
+            uv = self._ensure_uv()
+            self._update(15, "Installing packages (large one-time download)…")
+            self._uv_sync(uv)
+            if remover_venv_python(self.project_dir) is None:
+                raise RemoverInstallError("uv sync finished but the virtual environment is missing")
         if self._speech_runtime:
             self._ensure_speech_runtime()
         self._update(99, "Finishing…")

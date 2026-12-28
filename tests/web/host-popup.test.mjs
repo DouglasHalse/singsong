@@ -190,7 +190,7 @@ test("lyricsSourceView shows LLM fields only for llm_refine and warns without an
       ...quiet,
     },
   );
-  assert.equal(lyricsSourceView({ backing_mode: "vocal_remover" }, { llm: true }).source, "llm_refine");
+  assert.equal(lyricsSourceView({ backing_mode: "vocal_remover" }, { llm: true }).source, "qwen_asr");
   assert.match(LLM_REFINE_WARNING, /LLM URL/);
   assert.match(LLM_REFINE_WARNING, /model name/);
   assert.doesNotMatch(LLM_REFINE_WARNING, /SINGSONG_LLM_/);

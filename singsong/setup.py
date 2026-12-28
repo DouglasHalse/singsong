@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 import os
 from pathlib import Path
 from typing import Literal
@@ -40,10 +41,12 @@ class SetupConfig(BaseModel):
     guest_control: bool = False
     cast_app_id: str | None = None
     backing_mode: BackingMode = "vocal_remover"
-    # llm_refine keeps today's behaviour: refine when an LLM is configured, raw transcript otherwise.
-    # qwen_asr transcribes with the local Qwen3-ASR speech model and breaks lines with the
-    # Whisper word clock (no LLM).
-    lyrics_source: LyricsSource = "llm_refine"
+    # qwen_asr is the default engine: local Qwen3-ASR speech model on the vocal stem, lines
+    # broken with the Whisper word clock, no LLM. llm_refine needs an OpenAI-compatible
+    # endpoint (without one it stays on the raw Whisper transcript); raw_whisper skips both.
+    lyrics_source: LyricsSource = "qwen_asr"
+    # Bumped when stored defaults change; older config files are migrated once in SetupStore._load.
+    config_version: int = 2
     # OpenAI-compatible endpoint used for LLM-refined lyrics; the SINGSONG_LLM_* env vars remain a fallback.
     llm_base_url: str | None = None
     llm_model: str | None = None
@@ -87,6 +90,16 @@ def setup_needed(config: SetupConfig) -> bool:
     return (not config.setup_complete) or bool(missing_setup_steps(config))
 
 
+CONFIG_VERSION = 2
+
+
+def _llm_configured(config: SetupConfig) -> bool:
+    """An LLM endpoint is set in config or through the SINGSONG_LLM_* fallback env vars."""
+    if config.llm_base_url and config.llm_model:
+        return True
+    return bool(os.environ.get("SINGSONG_LLM_BASE_URL", "").strip())
+
+
 class SetupStore:
     def __init__(self, path: Path) -> None:
         self.path = Path(path)
@@ -100,9 +113,35 @@ class SetupStore:
         if not self.path.exists():
             return SetupConfig()
         try:
-            return SetupConfig.model_validate_json(self.path.read_text(encoding="utf-8"))
+            data = json.loads(self.path.read_text(encoding="utf-8"))
         except Exception:
             return SetupConfig()
+        if not isinstance(data, dict):
+            return SetupConfig()
+        try:
+            config = SetupConfig.model_validate(data)
+        except Exception:
+            return SetupConfig()
+        if "config_version" not in data or config.config_version < CONFIG_VERSION:
+            config = self._migrate(config)
+            self._config = config
+            try:
+                self._write(config)
+            except OSError:
+                pass
+        return config
+
+    def _migrate(self, config: SetupConfig) -> SetupConfig:
+        """One-time upgrade of stored defaults.
+
+        The generated-lyrics default moved from llm_refine to qwen_asr. llm_refine without an
+        LLM endpoint only falls back to the raw Whisper transcript, so those configs move to
+        qwen_asr; a config with an LLM endpoint keeps its choice (llm_refine stays selectable).
+        """
+        updates: dict = {"config_version": CONFIG_VERSION}
+        if config.lyrics_source == "llm_refine" and not _llm_configured(config):
+            updates["lyrics_source"] = "qwen_asr"
+        return config.model_copy(update=updates)
 
     def _write(self, config: SetupConfig) -> None:
         self.path.parent.mkdir(parents=True, exist_ok=True)

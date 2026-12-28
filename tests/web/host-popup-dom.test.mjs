@@ -188,7 +188,7 @@ test("Generated lyrics setting exists only while Vocal remover is selected, acro
 
   popup.applyPayload(setupPayload({ backing_mode: "vocal_remover", llm: false }));
   assert.equal(box.hidden, false);
-  assert.deepEqual(radios().map((input) => input.value), ["llm_refine", "qwen_asr", "raw_whisper"]);
+  assert.deepEqual(radios().map((input) => input.value), ["qwen_asr", "llm_refine", "raw_whisper"]);
   assert.deepEqual(selected(), ["llm_refine"]);
   assert.equal(el("lyrics-source-llm-fields").hidden, false);
   assert.equal(el("llm-base-url").value, "");
@@ -207,7 +207,7 @@ test("Generated lyrics setting exists only while Vocal remover is selected, acro
     setupPayload({ backing_mode: "vocal_remover", lyrics_source: "raw_whisper", llm: false }),
   );
   assert.equal(box.hidden, false);
-  assert.deepEqual(radios().map((input) => input.value), ["llm_refine", "qwen_asr", "raw_whisper"]);
+  assert.deepEqual(radios().map((input) => input.value), ["qwen_asr", "llm_refine", "raw_whisper"]);
   assert.deepEqual(selected(), ["raw_whisper"]);
   assert.equal(el("lyrics-source-llm-fields").hidden, true);
   assert.equal(warning.hidden, true);
@@ -263,7 +263,7 @@ test("picking a lyrics radio PATCHes lyrics_source; picking Vocal remover PATCHe
     assert.equal(box.hidden, false);
     assert.deepEqual(
       box.querySelectorAll('input[name="lyrics-source"]').map((input) => input.value),
-      ["llm_refine", "qwen_asr", "raw_whisper"],
+      ["qwen_asr", "llm_refine", "raw_whisper"],
     );
 
     const raw = box
