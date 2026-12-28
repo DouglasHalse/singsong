@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import time
 from pathlib import Path
 
 import httpx
@@ -309,7 +310,17 @@ def _nine_lines_clock():
 NINE_LINES_TEXT = " ".join(f"Word{index}." for index in range(9))
 
 
-def _run_pipeline(tmp_path, monkeypatch, qwen, transcript=None):
+def _run_pipeline(
+    tmp_path,
+    monkeypatch,
+    qwen,
+    transcript=None,
+    *,
+    progress=None,
+    device=None,
+    cuda_supported=True,
+    asr_base_url=None,
+):
     monkeypatch.setattr(neural_karaoke, "decode_audio_16k", lambda path: [0.0] * 1600)
     src = tmp_path / "queued.webm"
     src.write_bytes(b"download")
@@ -317,8 +328,8 @@ def _run_pipeline(tmp_path, monkeypatch, qwen, transcript=None):
         separator=FakeSeparator(),
         transcriber=FakeTranscriber(transcript or _nine_lines_clock()),
         qwen_client=qwen,
-        device_probe=lambda: DeviceInfo("cuda", "RTX 3080 Ti", 12288),
-        cuda_supported=lambda: True,
+        device_probe=lambda: device or DeviceInfo("cuda", "RTX 3080 Ti", 12288),
+        cuda_supported=lambda: cuda_supported,
         to_wav=lambda s, d: (Path(d).write_bytes(Path(s).read_bytes()), Path(d))[1],
         activity_from_file=lambda path: VocalActivity([], 0.05, -50.0),
         duration_probe=lambda path: 60.0,
@@ -329,6 +340,8 @@ def _run_pipeline(tmp_path, monkeypatch, qwen, transcript=None):
         audio_cache_dir=tmp_path / "cache",
         device="auto",
         lyrics_source="qwen_asr",
+        asr_base_url=asr_base_url,
+        progress=progress,
     )
     return pipeline.run(src, artist="Artist", title="Title", duration_sec=60, config=config)
 
@@ -363,6 +376,55 @@ def test_pipeline_qwen_asr_failure_falls_back_to_the_whisper_transcript(tmp_path
     assert result.transcription.text_model is None
     assert result.transcription.text_error is not None
     assert "boom" in result.transcription.text_error
+
+
+def test_pipeline_qwen_heartbeat_reports_progress_while_waiting(tmp_path, monkeypatch):
+    events = []
+
+    class SlowQwen(FakeQwen):
+        def transcribe_samples(self, samples, *, work_dir):
+            time.sleep(0.05)
+            return self.text, 0.5
+
+    monkeypatch.setattr(neural_karaoke, "QWEN_ASR_HEARTBEAT_SEC", 0.01)
+    qwen = SlowQwen(NINE_LINES_TEXT)
+    _run_pipeline(
+        tmp_path,
+        monkeypatch,
+        qwen,
+        progress=lambda fraction, stage: events.append((fraction, stage)),
+    )
+
+    beats = [fraction for fraction, stage in events if stage == "transcribe" and 0.90 <= fraction < 0.98]
+    assert beats and all(fraction <= 0.97 for fraction in beats)
+    assert events[-1] == (1.0, "transcribe")
+
+
+def test_pipeline_qwen_client_timeout_is_longer_on_cpu(tmp_path, monkeypatch):
+    captured = {}
+
+    class CaptureQwen(FakeQwen):
+        def __init__(self, base_url, *, timeout_sec=300.0, **kwargs):
+            captured["timeout"] = timeout_sec
+            super().__init__(NINE_LINES_TEXT)
+
+    monkeypatch.setattr(neural_karaoke, "QwenAsrClient", CaptureQwen)
+    cpu_dir = tmp_path / "cpu"
+    cpu_dir.mkdir()
+    _run_pipeline(
+        cpu_dir,
+        monkeypatch,
+        None,
+        device=DeviceInfo("cpu", "CPU", None),
+        cuda_supported=False,
+        asr_base_url="http://127.0.0.1:9",
+    )
+    assert captured["timeout"] == neural_karaoke.QWEN_ASR_CPU_TIMEOUT_SEC
+
+    gpu_dir = tmp_path / "gpu"
+    gpu_dir.mkdir()
+    _run_pipeline(gpu_dir, monkeypatch, None, asr_base_url="http://127.0.0.1:9")
+    assert captured["timeout"] == 300.0
 
 
 def test_cli_qwen_lyrics_source_and_asr_flags(tmp_path, monkeypatch):

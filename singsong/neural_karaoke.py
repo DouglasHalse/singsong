@@ -30,6 +30,7 @@ import re
 import site
 import subprocess
 import sys
+import threading
 import time
 from dataclasses import dataclass
 from pathlib import Path
@@ -773,6 +774,8 @@ QWEN_ASR_CHUNK_MAX_TOKENS_MIN = 160
 QWEN_ASR_SERVER_START_TIMEOUT_SEC = 120.0
 QWEN_ASR_SERVER_CTX_CUDA = 16384
 QWEN_ASR_SERVER_CTX_CPU = 8192
+QWEN_ASR_HEARTBEAT_SEC = 10.0
+QWEN_ASR_CPU_TIMEOUT_SEC = 900.0
 QWEN_ASR_LINE_GAP_SEC = 0.3
 
 _SENTENCE_END_RE = re.compile(r"[.?!\u2026]+[\"'\u201d\u2019)\]]*$")
@@ -1847,6 +1850,16 @@ class NeuralKaraokePipeline:
         """Qwen3-ASR paragraph text on the vocal stem, aligned to the Whisper word clock."""
         server: QwenAsrServer | None = None
         started = time.monotonic()
+        heartbeat_stop = threading.Event()
+
+        def heartbeat() -> None:
+            fraction = 0.90
+            while not heartbeat_stop.wait(QWEN_ASR_HEARTBEAT_SEC):
+                fraction = min(0.97, fraction + 0.01)
+                report(fraction, "transcribe")
+
+        beater = threading.Thread(target=heartbeat, daemon=True)
+        beater.start()
         try:
             client = self._qwen_client
             if client is None:
@@ -1862,7 +1875,10 @@ class NeuralKaraokePipeline:
                         log_path=out_dir / "qwen_server.log",
                     )
                     base_url = server.start()
-                client = QwenAsrClient(base_url, timeout_sec=config.asr_timeout_sec)
+                timeout_sec = config.asr_timeout_sec
+                if device.kind != "cuda":
+                    timeout_sec = max(timeout_sec, QWEN_ASR_CPU_TIMEOUT_SEC)
+                client = QwenAsrClient(base_url, timeout_sec=timeout_sec)
             samples = decode_audio_16k(Path(vocals_path))
             text, seconds = client.transcribe_samples(samples, work_dir=out_dir)
             lines = qwen_lyric_lines(
@@ -1876,6 +1892,8 @@ class NeuralKaraokePipeline:
             logger.warning("qwen3-asr lyrics failed: %s", exc)
             return None, None, round(time.monotonic() - started, 2), str(exc)[:300]
         finally:
+            heartbeat_stop.set()
+            beater.join(timeout=1.0)
             if server is not None:
                 server.stop()
 
