@@ -4,6 +4,7 @@
 
 - A cached song queued while another song plays no longer stays on **Waiting** after it is prepared: the host and guest pages ignore room state snapshots older than the one already shown.
 - Queuing a song from search closes the search on both the host window and the phone request page, returning to the queue with the new song and the **Queued** / **Added** toast.
+- The host header replaces the **Pause** and **Skip** text buttons with **Back**, **Play/Pause** and **Skip forward** transport buttons. **Back** restarts the current song; pressed again within the first 3 seconds of a song it steps back to the previously played song, which replays instantly with its prepared lyrics and backing. Earlier songs stay in a replay stack and the interrupted song returns to the front of **Up next** (`POST /api/host/previous`); **Play/Pause** switches between the play and pause icons.
 
 ## [0.4.5]
 

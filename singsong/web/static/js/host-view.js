@@ -44,6 +44,27 @@ export function joinHintMarkup(guestUrl) {
   return `<span class="join-hint-text">${esc(url)}</span>${COPY_ICON}`;
 }
 
+const BACK_ICON =
+  '<svg viewBox="0 0 16 16" width="15" height="15" fill="currentColor" aria-hidden="true"><path d="M4 3.2h1.8v9.6H4z"/><path d="M12.4 3.2v9.6L6.1 8z"/></svg>';
+
+const PLAY_ICON =
+  '<svg class="tp-play" viewBox="0 0 16 16" width="15" height="15" fill="currentColor" aria-hidden="true"><path d="M5.2 3.2v9.6L12.6 8z"/></svg>';
+
+const PAUSE_ICON =
+  '<svg class="tp-pause" viewBox="0 0 16 16" width="15" height="15" fill="currentColor" aria-hidden="true"><rect x="4.2" y="3.2" width="2.6" height="9.6" rx="1"/><rect x="9.2" y="3.2" width="2.6" height="9.6" rx="1"/></svg>';
+
+const NEXT_ICON =
+  '<svg viewBox="0 0 16 16" width="15" height="15" fill="currentColor" aria-hidden="true"><path d="M3.6 3.2v9.6L9.9 8z"/><path d="M10.2 3.2H12v9.6h-1.8z"/></svg>';
+
+// Traditional transport controls in the host header: Back, Play/Pause and Skip forward.
+export function transportMarkup() {
+  return `<div class="transport" id="host-transport" hidden>
+      <button class="transport-btn" id="host-back" type="button" title="Restart song (press again for the previous song)" aria-label="Restart song or play the previous song">${BACK_ICON}</button>
+      <button class="transport-btn play" id="host-toggle" type="button" title="Pause" aria-label="Pause" data-playing="false">${PLAY_ICON}${PAUSE_ICON}</button>
+      <button class="transport-btn" id="host-skip" type="button" title="Skip song" aria-label="Skip song">${NEXT_ICON}</button>
+    </div>`;
+}
+
 function preparingItem(item) {
   const pct = Number(item?.progress);
   return Boolean(item?.phase) && item.phase !== "ready" && item.phase !== "queued" && Number.isFinite(pct);

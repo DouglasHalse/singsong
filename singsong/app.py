@@ -394,6 +394,8 @@ def create_app(
 
     def guest_state_payload() -> dict:
         payload = store.state.model_dump(mode="json")
+        # Played snapshots are host-only (the Back button's replay stack): never broadcast them.
+        payload.pop("played", None)
         payload["guest_control"] = bool(setup_store.config.guest_control)
         return payload
 
@@ -1038,6 +1040,18 @@ def create_app(
         await broadcast(store.state)
         prep.kick()
         return store.state.model_dump(mode="json")
+
+    @app.post("/api/host/previous")
+    async def host_previous(request: Request, room: str = Query(...)):
+        require_local(request)
+        require_room(room)
+        item = store.previous()
+        if item is not None:
+            await broadcast(store.state)
+            prep.kick()
+        payload = store.state.model_dump(mode="json")
+        payload["went_back"] = item is not None
+        return payload
 
     @app.delete("/api/host/queue/{song_id}")
     async def host_remove_from_queue(request: Request, song_id: str, room: str = Query(...)):

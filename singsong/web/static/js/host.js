@@ -1,5 +1,5 @@
 import { esc, isStaleState, itemStatus, PHASE_LABEL, setupMarquees, writeClipboard } from "./shared.js";
-import { joinCardMarkup, joinHintMarkup, nowCardMarkup, playerHeadMarkup, queueRailMarkup } from "./host-view.js";
+import { joinCardMarkup, joinHintMarkup, nowCardMarkup, playerHeadMarkup, queueRailMarkup, transportMarkup } from "./host-view.js";
 import { HostPlayer } from "./player.js";
 import { HostPopup } from "./host-popup.js";
 import { CastSender } from "./cast-sender.js";
@@ -36,8 +36,7 @@ app.innerHTML = `
       <div class="top-actions">
         <button class="remote-pill" id="remote-pill" type="button" hidden></button>
         <button class="mic-pill off" id="mic-pill" type="button" hidden><i></i><span id="mic-pill-text"></span></button>
-        <button class="btn ghost" id="host-pause" hidden>Pause</button>
-        <button class="btn ghost" id="host-skip" hidden>Skip</button>
+        ${transportMarkup()}
         <button class="btn ghost" id="cast-open" hidden>Cast display</button>
         <button class="btn ghost" id="setup-open" type="button" aria-haspopup="dialog" aria-controls="host-popup" aria-expanded="false">Settings</button>
         <span class="version-wrap">
@@ -132,11 +131,12 @@ $("#queue-rail").addEventListener("click", (event) => {
 });
 $("#join-hint").addEventListener("click", () => void copyJoinLink());
 $("#host-skip").addEventListener("click", () => advance());
-$("#host-pause").addEventListener("click", () => {
+$("#host-toggle").addEventListener("click", () => {
   player.togglePause();
-  syncPauseLabel();
+  syncTransport();
   window.setTimeout(reportPlayback, 200);
 });
+$("#host-back").addEventListener("click", () => void goBack());
 
 function applyState(next) {
   if (isStaleState(state, next)) return;
@@ -144,11 +144,21 @@ function applyState(next) {
   render();
 }
 
-function syncPauseLabel() {
-  const button = $("#host-pause");
+// Standard transport convention: Back restarts the current song once it has played a few
+// seconds, and jumps to the previously played song when pressed again near the start.
+const RESTART_WINDOW_SEC = 3;
+let goingBack = false;
+
+function syncTransport() {
+  const button = $("#host-toggle");
   if (!button) return;
-  const label = player.playbackState().playing ? "Pause" : "Resume";
-  if (button.textContent !== label) button.textContent = label;
+  const playing = player.playbackState().playing;
+  const next = playing ? "true" : "false";
+  if (button.dataset.playing === next) return;
+  button.dataset.playing = next;
+  const label = playing ? "Pause" : "Play";
+  button.title = label;
+  button.setAttribute("aria-label", label);
 }
 $("#setup-open").addEventListener("click", () => popup.open());
 $("#mic-pill").addEventListener("click", () => popup.open("microphones"));
@@ -229,7 +239,7 @@ async function reportPlayback() {
   reportingPlayback = true;
   try {
     const playback = player.playbackState();
-    syncPauseLabel();
+    syncTransport();
     const response = await fetch(`/api/host/playback?room=${encodeURIComponent(room)}`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -550,7 +560,6 @@ function render() {
   if (!state) return;
   const now = state.now_playing;
   $("#room-chip").textContent = room;
-  $("#host-skip").hidden = !now;
   renderQueue();
   hostSearch.sync();
 
@@ -573,15 +582,15 @@ function render() {
     $("#video-frame").classList.add("hidden");
     $("#now-card").hidden = true;
     renderJoinCard(now, false);
-    $("#host-pause").hidden = true;
+    $("#host-transport").hidden = true;
   } else {
     $(".host-shell")?.classList.add("is-playing");
     $("#video-frame").classList.remove("hidden");
     $("#now-card").hidden = false;
-    $("#host-pause").hidden = false;
+    $("#host-transport").hidden = false;
     renderNowCard(now);
     renderJoinCard(now, true);
-    syncPauseLabel();
+    syncTransport();
   }
 
   if (stageKey !== renderedStageKey) {
@@ -621,6 +630,39 @@ async function advance() {
     showToast("Could not advance the queue.");
   } finally {
     advancing = false;
+  }
+}
+
+async function goBack() {
+  if (!state?.now_playing || goingBack) return;
+  if (player.playbackState().positionSec > RESTART_WINDOW_SEC) {
+    player.restart();
+    syncTransport();
+    window.setTimeout(reportPlayback, 200);
+    return;
+  }
+  goingBack = true;
+  try {
+    const response = await fetch(
+      `/api/host/previous?room=${encodeURIComponent(room)}`,
+      { method: "POST" },
+    );
+    if (!response.ok) throw new Error("previous failed");
+    const data = await response.json();
+    const wentBack = Boolean(data.went_back);
+    delete data.went_back;
+    applyState(data);
+    if (!wentBack) {
+      player.restart();
+      syncTransport();
+      window.setTimeout(reportPlayback, 200);
+      return;
+    }
+    window.setTimeout(reportPlayback, 250);
+  } catch {
+    showToast("Could not go back.");
+  } finally {
+    goingBack = false;
   }
 }
 

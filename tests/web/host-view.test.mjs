@@ -9,6 +9,7 @@ import {
   playerHeadMarkup,
   queueCardMarkup,
   queueRailMarkup,
+  transportMarkup,
 } from "../../singsong/web/static/js/host-view.js";
 
 const VERIFIED_INSTRUMENTAL = {
@@ -266,6 +267,25 @@ test("joinHintMarkup strips the scheme and adds the copy glyph", () => {
   assert.ok(html.includes("192.168.1.50:8765/?room=K7QP"));
   assert.ok(html.includes("<svg"));
   assert.ok(joinHintMarkup("https://h/?room=<b>").includes("h/?room=&lt;b&gt;"));
+});
+
+test("transportMarkup renders Back, Play/Pause and Skip forward icon buttons", () => {
+  const html = transportMarkup();
+  assert.ok(html.includes('id="host-transport" hidden'));
+  assert.ok(html.includes('id="host-back"'));
+  assert.ok(html.includes('id="host-toggle"'));
+  assert.ok(html.includes('id="host-skip"'));
+  assert.ok(html.includes('data-playing="false"'));
+  assert.ok(html.includes('class="tp-play"'));
+  assert.ok(html.includes('class="tp-pause"'));
+  assert.ok(html.includes('aria-label="Restart song or play the previous song"'));
+  assert.ok(html.includes('aria-label="Pause"'));
+  assert.ok(html.includes('aria-label="Skip song"'));
+  assert.equal((html.match(/<svg/g) || []).length, 4);
+  // No text Pause/Skip buttons remain in the header transport.
+  assert.ok(!html.includes(">Pause<"));
+  assert.ok(!html.includes(">Skip<"));
+  assert.ok(!html.includes("Resume"));
 });
 
 test("queueRailMarkup puts the host search button in the Up next header", () => {

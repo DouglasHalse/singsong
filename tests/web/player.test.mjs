@@ -190,3 +190,48 @@ test("lyrics repaint into a rebuilt stage box when the same song keeps playing",
     globalThis.document.getElementById = originalGet;
   }
 });
+
+test("restart seeks the local audio and the YouTube player back to the start", async () => {
+  const seeks = [];
+  globalThis.window.YT = {
+    PlayerState: { PLAYING: 1, ENDED: 0 },
+    Player: function FakeYoutubePlayer(id, options) {
+      this.playVideo = () => {};
+      this.loadVideoById = () => {};
+      this.pauseVideo = () => {};
+      this.stopVideo = () => {};
+      this.seekTo = (seconds, allowSeekAhead) => seeks.push([seconds, allowSeekAhead]);
+      this.getPlayerState = () => 1;
+      this.getCurrentTime = () => 4.2;
+      queueMicrotask(() => options.events.onReady());
+    },
+  };
+  try {
+    const local = new HostPlayer({});
+    local._paintLyrics = () => {};
+    await local.setSong(generatedItem({ id: "song-restart" }));
+    audio.currentTime = 9.5;
+    local.restart();
+    assert.equal(audio.currentTime, 0);
+    assert.equal(local.clock.time(), 0);
+    local.stop();
+
+    const video = new HostPlayer({});
+    video._paintLyrics = () => {};
+    await video.setSong(
+      generatedItem({
+        id: "song-video",
+        tier: "vocal_synced",
+        playback: "original",
+        instrumental_audio: null,
+      }),
+    );
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    assert.equal(video.mode, "youtube");
+    video.restart();
+    assert.deepEqual(seeks, [[0, true]]);
+    video.stop();
+  } finally {
+    delete globalThis.window.YT;
+  }
+});

@@ -550,3 +550,131 @@ def test_state_revision_increments_on_every_save_and_persists(tmp_path):
     assert reloaded.state.revision == 3
     reloaded.advance()
     assert reloaded.state.revision == 4
+
+
+def ready_store(tmp_path, ids):
+    store = RoomStore(
+        tmp_path / "state.json",
+        room_code="ABCD",
+        id_factory=lambda: next(ids),
+    )
+    return store
+
+
+def mark_ready(store, item_id, title="hello", **extra):
+    changes = {
+        "phase": Phase.READY,
+        "tier": Tier.VOCAL_SYNCED,
+        "playback": Playback.ORIGINAL,
+        "lyrics": LyricsDoc(
+            source="test",
+            synced=True,
+            lines=[LyricLine(start_sec=1.0, text=title)],
+        ),
+        "prep_version": 13,
+    }
+    changes.update(extra)
+    return store.update_song(item_id, **changes)
+
+
+def test_previous_replays_ready_snapshots_and_returns_interrupted_songs_to_the_queue(tmp_path):
+    ids = iter(["song-1", "song-2", "song-3"])
+    store = ready_store(tmp_path, ids)
+    a = store.add_song(song("origAAAAAAA", title="Creep"), singer="Alex", added_by="d1")
+    b = store.add_song(song("origBBBBBBB", title="Other"), singer="Jordan", added_by="d2")
+    c = store.add_song(song("origCCCCCCC", title="Third"), singer="Sam")
+    mark_ready(store, a.id, "a line")
+    mark_ready(store, b.id, "b line")
+    store.advance()  # b playing, a remembered
+    mark_ready(store, b.id, "b line")
+    store.advance()  # c playing, played = [b, a]
+    assert [entry.video_id for entry in store.state.history] == ["origBBBBBBB", "origAAAAAAA"]
+
+    restored = store.previous()
+    assert restored is not None and restored.id == b.id
+    assert store.state.now_playing.id == b.id
+    assert store.state.now_playing.phase is Phase.READY
+    assert store.state.now_playing.lyrics.lines[0].text == "b line"
+    assert store.state.now_playing.singer == "Jordan"
+    assert [item.video_id for item in store.state.queue] == ["origCCCCCCC"]
+    assert store.state.queue[0].singer == "Sam"
+    assert [song.video_id for song in store.state.played] == ["origAAAAAAA"]
+    # The replaying song is no longer "Recently sang".
+    assert [entry.video_id for entry in store.state.history] == ["origAAAAAAA"]
+
+    older = store.previous()
+    assert older is not None and older.id == a.id
+    assert store.state.now_playing.lyrics.lines[0].text == "a line"
+    assert [item.video_id for item in store.state.queue] == ["origBBBBBBB", "origCCCCCCC"]
+    assert store.state.played == []
+    assert store.state.history == []
+
+    assert store.previous() is None
+    assert store.state.now_playing.id == a.id
+    assert [item.video_id for item in store.state.queue] == ["origBBBBBBB", "origCCCCCCC"]
+
+
+def test_previous_without_a_played_song_keeps_the_room_unchanged(tmp_path):
+    store = new_store(tmp_path)
+    a = store.add_song(song("origAAAAAAA"))
+    assert store.previous() is None
+    assert store.state.now_playing.id == a.id
+    assert store.state.queue == []
+    assert store.state.played == []
+
+
+def test_previous_keeps_a_backed_up_choice_and_drops_a_waiting_duplicate(tmp_path):
+    ids = iter(["song-1", "song-2", "song-3"])
+    store = ready_store(tmp_path, ids)
+    a = store.add_song(song("origAAAAAAA"))
+    b = store.add_song(song("origBBBBBBB", title="Other"))
+    mark_ready(
+        store,
+        a.id,
+        backing={
+            "playback": "generated",
+            "tier": "instrumental_generated",
+            "instrumental_audio": "/media/backing/origAAAAAAA.mp3",
+        },
+    )
+    store.advance()  # b playing, a in played
+    # Queueing the played song again while it waits in the replay stack.
+    again = store.add_song(song("origAAAAAAA"), singer="Maya")
+    restored = store.previous()
+    assert restored is not None and restored.id == a.id
+    assert restored.backing is not None
+    assert restored.backing.instrumental_audio == "/media/backing/origAAAAAAA.mp3"
+    assert [item.video_id for item in store.state.queue] == ["origBBBBBBB"]
+    assert again.id not in [item.id for item in store.state.queue]
+    # The duplicate check still sees the restored song as active.
+    with pytest.raises(DuplicateSongError):
+        store.add_song(song("origAAAAAAA"))
+
+
+def test_played_stack_survives_a_reload_and_resets_stale_snapshots(tmp_path):
+    ids = iter(["song-1", "song-2"])
+    store = ready_store(tmp_path, ids)
+    a = store.add_song(song("origAAAAAAA"))
+    store.add_song(song("origBBBBBBB", title="Other"))
+    mark_ready(store, a.id)
+    store.advance()
+    reloaded = RoomStore(tmp_path / "state.json")
+    assert [song.id for song in reloaded.state.played] == [a.id]
+    assert reloaded.state.played[0].phase is Phase.READY
+    reloaded.reset_in_progress(14)
+    assert reloaded.state.played[0].phase is Phase.QUEUED
+    assert reloaded.state.played[0].prep_version is None
+
+
+def test_played_stack_dedupes_and_is_bounded(tmp_path):
+    store = RoomStore(tmp_path / "state.json", room_code="ABCD")
+    for index in range(15):
+        video_id = f"vid{index:08d}"[:11]
+        store.add_song(song(video_id, title=f"Song {index}"))
+        store.advance()
+    assert len(store.state.played) == 12
+    assert store.state.played[0].title == "Song 14"
+    assert store.state.played[-1].title == "Song 3"
+    # No duplicate snapshot ids.
+    ids = [item.id for item in store.state.played]
+    assert len(ids) == len(set(ids))
