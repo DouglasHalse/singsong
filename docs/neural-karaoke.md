@@ -69,7 +69,11 @@ the Whisper pass as the **word clock** and derives line breaks and timings from 
 3. **Alignment** — `tokenize_transcript_paragraph()` and `_align_token_pairs()` (order-preserving
    DP over case/diacritic-normalised keys, with Whisper's elision fragments like `t` + `'es`
    merged) anchor the transcript tokens on the Whisper words; unmatched tokens get interpolated
-   times.
+   times. Unanchored trailing words (a transcript that outruns the clock, e.g. repeated choruses
+   Whisper collapsed) are spread up to the end of the clock/song (`duration_sec` from the
+   pipeline) instead of extrapolating past the audio, gap interpolation stays monotonic when
+   clock words overlap, and the result is clamped monotonic — so the generated timestamps stay
+   inside the song and the synced-lyrics quality gate keeps the lines as synced.
 4. **Line breaks** — the deterministic rule measured on the Whisper word stream (sentence end
    `.?!`, capitalised next word — not for German nouns, not `I`/`I'm` — or a silence gap
    ≥ 0.3 s), mapped through the alignment onto the transcript tokens by piecewise-linear
