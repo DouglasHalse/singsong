@@ -25,6 +25,7 @@
     "createUpdaterArtifacts": true,
     "windows": {
       "nsis": {
+        "compression": "zlib",
         "installMode": "currentUser",
         "installerHooks": "./windows/hooks.nsh"
       }
