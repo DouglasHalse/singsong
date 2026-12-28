@@ -293,8 +293,20 @@ test("picking a lyrics radio PATCHes lyrics_source; picking Vocal remover PATCHe
   }
 });
 
-test("Qwen3-ASR selection renders the speech model note and install action", async () => {
+test("Qwen3-ASR selection shows download progress and a retry button only when needed", async () => {
   const popup = resetDom();
+  popup.applyPayload(
+    setupPayload({
+      backing_mode: "vocal_remover",
+      lyrics_source: "qwen_asr",
+      asr: { ready: true, installable: false },
+    }),
+  );
+  assert.equal(el("lyrics-source-llm-fields").hidden, true);
+  assert.equal(el("lyrics-source-asr-note").hidden, true);
+  assert.equal(el("lyrics-source-asr-note").textContent, "");
+  assert.equal(el("lyrics-source-asr-retry").hidden, true);
+
   popup.applyPayload(
     setupPayload({
       backing_mode: "vocal_remover",
@@ -302,10 +314,8 @@ test("Qwen3-ASR selection renders the speech model note and install action", asy
       asr: { ready: false, installable: true },
     }),
   );
-  assert.equal(el("lyrics-source-llm-fields").hidden, true);
-  assert.equal(el("lyrics-source-asr").hidden, false);
-  assert.match(el("lyrics-source-asr-note").textContent, /2\.5 GB/);
-  assert.equal(el("lyrics-source-asr-install").hidden, false);
+  assert.equal(el("lyrics-source-asr-note").hidden, true);
+  assert.equal(el("lyrics-source-asr-retry").hidden, true);
 
   popup.applyPayload(
     setupPayload({
@@ -315,25 +325,30 @@ test("Qwen3-ASR selection renders the speech model note and install action", asy
       install: { state: "installing", percent: 93, stage: "Downloading speech model (2.5 GB)…", error: null },
     }),
   );
-  assert.equal(el("lyrics-source-asr-install").hidden, true);
+  assert.equal(el("lyrics-source-asr-note").hidden, false);
   assert.equal(el("lyrics-source-asr-note").textContent, "Downloading speech model (2.5 GB)… · 93%");
+  assert.equal(el("lyrics-source-asr-retry").hidden, true);
 
   popup.applyPayload(
     setupPayload({
       backing_mode: "vocal_remover",
       lyrics_source: "qwen_asr",
-      asr: { ready: true, installable: false },
+      asr: { ready: false, installable: true },
+      install: { state: "error", percent: 12, stage: "", error: "network reset" },
     }),
   );
-  assert.match(el("lyrics-source-asr-note").textContent, /installed/);
-  assert.equal(el("lyrics-source-asr-install").hidden, true);
+  assert.equal(el("lyrics-source-asr-note").hidden, false);
+  assert.equal(el("lyrics-source-asr-note").textContent, "Download failed: network reset");
+  assert.match(el("lyrics-source-asr-note").className, /error/);
+  assert.equal(el("lyrics-source-asr-retry").hidden, false);
 
   popup.applyPayload(setupPayload({ backing_mode: "vocal_remover", lyrics_source: "llm_refine" }));
-  assert.equal(el("lyrics-source-asr").hidden, true);
+  assert.equal(el("lyrics-source-asr-note").hidden, true);
+  assert.equal(el("lyrics-source-asr-retry").hidden, true);
   assert.equal(el("lyrics-source-llm-fields").hidden, false);
 });
 
-test("the speech model install button posts to /api/remover/install", async () => {
+test("the speech model retry button posts to /api/remover/install", async () => {
   const requests = [];
   globalThis.fetch = async (path, options = {}) => {
     requests.push({ path, method: options.method || "GET" });
@@ -355,13 +370,16 @@ test("the speech model install button posts to /api/remover/install", async () =
         backing_mode: "vocal_remover",
         lyrics_source: "qwen_asr",
         asr: { ready: false, installable: true },
+        install: { state: "error", percent: 12, stage: "", error: "network reset" },
       }),
     );
-    const button = { closest: (selector) => (selector === "#lyrics-source-asr-install" ? button : null) };
-    el("lyrics-source").emit("click", { target: button });
+    assert.equal(el("lyrics-source-asr-retry").hidden, false);
+    const button = { closest: (selector) => (selector === "#lyrics-source-asr-retry" ? button : null) };
+    el("lyrics-source").emit("click", { target: button, preventDefault() {} });
     await nextTick();
     assert.deepEqual(requests, [{ path: "/api/remover/install", method: "POST" }]);
     assert.equal(el("lyrics-source-asr-note").textContent, "Downloading llama.cpp runtime… · 90%");
+    assert.equal(el("lyrics-source-asr-retry").hidden, true);
     // Installing starts the install poll interval; settle on a finished payload to clear it.
     popup.applyPayload(
       setupPayload({

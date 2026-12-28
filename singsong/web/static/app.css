@@ -2025,6 +2025,8 @@ label { display: flex; flex-direction: column; gap: 6px; font-size: 0.8rem; colo
 .backing-option input { margin: 3px 0 0; accent-color: var(--ss-accent); }
 .backing-option strong { display: block; font-size: 0.95rem; }
 .backing-option .small { display: block; margin-top: 2px; }
+.backing-option .asr-status { margin-top: 4px; }
+.backing-option .asr-retry { margin-top: 6px; min-height: 0; padding: 6px 10px; font-size: 0.75rem; }
 .backing-option.is-disabled { opacity: 0.55; cursor: not-allowed; }
 .lyrics-source {
   display: flex;
