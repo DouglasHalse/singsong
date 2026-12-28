@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## [0.4.7]
 
 - A progress timeline now sits on the bottom edge of the host's lyrics with a tick at each lyric line start: hover it to preview a line's timestamp and text, drag across it to scrub through the song (the active lyric line follows the pointer and the seek lands on release), or focus it and step with ← → (5 s), PageUp/PageDown (15 s) and Home/End. The TV display and Cast receiver mirror the rail with the playhead and lit ticks, with no controls.
 
