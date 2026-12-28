@@ -600,15 +600,38 @@ label { display: flex; flex-direction: column; gap: 6px; font-size: 0.8rem; colo
 .backing {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   color: var(--ss-muted);
   font-size: clamp(0.78rem, 0.78vw, 0.94rem);
   font-weight: 500;
   white-space: nowrap;
 }
 .backing strong { color: var(--ss-text); font-weight: 600; }
-.player-head .backing .backing-action { min-height: 0; }
-.now-card .backing .backing-action::after { inset: -10px 0; }
+.backing-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  background: var(--ss-glass);
+  border: 1px solid var(--ss-line-strong);
+  border-radius: var(--ss-radius-pill);
+}
+.backing-opt {
+  min-height: 0;
+  padding: 4px 9px;
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--ss-muted);
+  background: transparent;
+  border: 0;
+  border-radius: var(--ss-radius-pill);
+  transition: background 0.2s var(--ss-ease), color 0.2s var(--ss-ease);
+}
+.backing-opt:hover { color: var(--ss-text); }
+.backing-opt.is-active {
+  color: var(--ss-accent-contrast);
+  background: var(--ss-accent);
+}
 .track {
   color: var(--ss-muted);
   font-weight: 500;

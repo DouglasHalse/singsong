@@ -456,6 +456,7 @@ def test_setup_and_host_endpoints_are_local_only(tmp_path):
         assert remote.post("/api/setup/firewall").status_code == 403
         assert remote.post("/api/llm/test", json={}).status_code == 403
         assert remote.post("/api/host/advance?room=ABCD").status_code == 403
+        assert remote.post("/api/host/backing?room=ABCD&source=instrumental").status_code == 403
         assert remote.post("/api/host/fallback?room=ABCD").status_code == 403
         assert remote.delete("/api/host/queue/anything?room=ABCD").status_code == 403
         assert remote.get("/api/room").status_code == 403
@@ -574,7 +575,110 @@ def test_fallback_without_now_playing_is_rejected(tmp_path):
     app, prep, youtube, store, setup, firewall = make_app(tmp_path)
     with TestClient(app) as client:
         response = client.post("/api/host/fallback?room=ABCD")
-    assert response.status_code == 409
+        assert response.status_code == 409
+        backing = client.post(
+            "/api/host/backing", params={"room": "ABCD", "source": "instrumental"}
+        )
+        assert backing.status_code == 409
+
+
+def test_host_backing_toggles_between_original_and_instrumental(tmp_path):
+    app, prep, youtube, store, setup, firewall = make_app(tmp_path)
+    with TestClient(app) as client:
+        added = client.post(
+            "/api/queue", json={"room": "ABCD", "song": song_json("origAAAAAAA")}
+        ).json()
+        now_id = added["now_playing"]["id"]
+        store.update_song(
+            now_id,
+            phase=Phase.READY,
+            tier=Tier.INSTRUMENTAL_VERIFIED,
+            playback=Playback.INSTRUMENTAL,
+            instrumental_video_id="instBBBBBBB",
+            shift_sec=4.2,
+            lyrics=LyricsDoc(
+                source="test",
+                synced=True,
+                lines=[LyricLine(start_sec=1.0, text="hello")],
+            ),
+        )
+        original = client.post(
+            "/api/host/backing", params={"room": "ABCD", "source": "original"}
+        )
+        assert original.status_code == 200
+        now = original.json()["now_playing"]
+        assert now["playback"] == "original"
+        assert now["tier"] == "vocal_synced"
+        assert now["instrumental_video_id"] is None
+        assert now["shift_sec"] == 0
+        assert now["backing"]["playback"] == "instrumental"
+        assert now["backing"]["instrumental_video_id"] == "instBBBBBBB"
+
+        restored = client.post(
+            "/api/host/backing", params={"room": "ABCD", "source": "instrumental"}
+        )
+        assert restored.status_code == 200
+        now = restored.json()["now_playing"]
+        assert now["playback"] == "instrumental"
+        assert now["tier"] == "instrumental_verified"
+        assert now["instrumental_video_id"] == "instBBBBBBB"
+        assert now["shift_sec"] == 4.2
+        assert now["note"] is None
+
+
+def test_host_backing_restores_generated_audio(tmp_path):
+    app, prep, youtube, store, setup, firewall = make_app(tmp_path)
+    with TestClient(app) as client:
+        added = client.post(
+            "/api/queue", json={"room": "ABCD", "song": song_json("origAAAAAAA")}
+        ).json()
+        now_id = added["now_playing"]["id"]
+        store.update_song(
+            now_id,
+            phase=Phase.READY,
+            tier=Tier.INSTRUMENTAL_GENERATED,
+            playback=Playback.GENERATED,
+            instrumental_audio="/media/backing/origAAAAAAA.mp3",
+            lyrics=LyricsDoc(
+                source="neural-karaoke",
+                synced=True,
+                lines=[LyricLine(start_sec=1.0, text="hello")],
+            ),
+        )
+        client.post("/api/host/backing", params={"room": "ABCD", "source": "original"})
+        restored = client.post(
+            "/api/host/backing", params={"room": "ABCD", "source": "instrumental"}
+        )
+        assert restored.status_code == 200
+        now = restored.json()["now_playing"]
+        assert now["playback"] == "generated"
+        assert now["tier"] == "instrumental_generated"
+        assert now["instrumental_audio"] == "/media/backing/origAAAAAAA.mp3"
+        assert now["lyrics"]["synced"] is True
+
+
+def test_host_backing_without_an_instrumental_is_rejected(tmp_path):
+    app, prep, youtube, store, setup, firewall = make_app(tmp_path)
+    with TestClient(app) as client:
+        added = client.post(
+            "/api/queue", json={"room": "ABCD", "song": song_json("origAAAAAAA")}
+        ).json()
+        store.update_song(
+            added["now_playing"]["id"],
+            phase=Phase.READY,
+            tier=Tier.VOCAL_SYNCED,
+            playback=Playback.ORIGINAL,
+            lyrics=LyricsDoc(
+                source="test",
+                synced=True,
+                lines=[LyricLine(start_sec=1.0, text="hello")],
+            ),
+        )
+        response = client.post(
+            "/api/host/backing", params={"room": "ABCD", "source": "instrumental"}
+        )
+        assert response.status_code == 409
+        assert "instrumental backing" in response.json()["detail"]
 
 
 def test_search_uses_gateway(tmp_path):

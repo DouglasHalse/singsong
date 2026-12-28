@@ -136,25 +136,27 @@ export function backingStatus(item) {
   let source = "original";
   if (item?.playback === "instrumental" && item?.instrumental_video_id) source = "instrumental";
   if (item?.playback === "generated" && item?.instrumental_audio) source = "generated";
-  const words = {
-    instrumental: "instrumental",
-    generated: "vocal removed",
-    original: "original video",
-  };
+  const backing = item?.backing || null;
+  const canInstrumental =
+    source !== "original" ||
+    Boolean(backing && (backing.instrumental_video_id || backing.instrumental_audio));
   return {
     source,
-    label: `Backing: ${words[source]}`,
-    canUseOriginal: source !== "original",
+    canInstrumental,
   };
+}
+
+function backingOptionMarkup(value, label, active) {
+  return `<button type="button" class="backing-opt${active ? " is-active" : ""}" data-action="set-backing" data-source="${value}" aria-pressed="${active}">${label}</button>`;
 }
 
 export function backingMarkup(item) {
   const status = backingStatus(item);
-  const word = status.source === "instrumental" ? "instrumental" : status.source === "generated" ? "vocal removed" : "original video";
-  const control = status.canUseOriginal
-    ? `<button type="button" class="btn ghost tiny backing-action" data-action="use-original">Use original</button>`
-    : "";
-  return `<span class="backing" data-backing="${status.source}"><span class="backing-label">Backing: <strong>${word}</strong></span>${control}</span>`;
+  if (!status.canInstrumental) {
+    return `<span class="backing" data-backing="original"><span class="backing-label">Backing: <strong>Original</strong></span></span>`;
+  }
+  const instrumental = status.source !== "original";
+  return `<span class="backing" data-backing="${status.source}"><span class="backing-label">Backing:</span><span class="backing-switch" role="group" aria-label="Backing track">${backingOptionMarkup("instrumental", "Instrumental", instrumental)}${backingOptionMarkup("original", "Original", !instrumental)}</span></span>`;
 }
 
 const CHANNEL_DECORATIONS = [

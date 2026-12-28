@@ -600,6 +600,7 @@ class PrepManager:
             phase=Phase.READY,
             tier=outcome.tier,
             playback=outcome.playback,
+            backing=None,
             instrumental_video_id=outcome.instrumental_video_id,
             instrumental_audio=outcome.instrumental_audio,
             shift_sec=outcome.shift_sec,

@@ -2,7 +2,17 @@ import json
 
 import pytest
 
-from singsong.models import LyricLine, LyricsDoc, Phase, Playback, RoomState, SongInput, SongItem, Tier
+from singsong.models import (
+    Alignment,
+    LyricLine,
+    LyricsDoc,
+    Phase,
+    Playback,
+    RoomState,
+    SongInput,
+    SongItem,
+    Tier,
+)
 from singsong.room import ROOM_ALPHABET, DuplicateSongError, RoomStore, make_room_code
 
 
@@ -171,7 +181,111 @@ def test_fallback_to_original_downgrades_instrumental(tmp_path):
     assert updated.shift_sec == 0.0
     assert updated.tier is Tier.VOCAL_SYNCED
     assert updated.note
+    assert updated.backing is not None
+    assert updated.backing.playback is Playback.INSTRUMENTAL
+    assert updated.backing.tier is Tier.INSTRUMENTAL_VERIFIED
+    assert updated.backing.instrumental_video_id == "instBBBBBBB"
+    assert updated.backing.shift_sec == 4.2
     assert s.fallback_to_original(b.id) is None
+
+
+def test_set_backing_switches_between_original_and_instrumental(tmp_path):
+    s = new_store(tmp_path)
+    a = s.add_song(song("origAAAAAAA"))
+    alignment = Alignment(offset_sec=4.2, standard_score=12.5, duration_delta_sec=2.0)
+    s.update_song(
+        a.id,
+        phase=Phase.READY,
+        tier=Tier.INSTRUMENTAL_VERIFIED,
+        playback=Playback.INSTRUMENTAL,
+        instrumental_video_id="instBBBBBBB",
+        shift_sec=4.2,
+        alignment=alignment,
+        lyrics=synced_lyrics(),
+    )
+    original = s.set_backing(a.id, "original")
+    assert original is not None
+    assert original.playback is Playback.ORIGINAL
+    assert original.backing is not None and original.backing.instrumental_video_id == "instBBBBBBB"
+
+    restored = s.set_backing(a.id, "instrumental")
+    assert restored is not None
+    assert restored.playback is Playback.INSTRUMENTAL
+    assert restored.tier is Tier.INSTRUMENTAL_VERIFIED
+    assert restored.instrumental_video_id == "instBBBBBBB"
+    assert restored.shift_sec == 4.2
+    assert restored.alignment is not None and restored.alignment.offset_sec == 4.2
+    assert restored.note is None
+
+    # Switching to the active source is a no-op and keeps the backing snapshot.
+    again = s.set_backing(a.id, "instrumental")
+    assert again is not None and again.playback is Playback.INSTRUMENTAL
+    assert again.backing == restored.backing
+    assert s.set_backing("missing", "original") is None
+    with pytest.raises(ValueError):
+        s.set_backing(a.id, "karaoke")
+
+
+def test_set_backing_restores_generated_audio_and_keeps_lyrics(tmp_path):
+    s = new_store(tmp_path)
+    a = s.add_song(song("origAAAAAAA"))
+    s.update_song(
+        a.id,
+        phase=Phase.READY,
+        tier=Tier.INSTRUMENTAL_GENERATED,
+        playback=Playback.GENERATED,
+        instrumental_audio="/media/backing/origAAAAAAA.mp3",
+        lyrics=synced_lyrics(),
+    )
+    original = s.set_backing(a.id, "original")
+    assert original is not None
+    assert original.playback is Playback.ORIGINAL
+    assert original.instrumental_audio is None
+    assert original.backing is not None and original.backing.playback is Playback.GENERATED
+
+    restored = s.set_backing(a.id, "instrumental")
+    assert restored is not None
+    assert restored.playback is Playback.GENERATED
+    assert restored.tier is Tier.INSTRUMENTAL_GENERATED
+    assert restored.instrumental_audio == "/media/backing/origAAAAAAA.mp3"
+    assert restored.lyrics is not None and restored.lyrics.synced
+
+
+def test_set_backing_without_an_instrumental_is_rejected(tmp_path):
+    s = new_store(tmp_path)
+    a = s.add_song(song("origAAAAAAA"))
+    s.update_song(
+        a.id,
+        phase=Phase.READY,
+        tier=Tier.VOCAL_SYNCED,
+        playback=Playback.ORIGINAL,
+        lyrics=synced_lyrics(),
+    )
+    assert s.set_backing(a.id, "instrumental") is None
+    assert s.set_backing(a.id, "original").tier is Tier.VOCAL_SYNCED
+
+
+def test_loaded_state_drops_an_unverified_backing_snapshot(tmp_path):
+    s = new_store(tmp_path)
+    a = s.add_song(song("origAAAAAAA"))
+    s.update_song(
+        a.id,
+        phase=Phase.READY,
+        tier=Tier.VOCAL_SYNCED,
+        playback=Playback.ORIGINAL,
+        lyrics=synced_lyrics(),
+    )
+    data = json.loads((tmp_path / "state.json").read_text(encoding="utf-8"))
+    data["now_playing"]["backing"] = {
+        "playback": "instrumental",
+        "tier": "instrumental_unverified",
+        "instrumental_video_id": "instBBBBBBB",
+        "shift_sec": 2.0,
+    }
+    (tmp_path / "state.json").write_text(json.dumps(data), encoding="utf-8")
+    reloaded = RoomStore(tmp_path / "state.json")
+    assert reloaded.state.now_playing.backing is None
+    assert reloaded.state.now_playing.playback is Playback.ORIGINAL
 
 
 def test_loaded_state_never_resumes_unverified_instrumental(tmp_path):
@@ -327,6 +441,9 @@ def test_fallback_clears_generated_instrumental_audio(tmp_path):
     assert updated.playback is Playback.ORIGINAL
     assert updated.tier is Tier.VOCAL_SYNCED
     assert updated.instrumental_audio is None
+    assert updated.backing is not None
+    assert updated.backing.playback is Playback.GENERATED
+    assert updated.backing.instrumental_audio == "/media/backing/vidAAAAAAAA.mp3"
 
 
 def test_add_song_records_the_singer_on_the_item(tmp_path):
