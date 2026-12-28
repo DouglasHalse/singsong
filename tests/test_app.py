@@ -1,4 +1,5 @@
 from fastapi.testclient import TestClient
+import asyncio
 import json
 import socket
 import time
@@ -599,6 +600,73 @@ def test_host_previous_without_history_is_a_noop(tmp_path):
         assert body["played"] == []
         assert prep.kicks == before
         assert client.post("/api/host/previous?room=NOPE").status_code == 403
+
+
+def test_guest_playing_flag_flips_only_when_play_pause_changes(tmp_path):
+    ids = iter([f"s{i}" for i in range(1, 10)])
+    store = RoomStore(
+        tmp_path / "state.json", room_code="ABCD", id_factory=lambda: next(ids)
+    )
+    hub = EventHub()
+    app = create_app(
+        Settings(data_dir=tmp_path, port=8765),
+        store=store,
+        hub=hub,
+        prep=FakePrep(),
+        youtube=FakeYouTube(),
+        setup_store=SetupStore(tmp_path / "config.json"),
+        firewall_requester=FakeFirewall(),
+        firewall_info=FakeFirewallInfo(),
+    )
+    queue = hub.subscribe()
+
+    def drain():
+        messages = []
+        while True:
+            try:
+                messages.append(json.loads(queue.get_nowait()))
+            except asyncio.QueueEmpty:
+                return messages
+
+    with TestClient(app) as client:
+        added = client.post(
+            "/api/queue", json={"room": "ABCD", "song": song_json("origAAAAAAA")}
+        ).json()
+        assert added["playing"] is False
+        song_id = added["now_playing"]["id"]
+        drain()
+
+        client.post(
+            "/api/host/playback?room=ABCD",
+            json={"song_id": song_id, "playing": True, "position_sec": 1.5},
+        )
+        assert [message["playing"] for message in drain()] == [True]
+        # Heartbeat ticks with the same play state do not spam guests.
+        client.post(
+            "/api/host/playback?room=ABCD",
+            json={"song_id": song_id, "playing": True, "position_sec": 1.75},
+        )
+        assert drain() == []
+        client.post(
+            "/api/host/playback?room=ABCD",
+            json={"song_id": song_id, "playing": False, "position_sec": 2.0},
+        )
+        assert [message["playing"] for message in drain()] == [False]
+        client.post(
+            "/api/host/playback?room=ABCD",
+            json={"song_id": song_id, "playing": False, "position_sec": 2.25},
+        )
+        assert drain() == []
+        # A report for another song leaves the guest now card stopped.
+        client.post(
+            "/api/host/playback?room=ABCD",
+            json={"song_id": "other", "playing": True, "position_sec": 3.0},
+        )
+        assert drain() == []
+        queued = client.post(
+            "/api/queue", json={"room": "ABCD", "song": song_json("origBBBBBBB", title="Other")}
+        ).json()
+        assert queued["playing"] is False
 
 
 def test_fallback_switches_instrumental_to_original(tmp_path):

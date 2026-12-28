@@ -543,6 +543,24 @@ test("display surface marks a paused player without touching a running song", ()
   assert.ok(!root.innerHTML.includes(">Paused<"));
 });
 
+test("display equalizer animates only while the host reports the song playing", () => {
+  assert.ok(displayMarkup(snapshot(), 0, { timeSec: 0 }).includes('class="disp-eq"'));
+  const pausedAtStart = snapshot({
+    playback: { song_id: "s1", playing: false, position_sec: 0.4, at_ms: 1000 },
+  });
+  assert.ok(!displayMarkup(pausedAtStart, 0, { paused: false }).includes('class="disp-eq"'));
+  assert.ok(!displayMarkup(snapshot({ playback: null }), 0, { timeSec: 0 }).includes('class="disp-eq"'));
+
+  const { root } = fakeSurfaceRoot();
+  const surface = createDisplaySurface(root);
+  surface.draw(snapshot({ playback: null }), 1000);
+  assert.ok(!root.innerHTML.includes('class="disp-eq"'));
+  surface.draw(snapshot({ playback: { song_id: "s1", playing: true, position_sec: 0.1, at_ms: 1000 } }), 1100);
+  assert.ok(root.innerHTML.includes('class="disp-eq"'));
+  surface.draw(snapshot({ playback: { song_id: "s1", playing: false, position_sec: 0.2, at_ms: 1000 } }), 1200);
+  assert.ok(!root.innerHTML.includes('class="disp-eq"'));
+});
+
 
 test("queue head shows the Up next summary and the last song", () => {
   const lastSang = snapshot({ just_sang: { title: "Don't Stop Me Now", artist: "Queen", singer: "Maya" } });

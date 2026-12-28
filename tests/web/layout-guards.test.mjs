@@ -170,3 +170,15 @@ test("host header uses Back, Play/Pause and Skip forward transport buttons inste
   assert.match(appCss, /\.transport-btn\[data-playing="true"\] \.tp-play \{ display: none; \}/);
   assert.match(appCss, /\.transport-btn\[data-playing="true"\] \.tp-pause \{ display: block; \}/);
 });
+
+test("equalizers stop animating while the host has the song paused", () => {
+  assert.match(hostJs, /function syncNowCardPlayback\(playing\)/);
+  assert.match(hostJs, /label\.textContent !== text/);
+  assert.match(appCss, /\.eq\.is-paused i,\s*\n\.now-card\[data-playing="false"\] \.eq i \{ animation-play-state: paused; \}/);
+  assert.match(appCss, /\.now-card\[data-playing="false"\] \.eq \{ opacity: 0\.45; \}/);
+  assert.match(appCss, /\.live-meta\.paused \.live-dot \{ background: var\(--ss-muted\); box-shadow: none; \}/);
+  const guestJs = readFileSync("singsong/web/static/js/guest.js", "utf8");
+  const guestHtml = readFileSync("singsong/web/index.html", "utf8");
+  assert.match(guestJs, /function syncNowLive\(playing\)/);
+  assert.match(guestHtml, /class="sec-meta live-meta"><i class="live-dot"><\/i><span class="live-label">Live<\/span><\/span>/);
+});

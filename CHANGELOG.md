@@ -5,6 +5,7 @@
 - A cached song queued while another song plays no longer stays on **Waiting** after it is prepared: the host and guest pages ignore room state snapshots older than the one already shown.
 - Queuing a song from search closes the search on both the host window and the phone request page, returning to the queue with the new song and the **Queued** / **Added** toast.
 - The host header replaces the **Pause** and **Skip** text buttons with **Back**, **Play/Pause** and **Skip forward** transport buttons. **Back** restarts the current song; pressed again within the first 3 seconds of a song it steps back to the previously played song, which replays instantly with its prepared lyrics and backing. Earlier songs stay in a replay stack and the interrupted song returns to the front of **Up next** (`POST /api/host/previous`); **Play/Pause** switches between the play and pause icons.
+- The **Now singing** equalizers freeze while the host has the song paused: the host card's equalizer and **Live** pill switch to **Paused** (dimmed dot and bars), the phone page's equalizer and **Live** pill follow the host's play/pause state, and the TV display / Cast equalizer shows only while the host reports the song playing.
 
 ## [0.4.5]
 

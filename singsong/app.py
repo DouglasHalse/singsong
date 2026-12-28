@@ -392,11 +392,22 @@ def create_app(
             "playback": playback,
         }
 
+    def guest_playing() -> bool:
+        now = store.state.now_playing
+        return bool(
+            now is not None
+            and playback_state is not None
+            and playback_state.get("song_id") == now.id
+            and playback_state.get("playing")
+        )
+
     def guest_state_payload() -> dict:
         payload = store.state.model_dump(mode="json")
         # Played snapshots are host-only (the Back button's replay stack): never broadcast them.
         payload.pop("played", None)
         payload["guest_control"] = bool(setup_store.config.guest_control)
+        # Lets the guest page freeze its now-playing equalizer while the host has the song paused.
+        payload["playing"] = guest_playing()
         return payload
 
     async def broadcast(state: RoomState) -> None:
@@ -881,6 +892,7 @@ def create_app(
         nonlocal playback_state
         require_local(request)
         require_room(room)
+        was_playing = guest_playing()
         playback_state = {
             "song_id": report.song_id,
             "playing": report.playing,
@@ -888,6 +900,9 @@ def create_app(
             "at_ms": int(time.time() * 1000),
         }
         await display_hub.publish(json.dumps(display_snapshot()))
+        # The 4 Hz heartbeat only tells guests when play/pause flips, not every tick.
+        if guest_playing() != was_playing:
+            await hub.publish(json.dumps(guest_state_payload()))
         return {"ok": True}
 
     @app.get("/api/state")

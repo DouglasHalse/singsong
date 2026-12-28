@@ -16,7 +16,7 @@ export function nowCardMarkup(now) {
   const singer = String(now.singer || "").trim();
   return `<div class="now-eyebrow-row">
       <div class="eyebrow">Now singing</div>
-      <span class="live-meta"><i class="live-dot"></i>Live</span>
+      <span class="live-meta"><i class="live-dot"></i><span class="live-label">Live</span></span>
       <span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>
     </div>
     <div class="now-title">${esc(now.title)}</div>

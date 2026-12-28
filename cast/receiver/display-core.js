@@ -491,7 +491,8 @@ export function displayMarkup(snapshot, lineIdx = -1, { stale = false, paused = 
       </div>
     </section>`;
   } else {
-    const eq = stale || paused ? "" : `<span class="disp-eq" aria-hidden="true"><i></i><i></i><i></i></span>`;
+    // Animate only while the host reports the song playing (paused, pre-start and stale hide it).
+    const eq = stale || paused || !snapshot?.playback?.playing ? "" : `<span class="disp-eq" aria-hidden="true"><i></i><i></i><i></i></span>`;
     const singer = String(now?.singer || "").trim()
       ? `<span class="disp-singer">${singerChipMarkup(now.singer)}</span>`
       : "";
@@ -565,8 +566,9 @@ export function createDisplaySurface(root) {
     if (!snapshot || !root) return;
     const stale = isPlaybackStale(snapshot, hostNowMs);
     const paused = songIsPaused(snapshot);
+    const eqPlaying = !stale && Boolean(snapshot?.playback?.playing);
     const frame = lyricFrame(snapshot, hostNowMs);
-    const stageKey = `${stageStructureKey(snapshot)}|${stale ? "s" : ""}${paused ? "p" : ""}`;
+    const stageKey = `${stageStructureKey(snapshot)}|${stale ? "s" : ""}${paused ? "p" : ""}${eqPlaying ? "e" : ""}`;
     if (stageKey !== lastStageKey) {
       lastStageKey = stageKey;
       lastQueueKey = queueStructureKey(snapshot);
