@@ -6,8 +6,8 @@
   with the Qwen3-ASR speech model and lines are broken with the Whisper word clock, no LLM
   needed (16.0% WER vs 25.0% for LLM refine on the Jam-ALT benchmark; lyric jobs take 23–31 s
   instead of 47–95 s). The vocal-remover install also fetches the ~2.5 GB speech runtime,
-  existing installs download it in the background on startup, and configs still on the previous
-  default switch to Qwen3-ASR unless an LLM endpoint is configured.
+  existing installs download it in the background on startup, and configs still on LLM refine
+  switch to Qwen3-ASR once (their LLM settings are kept if they want it back).
 - Vocal-remover jobs that crash or stall on the processing PC now fail within minutes with the
   reason instead of leaving the song stuck on “Removing vocals” until the 30-minute timeout; deleting
   a running job stops its remover process.
