@@ -1,4 +1,4 @@
-import { esc, itemStatus, PHASE_LABEL, setupMarquees, writeClipboard } from "./shared.js";
+import { esc, isStaleState, itemStatus, PHASE_LABEL, setupMarquees, writeClipboard } from "./shared.js";
 import { joinCardMarkup, joinHintMarkup, nowCardMarkup, playerHeadMarkup, queueRailMarkup } from "./host-view.js";
 import { HostPlayer } from "./player.js";
 import { HostPopup } from "./host-popup.js";
@@ -98,10 +98,7 @@ const player = new HostPlayer({
 const hostSearch = mountHostSearch($("#host-search"), {
   getRoom: () => room,
   getState: () => state,
-  onState: (next) => {
-    state = next;
-    render();
-  },
+  onState: applyState,
   showToast,
 });
 
@@ -140,6 +137,12 @@ $("#host-pause").addEventListener("click", () => {
   syncPauseLabel();
   window.setTimeout(reportPlayback, 200);
 });
+
+function applyState(next) {
+  if (isStaleState(state, next)) return;
+  state = next;
+  render();
+}
 
 function syncPauseLabel() {
   const button = $("#host-pause");
@@ -371,8 +374,7 @@ async function removeQueuedSong(songId) {
     );
     const data = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(data.detail || "Could not remove the song.");
-    state = data;
-    render();
+    applyState(data);
     const removed = data.removed;
     const index = Number(data.index) || 0;
     showToast(`Removed ${removed.title}`, {
@@ -419,8 +421,7 @@ async function queueSong(song, { index = null, done = "Queued song" } = {}) {
     });
     const data = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(data.detail || "Could not queue the song.");
-    state = data;
-    render();
+    applyState(data);
     showToast(done);
   } catch (error) {
     showToast(error.message || "Could not queue the song.");
@@ -614,8 +615,7 @@ async function advance() {
       { method: "POST" },
     );
     if (!response.ok) throw new Error("advance failed");
-    state = await response.json();
-    render();
+    applyState(await response.json());
     window.setTimeout(reportPlayback, 250);
   } catch {
     showToast("Could not advance the queue.");
@@ -633,8 +633,7 @@ async function setBacking(source) {
       { method: "POST" },
     );
     if (!response.ok) throw new Error("backing switch failed");
-    state = await response.json();
-    render();
+    applyState(await response.json());
     window.setTimeout(reportPlayback, 250);
   } catch {
     showToast(
@@ -679,8 +678,7 @@ async function boot() {
   syncCast(roomInfo.cast_app_id);
   const events = new EventSource(`/api/events?room=${encodeURIComponent(room)}`);
   events.addEventListener("state", (event) => {
-    state = JSON.parse(event.data);
-    render();
+    applyState(JSON.parse(event.data));
   });
   render();
   window.setInterval(pollSetupNeeded, 5000);

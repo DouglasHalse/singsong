@@ -112,6 +112,7 @@ class RoomStore:
         os.replace(tmp, self.path)
 
     def save(self) -> None:
+        self._state.revision += 1
         self._write(self._state)
         self._save_owners()
 

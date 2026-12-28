@@ -534,3 +534,19 @@ def test_request_ownership_survives_reload_without_entering_state(tmp_path):
     assert again.owner_of(second.id) == ""
     assert again.owner_of(first.id) == ""
     assert json.loads(owners_file.read_text(encoding="utf-8")) == {}
+
+
+def test_state_revision_increments_on_every_save_and_persists(tmp_path):
+    store = RoomStore(tmp_path / "state.json", room_code="ABCD")
+    assert store.state.revision == 0
+    store.add_song(song("origAAAAAAA"))
+    assert store.state.revision == 1
+    second = store.add_song(song("origBBBBBBB"))
+    assert store.state.revision == 2
+    store.remove_queued(second.id)
+    assert store.state.revision == 3
+
+    reloaded = RoomStore(tmp_path / "state.json")
+    assert reloaded.state.revision == 3
+    reloaded.advance()
+    assert reloaded.state.revision == 4

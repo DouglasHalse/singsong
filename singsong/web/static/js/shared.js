@@ -117,6 +117,14 @@ export function formatDuration(totalSec) {
   return `${m}:${String(s % 60).padStart(2, "0")}`;
 }
 
+// Snapshots arrive over both the SSE stream and action responses; a cached song can be
+// prepared before POST /api/queue's response is parsed, so drop older snapshots.
+export function isStaleState(current, next) {
+  const currentRev = Number(current?.revision);
+  const nextRev = Number(next?.revision);
+  return Number.isFinite(currentRev) && Number.isFinite(nextRev) && nextRev < currentRev;
+}
+
 export function itemStatus(item) {
   if (item?.phase === "ready" && item.tier && TIER_META[item.tier]) {
     return TIER_META[item.tier];

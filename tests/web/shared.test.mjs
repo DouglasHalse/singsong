@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { TIER_META, esc, formatDuration, initials, itemStatus, marqueeMetrics, parseSongMetadata, queueSummary } from "../../singsong/web/static/js/shared.js";
+import { TIER_META, esc, formatDuration, initials, isStaleState, itemStatus, marqueeMetrics, parseSongMetadata, queueSummary } from "../../singsong/web/static/js/shared.js";
 
 test("esc escapes HTML metacharacters", () => {
   assert.equal(esc(`<a href="x">'&`), "&lt;a href=&quot;x&quot;&gt;&#39;&amp;");
@@ -145,4 +145,13 @@ test("itemStatus shows processing progress instead of a tier while preparing", (
     itemStatus({ phase: "ready", progress: 100, tier: "instrumental_generated" }).short,
     "Neural",
   );
+});
+
+test("isStaleState rejects snapshots older than the one already shown", () => {
+  assert.equal(isStaleState({ revision: 5 }, { revision: 4 }), true);
+  assert.equal(isStaleState({ revision: 5 }, { revision: 5 }), false);
+  assert.equal(isStaleState({ revision: 5 }, { revision: 6 }), false);
+  assert.equal(isStaleState(null, { revision: 1 }), false);
+  assert.equal(isStaleState({ revision: 5 }, {}), false);
+  assert.equal(isStaleState({}, { revision: 1 }), false);
 });
