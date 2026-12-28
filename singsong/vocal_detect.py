@@ -290,6 +290,30 @@ class WhisperVocalDetector:
         )
         return " ".join(segment.text for segment in segments)
 
+    def transcribe_words(self, audio_path: Path) -> list[tuple[str, float]]:
+        """Word-timed transcript as ``(token, start_sec)`` pairs for lyric timing checks."""
+        model = self._load_model()
+        samples = decode_audio_16k(audio_path)
+        if len(samples) < SAMPLE_RATE // 2:
+            raise RuntimeError(f"audio too short to analyse: {Path(audio_path).name}")
+        segments, _info = model.transcribe(
+            samples,
+            language=None,
+            beam_size=1,
+            vad_filter=False,
+            condition_on_previous_text=False,
+            word_timestamps=True,
+            # No temperature fallback: re-decoding windows that fail Whisper's quality checks
+            # (common on sung audio) made a 3:37 song take 167 s on the laptop CPU instead of 38 s.
+            temperature=0.0,
+        )
+        words: list[tuple[str, float]] = []
+        for segment in segments:
+            for word in segment.words or []:
+                for token in normalize_tokens(word.word):
+                    words.append((token, float(word.start)))
+        return words
+
     def check(self, audio_path: Path, lyrics_lines: Sequence[str]) -> VocalCheckResult:
         fingerprint = lyric_fingerprint(lyrics_lines)
         if not [line for line in lyrics_lines if line.strip()]:

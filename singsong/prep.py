@@ -15,6 +15,7 @@ from .backing_remover import (
     BackingRemoval,
 )
 from .instrumental import build_queries, rank_instrumentals
+from .lyric_timing import estimate_offset, shift_lyrics
 from .models import (
     Alignment,
     LyricsDoc,
@@ -116,6 +117,8 @@ class PrepManager:
         lyrics_source: Callable[[], str] | None = None,
         remover: Any | None = None,
         remover_timeout_sec: float = 1800.0,
+        timing_detector: Any | None = None,
+        timing_timeout_sec: float = 180.0,
     ) -> None:
         self._store = store
         self._publish = publish
@@ -133,6 +136,8 @@ class PrepManager:
         self._lyrics_source = lyrics_source or (lambda: LYRICS_SOURCE_LLM_REFINE)
         self._remover = remover
         self._remover_timeout_sec = remover_timeout_sec
+        self._timing_detector = timing_detector
+        self._timing_timeout_sec = timing_timeout_sec
         self._task: asyncio.Task[None] | None = None
 
     def kick(self) -> None:
@@ -192,6 +197,42 @@ class PrepManager:
         except Exception:
             logger.exception("lyrics lookup failed for %s", item.title)
             return None
+
+    async def _fit_lyric_timing(
+        self, item: SongItem, doc: LyricsDoc | None
+    ) -> LyricsDoc | None:
+        """Shift a synced doc that timestamps another edit of the song onto this video's audio."""
+        detector = self._timing_detector
+        fetch_audio = getattr(self._youtube, "fetch_audio", None)
+        if detector is None or fetch_audio is None or doc is None or not doc.synced:
+            return doc
+        try:
+            audio_path = await asyncio.wait_for(
+                asyncio.to_thread(fetch_audio, item.video_id), timeout=self._timeout_sec
+            )
+            words = await asyncio.wait_for(
+                asyncio.to_thread(detector.transcribe_words, audio_path),
+                timeout=self._timing_timeout_sec,
+            )
+        except Exception as exc:
+            logger.warning("lyric timing check failed for %r: %s", item.title, exc)
+            return doc
+        estimate = estimate_offset(doc.lines, words)
+        if estimate is None:
+            return doc
+        shifted = shift_lyrics(doc, estimate.shift_sec)
+        if shifted is not None:
+            shifted = sanitize_lyrics(shifted, item.duration_sec)
+        if shifted is None or not shifted.synced:
+            return doc
+        logger.info(
+            "lyrics timing shifted for %r by %+.2fs (%d of %d anchored lines agree)",
+            item.title,
+            estimate.shift_sec,
+            estimate.lines,
+            estimate.matched_lines,
+        )
+        return shifted
 
     async def _set_progress(self, song_id: str, progress: int) -> None:
         item = self._store.find_song(song_id)
@@ -453,6 +494,7 @@ class PrepManager:
         if not await self._set_phase(song_id, Phase.FINDING_LYRICS, progress=2):
             return
         doc = sanitize_lyrics(await self._lookup_lyrics(item), item.duration_sec)
+        doc = await self._fit_lyric_timing(item, doc)
 
         if mode == BACKING_VOCAL_REMOVER:
             removal = await self._generate_backing(song_id, item, doc)
