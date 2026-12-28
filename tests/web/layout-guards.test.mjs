@@ -145,3 +145,16 @@ test("the update popup and the Settings dialog sit on solid dark panels", () => 
   assert.doesNotMatch(updateCard, /backdrop-filter:/);
   assert.match(block(appCss, ".popup"), /rgba\(9, 11, 15, 0\.88\)/);
 });
+
+test("the host search dialogs sit on opaque panels above the host surfaces", () => {
+  const dialog = block(appCss, ".search-dialog");
+  assert.match(dialog, /rgba\(9, 11, 15, 0\.88\)/);
+  assert.doesNotMatch(dialog, /backdrop-filter:/);
+  assert.match(block(appCss, ".search-backdrop"), /z-index: 41/);
+  assert.match(block(appCss, ".add-backdrop"), /z-index: 42/);
+  assert.match(block(appCss, ".rail-search"), /margin-left: auto/);
+  assert.match(hostJs, /import \{ mountHostSearch \} from "\.\/host-search\.js"/);
+  assert.match(hostJs, /const hostSearch = mountHostSearch\(\$\("#host-search"\), \{/);
+  assert.match(hostJs, /if \(event\.target\.closest\("\[data-open-search\]"\)\)/);
+  assert.match(hostJs, /hostSearch\.sync\(\);/);
+});

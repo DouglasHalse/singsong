@@ -844,6 +844,25 @@ label { display: flex; flex-direction: column; gap: 6px; font-size: 0.8rem; colo
 .rail-head { display: flex; align-items: baseline; gap: 12px; flex: none; }
 .rail-head h2 { font-family: var(--ss-font-display); font-size: clamp(0.95rem, 1.05vw, 1.18rem); font-weight: 600; letter-spacing: -0.015em; }
 .rail-meta { font-size: clamp(0.68rem, 0.74vw, 0.84rem); color: var(--ss-muted); white-space: nowrap; }
+.rail-search {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+  align-self: center;
+  padding: 6px 12px;
+  font-family: var(--ss-font-body);
+  font-size: clamp(0.68rem, 0.72vw, 0.82rem);
+  font-weight: 600;
+  color: var(--ss-text);
+  background: var(--ss-glass);
+  border: 1px solid var(--ss-line);
+  border-radius: var(--ss-radius-pill);
+  white-space: nowrap;
+  transition: border-color 0.2s var(--ss-ease), color 0.2s var(--ss-ease);
+}
+.rail-search:hover { color: var(--ss-accent); border-color: var(--ss-line-strong); }
+.rail-search svg { flex: none; }
 .rail-cards {
   display: flex;
   align-items: stretch;
@@ -1023,6 +1042,50 @@ label { display: flex; flex-direction: column; gap: 6px; font-size: 0.8rem; colo
 .q-card:hover .q-remove,
 .q-card:focus-within .q-remove { opacity: 1; pointer-events: auto; }
 .q-remove:hover { color: var(--ss-bad); border-color: color-mix(in srgb, var(--ss-bad) 45%, transparent); }
+
+/* Host search, add-to-queue and video-track dialogs */
+.search-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 41;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(3, 5, 10, 0.65);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  animation: fade-in 0.22s var(--ss-ease);
+}
+.add-backdrop { z-index: 42; }
+.search-dialog {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: min(680px, 94vw);
+  max-height: min(82vh, 720px);
+  padding: 22px 24px 24px;
+  overflow: hidden;
+  background:
+    linear-gradient(var(--ss-glass-strong), var(--ss-glass-strong)),
+    rgba(9, 11, 15, 0.88);
+  border: 1px solid var(--ss-line-strong);
+  border-radius: 22px;
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.55);
+  animation: popup-in 0.22s var(--ss-ease);
+}
+.sd-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex: none; }
+.sd-form { position: relative; display: flex; align-items: center; flex: none; }
+.sd-form svg { position: absolute; left: 14px; color: var(--ss-muted); pointer-events: none; }
+.sd-form input { width: 100%; min-height: 50px; height: 50px; padding: 0 14px 0 40px; font-size: 0.95rem; border-radius: var(--ss-radius-control); }
+#host-search-status { flex: none; min-height: 1.2em; margin: 0 2px; }
+#host-search-results { min-height: 0; overflow-y: auto; scrollbar-width: thin; padding-right: 2px; }
+.search-dialog .res-title { font-size: 0.92rem; }
+.search-dialog .res-sub { font-size: 0.76rem; }
+.add-dialog { width: min(460px, 94vw); max-height: none; overflow: visible; }
+.add-dialog h2 { font-size: 1.05rem; font-weight: 600; line-height: 1.25; overflow-wrap: anywhere; }
+.add-dialog .sheet-name { flex-direction: row; align-items: center; }
+.add-dialog .btn.primary { width: 100%; min-height: 48px; font-size: 0.93rem; }
 .marquee-text {
   display: inline-block;
   max-width: 100%;
@@ -1304,10 +1367,12 @@ label { display: flex; flex-direction: column; gap: 6px; font-size: 0.8rem; colo
   .toast,
   .sheet,
   .popup,
+  .search-dialog,
   .gate-card { background-color: var(--ss-surface); }
   .popup,
   .gate-card,
-  .sheet { background-color: var(--ss-surface-2); }
+  .sheet,
+  .search-dialog { background-color: var(--ss-surface-2); }
 }
 
 /* Guest / phone */
@@ -2037,6 +2102,7 @@ label { display: flex; flex-direction: column; gap: 6px; font-size: 0.8rem; colo
   .popup-backdrop,
   .popup,
   .sheet,
+  .search-dialog,
   .guest-overlay,
   .eq i { animation: none !important; }
   .marquee-text.is-scrolling {
@@ -2047,5 +2113,6 @@ label { display: flex; flex-direction: column; gap: 6px; font-size: 0.8rem; colo
   }
   .prep-bar span { transform: none; }
   .popup,
-  .sheet { transform: none; }
+  .sheet,
+  .search-dialog { transform: none; }
 }

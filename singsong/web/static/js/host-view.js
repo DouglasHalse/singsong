@@ -3,6 +3,9 @@ import { backingMarkup, esc, initials, itemStatus, PHASE_LABEL, queueSummary } f
 const COPY_ICON =
   '<svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5.5" y="5.5" width="7.5" height="7.5" rx="1.6"/><path d="M3 10.5V4.6A1.6 1.6 0 0 1 4.6 3h5.9"/></svg>';
 
+const SEARCH_ICON =
+  '<svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.4"/><path d="m10.3 10.3 2.9 2.9"/></svg>';
+
 export function playerHeadMarkup(now) {
   const meta = itemStatus(now);
   return `<span class="badge ${meta.cls}">${esc(meta.label)}</span><span class="track">${esc(now.title)} · ${esc(now.artist)}</span>${backingMarkup(now)}`;
@@ -83,8 +86,73 @@ export function queueRailMarkup({ now = null, queue = [], history = [] } = {}) {
     ? items
         .map((item, index) => queueCardMarkup(item, index, { active: Boolean(now) && item.id === now.id }))
         .join("")
-    : `<div class="q-empty">Queue is empty — scan the QR code to add songs.</div>`;
-  return `<div class="rail-head"><h2>Up next</h2><span class="rail-meta" id="rail-meta">${esc(queueSummary(queue))}</span></div>
+    : `<div class="q-empty">Queue is empty — search for a song or scan the QR code.</div>`;
+  return `<div class="rail-head"><h2>Up next</h2><span class="rail-meta" id="rail-meta">${esc(queueSummary(queue))}</span><button class="rail-search" type="button" data-open-search>${SEARCH_ICON}<span>Search a song</span></button></div>
       <div class="rail-cards">${cards}</div>
       ${recentChipsMarkup(history)}`;
+}
+
+// Search, add-to-queue and video-track dialogs for the host window; host-search.js fills and drives them.
+export function hostSearchMarkup() {
+  return `<div class="search-backdrop" id="host-search-dialog" hidden>
+    <section class="search-dialog" role="dialog" aria-modal="true" aria-label="Add a song">
+      <div class="sd-head">
+        <div class="eyebrow">Add a song</div>
+        <button class="btn ghost tiny" id="host-search-close" type="button">Close</button>
+      </div>
+      <form class="sd-form" id="host-search-form" autocomplete="off">
+        ${SEARCH_ICON}
+        <input id="host-search-input" type="search" placeholder="Song, artist, or a YouTube link" minlength="2" maxlength="500" aria-label="Search for a song or paste a YouTube link" autocapitalize="off" spellcheck="false">
+      </form>
+      <div id="host-search-status" class="small muted" role="status"></div>
+      <div id="host-search-results" class="res-list"></div>
+      <div class="ov-recent" id="host-recent-searches" hidden>
+        <span class="eyebrow">Recent searches</span>
+        <div class="chip-row" id="host-recent-chips"></div>
+      </div>
+    </section>
+  </div>
+  <div class="search-backdrop add-backdrop" id="host-add-dialog" hidden>
+    <form class="search-dialog add-dialog" id="host-add-form">
+      <div class="sheet-head">
+        <div>
+          <div class="eyebrow">New request</div>
+          <h2>Add to queue</h2>
+        </div>
+        <button type="button" class="btn ghost tiny" id="host-add-cancel">Cancel</button>
+      </div>
+      <div class="pick">
+        <img id="host-add-thumb" alt="" src="">
+        <span class="pick-txt">
+          <span class="pick-title" id="host-add-heading"></span>
+          <span class="small muted" id="host-add-sub"></span>
+        </span>
+      </div>
+      <div class="sheet-row">
+        <label class="sheet-name">Singer<input id="host-add-singer" type="text" maxlength="20" placeholder="Optional" aria-label="Singer"></label>
+        <button type="button" class="link-btn" id="host-add-edit">Edit title &amp; artist</button>
+      </div>
+      <div class="edit-fields" id="host-add-fields" hidden>
+        <label>Artist<input id="host-add-artist" type="text" required maxlength="200"></label>
+        <label>Song title<input id="host-add-title" type="text" required maxlength="300"></label>
+      </div>
+      <button class="btn primary" id="host-add-submit" type="submit">Add to queue</button>
+    </form>
+  </div>
+  <div class="search-backdrop add-backdrop" id="host-video-dialog" hidden>
+    <form class="search-dialog add-dialog" id="host-video-form">
+      <div class="sheet-head">
+        <div>
+          <div class="eyebrow">Video track</div>
+          <h2>This one is a video</h2>
+        </div>
+      </div>
+      <p class="small muted">Audio tracks usually work best on SingSong — their lyrics are timed to the official song. A video still works, but an intro or a live version can put the lyrics out of sync.</p>
+      <label class="check-row"><input type="checkbox" id="host-video-ack"> Don't show this again</label>
+      <div class="sheet-actions">
+        <button class="btn ghost" id="host-video-back" type="button">Back</button>
+        <button class="btn primary" id="host-video-continue" type="submit">Continue</button>
+      </div>
+    </form>
+  </div>`;
 }
