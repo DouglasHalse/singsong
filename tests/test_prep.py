@@ -334,6 +334,71 @@ async def test_lyric_timing_skips_plain_lyrics(tmp_path):
     assert detector.calls == [] and youtube.audio_fetches == []
 
 
+def plain_doc_and_words(count=10):
+    lines = [f"verse{i} chorus{i} bridge{i}" for i in range(count)]
+    words = [
+        (token, 10.0 + index * 10.0 + offset * 2.0)
+        for index, line in enumerate(lines)
+        for offset, token in enumerate(line.split())
+    ]
+    return LyricsDoc(source="lrclib", synced=False, plain_text="\n".join(lines)), words
+
+
+async def test_plain_lyrics_get_neural_line_timings(tmp_path):
+    plain, words = plain_doc_and_words()
+    detector = FakeTimingDetector(words)
+    manager, store, lyrics, youtube, aligner, events = build(
+        tmp_path, docs={"Creep": plain}, timing_detector=detector
+    )
+    item = store.add_song(make_song())
+    await manager.drain()
+    got = store.find_song(item.id)
+    assert got is not None
+    assert got.phase is Phase.READY
+    assert got.tier is Tier.NEURAL_SYNCED
+    assert got.playback is Playback.ORIGINAL
+    assert got.lyrics is not None and got.lyrics.synced
+    assert got.lyrics.source == "neural-sync"
+    assert got.lyrics.timing == "line"
+    assert got.lyrics.lines[0].start_sec == pytest.approx(10.0)
+    assert got.lyrics.lines[9].start_sec == pytest.approx(100.0)
+    assert detector.calls == ["origAAAAAAA"]
+    assert "origAAAAAAA" in youtube.audio_fetches
+    assert aligner.calls == []
+
+
+async def test_neural_sync_failure_keeps_plain_lyrics(tmp_path):
+    plain, _ = plain_doc_and_words()
+    detector = FakeTimingDetector(error=RuntimeError("whisper model unavailable"))
+    manager, store, lyrics, youtube, aligner, events = build(
+        tmp_path, docs={"Creep": plain}, timing_detector=detector
+    )
+    item = store.add_song(make_song())
+    await manager.drain()
+    got = store.find_song(item.id)
+    assert got is not None
+    assert got.tier is Tier.PLAIN_LYRICS
+    assert got.playback is Playback.ORIGINAL
+    assert got.lyrics is not None and not got.lyrics.synced
+    assert youtube.audio_fetches == ["origAAAAAAA"]
+    assert youtube.queries == []
+
+
+async def test_neural_sync_without_anchors_keeps_plain_lyrics(tmp_path):
+    plain, _ = plain_doc_and_words()
+    detector = FakeTimingDetector([("zebra", 3.0)])
+    manager, store, lyrics, youtube, aligner, events = build(
+        tmp_path, docs={"Creep": plain}, timing_detector=detector
+    )
+    item = store.add_song(make_song())
+    await manager.drain()
+    got = store.find_song(item.id)
+    assert got is not None
+    assert got.tier is Tier.PLAIN_LYRICS
+    assert got.lyrics is not None and not got.lyrics.synced
+    assert youtube.queries == []
+
+
 async def test_lyric_timing_is_skipped_for_the_official_song_track(tmp_path):
     doc = timed_doc()
     detector = FakeTimingDetector(transcript_words(doc, shift=12.0))

@@ -383,6 +383,9 @@ test("itemStatus shows processing progress on the display while preparing", () =
   const generated = itemStatus({ phase: "ready", tier: "instrumental_generated" });
   assert.equal(generated.cls, "tier-generated");
   assert.equal(generated.short, "Neural");
+  const neuralSynced = itemStatus({ phase: "ready", tier: "neural_synced" });
+  assert.equal(neuralSynced.cls, "tier-generated");
+  assert.equal(neuralSynced.label, "Neural synced lyrics");
 });
 
 function preparingSnapshot(overrides = {}) {

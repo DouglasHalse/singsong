@@ -189,6 +189,24 @@ def test_fallback_to_original_downgrades_instrumental(tmp_path):
     assert s.fallback_to_original(b.id) is None
 
 
+def test_fallback_to_original_keeps_neural_sync_tier(tmp_path):
+    s = new_store(tmp_path)
+    a = s.add_song(song("origAAAAAAA"))
+    s.update_song(
+        a.id,
+        phase=Phase.READY,
+        tier=Tier.INSTRUMENTAL_VERIFIED,
+        playback=Playback.INSTRUMENTAL,
+        instrumental_video_id="instBBBBBBB",
+        shift_sec=0.0,
+        lyrics=synced_lyrics().model_copy(update={"source": "neural-sync"}),
+    )
+    updated = s.fallback_to_original(a.id)
+    assert updated is not None
+    assert updated.playback is Playback.ORIGINAL
+    assert updated.tier is Tier.NEURAL_SYNCED
+
+
 def test_set_backing_switches_between_original_and_instrumental(tmp_path):
     s = new_store(tmp_path)
     a = s.add_song(song("origAAAAAAA"))

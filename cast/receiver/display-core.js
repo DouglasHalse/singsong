@@ -17,6 +17,11 @@ const TIER_META = {
     short: "Neural",
     cls: "tier-generated",
   },
+  neural_synced: {
+    label: "Neural synced lyrics",
+    short: "Neural sync",
+    cls: "tier-generated",
+  },
   vocal_synced: {
     label: "Original vocals · synced lyrics",
     short: "Vocals",

@@ -4,7 +4,10 @@ from dataclasses import dataclass
 
 from .models import Alignment, LyricsDoc, Playback, Tier
 
-PREP_VERSION = 13
+PREP_VERSION = 14
+
+# LyricsDoc.source of line timings inferred from a Whisper transcript of the song audio.
+NEURAL_SYNC_SOURCE = "neural-sync"
 
 MIN_VERIFIED_SCORE = 10.0
 MAX_VERIFIED_DURATION_DELTA_SEC = 12.0
@@ -82,6 +85,11 @@ def unverified_instrumental_decision() -> QualityDecision:
     return QualityDecision(Tier.INSTRUMENTAL_UNVERIFIED, Playback.ORIGINAL, None, 0.0, False)
 
 
+def synced_lyrics_tier(doc: LyricsDoc) -> Tier:
+    """Tier for a synced-lyrics doc playing over the original video."""
+    return Tier.NEURAL_SYNCED if doc.source == NEURAL_SYNC_SOURCE else Tier.VOCAL_SYNCED
+
+
 def decide_quality(
     lyrics: LyricsDoc | None,
     original_duration_sec: int,
@@ -93,11 +101,11 @@ def decide_quality(
     if not lyrics.synced:
         return QualityDecision(Tier.PLAIN_LYRICS, Playback.ORIGINAL, None, 0.0, False)
     if not instrumental_video_id or alignment is None:
-        return QualityDecision(Tier.VOCAL_SYNCED, Playback.ORIGINAL, None, 0.0, False)
+        return QualityDecision(synced_lyrics_tier(lyrics), Playback.ORIGINAL, None, 0.0, False)
 
     delta = abs(float(alignment.duration_delta_sec))
     if delta > MAX_USABLE_DURATION_DELTA_SEC:
-        return QualityDecision(Tier.VOCAL_SYNCED, Playback.ORIGINAL, None, 0.0, False)
+        return QualityDecision(synced_lyrics_tier(lyrics), Playback.ORIGINAL, None, 0.0, False)
 
     if alignment_is_verified(alignment):
         return QualityDecision(

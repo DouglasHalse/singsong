@@ -19,6 +19,8 @@ from .models import (
     Tier,
 )
 
+from .quality import synced_lyrics_tier
+
 ROOM_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ"  # no I/O
 HISTORY_LIMIT = 12
 PLAYED_LIMIT = 12
@@ -348,7 +350,7 @@ class RoomStore:
     def _downgrade_to_original(self, item: SongItem) -> SongItem:
         lyrics: LyricsDoc | None = item.lyrics
         if lyrics is not None and lyrics.synced:
-            tier = Tier.VOCAL_SYNCED
+            tier = synced_lyrics_tier(lyrics)
         elif lyrics is not None:
             tier = Tier.PLAIN_LYRICS
         else:

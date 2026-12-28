@@ -124,12 +124,16 @@ test("itemStatus maps ready tiers and prep phases", () => {
   for (const tier of [
     "instrumental_verified",
     "instrumental_unverified",
+    "instrumental_generated",
+    "neural_synced",
     "vocal_synced",
     "plain_lyrics",
     "no_lyrics",
   ]) {
     assert.ok(TIER_META[tier]?.label, `missing metadata for ${tier}`);
   }
+  assert.equal(TIER_META.neural_synced.label, "Neural synced lyrics");
+  assert.equal(itemStatus({ phase: "ready", tier: "neural_synced" }).label, "Neural synced lyrics");
 });
 
 
