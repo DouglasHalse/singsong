@@ -135,3 +135,13 @@ test("Settings popup uses a sidebar category rail that collapses to a top bar on
     assert.match(popupJs, new RegExp(`navItem\\("${tab}"`));
   }
 });
+
+test("the update popup and the Settings dialog sit on solid dark panels", () => {
+  const updateCard = block(appCss, ".update-card");
+  assert.match(
+    updateCard,
+    /linear-gradient\(var\(--ss-glass-strong\), var\(--ss-glass-strong\)\),\s+var\(--ss-bg\)/,
+  );
+  assert.doesNotMatch(updateCard, /backdrop-filter:/);
+  assert.match(block(appCss, ".popup"), /rgba\(9, 11, 15, 0\.88\)/);
+});

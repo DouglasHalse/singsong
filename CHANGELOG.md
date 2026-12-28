@@ -1,5 +1,9 @@
 # Changelog
 
+## [Unreleased]
+
+- The update popup and the Settings dialog sit on solid dark panels now, so page text behind them no longer shows through.
+
 ## [0.4.1]
 
 - Vocal remover is now the default **Backing track** source and is listed above Instrumental search in Settings → Playback; a saved Instrumental search choice is kept.
