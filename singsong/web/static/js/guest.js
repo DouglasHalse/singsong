@@ -10,6 +10,7 @@ import {
   recentSearchesMarkup,
   resultRowMarkup,
   singerLineMarkup,
+  videoNoticeNeeded,
 } from "./guest-view.js";
 
 const $ = (selector) => document.querySelector(selector);
@@ -20,12 +21,14 @@ const RECENT_SEARCH_LIMIT = 5;
 const KEY_NAME = "singsong:name";
 const KEY_NAME_ASKED = "singsong:name-asked";
 const KEY_DEVICE = "singsong:device";
+const KEY_VIDEO_ACK = "singsong:video-ack";
 const keyMine = () => `singsong:mine:${room}`;
 const keyRecent = () => `singsong:recent:${room}`;
 
 let state = null;
 let lastResults = [];
 let selectedResult = null;
+let pendingVideoResult = null;
 let searchAbort = null;
 let searchSeq = 0;
 let events = null;
@@ -542,6 +545,29 @@ function closeConfirm() {
   $("#scrim").hidden = true;
 }
 
+/* Video-track notice */
+function openVideoNotice(result) {
+  pendingVideoResult = result;
+  $("#video-ack").checked = false;
+  $("#video-sheet").hidden = false;
+  $("#scrim").hidden = false;
+}
+
+function closeVideoNotice() {
+  pendingVideoResult = null;
+  $("#video-sheet").hidden = true;
+  if ($("#confirm-sheet").hidden && $("#name-sheet").hidden) $("#scrim").hidden = true;
+}
+
+function continueFromVideoNotice() {
+  if ($("#video-ack").checked) writeStore(KEY_VIDEO_ACK, "1");
+  const result = pendingVideoResult;
+  pendingVideoResult = null;
+  $("#video-sheet").hidden = true;
+  if (result) openConfirm(result);
+  else if ($("#confirm-sheet").hidden && $("#name-sheet").hidden) $("#scrim").hidden = true;
+}
+
 function toggleEditFields() {
   const fields = $("#edit-fields");
   fields.hidden = !fields.hidden;
@@ -723,7 +749,9 @@ function boot() {
     const button = event.target.closest("[data-result]");
     if (!button) return;
     const result = lastResults.find((item) => item.video_id === button.dataset.result);
-    if (result) openConfirm(result);
+    if (!result) return;
+    if (videoNoticeNeeded(result, readStore(KEY_VIDEO_ACK))) openVideoNotice(result);
+    else openConfirm(result);
   });
   $("#recent-search-chips").addEventListener("click", (event) => {
     const button = event.target.closest("[data-search]");
@@ -743,6 +771,11 @@ function boot() {
   $("#confirm-sheet").addEventListener("submit", addSelected);
   $("#confirm-cancel").addEventListener("click", closeConfirm);
   $("#confirm-edit").addEventListener("click", toggleEditFields);
+  $("#video-sheet").addEventListener("submit", (event) => {
+    event.preventDefault();
+    continueFromVideoNotice();
+  });
+  $("#video-back").addEventListener("click", closeVideoNotice);
   $("#now-card").addEventListener("click", (event) => {
     const button = event.target.closest("[data-skip-now]");
     if (button) skipNow(button.dataset.skipNow);
@@ -755,6 +788,10 @@ function boot() {
   $("#scrim").addEventListener("click", () => {
     if (!$("#name-sheet").hidden) {
       skipNamePrompt();
+      return;
+    }
+    if (!$("#video-sheet").hidden) {
+      closeVideoNotice();
       return;
     }
     closeConfirm();

@@ -18,6 +18,7 @@ import {
   resultState,
   singerLineMarkup,
   singerMarkup,
+  videoNoticeNeeded,
 } from "../../singsong/web/static/js/guest-view.js";
 
 const READY = {
@@ -223,10 +224,12 @@ test("resultState and resultRowMarkup know what is already playing or queued", (
   assert.ok(addable.includes("res-add"));
   assert.ok(addable.includes("Wonderwall (Live)"));
   assert.ok(addable.includes("Oasis · 4:18"));
-  assert.ok(!addable.includes("res-kind"));
+  assert.ok(addable.includes('<span class="res-kind is-video" title="YouTube video upload">Video</span>'));
+  assert.ok(!addable.includes(">Audio<"));
 
   const audio = resultRowMarkup({ ...fresh, kind: "song" }, STATE);
-  assert.ok(audio.includes('<span class="res-kind">Audio</span>'));
+  assert.ok(audio.includes('<span class="res-kind" title="Official audio track">Audio</span>'));
+  assert.ok(!audio.includes("is-video"));
   assert.ok(audio.includes("Oasis · 4:18"));
 });
 
@@ -273,6 +276,14 @@ test("singerLineMarkup shows who is singing or asks for a name", () => {
   const anonymous = singerLineMarkup("");
   assert.ok(anonymous.includes('id="sheet-name"'));
   assert.ok(!anonymous.includes("Singing as"));
+});
+
+test("videoNoticeNeeded warns for video picks until the guest ticks don't show again", () => {
+  assert.equal(videoNoticeNeeded({ kind: "video" }, ""), true);
+  assert.equal(videoNoticeNeeded({}, ""), true);
+  assert.equal(videoNoticeNeeded({ kind: "video" }, "1"), false);
+  assert.equal(videoNoticeNeeded({ kind: "song" }, ""), false);
+  assert.equal(videoNoticeNeeded({ kind: "song" }, "1"), false);
 });
 
 test("needsNamePrompt asks only when no name is saved and the phone has not answered", () => {

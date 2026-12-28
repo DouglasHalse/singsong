@@ -112,6 +112,21 @@
     <button class="btn primary" id="confirm-add" type="submit">Add to queue</button>
   </form>
 
+  <form class="sheet" id="video-sheet" hidden>
+    <div class="sheet-head">
+      <div>
+        <div class="eyebrow">Video track</div>
+        <h2>This one is a video</h2>
+      </div>
+    </div>
+    <p class="small muted">Audio tracks usually work best on SingSong — their lyrics are timed to the official song. A video still works, but an intro or a live version can put the lyrics out of sync.</p>
+    <label class="check-row"><input type="checkbox" id="video-ack"> Don't show this again</label>
+    <div class="sheet-actions">
+      <button class="btn ghost" id="video-back" type="button">Back</button>
+      <button class="btn primary" id="video-continue" type="submit">Continue</button>
+    </div>
+  </form>
+
   <form class="sheet" id="name-sheet" hidden>
     <div class="sheet-head">
       <div>
