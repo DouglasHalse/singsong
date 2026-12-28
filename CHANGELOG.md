@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## [0.5.0]
 
 - Qwen3-ASR line-timing hardening: unanchored trailing transcript words stay inside the
   Whisper word clock/song instead of extrapolating past the end, and gap interpolation stays

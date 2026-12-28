@@ -1,6 +1,6 @@
 [project]
 name = "singsong"
-version = "0.4.7"
+version = "0.5.0"
 description = "Private LAN karaoke host: YouTube backing tracks, synced lyrics, two USB mics, guest phone queue."
 requires-python = ">=3.12,<3.13"
 dependencies = [
