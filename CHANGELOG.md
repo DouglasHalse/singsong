@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 - The Qwen3-ASR speech model downloads as soon as settings put it to use (switching to Local processing, selecting Qwen3-ASR, or enabling Host processing sharing) instead of waiting for the next app start.
+- The **Qwen3-ASR** option in Settings shows the speech-model download progress inline and a **Retry download** button after a failed download; the separate status line, **Install speech model** button and installed blurb are gone.
 
 ## [0.5.0]
 

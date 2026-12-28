@@ -139,7 +139,7 @@ test("lyricsSourceView treats a missing backing_mode as the Vocal remover defaul
 
 test("lyricsSourceView shows LLM fields only for llm_refine and warns without an LLM", () => {
   const refine = { backing_mode: "vocal_remover", lyrics_source: "llm_refine" };
-  const quiet = { showAsr: false, asrNote: "", forceGenerated: false, asrError: false, asrInstallVisible: false };
+  const quiet = { showAsr: false, asrNote: "", forceGenerated: false, asrError: false, asrRetryVisible: false };
   assert.deepEqual(lyricsSourceView(refine, { llm: true }), {
     visible: true,
     source: "llm_refine",
@@ -204,24 +204,24 @@ test("lyricsSourceView shows LLM fields only for llm_refine and warns without an
   assert.doesNotMatch(LLM_REFINE_WARNING, /SINGSONG_LLM_/);
 });
 
-test("lyricsSourceView reports the Qwen3-ASR runtime state and install action", () => {
+test("lyricsSourceView reports the Qwen3-ASR runtime state and retry action", () => {
   const qwen = { backing_mode: "vocal_remover", lyrics_source: "qwen_asr" };
   const ready = lyricsSourceView(qwen, { asr: { ready: true, installable: false } });
   assert.equal(ready.source, "qwen_asr");
   assert.equal(ready.showLlmFields, false);
   assert.equal(ready.showAsr, true);
-  assert.equal(ready.asrInstallVisible, false);
-  assert.match(ready.asrNote, /installed/);
+  assert.equal(ready.asrRetryVisible, false);
+  assert.equal(ready.asrNote, "");
 
   const missing = lyricsSourceView(qwen, { asr: { ready: false, installable: true } });
-  assert.equal(missing.asrInstallVisible, true);
-  assert.match(missing.asrNote, /2\.5 GB/);
+  assert.equal(missing.asrRetryVisible, false);
+  assert.equal(missing.asrNote, "");
 
   const installing = lyricsSourceView(qwen, {
     asr: { ready: false, installable: true },
     install: { state: "installing", percent: 93, stage: "Downloading speech model (2.5 GB)…" },
   });
-  assert.equal(installing.asrInstallVisible, false);
+  assert.equal(installing.asrRetryVisible, false);
   assert.equal(installing.asrNote, "Downloading speech model (2.5 GB)… · 93%");
 
   const failed = lyricsSourceView(qwen, {
@@ -229,15 +229,19 @@ test("lyricsSourceView reports the Qwen3-ASR runtime state and install action", 
     install: { state: "error", percent: 40, stage: "", error: "disk full" },
   });
   assert.equal(failed.asrError, true);
-  assert.match(failed.asrNote, /Install failed: disk full/);
+  assert.equal(failed.asrRetryVisible, true);
+  assert.equal(failed.asrNote, "Download failed: disk full");
 
-  const unavailable = lyricsSourceView(qwen, { asr: { ready: false, installable: false } });
-  assert.equal(unavailable.asrInstallVisible, false);
-  assert.match(unavailable.asrNote, /not installed/);
+  const unavailable = lyricsSourceView(qwen, {
+    asr: { ready: false, installable: false },
+    install: { state: "error", percent: 40, stage: "", error: "disk full" },
+  });
+  assert.equal(unavailable.asrRetryVisible, false);
 
   const hidden = lyricsSourceView({ backing_mode: "instrumental_search", lyrics_source: "qwen_asr" }, {});
   assert.equal(hidden.showAsr, false);
   assert.equal(hidden.asrNote, "");
+  assert.equal(hidden.asrRetryVisible, false);
 });
 
 test("lyricsSourceHtml renders the lyrics sources and the LLM URL/model inputs", () => {
@@ -245,9 +249,13 @@ test("lyricsSourceHtml renders the lyrics sources and the LLM URL/model inputs",
   assert.match(html, /name="lyrics-source" value="llm_refine"/);
   assert.match(html, /name="lyrics-source" value="qwen_asr"/);
   assert.match(html, /name="lyrics-source" value="raw_whisper"/);
-  assert.match(html, /id="lyrics-source-asr"/);
-  assert.match(html, /id="lyrics-source-asr-install"/);
+  assert.doesNotMatch(html, /id="lyrics-source-asr"/);
+  assert.doesNotMatch(html, /lyrics-source-asr-install/);
+  assert.doesNotMatch(html, /Install speech model/);
+  assert.doesNotMatch(html, /No LLM needed/);
   assert.match(html, /id="lyrics-source-asr-note"/);
+  assert.match(html, /id="lyrics-source-asr-retry"/);
+  assert.match(html, />Retry download</);
   assert.match(html, /id="lyrics-force"/);
   assert.doesNotMatch(html, /id="lyrics-force"[^>]*checked/);
   assert.match(html, /id="llm-base-url"/);

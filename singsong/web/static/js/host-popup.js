@@ -84,20 +84,13 @@ export function lyricsSourceView(config, remover) {
   const install = remover?.install || {};
   const installing = install.state === "installing";
   const asrInstalling = showAsr && !asrReady && asrInstallable && installing;
+  const asrError = showAsr && !asrReady && !asrInstalling && install.state === "error";
   let asrNote = "";
-  if (showAsr) {
-    if (asrReady) {
-      asrNote = "Qwen3-ASR 1.7B is installed on this PC: about 2 s per song on a GPU, about 30 s on a CPU.";
-    } else if (asrInstalling) {
-      const percent = Math.max(0, Math.min(100, Number(install.percent) || 0));
-      asrNote = `${install.stage || "Installing…"} · ${percent}%`;
-    } else if (install.state === "error") {
-      asrNote = `Install failed: ${install.error || "unknown error"}`;
-    } else if (asrInstallable) {
-      asrNote = "One-time speech model download (~2.5 GB) into the SingSong data folder.";
-    } else {
-      asrNote = "Qwen3-ASR is not installed on this PC: install the vocal remover here, or use remote processing.";
-    }
+  if (asrInstalling) {
+    const percent = Math.max(0, Math.min(100, Number(install.percent) || 0));
+    asrNote = `${install.stage || "Installing…"} · ${percent}%`;
+  } else if (asrError) {
+    asrNote = `Download failed: ${install.error || "unknown error"}`;
   }
   return {
     visible,
@@ -109,8 +102,8 @@ export function lyricsSourceView(config, remover) {
     warning,
     showAsr,
     asrNote,
-    asrError: showAsr && !asrReady && !asrInstalling && install.state === "error",
-    asrInstallVisible: showAsr && !asrReady && asrInstallable && !asrInstalling,
+    asrError,
+    asrRetryVisible: asrError && asrInstallable,
   };
 }
 
@@ -119,7 +112,7 @@ export function lyricsSourceHtml() {
   <div class="backing-options" role="radiogroup" aria-label="Generated lyrics source">
     <label class="backing-option" id="lyrics-source-option-qwen">
       <input type="radio" name="lyrics-source" value="qwen_asr" id="lyrics-source-qwen">
-      <span><strong>Qwen3-ASR</strong><span class="small muted">Transcribe the vocal stem with the Qwen3-ASR speech model and break lines with the Whisper word clock. No LLM needed.</span></span>
+      <span><strong>Qwen3-ASR</strong><span class="small muted">Transcribe the vocal stem with the Qwen3-ASR speech model and break lines with the Whisper word clock.</span><span class="small muted asr-status" id="lyrics-source-asr-note" hidden></span><button class="btn ghost asr-retry" id="lyrics-source-asr-retry" type="button" hidden>Retry download</button></span>
     </label>
     <label class="backing-option" id="lyrics-source-option-llm">
       <input type="radio" name="lyrics-source" value="llm_refine" id="lyrics-source-llm">
@@ -140,12 +133,6 @@ export function lyricsSourceHtml() {
       <button class="btn ghost" id="lyrics-source-save" type="button">Save LLM settings</button>
       <button class="btn ghost" id="lyrics-source-test" type="button">Test connection</button>
       <span class="small muted" id="lyrics-source-status"></span>
-    </div>
-  </div>
-  <div class="lyrics-asr" id="lyrics-source-asr" hidden>
-    <div class="step-actions">
-      <button class="btn ghost" id="lyrics-source-asr-install" type="button" hidden>Install speech model</button>
-      <span class="small muted" id="lyrics-source-asr-note"></span>
     </div>
   </div>
   <p class="small warning" id="lyrics-source-warning" hidden></p>`;
@@ -678,7 +665,8 @@ export class HostPopup {
         void this.saveLlmSettings();
       } else if (event.target.closest?.("#lyrics-source-test")) {
         void this.testLlmConnection();
-      } else if (event.target.closest?.("#lyrics-source-asr-install")) {
+      } else if (event.target.closest?.("#lyrics-source-asr-retry")) {
+        event.preventDefault?.();
         void this.startRemoverInstall();
       }
     });
@@ -1270,15 +1258,14 @@ export class HostPopup {
     if (force) force.checked = Boolean(view.forceGenerated);
     const fields = $("#lyrics-source-llm-fields");
     if (fields) fields.hidden = !view.showLlmFields;
-    const asrBox = $("#lyrics-source-asr");
-    if (asrBox) asrBox.hidden = !view.showAsr;
     const asrNote = $("#lyrics-source-asr-note");
     if (asrNote) {
       asrNote.textContent = view.asrNote || "";
-      asrNote.className = view.asrError ? "small error" : "small muted";
+      asrNote.hidden = !view.asrNote;
+      asrNote.className = view.asrError ? "small error asr-status" : "small muted asr-status";
     }
-    const asrButton = $("#lyrics-source-asr-install");
-    if (asrButton) asrButton.hidden = !view.asrInstallVisible;
+    const asrRetry = $("#lyrics-source-asr-retry");
+    if (asrRetry) asrRetry.hidden = !view.asrRetryVisible;
     const url = $("#llm-base-url");
     if (url) url.value = view.llmUrl;
     const model = $("#llm-model");
