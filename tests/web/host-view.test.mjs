@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { backingMarkup, backingStatus } from "../../singsong/web/static/js/shared.js";
 import {
+  hostSearchMarkup,
   joinCardMarkup,
   joinHintMarkup,
   nowCardMarkup,
@@ -226,4 +227,57 @@ test("joinHintMarkup strips the scheme and adds the copy glyph", () => {
   assert.ok(html.includes("192.168.1.50:8765/?room=K7QP"));
   assert.ok(html.includes("<svg"));
   assert.ok(joinHintMarkup("https://h/?room=<b>").includes("h/?room=&lt;b&gt;"));
+});
+
+test("queueRailMarkup puts the host search button in the Up next header", () => {
+  const html = queueRailMarkup({ now: READY_SONG, queue: [READY_SONG] });
+  const head = /<div class="rail-head">([\s\S]*?)<\/div>/.exec(html);
+  assert.ok(head, "missing .rail-head");
+  assert.ok(head[1].includes('data-open-search'));
+  assert.ok(head[1].includes('class="rail-search"'));
+  assert.ok(head[1].includes("Search a song"));
+  assert.ok(head[1].includes("<svg"));
+
+  const empty = queueRailMarkup({});
+  assert.ok(empty.includes("search for a song or scan the QR code"));
+});
+
+test("hostSearchMarkup renders the search, add-to-queue and video-track dialogs", () => {
+  const html = hostSearchMarkup();
+  for (const id of [
+    "host-search-dialog",
+    "host-search-close",
+    "host-search-form",
+    "host-search-input",
+    "host-search-status",
+    "host-search-results",
+    "host-recent-searches",
+    "host-recent-chips",
+    "host-add-dialog",
+    "host-add-form",
+    "host-add-cancel",
+    "host-add-thumb",
+    "host-add-heading",
+    "host-add-sub",
+    "host-add-singer",
+    "host-add-edit",
+    "host-add-fields",
+    "host-add-artist",
+    "host-add-title",
+    "host-add-submit",
+    "host-video-dialog",
+    "host-video-form",
+    "host-video-ack",
+    "host-video-back",
+    "host-video-continue",
+  ]) {
+    assert.ok(html.includes(`id="${id}"`), `missing #${id}`);
+  }
+  assert.ok(html.includes('role="dialog"'));
+  assert.ok(html.includes("Add a song"));
+  assert.ok(html.includes("Search for a song or paste a YouTube link"));
+  assert.ok(html.includes("This one is a video"));
+  assert.ok(html.includes("Don't show this again"));
+  assert.equal((html.match(/class="search-backdrop/g) || []).length, 3);
+  assert.equal((html.match(/ add-backdrop"/g) || []).length, 2);
 });

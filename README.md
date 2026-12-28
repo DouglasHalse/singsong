@@ -1,6 +1,6 @@
 # SingSong
 
-A private karaoke host for one TV, one PC, and two USB microphones. Install the **SingSong desktop app**, complete setup in Chrome, and the TV shows a QR code for guests. Guests search and queue songs from their phones; the host window (or a remote display) shows the lobby QR, the queue and synced lyrics while YouTube backing tracks play through the official embedded player and the microphones mix on the PC.
+A private karaoke host for one TV, one PC, and two USB microphones. Install the **SingSong desktop app**, complete setup in Chrome, and the TV shows a QR code for guests. Guests search and queue songs from their phones, and the host window can search and queue songs too; the host window (or a remote display) shows the lobby QR, the queue and synced lyrics while YouTube backing tracks play through the official embedded player and the microphones mix on the PC.
 
 LAN-only: no accounts, no TLS, no authentication, no telemetry. Do not expose it to the public internet.
 
@@ -18,6 +18,7 @@ LAN-only: no accounts, no TLS, no authentication, no telemetry. Do not expose it
 - **Scrolling synced lyrics** — The active line holds a fixed spot while the track glides up and upcoming lines stay readable. Sources with word timing (LRCLIB, Better Lyrics) highlight word by word; line-timed lyrics scroll line by line.
 - **Lyrics that fit the video** — When lyrics were timed to a different edit (a music video with a long intro is the usual case), the lines are shifted onto the queued video's own audio while the song is prepared.
 - **Queue rail** — **Up next** heading with waiting count and estimated minutes, singer initials, phase and progress bar on the song being prepared, hover **×** to remove with **Undo**, and a **Recently sang** row that queues a song again.
+- **Search and queue from the host** — **Search a song** in the **Up next** rail opens the phone's search on the host window: **Audio** / **Video** badges, **Now singing** / **In queue** markers, **Recent searches**, the one-time video-track notice, and an **Add to queue** dialog with an optional **Singer** name and **Edit title & artist**. Pasting a YouTube link resolves that video, and the results stay open so several songs can be queued in a row.
 - **Host controls** — Mics pill, Pause / Resume, Skip, Settings and the version widget. Lyrics own the stage; the YouTube player runs offscreen.
 
 ### Backing tracks

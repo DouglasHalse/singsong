@@ -5,6 +5,7 @@ import { HostPopup } from "./host-popup.js";
 import { CastSender } from "./cast-sender.js";
 import { mountVersionWidget } from "./update-widget.js";
 import { mountRemoteStatusPill } from "./remote-status-pill.js";
+import { mountHostSearch } from "./host-search.js";
 
 const $ = (selector) => document.querySelector(selector);
 const app = $("#app");
@@ -62,6 +63,7 @@ app.innerHTML = `
     </div>
   </div>
   <div class="popup-backdrop" id="host-popup" hidden></div>
+  <div id="host-search"></div>
   <div class="stage-overlay" id="quit-overlay" hidden>
     <div class="gate-card">
       <div class="eyebrow">SingSong</div>
@@ -93,6 +95,15 @@ const player = new HostPlayer({
     advance();
   },
 });
+const hostSearch = mountHostSearch($("#host-search"), {
+  getRoom: () => room,
+  getState: () => state,
+  onState: (next) => {
+    state = next;
+    render();
+  },
+  showToast,
+});
 
 $("#stage").addEventListener("click", (event) => {
   const button = event.target.closest("[data-action]");
@@ -109,6 +120,10 @@ $("#now-card").addEventListener("click", (event) => {
   if (event.target.closest("[data-action='use-original']")) fallbackToOriginal();
 });
 $("#queue-rail").addEventListener("click", (event) => {
+  if (event.target.closest("[data-open-search]")) {
+    hostSearch.open();
+    return;
+  }
   const removeButton = event.target.closest("[data-remove]");
   if (removeButton) {
     void removeQueuedSong(removeButton.dataset.remove);
@@ -535,6 +550,7 @@ function render() {
   $("#room-chip").textContent = room;
   $("#host-skip").hidden = !now;
   renderQueue();
+  hostSearch.sync();
 
   let mode = "lobby";
   let stageKey = "lobby";
