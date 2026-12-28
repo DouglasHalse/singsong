@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+- Qwen3-ASR line-timing hardening: unanchored trailing transcript words stay inside the
+  Whisper word clock/song instead of extrapolating past the end, and gap interpolation stays
+  monotonic when Whisper word timestamps overlap, so generated lyrics no longer get demoted
+  to plain lyrics by the synced-lyrics quality gate.
 - Generated lyrics now default to the new **Qwen3-ASR** engine: the vocal stem is transcribed
   with the Qwen3-ASR speech model and lines are broken with the Whisper word clock, no LLM
   needed (16.0% WER vs 25.0% for LLM refine on the Jam-ALT benchmark; lyric jobs take 23–31 s

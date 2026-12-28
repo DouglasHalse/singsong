@@ -21,6 +21,8 @@ from singsong.neural_karaoke import (
     TranscribedWord,
     Transcription,
     VocalActivity,
+    _interpolated_token_times,
+    build_lyrics_doc,
     build_parser,
     clock_words,
     config_from_args,
@@ -28,6 +30,7 @@ from singsong.neural_karaoke import (
     qwen_lyric_lines,
     tokenize_transcript_paragraph,
 )
+from singsong.quality import synced_lyrics_reliable
 
 
 def words(*items):
@@ -70,6 +73,39 @@ def test_qwen_lyric_lines_break_on_clock_cues_and_qwen_sentence_ends():
     assert lines[0].start_sec == 0.0 and lines[0].end_sec == 0.6
     assert lines[1].start_sec == 0.8 and lines[1].end_sec == 1.5
     assert lines[2].start_sec == 1.5 and lines[2].end_sec == 2.2
+
+
+def test_interpolated_token_times_keep_a_transcript_tail_inside_the_song():
+    clock = words(*[(f"w{i}", float(i), i + 0.5) for i in range(10)])
+    tokens = [f"w{i}" for i in range(10)] + [f"extra{i}" for i in range(40)]
+    anchors = {index: index for index in range(10)}
+    times = _interpolated_token_times(tokens, clock, anchors, duration_sec=10.0)
+
+    assert all(start >= 0.0 for start, _end in times)
+    assert all(b[0] >= a[0] for a, b in zip(times, times[1:]))
+    assert max(start for start, _end in times) <= 10.0
+    assert max(end for _start, end in times) <= 10.0
+
+
+def test_interpolated_token_times_stay_monotonic_with_overlapping_clock_words():
+    clock = words(("a", 0.0, 5.0), ("b", 1.0, 6.0))
+    times = _interpolated_token_times(["a", "x", "y", "b"], clock, {0: 0, 3: 1})
+    starts = [start for start, _end in times]
+    assert starts == sorted(starts)
+    assert times[3] == (5.0, 6.0)
+
+
+def test_qwen_lyric_lines_keep_synced_lines_when_the_transcript_outruns_the_clock():
+    clock = words(*[(f"Word{i}.", float(i), i + 0.5) for i in range(30)])
+    text = " ".join(f"Word{i}." for i in range(30)) + " " + " ".join(
+        f"Extra{i}." for i in range(20)
+    )
+    lines = qwen_lyric_lines(text, clock, "en", duration_sec=30.0)
+    doc = build_lyrics_doc(lines, 30.0)
+
+    assert doc is not None and len(lines) >= 8
+    assert all(line.start_sec <= 30.0 for line in lines)
+    assert synced_lyrics_reliable(doc, 30) is True
 
 
 def test_qwen_lyric_lines_disable_the_capital_cue_for_german():

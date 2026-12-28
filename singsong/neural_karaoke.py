@@ -964,10 +964,14 @@ def _map_clock_boundary(anchors: Sequence[tuple[int, int]], clock_index: int, to
 
 
 def _interpolated_token_times(
-    tokens: Sequence[str], clock: Sequence[TranscribedWord], anchors: Mapping[int, int]
+    tokens: Sequence[str],
+    clock: Sequence[TranscribedWord],
+    anchors: Mapping[int, int],
+    *,
+    duration_sec: float | None = None,
 ) -> list[tuple[float, float]]:
     """Word times for the transcript tokens: anchors take the Whisper times, the rest are
-    spread between their neighbouring anchors."""
+    spread between their neighbouring anchors and never extrapolated past the audio."""
     count = len(tokens)
     times: list[tuple[float, float] | None] = [None] * count
     for token_index, clock_index in anchors.items():
@@ -979,7 +983,9 @@ def _interpolated_token_times(
     average = durations[len(durations) // 2] if durations else 0.35
     anchor_indices = sorted(anchors)
     if not anchor_indices:
-        return [(index * average, (index + 1) * average) for index in range(count)]
+        span = float(duration_sec) if duration_sec and duration_sec > 0 else count * average
+        step = span / count if count else average
+        return [(index * step, (index + 1) * step) for index in range(count)]
     first = anchor_indices[0]
     first_start = times[first][0]  # type: ignore[index]
     if first:
@@ -994,18 +1000,34 @@ def _interpolated_token_times(
             continue
         left_end = times[left][1]  # type: ignore[index]
         right_start = times[right][0]  # type: ignore[index]
-        span = max(0.0, right_start - left_end)
-        step = span / gap if span > 0 else average
+        span = right_start - left_end
+        step = span / gap if span > 0 else 0.0
         for offset in range(gap):
-            index = left + 1 + offset
             start = left_end + offset * step
-            times[index] = (start, start + step)
+            times[left + 1 + offset] = (start, start + step if step > 0 else left_end)
+    # Unanchored trailing tokens (a transcript that outruns Whisper, e.g. repeated choruses
+    # Whisper collapsed) must stay inside the song: spread them up to the end of the clock or
+    # the known duration instead of extrapolating past the audio.
     last = anchor_indices[-1]
     last_end = times[last][1]  # type: ignore[index]
-    for index in range(last + 1, count):
-        start = last_end + (index - last - 1) * average
-        times[index] = (start, start + average)
-    return [item if item is not None else (0.0, average) for item in times]
+    tail = count - last - 1
+    if tail:
+        bound = max((max(0.0, word.end_sec) for word in clock), default=last_end)
+        if duration_sec and duration_sec > 0:
+            bound = min(bound, float(duration_sec))
+        span = max(0.0, bound - last_end)
+        step = span / tail if span > 0 else 0.0
+        for offset in range(tail):
+            start = last_end + offset * step
+            times[last + 1 + offset] = (start, start + step if step > 0 else last_end)
+    result: list[tuple[float, float]] = []
+    previous_start = 0.0
+    for item in times:
+        start, end = item if item is not None else (previous_start, previous_start + average)
+        start = max(previous_start, max(0.0, start))
+        result.append((start, max(start, end)))
+        previous_start = start
+    return result
 
 
 def qwen_lyric_lines(
@@ -1014,12 +1036,14 @@ def qwen_lyric_lines(
     language: str | None = None,
     *,
     gap_sec: float = QWEN_ASR_LINE_GAP_SEC,
+    duration_sec: float | None = None,
 ) -> list[LyricLine]:
     """Timed lyric lines from a Qwen3-ASR paragraph + Whisper word clock.
 
     Breaks come from the deterministic rule on the Whisper stream (sentence end,
     capitalised next word, silence gap) mapped through the token alignment, plus the
-    transcript's own sentence punctuation; line times come from the aligned tokens.
+    transcript's own sentence punctuation; line times come from the aligned tokens,
+    clamped inside `duration_sec` when given.
     """
     tokens = tokenize_transcript_paragraph(text)
     clock = clock_words(words)
@@ -1028,7 +1052,7 @@ def qwen_lyric_lines(
     clock_keys = [_qwen_token_key(word.text) for word in clock]
     token_keys = [_qwen_token_key(token) for token in tokens]
     anchors = _align_token_pairs(clock_keys, token_keys)
-    times = _interpolated_token_times(tokens, clock, anchors)
+    times = _interpolated_token_times(tokens, clock, anchors, duration_sec=duration_sec)
     break_after: set[int] = set()
     ordered = sorted((token_index, clock_pos) for token_index, clock_pos in anchors.items())
     for clock_index in _clock_break_indices(clock, language, gap_sec):
@@ -1817,6 +1841,8 @@ class NeuralKaraokePipeline:
         transcription: Transcription,
         device: DeviceInfo,
         report: Callable[[float, str], None],
+        *,
+        duration_sec: float | None = None,
     ) -> tuple[list[LyricLine] | None, str | None, float | None, str | None]:
         """Qwen3-ASR paragraph text on the vocal stem, aligned to the Whisper word clock."""
         server: QwenAsrServer | None = None
@@ -1839,7 +1865,9 @@ class NeuralKaraokePipeline:
                 client = QwenAsrClient(base_url, timeout_sec=config.asr_timeout_sec)
             samples = decode_audio_16k(Path(vocals_path))
             text, seconds = client.transcribe_samples(samples, work_dir=out_dir)
-            lines = qwen_lyric_lines(text, transcription.words, transcription.language)
+            lines = qwen_lyric_lines(
+                text, transcription.words, transcription.language, duration_sec=duration_sec
+            )
             report(0.98, "transcribe")
             if not lines:
                 raise QwenAsrError("speech model transcript had no usable words")
@@ -1987,7 +2015,8 @@ class NeuralKaraokePipeline:
         if config.lyrics_source == "qwen_asr" and transcription.words:
             report(0.88, "transcribe")
             qwen_lines, text_model, text_seconds, text_error = self._qwen_lines(
-                config, out_dir, stems.vocals, transcription, device, report
+                config, out_dir, stems.vocals, transcription, device, report,
+                duration_sec=float(duration),
             )
             if qwen_lines:
                 lines = qwen_lines
