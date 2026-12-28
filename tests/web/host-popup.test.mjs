@@ -139,7 +139,7 @@ test("lyricsSourceView treats a missing backing_mode as the Vocal remover defaul
 
 test("lyricsSourceView shows LLM fields only for llm_refine and warns without an LLM", () => {
   const refine = { backing_mode: "vocal_remover", lyrics_source: "llm_refine" };
-  const quiet = { showAsr: false, asrNote: "", asrError: false, asrInstallVisible: false };
+  const quiet = { showAsr: false, asrNote: "", forceGenerated: false, asrError: false, asrInstallVisible: false };
   assert.deepEqual(lyricsSourceView(refine, { llm: true }), {
     visible: true,
     source: "llm_refine",
@@ -191,6 +191,14 @@ test("lyricsSourceView shows LLM fields only for llm_refine and warns without an
     },
   );
   assert.equal(lyricsSourceView({ backing_mode: "vocal_remover" }, { llm: true }).source, "qwen_asr");
+  assert.equal(
+    lyricsSourceView(
+      { backing_mode: "vocal_remover", force_generated_lyrics: true },
+      { llm: true },
+    ).forceGenerated,
+    true,
+  );
+  assert.equal(lyricsSourceView({ backing_mode: "vocal_remover" }, { llm: true }).forceGenerated, false);
   assert.match(LLM_REFINE_WARNING, /LLM URL/);
   assert.match(LLM_REFINE_WARNING, /model name/);
   assert.doesNotMatch(LLM_REFINE_WARNING, /SINGSONG_LLM_/);
@@ -240,6 +248,8 @@ test("lyricsSourceHtml renders the lyrics sources and the LLM URL/model inputs",
   assert.match(html, /id="lyrics-source-asr"/);
   assert.match(html, /id="lyrics-source-asr-install"/);
   assert.match(html, /id="lyrics-source-asr-note"/);
+  assert.match(html, /id="lyrics-force"/);
+  assert.doesNotMatch(html, /id="lyrics-force"[^>]*checked/);
   assert.match(html, /id="llm-base-url"/);
   assert.match(html, /id="llm-model"/);
   assert.match(html, /id="lyrics-source-save"/);

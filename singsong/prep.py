@@ -67,8 +67,12 @@ def prep_cache_key(
     lyrics_source: str = LYRICS_SOURCE_LLM_REFINE,
     llm_signature: str = "",
     remover_signature: str = "",
+    force_generated: bool = False,
 ) -> str:
     parts = f"{PREP_VERSION}|{backing_mode}|{lyrics_source}|{llm_signature}"
+    # Only forced outcomes append a segment, so existing cache entries stay valid.
+    if force_generated:
+        parts = f"{parts}|forced"
     # Only remote processing appends a segment, so existing local cache entries stay valid.
     if remover_signature:
         parts = f"{parts}|{remover_signature}"
@@ -118,6 +122,7 @@ class PrepManager:
         search_budget_sec: float = SEARCH_BUDGET_SEC,
         backing_mode: Callable[[], str] | None = None,
         lyrics_source: Callable[[], str] | None = None,
+        force_generated_lyrics: Callable[[], bool] | None = None,
         remover: Any | None = None,
         remover_timeout_sec: float = 1800.0,
         timing_detector: Any | None = None,
@@ -137,6 +142,7 @@ class PrepManager:
         self._search_budget_sec = search_budget_sec
         self._backing_mode = backing_mode or (lambda: BACKING_INSTRUMENTAL_SEARCH)
         self._lyrics_source = lyrics_source or (lambda: LYRICS_SOURCE_LLM_REFINE)
+        self._force_generated_lyrics = force_generated_lyrics or (lambda: False)
         self._remover = remover
         self._remover_timeout_sec = remover_timeout_sec
         self._timing_detector = timing_detector
@@ -164,7 +170,14 @@ class PrepManager:
         resolver = getattr(self._remover, "cache_signature", None)
         if callable(resolver):
             remover_signature = str(resolver() or "")
-        return prep_cache_key(item, self._backing_mode(), source, signature, remover_signature)
+        return prep_cache_key(
+            item,
+            self._backing_mode(),
+            source,
+            signature,
+            remover_signature,
+            force_generated=bool(self._force_generated_lyrics()),
+        )
 
     def _on_task_done(self, task: asyncio.Task[None]) -> None:
         if self._task is task:
@@ -334,7 +347,9 @@ class PrepManager:
                 if pct is not None:
                     await self._set_progress(song_id, pct)
 
-        lyrics_known = doc is not None and doc.synced
+        lyrics_known = (
+            doc is not None and doc.synced and not self._force_generated_lyrics()
+        )
         worker = asyncio.create_task(
             asyncio.to_thread(
                 remover.generate,
@@ -550,12 +565,19 @@ class PrepManager:
             removal = await self._generate_backing(song_id, item, doc)
             if removal is not None:
                 lyrics = doc
-                if lyrics is None or not lyrics.synced:
-                    generated = sanitize_lyrics(removal.lyrics, item.duration_sec)
-                    if generated is not None and generated.synced:
-                        lyrics = generated
-                    elif lyrics is None:
-                        lyrics = generated
+                generated = sanitize_lyrics(removal.lyrics, item.duration_sec)
+                if (
+                    generated is not None
+                    and generated.synced
+                    and (
+                        self._force_generated_lyrics()
+                        or lyrics is None
+                        or not lyrics.synced
+                    )
+                ):
+                    lyrics = generated
+                elif lyrics is None:
+                    lyrics = generated
                 decision = generated_instrumental_decision(lyrics, removal.instrumental_audio)
                 await self._finish(song_id, lyrics, decision)
                 return

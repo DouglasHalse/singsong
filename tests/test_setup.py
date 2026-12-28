@@ -218,3 +218,11 @@ def test_lyrics_source_accepts_qwen_asr(tmp_path):
     store = SetupStore(tmp_path / "config.json")
     assert store.update(lyrics_source="qwen_asr").lyrics_source == "qwen_asr"
     assert SetupStore(tmp_path / "config.json").config.lyrics_source == "qwen_asr"
+
+
+def test_force_generated_lyrics_defaults_off_and_persists(tmp_path):
+    path = tmp_path / "config.json"
+    store = SetupStore(path)
+    assert store.config.force_generated_lyrics is False
+    assert store.update(force_generated_lyrics=True).force_generated_lyrics is True
+    assert SetupStore(path).config.force_generated_lyrics is True

@@ -75,6 +75,7 @@ export function lyricsSourceView(config, remover) {
   const showLlmFields = visible && source === "llm_refine";
   const llmUrl = (config?.llm_base_url || "").trim();
   const llmModel = (config?.llm_model || "").trim();
+  const forceGenerated = Boolean(config?.force_generated_lyrics);
   const warning = showLlmFields && !remover?.llm ? LLM_REFINE_WARNING : "";
   const showAsr = visible && source === "qwen_asr";
   const asr = remover?.asr || {};
@@ -104,6 +105,7 @@ export function lyricsSourceView(config, remover) {
     showLlmFields,
     llmUrl,
     llmModel,
+    forceGenerated,
     warning,
     showAsr,
     asrNote,
@@ -128,6 +130,7 @@ export function lyricsSourceHtml() {
       <span><strong>Raw Whisper transcript</strong><span class="small muted">Keep Whisper's transcript verbatim and skip the LLM.</span></span>
     </label>
   </div>
+  <label class="check-row" id="lyrics-force-row"><input type="checkbox" id="lyrics-force"> Force generated lyrics for every song, even when synced lyrics are found</label>
   <div class="lyrics-llm" id="lyrics-source-llm-fields" hidden>
     <div class="lyrics-llm-fields">
       <label>LLM URL<input id="llm-base-url" type="text" maxlength="512" placeholder="http://127.0.0.1:8081/v1" autocomplete="off" spellcheck="false"></label>
@@ -659,6 +662,13 @@ export class HostPopup {
       });
     });
     this.root.querySelector("#lyrics-source").addEventListener("change", (event) => {
+      if (event.target.closest?.("#lyrics-force")) {
+        void this.patchSetup(
+          { force_generated_lyrics: Boolean(event.target.checked) },
+          "#backing-status",
+        );
+        return;
+      }
       const input = event.target.closest?.('input[name="lyrics-source"]');
       if (!input || !input.checked) return;
       void this.patchSetup({ lyrics_source: input.value }, "#backing-status");
@@ -1256,6 +1266,8 @@ export class HostPopup {
     for (const input of box.querySelectorAll('input[name="lyrics-source"]')) {
       input.checked = input.value === view.source;
     }
+    const force = $("#lyrics-force");
+    if (force) force.checked = Boolean(view.forceGenerated);
     const fields = $("#lyrics-source-llm-fields");
     if (fields) fields.hidden = !view.showLlmFields;
     const asrBox = $("#lyrics-source-asr");

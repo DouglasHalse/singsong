@@ -205,6 +205,11 @@ With `backing_mode = vocal_remover`, `PrepManager` looks up lyrics as before and
   (installed or not) and, when the runtime is missing on a local install, an **Install speech
   model** button that posts to `/api/remover/install`; choosing `llm_refine` shows **LLM URL** and **Model name** fields (persisted as
   `llm_base_url` / `llm_model` in `config.json`) with a **Test connection** button beside them.
+  Below the radios, **Force generated lyrics** (`force_generated_lyrics`, off by default, checkbox
+  `#lyrics-force`) runs the full pipeline for songs that already have synced lyrics (no
+  `--instrumental-only`) and keeps the generated lyrics doc instead of the lookup doc, so the
+  selected engine can be checked on any song; it is ignored when the lookup doc has no usable
+  generated replacement (the lookup lyrics stay) and toggling it requeues waiting songs.
   `POST /api/llm/test` sends a minimal chat completion to `{LLM URL}/chat/completions` with the
   typed URL and model (30 s timeout; respects `SINGSONG_LLM_API_KEY` and
   `SINGSONG_LLM_DISABLE_THINKING`) and reports “Connection ready — <model> responded in N s.” or
@@ -261,7 +266,8 @@ download once (`AUDIO_DOWNLOAD_ATTEMPTS = 2`, 1.5 s apart): these 403s are usual
 single-attempt and recover on retry.
 Caching and invalidation: `prep_cache_key()` includes the backing mode, the lyrics source and
 (for `llm_refine`) the LLM URL/model signature, or (for `qwen_asr`) the speech-model signature
-(`qwen3-asr-1.7b-q8`); `PREP_VERSION` is 11. Each prepared song records
+(`qwen3-asr-1.7b-q8`), plus a `forced` segment while Force generated lyrics is on;
+`PREP_VERSION` is 11. Each prepared song records
 `prep_version`; on startup `RoomStore.reset_in_progress(PREP_VERSION)` requeues ready songs whose
 `prep_version` is missing or older, so outcomes cached before a fix (a failed vocal-removal
 fallback, say) are prepared again after an app update without the user re-queuing them. Switching `backing_mode`,
