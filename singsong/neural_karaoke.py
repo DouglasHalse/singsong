@@ -2210,14 +2210,12 @@ def main(argv: Sequence[str] | None = None) -> int:
     config = config_from_args(args)
     if config.llm_base_url and not config.llm_model:
         parser.error("--llm-base-url needs --llm-model (or SINGSONG_LLM_MODEL)")
-    if (
-        config.lyrics_source == "qwen_asr"
-        and not config.asr_base_url
-        and not (config.asr_bin and config.asr_model and config.asr_mmproj)
-    ):
-        parser.error(
-            "--lyrics-source qwen_asr needs --asr-base-url or --asr-bin with --asr-model and --asr-mmproj"
-        )
+    if config.lyrics_source == "qwen_asr" and not config.asr_base_url:
+        given = [path for path in (config.asr_bin, config.asr_model, config.asr_mmproj) if path]
+        if given and len(given) != 3:
+            parser.error(
+                "--lyrics-source qwen_asr needs --asr-base-url or all of --asr-bin, --asr-model and --asr-mmproj"
+            )
 
     pipeline = NeuralKaraokePipeline()
     try:

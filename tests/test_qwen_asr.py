@@ -354,6 +354,19 @@ def test_cli_qwen_lyrics_source_and_asr_flags(tmp_path, monkeypatch):
     assert config_from_args(url_args).asr_base_url == "http://127.0.0.1:9999/v1"
 
     monkeypatch.delenv("SINGSONG_ASR_BASE_URL", raising=False)
+    # Partial ASR flags are a configuration error...
     with pytest.raises(SystemExit) as excinfo:
-        neural_karaoke.main(["--lyrics-source", "qwen_asr", "--out", str(tmp_path), "--audio", "x.wav"])
+        neural_karaoke.main(
+            [
+                "--lyrics-source", "qwen_asr",
+                "--out", str(tmp_path),
+                "--audio", "x.wav",
+                "--asr-bin", "/opt/llama/llama-server",
+            ]
+        )
     assert excinfo.value.code == 2
+
+    # ...but a missing runtime is not: the pipeline logs text_error and keeps the Whisper lines.
+    assert neural_karaoke.main(
+        ["--lyrics-source", "qwen_asr", "--out", str(tmp_path), "--audio", str(tmp_path / "x.wav")]
+    ) == 1
