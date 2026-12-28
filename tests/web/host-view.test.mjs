@@ -3,8 +3,11 @@ import assert from "node:assert/strict";
 import { backingMarkup, backingStatus } from "../../singsong/web/static/js/shared.js";
 import {
   joinCardMarkup,
+  joinHintMarkup,
   nowCardMarkup,
   playerHeadMarkup,
+  queueCardMarkup,
+  queueRailMarkup,
 } from "../../singsong/web/static/js/host-view.js";
 
 const VERIFIED_INSTRUMENTAL = {
@@ -141,4 +144,86 @@ test("joinCardMarkup escapes text and drops non-svg QR payloads", () => {
   assert.equal(joinCardMarkup({}), "");
   assert.equal(joinCardMarkup(), "");
   assert.equal(joinCardMarkup({ qr_svg: "", guest_url: "", room_code: "QDVJ" }), "");
+});
+
+
+const READY_SONG = {
+  id: "q1",
+  video_id: "origBBBBBBB",
+  title: "Sweet Caroline",
+  artist: "Neil Diamond",
+  singer: "Jordan",
+  duration_sec: 201,
+  phase: "ready",
+  tier: "instrumental_verified",
+  playback: "original",
+  instrumental_video_id: null,
+  shift_sec: 0,
+};
+
+test("nowCardMarkup adds the live equalizer row and the singer line", () => {
+  const html = nowCardMarkup({ ...ORIGINAL, singer: "Alex" });
+  assert.ok(html.includes('class="now-eyebrow-row"'));
+  assert.ok(html.includes("Now singing"));
+  assert.ok(html.includes('class="live-meta"'));
+  assert.ok(html.includes('class="eq"'));
+  assert.ok(html.includes('class="now-who"'));
+  assert.ok(html.includes(">A</span>Alex"));
+  const noSinger = nowCardMarkup({ ...ORIGINAL, singer: "" });
+  assert.ok(!noSinger.includes("now-who"));
+});
+
+test("queueCardMarkup shows singer, prep progress and the remove button per card state", () => {
+  const waiting = queueCardMarkup(READY_SONG, 1);
+  assert.ok(waiting.includes('data-remove="q1"'));
+  assert.ok(waiting.includes('class="q-singer"'));
+  assert.ok(waiting.includes(">J</span>Jordan"));
+  assert.ok(!waiting.includes("q-prog"));
+  assert.ok(!waiting.includes("q-now"));
+
+  const active = queueCardMarkup({ ...READY_SONG, id: "now1", title: "Wonderwall" }, 0, { active: true });
+  assert.ok(active.includes('class="q-card tier-verified active"'));
+  assert.ok(active.includes('class="q-now"'));
+  assert.ok(!active.includes("data-remove"));
+
+  const preparing = queueCardMarkup(
+    { ...READY_SONG, id: "q2", phase: "separating_vocals", tier: null, progress: 64, singer: "" },
+    2,
+  );
+  assert.ok(preparing.includes('class="q-prog"'));
+  assert.ok(preparing.includes("Removing vocals…"));
+  assert.ok(preparing.includes("width:64%"));
+  assert.ok(preparing.includes(">64%</div>"));
+  assert.ok(!preparing.includes("q-singer"));
+});
+
+test("queueRailMarkup builds the Up next header, cards and Recently sang chips", () => {
+  const html = queueRailMarkup({
+    now: { ...READY_SONG, id: "now1", title: "Wonderwall" },
+    queue: [READY_SONG, { ...READY_SONG, id: "q2", title: "Take <On> Me" }],
+    history: [{ video_id: "origCCCCCCC", title: "Don't Stop Me Now", artist: "Queen", singer: "Maya" }],
+  });
+  assert.match(html, /<h2>Up next<\/h2>/);
+  assert.ok(html.includes("2 songs · ~7 min"));
+  assert.ok(html.includes(">1</div>"));
+  assert.ok(html.includes("Take &lt;On&gt; Me"));
+  assert.ok(html.includes('class="recent-row"'));
+  assert.ok(html.includes("Recently sang"));
+  assert.ok(html.includes('data-sing-again="origCCCCCCC"'));
+  assert.ok(html.includes("Sing again"));
+
+  const empty = queueRailMarkup({});
+  assert.ok(empty.includes("Queue is empty"));
+  assert.ok(empty.includes('<span class="rail-meta" id="rail-meta"></span>'));
+  assert.ok(!empty.includes("recent-row"));
+
+  const many = queueRailMarkup({ history: new Array(7).fill({ video_id: "origCCCCCCC", title: "T", artist: "A" }) });
+  assert.equal((many.match(/data-sing-again=/g) || []).length, 5);
+});
+
+test("joinHintMarkup strips the scheme and adds the copy glyph", () => {
+  const html = joinHintMarkup("http://192.168.1.50:8765/?room=K7QP");
+  assert.ok(html.includes("192.168.1.50:8765/?room=K7QP"));
+  assert.ok(html.includes("<svg"));
+  assert.ok(joinHintMarkup("https://h/?room=<b>").includes("h/?room=&lt;b&gt;"));
 });

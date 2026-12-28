@@ -1,5 +1,5 @@
-import { esc, itemStatus, PHASE_LABEL, setupMarquees } from "./shared.js";
-import { joinCardMarkup, nowCardMarkup, playerHeadMarkup } from "./host-view.js";
+import { esc, itemStatus, PHASE_LABEL, setupMarquees, writeClipboard } from "./shared.js";
+import { joinCardMarkup, joinHintMarkup, nowCardMarkup, playerHeadMarkup, queueRailMarkup } from "./host-view.js";
 import { HostPlayer } from "./player.js";
 import { HostPopup } from "./host-popup.js";
 import { CastSender } from "./cast-sender.js";
@@ -31,7 +31,7 @@ app.innerHTML = `
   <div class="host-shell">
     <header class="host-top">
       <div class="brand">SingSong <span class="room-chip" id="room-chip"></span></div>
-      <div class="join-hint" id="join-hint"></div>
+      <button class="join-hint" id="join-hint" type="button" title="Copy the join link" aria-label="Copy the join link"></button>
       <div class="top-actions">
         <button class="remote-pill" id="remote-pill" type="button" hidden></button>
         <button class="mic-pill off" id="mic-pill" type="button" hidden><i></i><span id="mic-pill-text"></span></button>
@@ -108,6 +108,16 @@ $("#stage").addEventListener("click", (event) => {
 $("#now-card").addEventListener("click", (event) => {
   if (event.target.closest("[data-action='use-original']")) fallbackToOriginal();
 });
+$("#queue-rail").addEventListener("click", (event) => {
+  const removeButton = event.target.closest("[data-remove]");
+  if (removeButton) {
+    void removeQueuedSong(removeButton.dataset.remove);
+    return;
+  }
+  const again = event.target.closest("[data-sing-again]");
+  if (again) void singAgain(again.dataset.singAgain);
+});
+$("#join-hint").addEventListener("click", () => void copyJoinLink());
 $("#host-skip").addEventListener("click", () => advance());
 $("#host-pause").addEventListener("click", () => {
   player.togglePause();
@@ -163,14 +173,35 @@ function startSession() {
   requestWakeLock();
 }
 
-function showToast(message) {
+function showToast(message, action = null) {
   const toast = $("#toast");
-  toast.textContent = message;
+  toast.innerHTML = "";
+  const text = document.createElement("span");
+  text.textContent = message;
+  toast.appendChild(text);
+  if (action) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "toast-action";
+    button.textContent = action.label;
+    button.addEventListener(
+      "click",
+      () => {
+        dismissToast();
+        action.onClick?.();
+      },
+      { once: true },
+    );
+    toast.appendChild(button);
+  }
   toast.hidden = false;
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => {
-    toast.hidden = true;
-  }, 3500);
+  toastTimer = setTimeout(dismissToast, action ? 6000 : 3500);
+}
+
+function dismissToast() {
+  clearTimeout(toastTimer);
+  $("#toast").hidden = true;
 }
 
 async function reportPlayback() {
@@ -253,7 +284,7 @@ function applySetupPayload(payload) {
   renderMicPill();
   syncCast(config.cast_app_id);
   $("#room-chip").textContent = room;
-  $("#join-hint").textContent = String(roomInfo.guest_url || "").replace(/^https?:\/\//, "");
+  $("#join-hint").innerHTML = joinHintMarkup(roomInfo.guest_url);
   renderedJoinKey = "";
   if (renderedStageKey === "lobby") {
     renderedStageKey = "";
@@ -301,28 +332,93 @@ function syncCast(castAppId) {
 
 function renderQueue() {
   const rail = $("#queue-rail");
-  const now = state?.now_playing;
-  const waiting = state?.queue || [];
-  const items = now ? [now, ...waiting] : waiting;
-  if (items.length === 0) {
-    rail.innerHTML = `<div class="q-empty">Queue is empty — scan the QR code to add songs.</div>`;
-    return;
-  }
-  rail.innerHTML = items
-    .map((item, index) => {
-      const meta = itemStatus(item);
-      const active = Boolean(now) && item.id === now.id;
-      return `<article class="q-card ${meta.cls}${active ? " active" : ""}">
-        <div class="q-index">${index + 1}</div>
-        <div class="q-main"><div class="q-title"><span class="marquee-text">${esc(item.title)}</span></div><div class="q-artist"><span class="marquee-text">${esc(item.artist)}</span></div></div>
-        <div class="q-tags">${active ? `<span class="q-now">Now</span>` : ""}<div class="q-badge badge ${meta.cls}">${esc(meta.short)}</div></div>
-      </article>`;
-    })
-    .join("");
+  rail.innerHTML = queueRailMarkup({
+    now: state?.now_playing || null,
+    queue: state?.queue || [],
+    history: state?.history || [],
+  });
   setupMarquees(rail);
   document.fonts?.ready?.then(() => {
     if (rail.isConnected) setupMarquees(rail);
   });
+}
+
+let removingSong = false;
+
+async function removeQueuedSong(songId) {
+  if (removingSong) return;
+  removingSong = true;
+  try {
+    const response = await fetch(
+      `/api/host/queue/${encodeURIComponent(songId)}?room=${encodeURIComponent(room)}`,
+      { method: "DELETE" },
+    );
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.detail || "Could not remove the song.");
+    state = data;
+    render();
+    const removed = data.removed;
+    const index = Number(data.index) || 0;
+    showToast(`Removed ${removed.title}`, {
+      label: "Undo",
+      onClick: () => restoreQueuedSong(removed, index),
+    });
+  } catch (error) {
+    showToast(error.message || "Could not remove the song.");
+  } finally {
+    removingSong = false;
+  }
+}
+
+async function restoreQueuedSong(song, index) {
+  await queueSong(song, { index, done: `Restored ${song.title}` });
+}
+
+async function singAgain(videoId) {
+  const item = (state?.history || []).find((entry) => entry.video_id === videoId);
+  if (!item) return;
+  await queueSong(item, { done: `Queued ${item.title}` });
+}
+
+async function queueSong(song, { index = null, done = "Queued song" } = {}) {
+  try {
+    const payload = {
+      room,
+      song: {
+        video_id: song.video_id,
+        title: song.title,
+        artist: song.artist,
+        duration_sec: song.duration_sec,
+        thumbnail_url: song.thumbnail_url,
+      },
+      singer: song.singer || "",
+      device: "",
+    };
+    if (index !== null) payload.index = index;
+    const response = await fetch("/api/queue", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.detail || "Could not queue the song.");
+    state = data;
+    render();
+    showToast(done);
+  } catch (error) {
+    showToast(error.message || "Could not queue the song.");
+  }
+}
+
+async function copyJoinLink() {
+  const url = roomInfo?.guest_url || "";
+  if (!url) return;
+  try {
+    await writeClipboard(url);
+    showToast("Join link copied");
+  } catch {
+    showToast("Could not copy the join link");
+  }
 }
 
 window.addEventListener("resize", () => {
@@ -403,7 +499,7 @@ function renderStage(mode, now) {
 }
 
 function playerStateKey(now) {
-  return `${now.id}:${now.tier}:${now.playback}:${now.instrumental_video_id}`;
+  return `${now.id}:${now.tier}:${now.playback}:${now.instrumental_video_id}:${now.singer || ""}`;
 }
 
 function renderNowCard(now) {
@@ -553,7 +649,7 @@ async function boot() {
   room = roomInfo.room_code;
   state = roomInfo.state;
   mountVersionWidget($("#version-widget"), { current: roomInfo.server_version });
-  $("#join-hint").textContent = roomInfo.guest_url.replace(/^https?:\/\//, "");
+  $("#join-hint").innerHTML = joinHintMarkup(roomInfo.guest_url);
   popup.setDevices(roomInfo.mic_device_ids || []);
   setupNeeded = Boolean(roomInfo.setup_needed);
   applySetupNeeded();

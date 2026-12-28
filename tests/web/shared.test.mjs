@@ -1,10 +1,21 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { TIER_META, esc, formatDuration, itemStatus, marqueeMetrics, parseSongMetadata } from "../../singsong/web/static/js/shared.js";
+import { TIER_META, esc, formatDuration, initials, itemStatus, marqueeMetrics, parseSongMetadata, queueSummary } from "../../singsong/web/static/js/shared.js";
 
 test("esc escapes HTML metacharacters", () => {
   assert.equal(esc(`<a href="x">'&`), "&lt;a href=&quot;x&quot;&gt;&#39;&amp;");
   assert.equal(esc(null), "");
+});
+
+test("queueSummary and initials back the shared meta and avatars", () => {
+  assert.equal(queueSummary([]), "");
+  assert.equal(queueSummary(null), "");
+  assert.equal(queueSummary([{ duration_sec: 200 }]), "1 song · ~3 min");
+  assert.equal(queueSummary([{ duration_sec: 201 }, { duration_sec: 244 }]), "2 songs · ~7 min");
+  assert.equal(queueSummary([{ duration_sec: 0 }]), "1 song · ~1 min");
+  assert.equal(initials("alex"), "A");
+  assert.equal(initials(""), "?");
+  assert.equal(initials(undefined), "?");
 });
 
 test("formatDuration formats minutes and seconds", () => {

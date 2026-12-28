@@ -429,6 +429,7 @@ def test_setup_and_host_endpoints_are_local_only(tmp_path):
         assert remote.post("/api/llm/test", json={}).status_code == 403
         assert remote.post("/api/host/advance?room=ABCD").status_code == 403
         assert remote.post("/api/host/fallback?room=ABCD").status_code == 403
+        assert remote.delete("/api/host/queue/anything?room=ABCD").status_code == 403
         assert remote.get("/api/room").status_code == 403
         assert remote.get("/api/state", params={"room": "ABCD"}).status_code == 403
         assert remote.get("/host").status_code == 403
@@ -1313,6 +1314,81 @@ def test_display_snapshot_carries_progress(tmp_path):
     assert snapshot["now"]["progress"] == 42
     assert snapshot["now"]["phase"] == "separating_vocals"
     assert snapshot["queue"][0]["progress"] == 0
+
+
+def test_display_snapshot_carries_singers_queue_durations_and_last_sang(tmp_path):
+    app, prep, youtube, store, setup, firewall = make_app(tmp_path)
+    with TestClient(app) as client:
+        client.post(
+            "/api/queue",
+            json={"room": "ABCD", "singer": "Alex", "song": song_json("origAAAAAAA")},
+        )
+        client.post(
+            "/api/queue",
+            json={"room": "ABCD", "singer": "Jordan", "song": song_json("origBBBBBBB", title="Other")},
+        )
+        first = client.get("/api/display", params={"room": "ABCD"}).json()
+        assert first["now"]["singer"] == "Alex"
+        assert first["queue"][0]["singer"] == "Jordan"
+        assert first["queue"][0]["duration_sec"] == 200
+        assert first["just_sang"] is None
+
+        client.post("/api/host/advance?room=ABCD")
+        second = client.get("/api/display", params={"room": "ABCD"}).json()
+        assert second["now"]["singer"] == "Jordan"
+        assert second["queue"] == []
+        assert second["just_sang"] == {"title": "Creep", "artist": "Radiohead", "singer": "Alex"}
+
+
+def test_host_remove_takes_any_waiting_song_and_returns_restore_info(tmp_path):
+    app, prep, youtube, store, setup, firewall = make_app(tmp_path)
+    with TestClient(app) as client:
+        client.post(
+            "/api/queue",
+            json={"room": "ABCD", "singer": "Alex", "device": "device-1", "song": song_json("origAAAAAAA")},
+        )
+        second = client.post(
+            "/api/queue",
+            json={"room": "ABCD", "singer": "Jordan", "device": "device-2", "song": song_json("origBBBBBBB", title="Other")},
+        ).json()
+        client.post(
+            "/api/queue",
+            json={"room": "ABCD", "singer": "Maya", "device": "device-3", "song": song_json("origCCCCCCC", title="Third")},
+        )
+        target = second["queue"][0]["id"]
+        before = prep.kicks
+        removed = client.delete(f"/api/host/queue/{target}?room=ABCD")
+        assert removed.status_code == 200
+        body = removed.json()
+        assert body["index"] == 0
+        assert body["removed"] == {
+            "video_id": "origBBBBBBB",
+            "title": "Other",
+            "artist": "Radiohead",
+            "duration_sec": 200,
+            "thumbnail_url": "https://i.ytimg.com/vi/origBBBBBBB/mqdefault.jpg",
+            "singer": "Jordan",
+        }
+        assert [item["title"] for item in body["queue"]] == ["Third"]
+        assert store.owner_of(target) == ""
+        assert prep.kicks == before + 1
+
+        now_id = body["now_playing"]["id"]
+        assert client.delete(f"/api/host/queue/{now_id}?room=ABCD").status_code == 404
+        assert client.delete("/api/host/queue/missing?room=ABCD").status_code == 404
+
+        restored = client.post(
+            "/api/queue",
+            json={
+                "room": "ABCD",
+                "song": {k: body["removed"][k] for k in ("video_id", "title", "artist", "duration_sec", "thumbnail_url")},
+                "singer": body["removed"]["singer"],
+                "index": body["index"],
+                "device": "",
+            },
+        )
+        assert restored.status_code == 201
+        assert [item["title"] for item in restored.json()["queue"]] == ["Other", "Third"]
 
 
 def test_remote_remover_settings_patch_payload_and_requeue(tmp_path):

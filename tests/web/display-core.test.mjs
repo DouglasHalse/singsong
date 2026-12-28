@@ -17,8 +17,10 @@ import {
   prepPhaseLabel,
   prepProgress,
   progressStructureKey,
+  queueHeadMarkup,
   queueMarkup,
   queueStructureKey,
+  queueSummaryText,
   stageStructureKey,
   stripWordTiming,
   structureKey,
@@ -539,4 +541,120 @@ test("display surface marks a paused player without touching a running song", ()
   // A paused playback at position 0 is the gap before play starts, not a pause.
   surface.draw(snapshot({ playback: { song_id: "s1", playing: false, position_sec: 0, at_ms: 1000 } }), 3000);
   assert.ok(!root.innerHTML.includes(">Paused<"));
+});
+
+
+test("queue head shows the Up next summary and the last song", () => {
+  const lastSang = snapshot({ just_sang: { title: "Don't Stop Me Now", artist: "Queen", singer: "Maya" } });
+  const html = queueHeadMarkup(lastSang);
+  assert.ok(html.includes("Up next"));
+  assert.ok(!html.includes("disp-queue-meta"));
+  assert.ok(html.includes('class="disp-just-sang"'));
+  assert.ok(html.includes("Just sang"));
+  assert.ok(html.includes("<strong>Don&#39;t Stop Me Now</strong> · Queen"));
+  assert.ok(html.includes(">M</span>Maya"));
+
+  const withQueue = snapshot({
+    queue: [
+      { id: "q1", title: "A", artist: "X", singer: "Jordan", duration_sec: 201, phase: "ready", tier: "instrumental_verified", progress: 100 },
+      { id: "q2", title: "B", artist: "Y", duration_sec: 244, phase: "ready", tier: "vocal_synced", progress: 100 },
+    ],
+  });
+  assert.equal(queueSummaryText(withQueue), "2 songs · ~7 min");
+  const head = queueHeadMarkup(withQueue);
+  assert.ok(head.includes('class="disp-queue-meta">2 songs · ~7 min</span>'));
+  assert.ok(!head.includes("disp-just-sang"));
+});
+
+test("queueMarkup shows singers and a progress row for a preparing card", () => {
+  const html = queueMarkup(
+    snapshot({
+      queue: [
+        { id: "q1", title: "Sweet Caroline", artist: "Neil Diamond", singer: "Jordan", duration_sec: 201, phase: "ready", tier: "instrumental_verified", progress: 100 },
+        { id: "q2", title: "Mr. Brightside", artist: "The Killers", singer: "Alex", duration_sec: 228, phase: "separating_vocals", tier: null, progress: 64 },
+      ],
+    }),
+  );
+  assert.ok(html.includes('<span class="disp-q-singer"><span class="avatar sm">J</span>Jordan</span>'));
+  assert.ok(
+    html.includes(
+      '<span class="disp-q-prog"><span class="disp-q-phase">Removing vocals…</span><span class="disp-bar-mini"><span style="width:64%"></span></span></span>',
+    ),
+  );
+  assert.ok(html.includes('<span class="disp-q-badge badge tier-wait">64%</span>'));
+  assert.equal((html.match(/disp-q-prog/g) || []).length, 1);
+});
+
+test("display markup puts the equalizer and singer in the meta and the head in the footer", () => {
+  const playing = snapshot({
+    now: { ...snapshot().now, singer: "Alex" },
+    just_sang: { title: "Don't Stop Me Now", artist: "Queen", singer: "Maya" },
+    queue: [
+      { id: "q1", title: "Next", artist: "X", singer: "Jordan", duration_sec: 200, phase: "ready", tier: "instrumental_verified", progress: 100 },
+    ],
+  });
+  const html = displayMarkup(playing, 0, { timeSec: 0 });
+  assert.ok(html.includes('<span class="disp-eq" aria-hidden="true"><i></i><i></i><i></i></span>'));
+  assert.ok(html.includes('<span class="disp-singer"><span class="avatar sm">A</span>Alex</span>'));
+  assert.ok(html.includes('<footer class="disp-footer"><div class="disp-queue-head">'));
+  assert.ok(html.includes('<div class="disp-queue"><article class="disp-q-card tier-verified"'));
+  assert.ok(html.includes('class="disp-queue-meta">1 song · ~3 min</span>'));
+  assert.ok(html.includes("Just sang"));
+
+  assert.ok(!displayMarkup(playing, 0, { paused: true }).includes('class="disp-eq"'));
+  assert.ok(!displayMarkup(snapshot(), 0, { timeSec: 0 }).includes("disp-singer"));
+});
+
+test("stageStructureKey changes with the playing singer", () => {
+  const base = snapshot();
+  const withSinger = snapshot({ now: { ...base.now, singer: "Alex" } });
+  assert.notEqual(stageStructureKey(base), stageStructureKey(withSinger));
+});
+
+test("updateQueueView also moves the mini progress bar", () => {
+  const badge = { textContent: "40%", className: "disp-q-badge badge tier-wait" };
+  const mini = { style: { width: "40%" } };
+  const card = {
+    className: "disp-q-card tier-wait",
+    dataset: { id: "q1" },
+    querySelector: (selector) => {
+      if (selector === ".disp-q-badge") return badge;
+      if (selector === ".disp-q-prog .disp-bar-mini > span") return mini;
+      return null;
+    },
+  };
+  const root = { querySelectorAll: (selector) => (selector === ".disp-q-card" ? [card] : []) };
+  updateQueueView(
+    root,
+    snapshot({ queue: [{ id: "q1", title: "Next", artist: "X", phase: "separating_vocals", tier: null, progress: 71 }] }),
+  );
+  assert.equal(mini.style.width, "71%");
+  assert.equal(badge.textContent, "71%");
+});
+
+test("display surface re-renders the queue head when the queue changes", () => {
+  const footer = { innerHTML: "", querySelectorAll: () => [] };
+  const head = { outerHTML: "" };
+  const root = {
+    innerHTML: "",
+    classList: { remove() {} },
+    querySelector: (selector) => ({ ".disp-queue": footer, ".disp-queue-head": head })[selector] ?? null,
+    querySelectorAll: () => [],
+  };
+  const surface = createDisplaySurface(root);
+  surface.draw(preparingSnapshot(), 1000);
+  root.innerHTML = "";
+  surface.draw(
+    preparingSnapshot({
+      queue: [
+        { id: "q1", title: "Next", artist: "X", singer: "Jordan", duration_sec: 220, phase: "aligning", tier: null, progress: 12 },
+      ],
+    }),
+    1200,
+  );
+  assert.equal(root.innerHTML, "");
+  assert.ok(footer.innerHTML.includes("Next"));
+  assert.ok(footer.innerHTML.includes('<span class="avatar sm">J</span>Jordan'));
+  assert.ok(head.outerHTML.includes("1 song · ~4 min"));
+  assert.ok(head.outerHTML.includes("Up next"));
 });

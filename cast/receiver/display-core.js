@@ -83,6 +83,43 @@ function esc(value) {
   }[ch]));
 }
 
+function initials(name) {
+  return String(name || "?").trim().slice(0, 1).toUpperCase() || "?";
+}
+
+export function queueSummaryText(snapshot) {
+  const queue = snapshot?.queue || [];
+  if (queue.length === 0) return "";
+  const totalSec = queue.reduce((sum, item) => sum + Math.max(0, Number(item.duration_sec) || 0), 0);
+  const minutes = Math.max(1, Math.round(totalSec / 60));
+  return `${queue.length} ${queue.length === 1 ? "song" : "songs"} · ~${minutes} min`;
+}
+
+function preparingCard(item) {
+  return (
+    Boolean(item?.phase) &&
+    item.phase !== "ready" &&
+    item.phase !== "queued" &&
+    Number.isFinite(Number(item?.progress))
+  );
+}
+
+function singerChipMarkup(singer) {
+  const name = String(singer || "").trim();
+  if (!name) return "";
+  return `<span class="avatar sm">${esc(initials(name))}</span>${esc(name)}`;
+}
+
+export function queueHeadMarkup(snapshot) {
+  const summary = queueSummaryText(snapshot);
+  const last = snapshot?.just_sang;
+  const justSang =
+    last && last.title
+      ? `<div class="disp-just-sang"><span class="label">Just sang</span><strong>${esc(last.title)}</strong>${last.artist ? ` · ${esc(last.artist)}` : ""}${last.singer ? ` <span class="ds-singer">${singerChipMarkup(last.singer)}</span>` : ""}</div>`
+      : "";
+  return `<div class="disp-queue-head"><div class="dh-left"><span class="disp-upnext">Up next</span>${summary ? `<span class="disp-queue-meta">${esc(summary)}</span>` : ""}</div>${justSang}</div>`;
+}
+
 export function itemStatus(item) {
   if (item?.phase === "ready" && item.tier && TIER_META[item.tier]) {
     return TIER_META[item.tier];
@@ -202,6 +239,7 @@ export function stageStructureKey(snapshot) {
     snapshot?.room_code || "",
     snapshot?.guest_url || "",
     now?.id || "",
+    now?.singer || "",
     now?.phase || "",
     now?.tier || "",
     now?.lyrics?.synced ? "s" : "u",
@@ -251,9 +289,15 @@ export function queueMarkup(snapshot) {
   return queue
     .map((item, index) => {
       const meta = itemStatus(item);
+      const singer = String(item.singer || "").trim()
+        ? `<span class="disp-q-singer">${singerChipMarkup(item.singer)}</span>`
+        : "";
+      const prog = preparingCard(item)
+        ? `<span class="disp-q-prog"><span class="disp-q-phase">${esc(PHASE_LABEL[item.phase] || item.phase)}</span><span class="disp-bar-mini"><span style="width:${prepProgress(item)}%"></span></span></span>`
+        : "";
       return `<article class="disp-q-card ${meta.cls}" data-id="${esc(item.id)}">
         <span class="disp-q-index">${index + 1}</span>
-        <span class="disp-q-main"><span class="disp-q-title"><span class="marquee-text">${esc(item.title)}</span></span><span class="disp-q-artist"><span class="marquee-text">${esc(item.artist)}</span></span></span>
+        <span class="disp-q-main"><span class="disp-q-title"><span class="marquee-text">${esc(item.title)}</span></span><span class="disp-q-artist"><span class="marquee-text">${esc(item.artist)}</span></span>${singer}${prog}</span>
         <span class="disp-q-badge badge ${meta.cls}">${esc(meta.short)}</span>
       </article>`;
     })
@@ -447,8 +491,12 @@ export function displayMarkup(snapshot, lineIdx = -1, { stale = false, paused = 
       </div>
     </section>`;
   } else {
+    const eq = stale || paused ? "" : `<span class="disp-eq" aria-hidden="true"><i></i><i></i><i></i></span>`;
+    const singer = String(now?.singer || "").trim()
+      ? `<span class="disp-singer">${singerChipMarkup(now.singer)}</span>`
+      : "";
     stage = `<section class="disp-stage disp-player">
-      <div class="disp-meta"><span class="badge ${meta.cls}">${esc(meta.label)}</span><span class="disp-track">${esc(now?.title || "")} · ${esc(now?.artist || "")}</span></div>
+      <div class="disp-meta">${eq}<span class="badge ${meta.cls}">${esc(meta.label)}</span><span class="disp-track">${esc(now?.title || "")} · ${esc(now?.artist || "")}</span>${singer}</div>
       <div class="disp-player-body">
         <div id="disp-lyrics" class="disp-lyrics">${lyricsMarkup(snapshot, lineIdx, timeSec)}</div>
         ${joinRailMarkup(snapshot)}
@@ -460,7 +508,7 @@ export function displayMarkup(snapshot, lineIdx = -1, { stale = false, paused = 
     : paused
       ? `<div class="disp-stale">Paused</div>`
       : "";
-  return `<div class="display-shell${stale ? " stale" : ""}">${notice}${stage}<footer class="disp-queue">${queueMarkup(snapshot)}</footer></div>`;
+  return `<div class="display-shell${stale ? " stale" : ""}">${notice}${stage}<footer class="disp-footer">${queueHeadMarkup(snapshot)}<div class="disp-queue">${queueMarkup(snapshot)}</div></footer></div>`;
 }
 
 export function updatePreparingView(root, snapshot) {
@@ -492,6 +540,11 @@ export function updateQueueView(root, snapshot) {
     if (badge.textContent !== meta.short) badge.textContent = meta.short;
     const badgeClass = `disp-q-badge badge ${meta.cls}`;
     if (badge.className !== badgeClass) badge.className = badgeClass;
+    const bar = card.querySelector(".disp-q-prog .disp-bar-mini > span");
+    if (bar) {
+      const width = `${prepProgress(item)}%`;
+      if (bar.style.width !== width) bar.style.width = width;
+    }
   });
 }
 
@@ -541,6 +594,8 @@ export function createDisplaySurface(root) {
         setupMarquees(footer);
         globalThis.document?.fonts?.ready?.then(() => setupMarquees(footer));
       }
+      const head = root.querySelector(".disp-queue-head");
+      if (head) head.outerHTML = queueHeadMarkup(snapshot);
     }
     const progressKey = progressStructureKey(snapshot);
     if (progressKey !== lastProgressKey) {
