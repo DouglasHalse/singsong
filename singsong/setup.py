@@ -47,6 +47,8 @@ class SetupConfig(BaseModel):
     lyrics_source: LyricsSource = "qwen_asr"
     # Bumped when stored defaults change; older config files are migrated once in SetupStore._load.
     config_version: int = 2
+    # Generate lyrics even when synced lyrics were found, for checking accuracy on any song.
+    force_generated_lyrics: bool = False
     # OpenAI-compatible endpoint used for LLM-refined lyrics; the SINGSONG_LLM_* env vars remain a fallback.
     llm_base_url: str | None = None
     llm_model: str | None = None

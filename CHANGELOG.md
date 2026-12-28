@@ -8,6 +8,8 @@
   instead of 47–95 s). The vocal-remover install also fetches the ~2.5 GB speech runtime,
   existing installs download it in the background on startup, and configs still on LLM refine
   switch to Qwen3-ASR once (their LLM settings are kept if they want it back).
+- New **Force generated lyrics** checkbox under Settings → Playback → Generated lyrics (off by
+  default): generates lyrics for every song, even ones with synced lyrics, to compare accuracy.
 - Vocal-remover jobs that crash or stall on the processing PC now fail within minutes with the
   reason instead of leaving the song stuck on “Removing vocals” until the 30-minute timeout; deleting
   a running job stops its remover process.

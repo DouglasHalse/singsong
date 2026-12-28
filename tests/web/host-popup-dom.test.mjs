@@ -125,6 +125,7 @@ function resetDom() {
 function setupPayload({
   backing_mode = "vocal_remover",
   lyrics_source = "llm_refine",
+  force_generated_lyrics = false,
   llm = false,
   available = true,
   asr = { ready: true, installable: false },
@@ -149,6 +150,7 @@ function setupPayload({
       cast_app_id: null,
       backing_mode,
       lyrics_source,
+      force_generated_lyrics,
       llm_base_url,
       llm_model,
     },
@@ -1271,4 +1273,44 @@ test("About shows only the GitHub repository link", () => {
   );
   assert.ok(!html.includes("Hermes Agent"));
   assert.ok(!html.includes("THIRD_PARTY_NOTICES"));
+});
+
+
+test("Force generated lyrics checkbox renders from config and PATCHes the toggle", async () => {
+  const requests = [];
+  let force = false;
+  globalThis.fetch = async (path, options = {}) => {
+    const body = options.body ? JSON.parse(options.body) : null;
+    requests.push({ path, method: options.method || "GET", body });
+    force = body?.force_generated_lyrics ?? force;
+    return {
+      ok: true,
+      json: async () => setupPayload({ backing_mode: "vocal_remover", force_generated_lyrics: force }),
+    };
+  };
+  try {
+    const popup = resetDom();
+    popup.applyPayload(setupPayload({ backing_mode: "vocal_remover", force_generated_lyrics: false }));
+    assert.equal(el("lyrics-force").checked, false);
+    popup.applyPayload(setupPayload({ backing_mode: "vocal_remover", force_generated_lyrics: true }));
+    assert.equal(el("lyrics-force").checked, true);
+    popup.applyPayload(setupPayload({ backing_mode: "vocal_remover", force_generated_lyrics: false }));
+    assert.equal(el("lyrics-force").checked, false);
+
+    const target = {
+      checked: true,
+      closest: (selector) => (selector === "#lyrics-force" ? target : null),
+    };
+    el("lyrics-source").emit("change", { target });
+    await nextTick();
+    assert.deepEqual(requests, [
+      { path: "/api/setup", method: "PATCH", body: { force_generated_lyrics: true } },
+    ]);
+    assert.equal(el("lyrics-force").checked, true);
+
+    popup.applyPayload(setupPayload({ backing_mode: "instrumental_search" }));
+    assert.equal(el("lyrics-source").hidden, true);
+  } finally {
+    delete globalThis.fetch;
+  }
 });

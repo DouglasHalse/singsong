@@ -190,6 +190,7 @@ def build(
     youtube=None,
     backing_mode=None,
     lyrics_source=None,
+    force_generated_lyrics=None,
     remover=None,
     timing_detector=None,
 ):
@@ -214,6 +215,8 @@ def build(
         extra["backing_mode"] = backing_mode
     if lyrics_source is not None:
         extra["lyrics_source"] = lyrics_source
+    if force_generated_lyrics is not None:
+        extra["force_generated_lyrics"] = force_generated_lyrics
     if remover is not None:
         extra["remover"] = remover
     if timing_detector is not None:
@@ -1378,3 +1381,81 @@ async def test_remote_remover_signature_changes_the_prep_cache_entry(tmp_path):
     assert other_remover.calls, "a different remote server must not reuse the cached outcome"
     other_key = prep_cache_key(item2, "vocal_remover", "llm_refine", "", "remote:https://b.example")
     assert (tmp_path / "cache" / f"{other_key}.json").exists()
+
+
+def test_prep_cache_key_depends_on_force_generated():
+    item = SongItem(**make_song().model_dump(), id="seed")
+    plain = prep_cache_key(item, "vocal_remover", "qwen_asr")
+    assert prep_cache_key(item, "vocal_remover", "qwen_asr", force_generated=True) != plain
+    assert prep_cache_key(item, "vocal_remover", "qwen_asr", "", "", False) == plain
+
+
+async def test_force_generated_lyrics_overrides_synced_lookup_lyrics(tmp_path):
+    remover = FakeRemover(removal(lyrics=generated()))
+    manager, store, lyrics, youtube, aligner, events = build(
+        tmp_path,
+        docs={"Creep": synced()},
+        remover=remover,
+        backing_mode=lambda: "vocal_remover",
+        force_generated_lyrics=lambda: True,
+    )
+    item = store.add_song(make_song())
+    await manager.drain()
+    got = store.find_song(item.id)
+    assert got is not None and got.phase is Phase.READY
+    assert got.tier is Tier.INSTRUMENTAL_GENERATED
+    assert got.playback is Playback.GENERATED
+    assert got.lyrics is not None and got.lyrics.source == "neural-karaoke"
+    assert got.lyrics.lines[0].text == "gen 0"
+    assert remover.calls == [("origAAAAAAA", False)]
+    assert youtube.queries == [] and aligner.calls == []
+
+
+async def test_force_generated_lyrics_keeps_lookup_when_generation_is_missing(tmp_path):
+    remover = FakeRemover(removal())
+    manager, store, lyrics, youtube, aligner, events = build(
+        tmp_path,
+        docs={"Creep": synced()},
+        remover=remover,
+        backing_mode=lambda: "vocal_remover",
+        force_generated_lyrics=lambda: True,
+    )
+    item = store.add_song(make_song())
+    await manager.drain()
+    got = store.find_song(item.id)
+    assert got is not None
+    assert got.lyrics is not None and got.lyrics.source == "test" and got.lyrics.synced
+    assert remover.calls == [("origAAAAAAA", False)]
+
+
+async def test_force_generated_lyrics_outcomes_are_cached_separately(tmp_path):
+    cache = PrepCache(tmp_path / "cache")
+    remover = FakeRemover(removal(lyrics=generated()))
+    manager, store, lyrics, youtube, aligner, events = build(
+        tmp_path,
+        docs={"Creep": synced()},
+        cache=cache,
+        remover=remover,
+        backing_mode=lambda: "vocal_remover",
+        force_generated_lyrics=lambda: True,
+    )
+    item = store.add_song(make_song())
+    await manager.drain()
+    assert remover.calls == [("origAAAAAAA", False)]
+    forced_key = prep_cache_key(item, "vocal_remover", "llm_refine", force_generated=True)
+    assert (tmp_path / "cache" / f"{forced_key}.json").exists()
+
+    # A non-forced prep must not reuse the forced outcome and keeps the lookup lyrics path.
+    remover2 = FakeRemover(removal(lyrics=generated()))
+    manager2, store2, lyrics2, youtube2, aligner2, events2 = build(
+        tmp_path / "plain",
+        docs={"Creep": synced()},
+        cache=cache,
+        remover=remover2,
+        backing_mode=lambda: "vocal_remover",
+    )
+    item2 = store2.add_song(make_song())
+    await manager2.drain()
+    assert remover2.calls == [("origAAAAAAA", True)]
+    got = store2.find_song(item2.id)
+    assert got is not None and got.lyrics is not None and got.lyrics.source == "test"

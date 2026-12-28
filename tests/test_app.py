@@ -2476,3 +2476,43 @@ def test_autostart_speech_runtime_fetches_when_the_default_engine_needs_it(tmp_p
 
     remote = SetupConfig(remover_location="remote", remover_remote_url="https://worker.example.com")
     assert autostart_speech_runtime(Installer(), remover, remote) is False
+
+
+def test_patch_force_generated_lyrics_requeues_waiting_songs(tmp_path):
+    app, prep, youtube, store, setup, firewall = make_app(tmp_path)
+    with TestClient(app) as client:
+        payload = client.get("/api/setup").json()
+        assert payload["config"]["force_generated_lyrics"] is False
+        first = client.post(
+            "/api/queue", json={"room": "ABCD", "song": song_json("origAAAAAAA")}
+        ).json()
+        second = client.post(
+            "/api/queue",
+            json={"room": "ABCD", "song": song_json("origBBBBBBB", title="Other")},
+        ).json()
+        now_id = first["now_playing"]["id"]
+        queued_id = second["queue"][0]["id"]
+        store.update_song(
+            now_id, phase=Phase.READY, tier=Tier.INSTRUMENTAL_GENERATED, playback=Playback.GENERATED, progress=100
+        )
+        store.update_song(
+            queued_id, phase=Phase.READY, tier=Tier.INSTRUMENTAL_GENERATED, playback=Playback.GENERATED, progress=100
+        )
+        before = prep.kicks
+
+        patched = client.patch("/api/setup", json={"force_generated_lyrics": True})
+        assert patched.status_code == 200
+        assert patched.json()["config"]["force_generated_lyrics"] is True
+        assert prep.kicks == before + 1
+        assert store.state.now_playing.tier is Tier.INSTRUMENTAL_GENERATED
+        requeued = store.find_song(queued_id)
+        assert requeued is not None
+        assert requeued.phase is Phase.QUEUED
+        assert requeued.tier is None and requeued.progress == 0
+
+        again = client.patch("/api/setup", json={"force_generated_lyrics": True})
+        assert again.status_code == 200
+        assert prep.kicks == before + 1
+
+        bad = client.patch("/api/setup", json={"force_generated_lyrics": None})
+        assert bad.status_code == 422
