@@ -103,6 +103,26 @@ def make_remover(tmp_path, *, lines=(), returncode=0, report=None, write_instrum
     return remover, calls
 
 
+def test_remover_subprocess_env_drops_inherited_python_variables(tmp_path, monkeypatch):
+    monkeypatch.setenv("PYTHONPATH", "/elsewhere/site-packages")
+    monkeypatch.setenv("PYTHONHOME", "/elsewhere/python")
+    monkeypatch.setenv("VIRTUAL_ENV", "/elsewhere/venv")
+    remover, _ = make_remover(tmp_path / "inherited")
+    env = remover._environment()
+    assert "PYTHONPATH" not in env
+    assert "PYTHONHOME" not in env
+    assert "VIRTUAL_ENV" not in env
+    assert env["PYTHONIOENCODING"] == "utf-8"
+
+    explicit, _ = make_remover(
+        tmp_path / "explicit",
+        env={"PYTHONPATH": "/elsewhere/site-packages", "SINGSONG_TEST": "1"},
+    )
+    env = explicit._environment()
+    assert "PYTHONPATH" not in env
+    assert env["SINGSONG_TEST"] == "1"
+
+
 def test_kill_process_takes_down_the_whole_process_group_on_posix(monkeypatch):
     killed = {}
 
