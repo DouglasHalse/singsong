@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## [0.4.3]
 
 - The host window can search and queue songs itself: **Search a song** in the **Up next** rail opens the phone's search flow on the desktop — **Audio** / **Video** badges, **Now singing** / **In queue** states, **Recent searches**, the one-time video-track notice, and an **Add to queue** dialog with an optional **Singer** name and **Edit title & artist**. Pasting a YouTube link finds that video, and the results stay open so the host can queue several songs in a row.
 
