@@ -209,7 +209,7 @@ def create_app(
     installer = (
         remover_installer
         if remover_installer is not None
-        else RemoverInstaller(settings.data_dir)
+        else RemoverInstaller(settings.data_dir, speech_runtime=True)
     )
     desktop_shell = shell is not None
     shell = shell or ShellContext()
@@ -284,6 +284,8 @@ def create_app(
         remover_status = remover.status()
         local_status = local_remover.status() if local_remover is not None else remover_status
         install = installer.status() if installer is not None else None
+        speech_ready = getattr(installer, "speech_runtime_ready", None) if installer is not None else None
+        speech_missing = callable(speech_ready) and not bool(speech_ready())
         share_status = shared_remover.status()
         share_host = config.advertise_host or detect_lan_ip()
         return {
@@ -307,6 +309,16 @@ def create_app(
                 and not local_status.available,
                 "install": install
                 or {"state": "idle", "percent": 0, "stage": "", "error": None},
+                "asr": {
+                    "ready": bool(getattr(remover_status, "asr", False)),
+                    "installable": bool(
+                        installer is not None
+                        and installer.installable()
+                        and local_status.available
+                        and not getattr(local_status, "asr", False)
+                        and config.remover_location == "local"
+                    ),
+                },
                 "local": {
                     "available": local_status.available,
                     "reason": local_status.reason,
@@ -668,13 +680,18 @@ def create_app(
     @app.post("/api/remover/install")
     def install_remover(request: Request):
         require_local(request)
-        if local_remover is not None and not local_remover.status().available:
-            if installer is None or not installer.installable():
-                raise HTTPException(
-                    status_code=409,
-                    detail="The vocal remover cannot be installed automatically on this build.",
-                )
-            installer.start(on_done=local_remover.refresh)
+        if local_remover is not None:
+            status = local_remover.status()
+            speech_ready = getattr(installer, "speech_runtime_ready", None)
+            speech_missing = callable(speech_ready) and not bool(speech_ready())
+            needs_install = (not status.available) or (status.available and speech_missing)
+            if needs_install:
+                if installer is None or not installer.installable():
+                    raise HTTPException(
+                        status_code=409,
+                        detail="The vocal remover cannot be installed automatically on this build.",
+                    )
+                installer.start(on_done=local_remover.refresh)
         return setup_payload()
 
     @app.post("/api/setup/complete")

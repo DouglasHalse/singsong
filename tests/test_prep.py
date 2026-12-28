@@ -981,7 +981,7 @@ async def test_candidate_search_timeout_skips_query_and_continues(tmp_path, monk
 
 
 class FakeRemover:
-    def __init__(self, removal=None, *, available=True, reason=None, error=None, progress=(25, 75), llm_signature=""):
+    def __init__(self, removal=None, *, available=True, reason=None, error=None, progress=(25, 75), llm_signature="", asr_signature=""):
         self.removal = removal
         self.available = available
         self.reason = reason
@@ -990,12 +990,16 @@ class FakeRemover:
         self.calls = []
         self.lyrics_sources = []
         self._llm_signature = llm_signature
+        self._asr_signature = asr_signature
 
     def status(self):
         return RemoverStatus(available=self.available, reason=self.reason, llm=False)
 
     def llm_signature(self):
         return self._llm_signature
+
+    def asr_signature(self):
+        return self._asr_signature
 
     def generate(self, item, *, lyrics_known, lyrics_source="llm_refine", on_progress=None):
         self.calls.append((item.video_id, lyrics_known))
@@ -1287,6 +1291,25 @@ async def test_vocal_remover_llm_settings_outcomes_are_cached_separately(tmp_pat
     await manager3.drain()
     assert (
         tmp_path / "cache" / f"{prep_cache_key(item3, 'vocal_remover', 'raw_whisper')}.json"
+    ).exists()
+
+
+async def test_vocal_remover_qwen_asr_outcomes_key_on_the_speech_model_signature(tmp_path):
+    cache = PrepCache(tmp_path / "cache")
+    remover = FakeRemover(removal(lyrics=generated()), asr_signature="qwen3-asr-1.7b-q8")
+    manager, store, lyrics, youtube, aligner, events = build(
+        tmp_path,
+        docs={"Creep": None},
+        cache=cache,
+        remover=remover,
+        backing_mode=lambda: "vocal_remover",
+        lyrics_source=lambda: "qwen_asr",
+    )
+    item = store.add_song(make_song())
+    await manager.drain()
+    assert remover.lyrics_sources == ["qwen_asr"]
+    assert (
+        tmp_path / "cache" / f"{prep_cache_key(item, 'vocal_remover', 'qwen_asr', 'qwen3-asr-1.7b-q8')}.json"
     ).exists()
 
 

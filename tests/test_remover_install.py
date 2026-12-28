@@ -1,12 +1,13 @@
 import hashlib
 import io
+import os
 import zipfile
 from pathlib import Path
 
 import pytest
 
 from singsong.backing_remover import REMOVER_SOURCE_MODULES, runtime_remover_dir
-from singsong.remover_install import RemoverInstallError, RemoverInstaller, uv_asset
+from singsong.remover_install import RemoverInstallError, RemoverInstaller, llama_asset, uv_asset
 
 
 def make_sources(tmp_path, *, modules=True):
@@ -309,3 +310,217 @@ def test_sidecar_spec_bundles_the_quickjs_runtime():
     )
     assert 'if (SPEC_DIR / "jsrt").is_dir():' in spec
     assert 'datas.append((str(SPEC_DIR / "jsrt"), "jsrt"))' in spec
+
+
+def _llama_zip():
+    buffer = io.BytesIO()
+    with zipfile.ZipFile(buffer, "w") as archive:
+        archive.writestr("llama-b13598/llama-server.exe", b"MZ-server")
+        archive.writestr("llama-b13598/ggml.dll", b"dll-bytes")
+    return buffer.getvalue()
+
+
+def _llama_tar():
+    import tarfile
+
+    buffer = io.BytesIO()
+    with tarfile.open(fileobj=buffer, mode="w:gz") as archive:
+        def add_file(name, data, mode):
+            info = tarfile.TarInfo(name)
+            info.size = len(data)
+            info.mode = mode
+            archive.addfile(info, io.BytesIO(data))
+
+        folder = tarfile.TarInfo("llama-b13598")
+        folder.type = tarfile.DIRTYPE
+        archive.addfile(folder)
+        add_file("llama-b13598/llama-server", b"ELF-server", 0o755)
+        add_file("llama-b13598/libggml.so.1", b"SO-bytes", 0o644)
+        link = tarfile.TarInfo("llama-b13598/libggml.so")
+        link.type = tarfile.SYMTYPE
+        link.linkname = "libggml.so.1"
+        archive.addfile(link)
+    return buffer.getvalue()
+
+
+def _speech_download(downloads, *, llama_bytes, models):
+    """Build a fake download fn for llama archive + GGUF files; returns (fn, urls)."""
+    urls = []
+
+    def download(url, destination, on_progress):
+        urls.append(url)
+        if url.endswith(".zip") or url.endswith(".tar.gz"):
+            destination.write_bytes(llama_bytes)
+        else:
+            name = url.rsplit("/", 1)[-1]
+            if name not in models:
+                raise AssertionError(url)
+            destination.write_bytes(models[name])
+        on_progress(1, 1)
+
+    return download, urls
+
+
+def _patch_speech_constants(monkeypatch, *, asset, binary_name, archive_sha, models):
+    from singsong import remover_install as module
+
+    monkeypatch.setattr(module, "LLAMA_RELEASES_URL", "https://llama.test")
+    monkeypatch.setattr(
+        module, "llama_asset", lambda platform_name=None: (asset, binary_name, archive_sha)
+    )
+    entries = []
+    for name, data in models.items():
+        entries.append((name, len(data), hashlib.sha256(data).hexdigest()))
+    monkeypatch.setattr(module, "QWEN_ASR_FILES", tuple(entries))
+
+
+def test_llama_asset_names_per_platform():
+    win = llama_asset("win32")
+    assert win[0] == "llama-b13598-bin-win-vulkan-x64.zip" and win[1] == "llama-server.exe"
+    assert len(win[2]) == 64
+    linux = llama_asset("linux")
+    assert linux[0].endswith("ubuntu-vulkan-x64.tar.gz") and linux[1] == "llama-server"
+    with pytest.raises(RemoverInstallError):
+        llama_asset("darwin")
+
+
+def test_speech_runtime_install_downloads_llama_and_models(tmp_path, monkeypatch):
+    archive = _llama_zip()
+    models = {"Qwen3-ASR-1.7B-Q8_0.gguf": b"model-bytes", "mmproj-Qwen3-ASR-1.7B-Q8_0.gguf": b"mm-bytes"}
+    _patch_speech_constants(
+        monkeypatch,
+        asset="llama-test.zip",
+        binary_name="llama-server.exe",
+        archive_sha=hashlib.sha256(archive).hexdigest(),
+        models=models,
+    )
+    download, urls = _speech_download([], llama_bytes=archive, models=models)
+    uv_path = tmp_path / "uv"
+    uv_path.write_bytes(b"uv")
+    recorder = Recorder(lines=["Installed 3 packages"], create_venv=True)
+    installer = make_installer(
+        tmp_path,
+        recorder,
+        uv_path=uv_path,
+        download=download,
+        platform_name="win32",
+        speech_runtime=True,
+    )
+    assert installer.speech_runtime_ready() is False
+    installer.install()
+
+    assert installer.status()["percent"] == 99
+    llama_dir = tmp_path / "data" / "tools" / "llama"
+    assert (llama_dir / "llama-server.exe").read_bytes() == b"MZ-server"
+    assert (llama_dir / "ggml.dll").read_bytes() == b"dll-bytes"
+    model_dir = tmp_path / "data" / "models" / "qwen3-asr"
+    for name, data in models.items():
+        assert (model_dir / name).read_bytes() == data
+    assert installer.speech_runtime_ready() is True
+    assert urls[0] == "https://llama.test/llama-test.zip"
+    assert urls[1].startswith("https://huggingface.co/ggml-org/Qwen3-ASR-1.7B-GGUF/resolve/")
+    assert sorted(urls[1:]) == sorted(
+        f"https://huggingface.co/ggml-org/Qwen3-ASR-1.7B-GGUF/resolve/3b2c29585c2180452ccb14d3b6b58127f352400d/{name}"
+        for name in models
+    )
+
+    # A second install finds the runtime present and downloads nothing.
+    installer._download = lambda *args, **kwargs: (_ for _ in ()).throw(AssertionError("unexpected download"))
+    installer.install()
+    assert installer.status()["percent"] == 99
+
+
+def test_speech_runtime_install_on_linux_extracts_tar_with_symlinks(tmp_path, monkeypatch):
+    archive = _llama_tar()
+    models = {"Qwen3-ASR-1.7B-Q8_0.gguf": b"m"}
+    _patch_speech_constants(
+        monkeypatch,
+        asset="llama-test.tar.gz",
+        binary_name="llama-server",
+        archive_sha=hashlib.sha256(archive).hexdigest(),
+        models=models,
+    )
+    download, urls = _speech_download([], llama_bytes=archive, models=models)
+    uv_path = tmp_path / "uv"
+    uv_path.write_bytes(b"uv")
+    recorder = Recorder(lines=["Installed 3 packages"], create_venv=True)
+    installer = make_installer(
+        tmp_path,
+        recorder,
+        uv_path=uv_path,
+        download=download,
+        platform_name="linux",
+        speech_runtime=True,
+    )
+    installer.install()
+    llama_dir = tmp_path / "data" / "tools" / "llama"
+    assert (llama_dir / "llama-server").read_bytes() == b"ELF-server"
+    assert (llama_dir / "libggml.so").read_bytes() == b"SO-bytes"
+    if os.name != "nt":
+        assert (llama_dir / "llama-server").stat().st_mode & 0o111
+    assert installer.speech_runtime_ready() is True
+
+
+def test_speech_runtime_install_rejects_bad_llama_checksum(tmp_path, monkeypatch):
+    archive = _llama_zip()
+    models = {"Qwen3-ASR-1.7B-Q8_0.gguf": b"m"}
+    _patch_speech_constants(
+        monkeypatch,
+        asset="llama-test.zip",
+        binary_name="llama-server.exe",
+        archive_sha="0" * 64,
+        models=models,
+    )
+    download, _urls = _speech_download([], llama_bytes=archive, models=models)
+    uv_path = tmp_path / "uv"
+    uv_path.write_bytes(b"uv")
+    recorder = Recorder(lines=["Installed 3 packages"], create_venv=True)
+    installer = make_installer(
+        tmp_path,
+        recorder,
+        uv_path=uv_path,
+        download=download,
+        platform_name="win32",
+        speech_runtime=True,
+    )
+    installer.start()
+    installer.wait(5)
+    status = installer.status()
+    assert status["state"] == "error"
+    assert "llama.cpp runtime failed its checksum" in status["error"]
+    assert not (tmp_path / "data" / "tools" / "llama" / "llama-server.exe").exists()
+
+
+def test_speech_runtime_install_rejects_a_bad_model_checksum(tmp_path, monkeypatch):
+    from singsong import remover_install as module
+
+    archive = _llama_zip()
+    name = "Qwen3-ASR-1.7B-Q8_0.gguf"
+    data = b"bad-model"
+    monkeypatch.setattr(module, "LLAMA_RELEASES_URL", "https://llama.test")
+    monkeypatch.setattr(
+        module,
+        "llama_asset",
+        lambda platform_name=None: ("llama-test.zip", "llama-server.exe", hashlib.sha256(archive).hexdigest()),
+    )
+    monkeypatch.setattr(module, "QWEN_ASR_FILES", ((name, len(data), "0" * 64),))
+    download, _urls = _speech_download([], llama_bytes=archive, models={name: data})
+    uv_path = tmp_path / "uv"
+    uv_path.write_bytes(b"uv")
+    recorder = Recorder(lines=["Installed 3 packages"], create_venv=True)
+    installer = make_installer(
+        tmp_path,
+        recorder,
+        uv_path=uv_path,
+        download=download,
+        platform_name="win32",
+        speech_runtime=True,
+    )
+    installer.start()
+    installer.wait(5)
+    status = installer.status()
+    assert status["state"] == "error"
+    assert f"downloaded {name} failed its checksum" in status["error"]
+    model_dir = tmp_path / "data" / "models" / "qwen3-asr"
+    assert not (model_dir / name).exists()
+    assert not (model_dir / (name + ".part")).exists()

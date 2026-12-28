@@ -7,8 +7,11 @@ both from the song itself:
 
 1. download the queued audio;
 2. remove the vocals with a neural source-separation model (instrumental + vocal stem);
-3. transcribe the isolated vocal stem with Whisper (word timestamps);
-4. predict the lyric text and line structure with an LLM over the word-timed transcript;
+3. transcribe the isolated vocal stem with Whisper (word timestamps) — the word clock;
+4. generate the lyric text and line structure: **LLM refine** (default) predicts corrected,
+   line-broken lyrics with an LLM over the word-timed transcript; **Qwen3-ASR** transcribes the
+   stem again with the Qwen3-ASR speech model and aligns that text onto the word clock, with a
+   deterministic line-break rule and no LLM; **Raw Whisper transcript** keeps the Whisper words;
 5. emit a line-synced `LyricsDoc` + LRC that passes the app's own quality gate.
 
 Status: a feature of the app, selected in Settings → Playback → Backing track: **Vocal
@@ -44,6 +47,84 @@ none beats Qwen4; Qwen3-8B is closest on WER but much worse on line-break F1 (se
 [docs/lyrics-benchmark.md](lyrics-benchmark.md#smaller-model-comparison)). Full tables,
 per-language/genre breakdown, caveats and the command for trying another model:
 [docs/lyrics-benchmark.md](lyrics-benchmark.md).
+
+## Qwen3-ASR lyric engine (`lyrics_source = qwen_asr`)
+
+Qwen3-ASR (Alibaba's dedicated speech-recognition model) transcribes sung vocals far more
+accurately than Whisper large-v3-turbo and needs no LLM. It returns one punctuated paragraph
+without word timestamps, so the pipeline keeps the Whisper pass as the **word clock** and
+derives line breaks and timings from it:
+
+1. **Whisper word clock** — the existing `large-v3-turbo` pass (unchanged, 2.5–4.9 s on the
+   RTX 3080 Ti) supplies word timestamps and punctuation/case cues.
+2. **Qwen3-ASR text** — the vocal stem (mono 16 kHz WAV) goes to a local llama.cpp
+   `llama-server` running `Qwen3-ASR-1.7B-Q8_0.gguf` + `mmproj-Qwen3-ASR-1.7B-Q8_0.gguf`
+   (`--alias qwen3-asr`, `-ngl 99` on CUDA / `-ngl 0` on CPU, `-c 16384` / `-c 8192`).
+   Transcription uses `/v1/audio/transcriptions`; when the transcript looks like a repetition
+   loop (`> 25 chars/s` of audio, or `> 2000 chars` for short songs) or the request fails, the
+   song is re-transcribed in 30 s chunks through `/v1/chat/completions` with a token cap
+   (`12 × chunk seconds`) — the cap stops runaway loops, and a silent chunk returns empty
+   instead of hallucinating. 1.7–4.9 s per song on the 3080 Ti.
+3. **Alignment** — `tokenize_transcript_paragraph()` and `_align_token_pairs()` (order-preserving
+   DP over case/diacritic-normalised keys, with Whisper's elision fragments like `t` + `'es`
+   merged) anchor the transcript tokens on the Whisper words; unmatched tokens get interpolated
+   times.
+4. **Line breaks** — the deterministic rule measured on the Whisper word stream (sentence end
+   `.?!`, capitalised next word — not for German nouns, not `I`/`I'm` — or a silence gap
+   ≥ 0.3 s), mapped through the alignment onto the transcript tokens by piecewise-linear
+   interpolation between anchors, plus the transcript's own sentence punctuation. Noise lines
+   are filtered as before.
+
+Measured on the Jam-ALT 79-song benchmark (same scorer as `docs/lyrics-benchmark.md`):
+
+| pipeline | WER | WER_case | F1_punc | F1_line | notes |
+|---|---:|---:|---:|---:|---|
+| Whisper raw (`raw_whisper`) | 27.26% | 32.00% | 0.353 | 0.473 | no LLM |
+| Whisper + Qwen4-35B LLM refine (`llm_refine`, default) | 25.01% | 30.19% | 0.313 | 0.742 | 27–61 s/song, 11.7 GB VRAM, 15/79 fallbacks |
+| Qwen3-ASR-1.7B Q8 + clock + rule (76 clean songs) | **16.03%** | **23.24%** | 0.288 | **0.766** | 2.4 s/song, ~5.4 GB VRAM |
+| same, all 79 songs (3 loop songs retried in 30 s chunks) | 20.17% | 27.27% | 0.288 | 0.738 | as-is the loops give WER 140% |
+
+Alternatives measured: the 1.7B Q4_K_M quantisation scores 17.7% WER on the common clean songs
+(+1.1 pp) with 4/79 loop retries; Qwen3-ASR-0.6B Q8 scores 22.3% with much weaker punctuation
+(F1 0.139) — 1.7B Q8 is the shipped model. Whisper `tiny` as the word clock instead of
+`large-v3-turbo` anchors only 50% of tokens and drops F1_line to 0.640 — the clock stays on
+`large-v3-turbo`. CPU-only hosts can run the same 1.7B Q8 model on CPU (`-ngl 0`): ~5.8–7.7×
+realtime on a 16-thread desktop CPU (about 6 GB RAM at `-c 16384`, 3–4 GB at `-c 8192`) — the
+RoFormer separation (0.58× realtime on the same CPU) remains the CPU bottleneck.
+
+In-app end-to-end (RTX 3080 Ti, app remover path, `lyrics_source = qwen_asr`, 4 real songs):
+
+| song | job | separation | Whisper clock | Qwen3-ASR | lines | tier |
+|---|---:|---:|---:|---:|---:|---|
+| Espresso (200 s) | 29.4 s | 9.8 s | 3.1 s | 3.8 s | 95 | `vocal_synced` |
+| Twenty Years (161 s) | 23.6 s | 7.7 s | 1.7 s | 2.5 s | 45 | `vocal_synced` |
+| job audio (252 s) | 30.7 s | 11.6 s | 2.4 s | 4.9 s | 76 | `vocal_synced` |
+| job audio (160 s) | 23.3 s | 7.8 s | 1.7 s | 2.2 s | 27 | `vocal_synced` |
+
+Each job took 23–31 s including llama-server startup (vs 47–95 s for the `llm_refine` jobs).
+The clock rule can over-split dense choruses where Whisper leaves sub-0.3 s gaps (Espresso's
+hook came out in short fragments).
+
+Runtime and settings:
+
+- the vocal-remover installer also fetches the speech runtime: llama.cpp b13598 Vulkan build
+  (`llama-b13598-bin-win-vulkan-x64.zip` / `llama-b13598-bin-ubuntu-vulkan-x64.tar.gz`,
+  ~30 MB, sha256 pinned — runs on NVIDIA/AMD/Intel GPUs and falls back to CPU) to
+  `<data_dir>/tools/llama/`, and the Qwen3-ASR GGUF pair (revision-pinned sha256, 2.5 GB) to
+  `<data_dir>/models/qwen3-asr/`. An existing install without the runtime offers
+  **Install speech model** under Settings → Playback → Generated lyrics → **Qwen3-ASR**
+  (`POST /api/remover/install` runs the same installer; `/api/setup` exposes
+  `vocal_remover.asr = {ready, installable}`).
+- CLI flags `--asr-bin` / `--asr-model` / `--asr-mmproj` (or `--asr-base-url` for an
+  already-running server; `SINGSONG_ASR_BASE_URL` / `_BIN` / `_MODEL` / `_MMPROJ` are
+  developer env fallbacks). `NeuralBackingRemover.command()` adds the three paths when
+  `lyrics_source` is `qwen_asr` and the runtime is installed; `remover_server.py` accepts
+  `qwen_asr` as a job `lyrics_source`, so remote processing uses the worker's own runtime.
+- prep cache key: `qwen_asr` outcomes are keyed by `asr_signature` (`qwen3-asr-1.7b-q8`)
+  alongside the `lyrics_source` value.
+- fallbacks: a missing runtime, a failed request or an empty transcript is logged, recorded as
+  `transcription.text_error` in `report.json`, and the Whisper transcript lines are kept (the
+  same heuristic lines as `raw_whisper`).
 
 ## Pipeline
 
@@ -102,15 +183,20 @@ With `backing_mode = vocal_remover`, `PrepManager` looks up lyrics as before and
 - `--instrumental-only` when synced lyrics were found (separation only, ~8 s on the 3080 Ti);
   otherwise the full pipeline (separation + Whisper + lyric generation) and the generated synced
   lyrics replace a missing or plain-text lookup doc;
-- `--lyrics-source raw_whisper|llm_refine` selects how those lyrics are generated: `raw_whisper`
-  keeps Whisper's word-timed transcript verbatim (no LLM request); `llm_refine` (default) asks the
-  configured OpenAI-compatible LLM to correct and segment the transcript into lyric lines, and
-  falls back to the raw transcript when no LLM is configured or the request fails;
+- `--lyrics-source raw_whisper|llm_refine|qwen_asr` selects how those lyrics are generated:
+  `raw_whisper` keeps Whisper's word-timed transcript verbatim (no LLM request); `llm_refine`
+  (default) asks the configured OpenAI-compatible LLM to correct and segment the transcript
+  into lyric lines, and falls back to the raw transcript when no LLM is configured or the
+  request fails; `qwen_asr` transcribes the stem with the local Qwen3-ASR model and breaks
+  lines with the Whisper word clock (`--asr-bin` / `--asr-model` / `--asr-mmproj`, or
+  `--asr-base-url`), falling back to the raw transcript on any failure;
 - `--progress-stdout` makes the CLI print `@@progress {"fraction", "stage"}` lines; the app
   maps them into `SongItem.progress` (5 → 97, ready 100) and broadcasts them over SSE;
 - the **Generated lyrics** setting in Settings → Playback → Backing track (persisted as `lyrics_source` in
-  `config.json`, shown only while Vocal remover is selected) chooses between `raw_whisper` and
-  `llm_refine`; choosing `llm_refine` shows **LLM URL** and **Model name** fields (persisted as
+  `config.json`, shown only while Vocal remover is selected) chooses between `llm_refine`,
+  `qwen_asr` and `raw_whisper`; choosing `qwen_asr` shows a read-only speech-model status line
+  (installed or not) and, when the runtime is missing on a local install, an **Install speech
+  model** button that posts to `/api/remover/install`; choosing `llm_refine` shows **LLM URL** and **Model name** fields (persisted as
   `llm_base_url` / `llm_model` in `config.json`) with a **Test connection** button beside them.
   `POST /api/llm/test` sends a minimal chat completion to `{LLM URL}/chat/completions` with the
   typed URL and model (30 s timeout; respects `SINGSONG_LLM_API_KEY` and
@@ -167,7 +253,8 @@ instrumental search) before any GPU/CPU time is spent. `fetch_audio()` retries a
 download once (`AUDIO_DOWNLOAD_ATTEMPTS = 2`, 1.5 s apart): these 403s are usually
 single-attempt and recover on retry.
 Caching and invalidation: `prep_cache_key()` includes the backing mode, the lyrics source and
-(for `llm_refine`) the LLM URL/model signature; `PREP_VERSION` is 11. Each prepared song records
+(for `llm_refine`) the LLM URL/model signature, or (for `qwen_asr`) the speech-model signature
+(`qwen3-asr-1.7b-q8`); `PREP_VERSION` is 11. Each prepared song records
 `prep_version`; on startup `RoomStore.reset_in_progress(PREP_VERSION)` requeues ready songs whose
 `prep_version` is missing or older, so outcomes cached before a fix (a failed vocal-removal
 fallback, say) are prepared again after an app update without the user re-queuing them. Switching `backing_mode`,
@@ -202,7 +289,10 @@ falling back to instrumental search) — without re-downloading the 5 GB environ
 `tests/test_remover_install.py` checks that `REMOVER_SOURCE_MODULES` covers the CLI's
 relative-import closure and matches the PyInstaller spec.
 
-One-time cost: ~15 MB for uv plus ~4 GB of packages (5.2 GB venv). Measured end-to-end on the
+One-time cost: ~15 MB for uv plus ~4 GB of packages (5.2 GB venv), plus the Qwen3-ASR speech
+runtime (~30 MB llama.cpp Vulkan build + 2.5 GB GGUF model, sha256-checked, staged to
+`<data_dir>/tools/llama/` and `<data_dir>/models/qwen3-asr/`; an install that predates it can
+fetch it with **Install speech model** under Generated lyrics → Qwen3-ASR). Measured end-to-end on the
 3080 Ti host (2026-12-27, fresh data dir, uv 0.14.0 downloaded by the installer): 450 s to
 `state: done` with a cold uv cache, including the uv download and `uv sync`; the installed tree
 imports torch 2.16.0+cu132, `run.py --help` runs from the staged copy, and `/api/setup` flips

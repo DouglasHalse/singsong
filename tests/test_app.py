@@ -1216,6 +1216,7 @@ def test_setup_payload_reports_vocal_remover_availability(tmp_path):
         "llm": True,
         "installable": True,
         "install": {"state": "idle", "percent": 0, "stage": "", "error": None},
+        "asr": {"ready": False, "installable": False},
         "local": {"available": False, "reason": "Vocal remover is not installed yet."},
         "remote": {"configured": False, "url": None},
         "share": {
@@ -1237,6 +1238,7 @@ def test_setup_payload_reports_vocal_remover_availability(tmp_path):
         "llm": False,
         "installable": False,
         "install": {"state": "idle", "percent": 0, "stage": "", "error": None},
+        "asr": {"ready": False, "installable": True},
         "local": {"available": True, "reason": None},
         "remote": {"configured": False, "url": None},
         "share": {

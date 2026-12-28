@@ -158,3 +158,9 @@ def test_remover_location_and_remote_url_validation(tmp_path):
         store.update(remover_remote_url="ftp://singsong.example.com")
     with pytest.raises(ValidationError):
         store.update(remover_remote_url="https://")
+
+
+def test_lyrics_source_accepts_qwen_asr(tmp_path):
+    store = SetupStore(tmp_path / "config.json")
+    assert store.update(lyrics_source="qwen_asr").lyrics_source == "qwen_asr"
+    assert SetupStore(tmp_path / "config.json").config.lyrics_source == "qwen_asr"

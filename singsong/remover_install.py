@@ -28,8 +28,13 @@ from typing import Any, Callable, Literal
 import httpx
 
 from .backing_remover import (
+    ASR_MODEL_FILENAME,
+    ASR_MMPROJ_FILENAME,
     REMOVER_PROJECT_DIRNAME,
     REMOVER_SOURCE_MODULES,
+    asr_model_dir,
+    llama_runtime_dir,
+    llama_server_name,
     remover_venv_python,
     runtime_remover_dir,
 )
@@ -41,6 +46,18 @@ UV_VERSION = "0.14.0"
 UV_RELEASES_URL = f"https://github.com/astral-sh/uv/releases/download/{UV_VERSION}"
 INSTALL_TIMEOUT_SEC = 2400.0
 PROJECT_FILES = ("run.py", "pyproject.toml", "uv.lock")
+LLAMA_RELEASE = "b13598"
+LLAMA_RELEASES_URL = f"https://github.com/ggml-org/llama.cpp/releases/download/{LLAMA_RELEASE}"
+QWEN_ASR_REVISION = "3b2c29585c2180452ccb14d3b6b58127f352400d"
+QWEN_ASR_URL_BASE = (
+    f"https://huggingface.co/ggml-org/Qwen3-ASR-1.7B-GGUF/resolve/{QWEN_ASR_REVISION}"
+)
+# (filename, size in bytes, sha256) of the GGUF model + projector Qwen3-ASR runs with.
+QWEN_ASR_FILES: tuple[tuple[str, int, str], ...] = (
+    (ASR_MODEL_FILENAME, 2165035232, "cd5f5ce9d7c9c03ff47d54d7f2726e63a39e61e3001640c5d08b6e4d3aed1e6d"),
+    (ASR_MMPROJ_FILENAME, 355709376, "24eaf9a96fa94fe36ed0c1de68d44cccdb3f2229ee614e5b1b5bab951bc37883"),
+)
+QWEN_ASR_DOWNLOAD_LABEL = "Downloading speech model (2.5 GB)…"
 
 DownloadFn = Callable[[str, Path, Callable[[int, int | None], None]], None]
 
@@ -70,6 +87,30 @@ def uv_asset(platform_name: str | None = None) -> tuple[str, str]:
         return "uv-x86_64-unknown-linux-gnu.tar.gz", "uv"
     raise RemoverInstallError(
         f"the vocal remover cannot be installed automatically on this platform ({name})"
+    )
+
+
+def llama_asset(platform_name: str | None = None) -> tuple[str, str, str]:
+    """(release asset, llama-server member name, sha256) for this platform.
+
+    The Vulkan build runs on NVIDIA/AMD/Intel GPUs and falls back to CPU inference, so one
+    ~30 MB archive serves every desktop instead of a per-driver CUDA runtime matrix.
+    """
+    name = platform_name or sys.platform
+    if name == "win32":
+        return (
+            "llama-b13598-bin-win-vulkan-x64.zip",
+            "llama-server.exe",
+            "affdf5a87f6bf6cc6ace883b0c848b80b85fc5303aa399fe3834906fee840fa6",
+        )
+    if name.startswith("linux"):
+        return (
+            "llama-b13598-bin-ubuntu-vulkan-x64.tar.gz",
+            "llama-server",
+            "5ef7bdaf358989e046cb9260bb35b4b2f0afcecf0e85b1a8b3cab0d3feb54843",
+        )
+    raise RemoverInstallError(
+        f"the speech model runtime cannot be installed automatically on this platform ({name})"
     )
 
 
@@ -145,6 +186,7 @@ class RemoverInstaller:
         popen: Callable[..., Any] = subprocess.Popen,
         platform_name: str | None = None,
         install_timeout_sec: float = INSTALL_TIMEOUT_SEC,
+        speech_runtime: bool = False,
     ) -> None:
         self.data_dir = Path(data_dir)
         self.source_root = Path(source_root) if source_root is not None else None
@@ -153,6 +195,7 @@ class RemoverInstaller:
         self._popen = popen
         self._platform = platform_name or sys.platform
         self._timeout = install_timeout_sec
+        self._speech_runtime = speech_runtime
         self._lock = threading.Lock()
         self._progress = InstallProgress()
         self._thread: threading.Thread | None = None
@@ -280,6 +323,8 @@ class RemoverInstaller:
         self._uv_sync(uv)
         if remover_venv_python(self.project_dir) is None:
             raise RemoverInstallError("uv sync finished but the virtual environment is missing")
+        if self._speech_runtime:
+            self._ensure_speech_runtime()
         self._update(99, "Finishing…")
 
     def _stage_files(self) -> None:
@@ -410,3 +455,136 @@ class RemoverInstaller:
     def _percent(self) -> int:
         with self._lock:
             return self._progress.percent
+
+    def llama_server_binary(self) -> Path:
+        return llama_runtime_dir(self.data_dir) / llama_server_name(self._platform)
+
+    def speech_runtime_ready(self) -> bool:
+        """Qwen3-ASR runtime installed: llama-server binary + GGUF model and projector."""
+        if not self.llama_server_binary().is_file():
+            return False
+        model_dir = asr_model_dir(self.data_dir / "models")
+        for name, size, _sha in QWEN_ASR_FILES:
+            target = model_dir / name
+            if not target.is_file() or target.stat().st_size != size:
+                return False
+        return True
+
+    def _ensure_speech_runtime(self) -> None:
+        if self.speech_runtime_ready():
+            return
+        self._update(90, "Downloading llama.cpp runtime…")
+        self._ensure_llama_runtime()
+        self._update(92, QWEN_ASR_DOWNLOAD_LABEL)
+        self._ensure_qwen_asr_models()
+        if not self.speech_runtime_ready():
+            raise RemoverInstallError("the speech model runtime is incomplete after download")
+
+    def _ensure_llama_runtime(self) -> None:
+        binary = self.llama_server_binary()
+        if binary.is_file():
+            return
+        asset, member, expected_sha = llama_asset(self._platform)
+        url = f"{LLAMA_RELEASES_URL}/{asset}"
+        self._update(90, "Downloading llama.cpp runtime…")
+        with tempfile.TemporaryDirectory(prefix="singsong-llama-") as tmp_name:
+            tmp = Path(tmp_name)
+            archive = tmp / asset
+
+            def report(done: int, total: int | None) -> None:
+                if total:
+                    self._update(
+                        90 + int(2 * min(1.0, done / total)), "Downloading llama.cpp runtime…"
+                    )
+
+            try:
+                self._download(url, archive, report)
+            except Exception as exc:
+                raise RemoverInstallError(f"could not download llama.cpp: {exc}") from exc
+            if _sha256_file(archive) != expected_sha:
+                raise RemoverInstallError("the downloaded llama.cpp runtime failed its checksum")
+            target = llama_runtime_dir(self.data_dir)
+            target.mkdir(parents=True, exist_ok=True)
+            try:
+                if asset.endswith(".zip"):
+                    with zipfile.ZipFile(archive) as archive_file:
+                        for info in archive_file.infolist():
+                            name = Path(info.filename).name
+                            if info.is_dir() or not name or name in {".", ".."}:
+                                continue
+                            (target / name).write_bytes(archive_file.read(info))
+                else:
+                    with tarfile.open(archive) as tar_file:
+                        members = []
+                        for info in tar_file.getmembers():
+                            name = Path(info.name).name
+                            if not name or name in {".", ".."}:
+                                continue
+                            members.append((name, info))
+                        for name, info in members:
+                            if not info.isfile():
+                                continue
+                            extracted = tar_file.extractfile(info)
+                            if extracted is None:
+                                continue
+                            destination = target / name
+                            destination.write_bytes(extracted.read())
+                            destination.chmod((info.mode & 0o777) | 0o644)
+                        for name, info in members:
+                            destination = target / name
+                            if info.issym():
+                                destination.unlink(missing_ok=True)
+                                try:
+                                    os.symlink(info.linkname, destination)
+                                except OSError:
+                                    # Windows without symlink privileges: materialise the target.
+                                    source = target / Path(info.linkname).name
+                                    if source.is_file():
+                                        shutil.copy2(source, destination)
+                            elif info.islnk():
+                                source = target / Path(info.linkname).name
+                                if source.is_file() and not destination.exists():
+                                    shutil.copy2(source, destination)
+            except RemoverInstallError:
+                raise
+            except Exception as exc:
+                raise RemoverInstallError(f"could not unpack llama.cpp: {exc}") from exc
+        if not binary.is_file():
+            raise RemoverInstallError(f"the llama.cpp archive has no {member} binary")
+        if self._platform != "win32":
+            binary.chmod(binary.stat().st_mode | 0o111)
+
+    def _ensure_qwen_asr_models(self) -> None:
+        model_dir = asr_model_dir(self.data_dir / "models")
+        model_dir.mkdir(parents=True, exist_ok=True)
+        pending = [
+            (name, size, sha)
+            for name, size, sha in QWEN_ASR_FILES
+            if not ((model_dir / name).is_file() and (model_dir / name).stat().st_size == size)
+        ]
+        if not pending:
+            return
+        total_bytes = sum(size for _name, size, _sha in pending)
+        done_bytes = 0
+        for name, size, sha in pending:
+            target = model_dir / name
+            part = target.with_name(name + ".part")
+            base = done_bytes
+
+            def report(done: int, total: int | None, *, base: int = base) -> None:
+                if total_bytes:
+                    fraction = min(1.0, (base + done) / total_bytes)
+                    self._update(92 + int(6 * fraction), QWEN_ASR_DOWNLOAD_LABEL)
+
+            try:
+                self._download(f"{QWEN_ASR_URL_BASE}/{name}", part, report)
+            except Exception as exc:
+                part.unlink(missing_ok=True)
+                raise RemoverInstallError(f"could not download {name}: {exc}") from exc
+            if _sha256_file(part) != sha:
+                part.unlink(missing_ok=True)
+                raise RemoverInstallError(f"the downloaded {name} failed its checksum")
+            os.replace(part, target)
+            done_bytes += size
+            if total_bytes:
+                self._update(92 + int(6 * min(1.0, done_bytes / total_bytes)), QWEN_ASR_DOWNLOAD_LABEL)

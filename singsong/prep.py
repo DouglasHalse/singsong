@@ -12,6 +12,7 @@ from pydantic import BaseModel
 
 from .backing_remover import (
     LYRICS_SOURCE_LLM_REFINE,
+    LYRICS_SOURCE_QWEN,
     BackingRemoval,
 )
 from .instrumental import build_queries, rank_instrumentals
@@ -151,8 +152,12 @@ class PrepManager:
     def _cache_key(self, item: SongItem) -> str:
         source = self._lyrics_source()
         signature = ""
-        if source == LYRICS_SOURCE_LLM_REFINE and self._remover is not None:
-            resolver = getattr(self._remover, "llm_signature", None)
+        if source in {LYRICS_SOURCE_LLM_REFINE, LYRICS_SOURCE_QWEN} and self._remover is not None:
+            resolver = getattr(
+                self._remover,
+                "llm_signature" if source == LYRICS_SOURCE_LLM_REFINE else "asr_signature",
+                None,
+            )
             if callable(resolver):
                 signature = str(resolver() or "")
         remover_signature = ""

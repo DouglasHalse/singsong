@@ -1,5 +1,11 @@
 # Generated lyrics benchmark — raw Whisper vs LLM refine
 
+> The **Qwen3-ASR** engine (`lyrics_source = qwen_asr`: Qwen3-ASR-1.7B text + Whisper word
+> clock + deterministic line breaks, no LLM) reaches WER 16.0 % / F1_line 0.766 on the 76
+> clean songs of this benchmark (20.2 % / 0.738 across all 79) — see
+> [docs/neural-karaoke.md](neural-karaoke.md#qwen3-asr-lyric-engine-lyrics_source--qwen_asr).
+> The rest of this page measures the default `llm_refine` path.
+
 SingSong's **Generated lyrics** path is the fallback for songs that have no synced lyrics from
 LRCLIB / Better Lyrics: the vocal remover separates the song, faster-whisper
 `large-v3-turbo` produces a word-timed transcript, and **LLM refine** asks a chat model
