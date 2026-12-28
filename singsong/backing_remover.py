@@ -23,6 +23,7 @@ import json
 import logging
 import os
 import re
+import signal
 import subprocess
 import sys
 import threading
@@ -231,6 +232,24 @@ def _encode_mp3(source: Path, destination: Path) -> None:
 
 
 def _kill_process(process: subprocess.Popen) -> None:
+    pid = getattr(process, "pid", None)
+    if os.name == "posix" and isinstance(pid, int):
+        try:
+            os.killpg(os.getpgid(pid), signal.SIGKILL)
+            return
+        except OSError:
+            pass
+    elif os.name == "nt" and isinstance(pid, int):
+        try:
+            subprocess.run(
+                ["taskkill", "/F", "/T", "/PID", str(pid)],
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+                timeout=15,
+                check=False,
+            )
+        except (OSError, subprocess.SubprocessError):
+            pass
     try:
         process.kill()
     except OSError:
@@ -493,6 +512,9 @@ class NeuralBackingRemover:
             audio_path=audio_path,
         )
         with open(stderr_path, "w", encoding="utf-8") as stderr_file:
+            popen_options: dict[str, Any] = {}
+            if os.name == "posix":
+                popen_options["start_new_session"] = True
             process = self._popen(
                 cmd,
                 cwd=str(self._root),
@@ -503,6 +525,7 @@ class NeuralBackingRemover:
                 encoding="utf-8",
                 errors="replace",
                 env=self._environment(),
+                **popen_options,
             )
             with self._active_guard:
                 self._active[item.video_id] = process

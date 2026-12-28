@@ -1,11 +1,13 @@
 import io
 import json
+import os
 import threading
 import time
 from pathlib import Path
 
 import pytest
 
+from singsong import backing_remover
 from singsong.backing_remover import (
     ASR_MMPROJ_FILENAME,
     ASR_MODEL_FILENAME,
@@ -101,6 +103,33 @@ def make_remover(tmp_path, *, lines=(), returncode=0, report=None, write_instrum
     return remover, calls
 
 
+def test_kill_process_takes_down_the_whole_process_group_on_posix(monkeypatch):
+    killed = {}
+
+    class Process:
+        pid = 4242
+
+        def kill(self):
+            killed["process"] = True
+
+    monkeypatch.setattr(backing_remover.os, "name", "posix")
+    monkeypatch.setattr(backing_remover.signal, "SIGKILL", 9, raising=False)
+    monkeypatch.setattr(backing_remover.os, "getpgid", lambda pid: pid, raising=False)
+    monkeypatch.setattr(
+        backing_remover.os, "killpg", lambda pgid, sig: killed.setdefault("pgid", pgid), raising=False
+    )
+    backing_remover._kill_process(Process())
+    assert killed.get("pgid") == 4242
+    assert "process" not in killed
+
+    def missing_group(pgid, sig):
+        raise ProcessLookupError
+
+    monkeypatch.setattr(backing_remover.os, "killpg", missing_group, raising=False)
+    backing_remover._kill_process(Process())
+    assert killed["process"] is True
+
+
 def test_status_available_with_llm_env_and_command_flags(tmp_path):
     report = {
         "lyrics": generated_lyrics().model_dump(mode="json"),
@@ -130,6 +159,8 @@ def test_status_available_with_llm_env_and_command_flags(tmp_path):
     assert "--progress-stdout" in cmd
     assert cmd[cmd.index("--out") + 1].endswith(str(Path("data") / "backing" / "wi1zMj-RXlU"))
     assert calls["kwargs"]["cwd"] == str(tmp_path)
+    if os.name == "posix":
+        assert calls["kwargs"]["start_new_session"] is True
     assert seen_progress == [25, 100]
 
     assert removal.instrumental_audio == "/media/backing/wi1zMj-RXlU.mp3"

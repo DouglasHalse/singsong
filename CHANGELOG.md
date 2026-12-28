@@ -4,6 +4,8 @@
 
 - The Qwen3-ASR speech model downloads as soon as settings put it to use (switching to Local processing, selecting Qwen3-ASR, or enabling Host processing sharing) instead of waiting for the next app start.
 - The **Qwen3-ASR** option in Settings shows the speech-model download progress inline and a **Retry download** button after a failed download; the separate status line, **Install speech model** button and installed blurb are gone.
+- The Qwen3-ASR stage reports progress every 10 s while the speech model works and allows a 15-minute request on CPU, so slow CPU-only machines no longer trip the vocal remover's 4-minute no-progress watchdog.
+- Stopping a stalled or cancelled vocal-remover run now kills its child processes too, so a llama-server left behind by a killed run no longer keeps using the CPU.
 
 ## [0.5.0]
 
