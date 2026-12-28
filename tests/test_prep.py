@@ -530,6 +530,40 @@ async def test_prep_cache_hit_skips_dependencies(tmp_path):
     assert lyrics.calls == [] and youtube.queries == [] and aligner.calls == []
 
 
+async def test_prep_cache_hit_broadcast_is_newer_than_the_queued_snapshot(tmp_path):
+    cache = PrepCache(tmp_path / "cache")
+    key = prep_cache_key(SongItem(**make_song().model_dump(), id="seed"))
+    cache.put(
+        key,
+        PreparedOutcome(
+            lyrics=synced(),
+            tier=Tier.INSTRUMENTAL_GENERATED,
+            playback=Playback.GENERATED,
+            instrumental_audio="/media/backing/origAAAAAAA.mp3",
+        ),
+    )
+    manager, store, lyrics, youtube, aligner, events = build(tmp_path, cache=cache)
+    current = store.add_song(make_song(video_id="currAAAAAAA", title="Current"))
+    store.update_song(
+        current.id,
+        phase=Phase.READY,
+        tier=Tier.VOCAL_SYNCED,
+        playback=Playback.ORIGINAL,
+        progress=100,
+    )
+    events.clear()
+    store.add_song(make_song())
+    queued = store.state.model_copy(deep=True)
+    assert queued.queue[0].phase is Phase.QUEUED
+
+    await manager.drain()
+
+    assert store.state.revision > queued.revision
+    assert events[-1].revision == store.state.revision
+    assert events[-1].queue[0].phase is Phase.READY
+    assert events[-1].queue[0].tier is Tier.INSTRUMENTAL_GENERATED
+
+
 def _legacy_prep_key_for_version(version, item):
     raw = (
         f"{version}|{item.video_id}|{item.artist.strip().lower()}|"

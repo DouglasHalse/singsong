@@ -115,6 +115,8 @@ class SongItem(SongInput):
 
 class RoomState(BaseModel):
     room_code: str
+    # Bumped on every save so clients can drop snapshots that arrive out of order.
+    revision: int = 0
     now_playing: SongItem | None = None
     queue: list[SongItem] = Field(default_factory=list)
     history: list[PlayedSong] = Field(default_factory=list)

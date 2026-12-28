@@ -1,5 +1,9 @@
 # Changelog
 
+## [Unreleased]
+
+- A cached song queued while another song plays no longer stays on **Waiting** after it is prepared: the host and guest pages ignore room state snapshots older than the one already shown.
+
 ## [0.4.5]
 
 - The backing toggle now appears only in the **Now singing** card; the lyric header keeps just the tier badge and track title, so it stays on one line at small window sizes.
