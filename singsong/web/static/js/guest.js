@@ -620,8 +620,7 @@ async function addSelected(event) {
     rememberMySong(addedSongId(data, result.video_id));
     applyState(data);
     closeConfirm();
-    renderSearchResults();
-    setSearchStatus("");
+    closeSearch();
     showToast(`Added ${title} — preparing it now`);
   } catch (error) {
     button.disabled = false;

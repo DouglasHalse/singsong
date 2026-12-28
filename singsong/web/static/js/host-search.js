@@ -272,7 +272,7 @@ export function mountHostSearch(container, { getRoom, getState, onState, showToa
       });
       const data = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(data.detail || "Could not add the song.");
-      closeAdd();
+      closeSearch();
       onState(data);
       showToast(`Queued ${title}`);
     } catch (error) {

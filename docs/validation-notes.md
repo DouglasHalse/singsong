@@ -584,3 +584,20 @@ this card.
 | H4 | No-instrumental state | **Verified (browser)** | Seeded `instrumental_unverified` original item: header shows `Original vocals · instrumental unverified` + track only; the card shows static `Backing: Original` with no switch and no `data-action`. |
 | H5 | Offline suites | **Verified** | `.venv/Scripts/python.exe -m pytest -q` (main checkout venv, worktree cwd) → 667 passed, 50 deselected; `node --test tests/web/*.test.mjs` → tests 202, pass 202, fail 0. |
 | H6 | Real YouTube embed and TV legibility | **Unverified — handed to Douglas** | Same standing gap as section B: the headless run uses the YouTube IFrame stand-in; real embed switching and TV-distance legibility are Douglas's. |
+
+
+## Search closes once a song is queued — host window and phone page (2026-12-28)
+
+- **Date:** 2026-12-28
+- **Branch:** `feat/search-close-on-queue`, based on `origin/main` `6e0f4c2`.
+- **Change:** `host-search.js` `submitAdd()` and `guest.js` `addSelected()` call `closeSearch()` after a successful `POST /api/queue` instead of only closing the add dialog / re-rendering results, so the queue is back in view with the **Queued <title>** (host) or **Added <title> — preparing it now** (phone) toast; a failed add still keeps the dialog/sheet open on both surfaces.
+- **Host:** Windows 11 development PC; main checkout venv; scratch data dir on port 8806 through the preview launcher (`KeepPrepStore` + `IdlePrep`), headless Chromium (host 1440×900; phone 390×844 at DPR 2) with the disclosed YouTube IFrame API stand-in; the before shots come from the same seeded room served by the unmodified `main` checkout.
+
+| # | Check | Result | Evidence |
+|---:|---|---|---|
+| S1 | Host: queueing closes the search and add dialogs | **Verified (browser)** | Real `/host` at 1440×900, live `/api/search` "dancing queen abba": adding the **Audio** row as "Maya" leaves `#host-search-dialog.hidden === true` and `#host-add-dialog.hidden === true`, toast `Queued Dancing Queen`, `document.activeElement` BODY; room queue becomes `Mr. Brightside [Jordan] song`, `Take On Me [Sam] song`, `Dancing Queen [Maya] song`; rail reads `3 songs · ~11 min` with a fourth card `Dancing Queen · ABBA · Maya · Waiting`. With the same flow on the unmodified build the search dialog stayed open with the row marked **In queue**. |
+| S2 | Phone: queueing closes the search overlay | **Verified (browser)** | Real guest page at 390×844, same search: adding the **Audio** row as "Alex" leaves `#search-overlay.hidden === true`, `#confirm-sheet.hidden === true`, `#scrim.hidden === true`, toast `Added Dancing Queen — preparing it now`, and the queue list shows `3 Dancing Queen · ABBA · Alex · YOU · Waiting`; room queue becomes `Dancing Queen [Alex] song`. With the same flow on the unmodified build the overlay stayed open with the row marked **In queue**. |
+| S3 | Search reopens clean | **Verified (browser)** | After the add, both **Search a song** buttons open with an empty input, empty results and the `dancing queen abba` recent chip; the host dialog still closes on Escape. |
+| S4 | Failed add keeps the search open | **Verified (tests)** | `tests/web/host-search-dom.test.mjs` and `tests/web/guest-search-dom.test.mjs` return HTTP 500 with `{"detail": "Room is full."}` from `/api/queue`: the search dialog/overlay and add dialog/sheet stay open, the submit button re-enables, the error toast is shown and `onState` is not called on the host. |
+| S5 | Offline suites | **Verified** | `.venv/Scripts/python.exe -m pytest -q` (main checkout venv, worktree cwd) → 669 passed, 50 deselected; `node --test tests/web/*.test.mjs` → tests 208, pass 208, fail 0. |
+| S6 | Real YouTube embed | **Unverified — not changed** | The browser runs used the YouTube IFrame stand-in; playback itself is unchanged. |
