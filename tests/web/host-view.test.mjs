@@ -84,7 +84,7 @@ test("backingMarkup renders a two-option toggle for the instrumental and the ori
   assert.ok(!plain.includes("backing-switch"));
 });
 
-test("playerHeadMarkup renders tier badge, escaped track and backing source", () => {
+test("playerHeadMarkup keeps only the tier badge and escaped track", () => {
   const html = playerHeadMarkup({
     ...VERIFIED_INSTRUMENTAL,
     title: "Rock <&> Roll",
@@ -93,8 +93,16 @@ test("playerHeadMarkup renders tier badge, escaped track and backing source", ()
   assert.ok(html.includes('class="badge tier-verified"'));
   assert.ok(html.includes("Instrumental · verified sync"));
   assert.ok(html.includes("Rock &lt;&amp;&gt; Roll · A&quot;B"));
-  assert.ok(html.includes('data-backing="instrumental"'));
-  assert.ok(html.includes('data-action="set-backing" data-source="original" aria-pressed="false"'));
+  assert.ok(!html.includes("backing"));
+  assert.ok(!html.includes("data-action"));
+});
+
+test("nowCardMarkup carries the backing toggle for a song with an instrumental", () => {
+  const html = nowCardMarkup(VERIFIED_INSTRUMENTAL);
+  assert.ok(html.includes('class="backing-switch"'));
+  assert.ok(html.includes('data-action="set-backing" data-source="instrumental" aria-pressed="true"'));
+  const fallenBack = nowCardMarkup(ORIGINAL_WITH_BACKING);
+  assert.ok(fallenBack.includes('data-action="set-backing" data-source="instrumental" aria-pressed="false"'));
 });
 
 test("nowCardMarkup labels the unverified fallback honestly and offers no instrumental button", () => {

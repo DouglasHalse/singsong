@@ -567,3 +567,20 @@ this card.
 | U3 | Update card keeps polling through the installer run | **Verified (tests)** | `INSTALL_POLL_MAX_FAILURES` 30 -> 240 (700 ms polls, about 168 s): the server is deliberately down while the installer runs. `node --test tests/web/*.test.mjs` -> tests 201, pass 201, fail 0. |
 | U4 | Offline suites | **Verified** | `.venv/Scripts/python.exe -m pytest -q` (main checkout venv, worktree cwd) -> 667 passed, 50 deselected; `node --test tests/web/*.test.mjs` -> tests 201, pass 201, fail 0; `cargo test --lib` -> 21 passed; `cargo check --lib` clean. |
 | U5 | Real Windows in-app update with the fix | **Unverified — needs a release pair** | 0.4.3 -> 0.4.4 exercises the installer hook (the old shell still leaves its sidecar running); 0.4.4 -> 0.4.5 exercises the shell pre-stop. Needs v0.4.4 published and installed on a Windows PC, then v0.4.5 published and installed from the update card. |
+
+
+## Backing toggle in the Now singing card only (2026-12-28)
+
+- **Date:** 2026-12-28
+- **Branch:** `feat/backing-toggle-card`, based on `origin/main` `8f1e553` (v0.4.4).
+- **Change:** `playerHeadMarkup()` drops `backingMarkup(now)`, so the lyric header shows only the tier badge and track title; the **Backing:** **Instrumental / Original** toggle stays in the **Now singing** card.
+- **Host:** Windows 11 development PC; main checkout venv; scratch data dir on port 8805, headless Chromium over CDP with the disclosed YouTube IFrame API stand-in; a 30 s silent MP3 stands in for the generated backing.
+
+| # | Check | Result | Evidence |
+|---:|---|---|---|
+| H1 | Header shows only badge and track | **Verified (browser + tests)** | Real `/host` at 1440×900: `.player-head` innerHTML is `<span class="badge tier-generated">Neural instrumental · synced lyrics</span><span class="track">Creep · Radiohead</span>` with 0 `.backing` / `.backing-opt` / `[data-action]` elements in either backing state; `tests/web/host-view.test.mjs` asserts the header keeps no backing control and the card carries the toggle. |
+| H2 | Card toggle still switches both ways | **Verified (browser)** | Clicking **Original** in the now card changed the room state to `playback=original` / `tier=vocal_synced`, both badges to `Original vocals · synced lyrics`, and `aria-pressed` to Original active while the header stayed badge + track; clicking **Instrumental** restored `playback=generated`, the generated tier and `audio#local-audio` src `/media/backing/origAAAAAAA.mp3`. Zero page errors, no toast. |
+| H3 | Header no longer wraps at 1024×640 | **Verified (measured)** | `.player-head` is 28 px tall (one row: badge top 100, track top 102) at 1024×640, 1280×720 and 764×429 — 74 px at 1024×640 with the toggle before; the `.now-card` backing row stays one line (216×29 px) at all three sizes and `scrollWidth == clientWidth` for header and card. |
+| H4 | No-instrumental state | **Verified (browser)** | Seeded `instrumental_unverified` original item: header shows `Original vocals · instrumental unverified` + track only; the card shows static `Backing: Original` with no switch and no `data-action`. |
+| H5 | Offline suites | **Verified** | `.venv/Scripts/python.exe -m pytest -q` (main checkout venv, worktree cwd) → 667 passed, 50 deselected; `node --test tests/web/*.test.mjs` → tests 202, pass 202, fail 0. |
+| H6 | Real YouTube embed and TV legibility | **Unverified — handed to Douglas** | Same standing gap as section B: the headless run uses the YouTube IFrame stand-in; real embed switching and TV-distance legibility are Douglas's. |
