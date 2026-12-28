@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## [0.4.4]
 
 - The host header and **Now singing** card replace the **Use original** button with a **Backing:** **Instrumental / Original** toggle: switch between the prepared instrumental (a found instrumental track or a vocal-removed backing) and the original video at any time, and back again, with the quality badge and synced lyrics following the active backing (`POST /api/host/backing`, `source=original|instrumental`). Songs without an instrumental show **Backing: Original**.
 - Windows in-app updates now close the bundled server before the installer replaces its files, and the installer stops a server left running by an older version first, so updating no longer stops on **Error opening file for writing** dialogs for the server's files or relaunches into a server that cannot bind its port; a failed install start brings the current server back up.
