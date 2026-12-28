@@ -71,7 +71,7 @@ export const LLM_REFINE_WARNING =
 export function lyricsSourceView(config, remover) {
   const visible = (config?.backing_mode || "vocal_remover") === "vocal_remover";
   const requested = config?.lyrics_source;
-  const source = requested === "raw_whisper" || requested === "qwen_asr" ? requested : "llm_refine";
+  const source = requested === "raw_whisper" || requested === "llm_refine" ? requested : "qwen_asr";
   const showLlmFields = visible && source === "llm_refine";
   const llmUrl = (config?.llm_base_url || "").trim();
   const llmModel = (config?.llm_model || "").trim();
@@ -115,13 +115,13 @@ export function lyricsSourceView(config, remover) {
 export function lyricsSourceHtml() {
   return `<div class="eyebrow">Generated lyrics</div>
   <div class="backing-options" role="radiogroup" aria-label="Generated lyrics source">
-    <label class="backing-option" id="lyrics-source-option-llm">
-      <input type="radio" name="lyrics-source" value="llm_refine" id="lyrics-source-llm">
-      <span><strong>LLM refine</strong><span class="small muted">Polish the Whisper transcript into corrected, punctuated lyric lines with the configured LLM.</span></span>
-    </label>
     <label class="backing-option" id="lyrics-source-option-qwen">
       <input type="radio" name="lyrics-source" value="qwen_asr" id="lyrics-source-qwen">
       <span><strong>Qwen3-ASR</strong><span class="small muted">Transcribe the vocal stem with the Qwen3-ASR speech model and break lines with the Whisper word clock. No LLM needed.</span></span>
+    </label>
+    <label class="backing-option" id="lyrics-source-option-llm">
+      <input type="radio" name="lyrics-source" value="llm_refine" id="lyrics-source-llm">
+      <span><strong>LLM refine</strong><span class="small muted">Polish the Whisper transcript into corrected, punctuated lyric lines with the configured LLM.</span></span>
     </label>
     <label class="backing-option" id="lyrics-source-option-raw">
       <input type="radio" name="lyrics-source" value="raw_whisper" id="lyrics-source-raw">

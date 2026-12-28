@@ -111,6 +111,7 @@ class FakeInstaller:
             "error": None,
         }
         self.starts = []
+        self.speech_only_starts = []
         self.synced = 0
 
     def sync_sources(self):
@@ -123,8 +124,9 @@ class FakeInstaller:
     def status(self):
         return dict(self.status_value)
 
-    def start(self, on_done=None):
+    def start(self, on_done=None, *, speech_only=False):
         self.starts.append(on_done)
+        self.speech_only_starts.append(speech_only)
         self.status_value = {
             "state": "installing",
             "percent": 5,
@@ -1274,7 +1276,7 @@ def test_setup_payload_llm_flag_reflects_the_llm_env_behind_the_inline_warning(t
     )
     with TestClient(app) as client:
         body = client.get("/api/setup").json()
-    assert body["config"]["lyrics_source"] == "llm_refine"
+    assert body["config"]["lyrics_source"] == "qwen_asr"
     assert body["vocal_remover"]["available"] is True
     assert body["vocal_remover"]["llm"] is False
 
@@ -1290,7 +1292,7 @@ def test_setup_payload_llm_flag_reflects_the_llm_env_behind_the_inline_warning(t
     )
     with TestClient(app2) as client:
         body2 = client.get("/api/setup").json()
-    assert body2["config"]["lyrics_source"] == "llm_refine"
+    assert body2["config"]["lyrics_source"] == "qwen_asr"
     assert body2["vocal_remover"]["llm"] is True
 
 
@@ -1445,7 +1447,7 @@ def test_patch_backing_mode_requeues_waiting_songs_and_kicks_prep(tmp_path):
 def test_patch_lyrics_source_requeues_waiting_songs_and_rejects_unknown(tmp_path):
     app, prep, youtube, store, setup, firewall = make_app(tmp_path)
     with TestClient(app) as client:
-        assert client.get("/api/setup").json()["config"]["lyrics_source"] == "llm_refine"
+        assert client.get("/api/setup").json()["config"]["lyrics_source"] == "qwen_asr"
         first = client.post(
             "/api/queue", json={"room": "ABCD", "song": song_json("origAAAAAAA")}
         ).json()
@@ -2372,3 +2374,105 @@ def test_guest_control_setting_allows_any_guest_to_skip_and_remove(tmp_path):
         assert patched_off.json()["config"]["guest_control"] is False
         refused = client.post("/api/queue/skip", json={"room": "ABCD", "device": "device-3"})
         assert refused.status_code == 403
+
+
+def test_remover_install_endpoint_fetches_only_the_speech_runtime(tmp_path):
+    class SpeechInstaller(FakeInstaller):
+        def __init__(self):
+            super().__init__()
+            self.ready = False
+
+        def speech_runtime_ready(self):
+            return self.ready
+
+    remover = FakeRemover(available=True)
+    installer = SpeechInstaller()
+    app = create_app(
+        Settings(data_dir=tmp_path, port=8765),
+        setup_store=SetupStore(tmp_path / "config.json"),
+        prep=FakePrep(),
+        remover=remover,
+        remover_installer=installer,
+    )
+    with TestClient(app) as client:
+        response = client.post("/api/remover/install")
+        assert response.status_code == 200
+        body = response.json()
+        assert body["vocal_remover"]["asr"]["installable"] is True
+        assert body["vocal_remover"]["install"]["state"] == "installing"
+        assert installer.starts == [remover.refresh]
+        assert installer.speech_only_starts == [True]
+
+        installer.ready = True
+        installer.status_value = {"state": "idle", "percent": 0, "stage": "", "error": None}
+        again = client.post("/api/remover/install")
+        assert again.status_code == 200
+    assert len(installer.starts) == 1
+
+
+def test_autostart_speech_runtime_fetches_when_the_default_engine_needs_it(tmp_path, monkeypatch):
+    from singsong.app import autostart_speech_runtime
+    from singsong.setup import SetupConfig
+
+    monkeypatch.delenv("SINGSONG_LLM_BASE_URL", raising=False)
+    python = tmp_path / "python.exe"
+    python.write_bytes(b"")
+
+    class Remover:
+        def __init__(self, *, available=True):
+            self.python = python
+            self.available = available
+
+        def status(self):
+            return FakeRemoverStatus(available=self.available)
+
+        def refresh(self):
+            pass
+
+    class Installer:
+        def __init__(self, *, ready=False, installable=True, state="idle"):
+            self.ready = ready
+            self.installable_value = installable
+            self.state_value = state
+            self.starts = []
+
+        def speech_runtime_ready(self):
+            return self.ready
+
+        def installable(self):
+            return self.installable_value
+
+        def status(self):
+            return {"state": self.state_value, "percent": 0, "stage": "", "error": None}
+
+        def start(self, on_done=None, *, speech_only=False):
+            self.starts.append((on_done, speech_only))
+            return True
+
+    class VenvInstaller(Installer):
+        def __init__(self):
+            super().__init__()
+            self.project_dir = tmp_path / "neural_karaoke"
+
+    remover = Remover()
+    config = SetupConfig()
+    assert config.lyrics_source == "qwen_asr"
+    installer = Installer()
+    assert autostart_speech_runtime(installer, remover, config) is True
+    assert installer.starts == [(remover.refresh, True)]
+
+    assert autostart_speech_runtime(Installer(ready=True), remover, config) is False
+    assert autostart_speech_runtime(Installer(installable=False), remover, config) is False
+    assert autostart_speech_runtime(Installer(state="installing"), remover, config) is False
+    assert autostart_speech_runtime(installer, Remover(available=False), config) is False
+    assert autostart_speech_runtime(None, remover, config) is False
+    # A data folder without an installed remover environment (dev checkouts, tests) never fetches.
+    assert autostart_speech_runtime(VenvInstaller(), remover, config) is False
+
+    quiet = SetupConfig(lyrics_source="raw_whisper")
+    assert autostart_speech_runtime(Installer(), remover, quiet) is False
+    shared = SetupConfig(lyrics_source="raw_whisper", remover_share=True)
+    assert autostart_speech_runtime(Installer(), remover, shared) is True
+
+    remote = SetupConfig(remover_location="remote", remover_remote_url="https://worker.example.com")
+    assert autostart_speech_runtime(Installer(), remover, remote) is False

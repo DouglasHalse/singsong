@@ -524,3 +524,51 @@ def test_speech_runtime_install_rejects_a_bad_model_checksum(tmp_path, monkeypat
     model_dir = tmp_path / "data" / "models" / "qwen3-asr"
     assert not (model_dir / name).exists()
     assert not (model_dir / (name + ".part")).exists()
+
+
+def test_speech_only_install_skips_the_venv_and_fetches_the_runtime(tmp_path, monkeypatch):
+    archive = _llama_zip()
+    models = {"Qwen3-ASR-1.7B-Q8_0.gguf": b"model-bytes", "mmproj-Qwen3-ASR-1.7B-Q8_0.gguf": b"mm-bytes"}
+    _patch_speech_constants(
+        monkeypatch,
+        asset="llama-test.zip",
+        binary_name="llama-server.exe",
+        archive_sha=hashlib.sha256(archive).hexdigest(),
+        models=models,
+    )
+    download, urls = _speech_download([], llama_bytes=archive, models=models)
+    recorder = Recorder()
+    installer = make_installer(
+        tmp_path, recorder, download=download, platform_name="win32", speech_runtime=True
+    )
+    installer.install(speech_only=True)
+
+    assert recorder.calls == []
+    assert installer.status()["percent"] == 99
+    assert installer.speech_runtime_ready() is True
+    assert urls
+
+
+def test_start_speech_only_runs_in_background_and_calls_back(tmp_path, monkeypatch):
+    archive = _llama_zip()
+    models = {"Qwen3-ASR-1.7B-Q8_0.gguf": b"model-bytes", "mmproj-Qwen3-ASR-1.7B-Q8_0.gguf": b"mm-bytes"}
+    _patch_speech_constants(
+        monkeypatch,
+        asset="llama-test.zip",
+        binary_name="llama-server.exe",
+        archive_sha=hashlib.sha256(archive).hexdigest(),
+        models=models,
+    )
+    download, _urls = _speech_download([], llama_bytes=archive, models=models)
+    recorder = Recorder()
+    installer = make_installer(
+        tmp_path, recorder, download=download, platform_name="win32", speech_runtime=True
+    )
+    done = []
+    assert installer.start(on_done=lambda: done.append(True), speech_only=True) is True
+    installer.wait(5)
+
+    assert done == [True]
+    assert installer.status()["state"] == "done"
+    assert recorder.calls == []
+    assert installer.speech_runtime_ready() is True

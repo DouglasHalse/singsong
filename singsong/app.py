@@ -36,7 +36,7 @@ from .network import candidate_lan_ips, detect_lan_ip
 from .prep import PrepCache, PrepManager
 from .quality import PREP_VERSION
 from .remote_remover import RemoteBackingRemover, check_remote_remover
-from .remover_install import RemoverInstaller
+from .remover_install import RemoverInstaller, remover_venv_python
 from .remover_share import SharedRemoverServer
 from .qr import display_url, guest_url, make_qr_svg
 from .resources import resource_path
@@ -155,6 +155,39 @@ def require_local(request: Request) -> None:
         )
 
 
+def autostart_speech_runtime(installer, local_remover, config) -> bool:
+    """Fetch the Qwen3-ASR speech runtime in the background for an installed vocal remover.
+
+    Installs that predate the speech runtime (or that switch the engine on later) need no
+    button press. Only real installs qualify: the remover environment must already exist in the
+    data folder, the runtime must be missing, and the running engine or shared processing must
+    want it.
+    """
+    if installer is None:
+        return False
+    ready = getattr(installer, "speech_runtime_ready", None)
+    if not callable(ready) or ready():
+        return False
+    if not (
+        (config.lyrics_source == "qwen_asr" and config.remover_location == "local")
+        or config.remover_share
+    ):
+        return False
+    project_dir = getattr(installer, "project_dir", None)
+    if project_dir is not None and remover_venv_python(project_dir) is None:
+        return False
+    python = getattr(local_remover, "python", None)
+    if python is None or not Path(python).is_file():
+        return False
+    if not local_remover.status().available:
+        return False
+    if installer.status().get("state") == "installing":
+        return False
+    if not installer.installable():
+        return False
+    return bool(installer.start(on_done=local_remover.refresh, speech_only=True))
+
+
 def create_app(
     settings: Settings,
     *,
@@ -263,6 +296,10 @@ def create_app(
             installer.sync_sources()
         except Exception:  # never block startup on a stale staged copy
             logger.warning("could not refresh the installed vocal remover sources", exc_info=True)
+        try:
+            autostart_speech_runtime(installer, local_remover, setup_store.config)
+        except Exception:
+            logger.warning("could not start the speech runtime download", exc_info=True)
     display_hub = EventHub()
     playback_state: dict | None = None
 
@@ -691,7 +728,9 @@ def create_app(
                         status_code=409,
                         detail="The vocal remover cannot be installed automatically on this build.",
                     )
-                installer.start(on_done=local_remover.refresh)
+                installer.start(
+                    on_done=local_remover.refresh, speech_only=bool(status.available)
+                )
         return setup_payload()
 
     @app.post("/api/setup/complete")
