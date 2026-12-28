@@ -1,5 +1,9 @@
 # Changelog
 
+## [Unreleased]
+
+- The Qwen3-ASR speech model downloads as soon as settings put it to use (switching to Local processing, selecting Qwen3-ASR, or enabling Host processing sharing) instead of waiting for the next app start.
+
 ## [0.5.0]
 
 - Qwen3-ASR line-timing hardening: unanchored trailing transcript words stay inside the

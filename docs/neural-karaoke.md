@@ -117,8 +117,9 @@ Runtime and settings:
   ~30 MB, sha256 pinned — runs on NVIDIA/AMD/Intel GPUs and falls back to CPU) to
   `<data_dir>/tools/llama/`, and the Qwen3-ASR GGUF pair (revision-pinned sha256, 2.5 GB) to
   `<data_dir>/models/qwen3-asr/`. An existing install where the vocal remover is already
-  present fetches a missing speech runtime in the background on startup (when the engine is
-  `qwen_asr` or Host processing sharing is enabled), and the same download is behind
+  present fetches a missing speech runtime in the background on startup, or as soon as a
+  settings change makes the engine `qwen_asr` on Local processing or turns on Host processing
+  sharing; the same download is behind
   **Install speech model** under Settings → Playback → Generated lyrics → **Qwen3-ASR**
   (`POST /api/remover/install` with a speech-only run; `/api/setup` exposes
   `vocal_remover.asr = {ready, installable}`).
@@ -309,8 +310,9 @@ relative-import closure and matches the PyInstaller spec.
 One-time cost: ~15 MB for uv plus ~4 GB of packages (5.2 GB venv), plus the Qwen3-ASR speech
 runtime (~30 MB llama.cpp Vulkan build + 2.5 GB GGUF model, sha256-checked, staged to
 `<data_dir>/tools/llama/` and `<data_dir>/models/qwen3-asr/`; an install that predates it
-fetches it in the background on startup, or via **Install speech model** under Generated
-lyrics → Qwen3-ASR). Measured end-to-end on the
+fetches it in the background on startup or when settings switch Qwen3-ASR on for Local
+processing, or via **Install speech model** under Generated lyrics → Qwen3-ASR). Measured
+end-to-end on the
 3080 Ti host (2026-12-27, fresh data dir, uv 0.14.0 downloaded by the installer): 450 s to
 `state: done` with a cold uv cache, including the uv download and `uv sync`; the installed tree
 imports torch 2.16.0+cu132, `run.py --help` runs from the staged copy, and `/api/setup` flips
