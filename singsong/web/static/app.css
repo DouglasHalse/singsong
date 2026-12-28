@@ -442,9 +442,10 @@ label { display: flex; flex-direction: column; gap: 6px; font-size: 0.8rem; colo
   padding: 16px 18px;
   text-align: left;
   color: var(--ss-text);
-  background: var(--ss-glass-strong);
-  -webkit-backdrop-filter: blur(22px);
-  backdrop-filter: blur(22px);
+  /* Opaque: .host-top's backdrop-filter makes it a backdrop root, so blur on this child cannot reach the page. */
+  background:
+    linear-gradient(var(--ss-glass-strong), var(--ss-glass-strong)),
+    var(--ss-bg);
   border: 1px solid var(--ss-line-strong);
   border-radius: 16px;
   box-shadow: 0 24px 70px rgba(0, 0, 0, 0.55);
@@ -936,9 +937,9 @@ label { display: flex; flex-direction: column; gap: 6px; font-size: 0.8rem; colo
   display: grid;
   grid-template-columns: 216px minmax(0, 1fr);
   overflow: hidden;
-  background: var(--ss-glass-strong);
-  -webkit-backdrop-filter: blur(22px);
-  backdrop-filter: blur(22px);
+  background:
+    linear-gradient(var(--ss-glass-strong), var(--ss-glass-strong)),
+    rgba(9, 11, 15, 0.88);
   border: 1px solid var(--ss-line-strong);
   border-radius: 22px;
   box-shadow: 0 24px 70px rgba(0, 0, 0, 0.55);
