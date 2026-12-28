@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## [0.4.2]
 
 - The update popup and the Settings dialog sit on solid dark panels now, so page text behind them no longer shows through.
 - The guest page header is a single row — **SINGSONG** on the left with the room pill and name pill beside it — the **Pick a song** label is gone and the **Now singing** / **Up next** / **Recently sang** headings are tighter, giving the scrolling queue 61 px more height on a 390×844 phone (+14.7%). Tapping the room pill copies the room's join link and confirms with a toast.
