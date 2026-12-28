@@ -1342,3 +1342,31 @@ def test_cli_config_enables_progress_and_instrumental_only(capsys):
     assert json.loads(line[len("@@progress "):]) == {"fraction": 0.5, "stage": "separate"}
     default = config_from_args(build_parser().parse_args(["--out", "o"]))
     assert default.progress is None and default.instrumental_only is False
+
+
+def test_cli_entry_hard_exits_so_a_hung_teardown_cannot_block_the_worker(tmp_path):
+    import subprocess
+    import time
+
+    source = Path(__file__).resolve().parent.parent / "neural_karaoke" / "run.py"
+    (tmp_path / "run.py").write_text(source.read_text(encoding="utf-8"), encoding="utf-8")
+    package = tmp_path / "singsong"
+    package.mkdir()
+    (package / "__init__.py").write_text("", encoding="utf-8")
+    (package / "neural_karaoke.py").write_text(
+        "import atexit, time\n"
+        "def main():\n"
+        "    atexit.register(lambda: time.sleep(60))\n"
+        "    return 3\n",
+        encoding="utf-8",
+    )
+    started = time.monotonic()
+    completed = subprocess.run(
+        [sys.executable, str(tmp_path / "run.py")],
+        capture_output=True,
+        text=True,
+        timeout=20,
+        cwd=str(tmp_path),
+    )
+    assert completed.returncode == 3
+    assert time.monotonic() - started < 10

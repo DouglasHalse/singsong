@@ -1,5 +1,7 @@
 import io
 import json
+import threading
+import time
 from pathlib import Path
 
 import pytest
@@ -12,6 +14,7 @@ from singsong.backing_remover import (
     RemoverStatus,
     backing_audio_url,
     default_remover_paths,
+    parse_progress,
     parse_progress_percent,
     runtime_remover_dir,
 )
@@ -259,6 +262,124 @@ def test_failure_raises_with_stderr_tail_and_keeps_existing_lyrics(tmp_path):
     with pytest.raises(BackingRemovalError, match="exited with code 1: boom: model missing"):
         remover.generate(make_item(), lyrics_known=False)
     assert not (tmp_path / "data" / "backing" / "wi1zMj-RXlU.mp3").exists()
+
+
+class BlockingProcess:
+    """Fake CLI that emits `lines` and then blocks until killed (like a wedged subprocess)."""
+
+    def __init__(self, lines=(), returncode=-9):
+        self._lines = list(lines)
+        self._returncode = returncode
+        self._release = threading.Event()
+        self.killed = False
+        self.stdout = self
+
+    def __iter__(self):
+        return self
+
+    def __next__(self):
+        if self._lines:
+            return self._lines.pop(0)
+        self._release.wait(timeout=15)
+        raise StopIteration
+
+    def wait(self):
+        self._release.wait(timeout=5)
+        return self._returncode
+
+    def kill(self):
+        self.killed = True
+        self._release.set()
+
+
+class StreamingProcess(BlockingProcess):
+    """Fake CLI that keeps emitting chunk progress until it is killed."""
+
+    def __next__(self):
+        if self._release.wait(0.01):
+            raise StopIteration
+        return '@@progress {"fraction": 0.5, "stage": "separate"}'
+
+
+def make_process_remover(tmp_path, process, **kwargs):
+    tmp_path.mkdir(parents=True, exist_ok=True)
+    (tmp_path / "python.exe").write_bytes(b"")
+    (tmp_path / "run.py").write_text("# cli", encoding="utf-8")
+    return NeuralBackingRemover(
+        python=tmp_path / "python.exe",
+        script=tmp_path / "run.py",
+        data_dir=tmp_path / "data",
+        models_dir=tmp_path / "models",
+        audio_cache_dir=tmp_path / "cache",
+        popen=lambda cmd, **options: process,
+        encode=lambda src, dest: dest.write_bytes(b"mp3"),
+        root=tmp_path,
+        **kwargs,
+    )
+
+
+def test_stalled_remover_is_stopped_and_reported(tmp_path):
+    process = BlockingProcess(['@@progress {"fraction": 0.3, "stage": "separate"}'])
+    remover = make_process_remover(tmp_path, process, idle_timeout_sec=0.05, timeout_sec=30)
+    with pytest.raises(BackingRemovalError, match="made no progress for"):
+        remover.generate(make_item(), lyrics_known=False)
+    assert process.killed is True
+
+
+@pytest.mark.parametrize(
+    "line",
+    [
+        '@@progress {"fraction": 0.02, "stage": "decode"}',
+        '@@progress {"fraction": 0.62, "stage": "separate"}',
+    ],
+)
+def test_model_load_window_is_not_mistaken_for_a_stall(tmp_path, line):
+    process = BlockingProcess([line])
+    remover = make_process_remover(tmp_path, process, idle_timeout_sec=0.05, timeout_sec=0.4)
+    with pytest.raises(BackingRemovalError, match="did not finish within"):
+        remover.generate(make_item(), lyrics_known=False)
+    assert process.killed is True
+
+
+def test_total_timeout_stops_a_running_remover_with_reason(tmp_path):
+    process = StreamingProcess()
+    remover = make_process_remover(tmp_path, process, idle_timeout_sec=10, timeout_sec=0.1)
+    with pytest.raises(BackingRemovalError, match="did not finish within"):
+        remover.generate(make_item(), lyrics_known=False)
+    assert process.killed is True
+
+
+def test_cancel_stops_the_running_cli(tmp_path):
+    process = BlockingProcess()
+    remover = make_process_remover(tmp_path, process, idle_timeout_sec=30, timeout_sec=30)
+    errors = []
+
+    def run():
+        try:
+            remover.generate(make_item(), lyrics_known=False)
+        except Exception as exc:
+            errors.append(exc)
+
+    worker = threading.Thread(target=run)
+    worker.start()
+    deadline = time.monotonic() + 5
+    stopped = False
+    while time.monotonic() < deadline and not stopped:
+        stopped = remover.cancel("wi1zMj-RXlU")
+        if not stopped:
+            time.sleep(0.01)
+    assert stopped is True
+    worker.join(5)
+    assert not worker.is_alive()
+    assert process.killed is True
+    assert errors and isinstance(errors[0], BackingRemovalError)
+    assert remover.cancel("wi1zMj-RXlU") is False
+
+
+def test_parse_progress_reads_stage_and_rejects_malformed():
+    assert parse_progress('{"fraction": 0.42, "stage": "separate"}') == (42, "separate")
+    assert parse_progress('{"fraction": 2}') == (100, "")
+    assert parse_progress("not json") == (None, "")
 
 
 def test_missing_report_or_instrumental_is_an_error(tmp_path):

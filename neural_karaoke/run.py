@@ -1,5 +1,7 @@
 """Run SingSong's neural karaoke feature from its own environment (`uv run python run.py`)."""
 
+import logging
+import os
 import sys
 from pathlib import Path
 
@@ -20,4 +22,10 @@ if str(ROOT) not in sys.path:
 from singsong.neural_karaoke import main  # noqa: E402
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    code = main()
+    # A sticky CUDA error can wedge CPython's exit-time cleanup (the process spins forever
+    # instead of exiting), so skip interpreter teardown and hand the parent the exit code.
+    logging.shutdown()
+    sys.stdout.flush()
+    sys.stderr.flush()
+    os._exit(code)
