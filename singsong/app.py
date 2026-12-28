@@ -11,7 +11,7 @@ import threading
 import time
 from contextlib import asynccontextmanager
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 
 from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.responses import FileResponse, Response, StreamingResponse
@@ -1063,16 +1063,29 @@ def create_app(
         payload["index"] = index
         return payload
 
-    @app.post("/api/host/fallback")
-    async def host_fallback(request: Request, room: str = Query(...)):
+    @app.post("/api/host/backing")
+    async def host_backing(
+        request: Request,
+        room: str = Query(...),
+        source: Literal["original", "instrumental"] = Query(...),
+    ):
         require_local(request)
         require_room(room)
         current = store.state.now_playing
-        updated = store.fallback_to_original(current.id) if current is not None else None
-        if updated is None:
+        if current is None:
             raise HTTPException(status_code=409, detail="Nothing is playing.")
+        updated = store.set_backing(current.id, source)
+        if updated is None:
+            raise HTTPException(
+                status_code=409,
+                detail="No instrumental backing is available for this song.",
+            )
         await broadcast(store.state)
         return store.state.model_dump(mode="json")
+
+    @app.post("/api/host/fallback")
+    async def host_fallback(request: Request, room: str = Query(...)):
+        return await host_backing(request, room, "original")
 
     @app.get("/api/events")
     async def events(request: Request, room: str = Query(...)):

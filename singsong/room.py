@@ -7,7 +7,17 @@ import uuid
 from pathlib import Path
 from typing import Callable
 
-from .models import LyricsDoc, Phase, Playback, PlayedSong, RoomState, SongInput, SongItem, Tier
+from .models import (
+    BackingSource,
+    LyricsDoc,
+    Phase,
+    Playback,
+    PlayedSong,
+    RoomState,
+    SongInput,
+    SongItem,
+    Tier,
+)
 
 ROOM_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ"  # no I/O
 HISTORY_LIMIT = 12
@@ -15,6 +25,16 @@ HISTORY_LIMIT = 12
 
 class DuplicateSongError(ValueError):
     """Raised when a video is already active in the room."""
+
+
+def backing_available(source: BackingSource | None) -> bool:
+    if source is None:
+        return False
+    if source.playback is Playback.INSTRUMENTAL:
+        return source.tier is Tier.INSTRUMENTAL_VERIFIED and bool(source.instrumental_video_id)
+    if source.playback is Playback.GENERATED:
+        return source.tier is Tier.INSTRUMENTAL_GENERATED and bool(source.instrumental_audio)
+    return False
 
 
 def make_room_code(length: int = 4) -> str:
@@ -59,6 +79,9 @@ class RoomStore:
         """Older versions played unverified instrumentals; never resume one."""
 
         def safe(item: SongItem) -> SongItem:
+            # A stale or unverified snapshot must not become a switchable backing.
+            if item.backing is not None and not backing_available(item.backing):
+                item = item.model_copy(update={"backing": None})
             if item.playback is Playback.INSTRUMENTAL and (
                 item.tier is not Tier.INSTRUMENTAL_VERIFIED or not item.instrumental_video_id
             ):
@@ -219,6 +242,7 @@ class RoomStore:
                 "phase": Phase.QUEUED,
                 "tier": None,
                 "playback": None,
+                "backing": None,
                 "instrumental_video_id": None,
                 "instrumental_audio": None,
                 "shift_sec": 0.0,
@@ -264,6 +288,25 @@ class RoomStore:
             self.save()
         return changed
 
+    def _backing_from_item(self, item: SongItem) -> BackingSource | None:
+        if item.playback is Playback.INSTRUMENTAL and item.instrumental_video_id:
+            source = BackingSource(
+                playback=Playback.INSTRUMENTAL,
+                tier=item.tier or Tier.INSTRUMENTAL_VERIFIED,
+                instrumental_video_id=item.instrumental_video_id,
+                shift_sec=item.shift_sec,
+                alignment=item.alignment,
+            )
+        elif item.playback is Playback.GENERATED and item.instrumental_audio:
+            source = BackingSource(
+                playback=Playback.GENERATED,
+                tier=item.tier or Tier.INSTRUMENTAL_GENERATED,
+                instrumental_audio=item.instrumental_audio,
+            )
+        else:
+            return None
+        return source if backing_available(source) else None
+
     def _downgrade_to_original(self, item: SongItem) -> SongItem:
         lyrics: LyricsDoc | None = item.lyrics
         if lyrics is not None and lyrics.synced:
@@ -272,10 +315,12 @@ class RoomStore:
             tier = Tier.PLAIN_LYRICS
         else:
             tier = Tier.NO_LYRICS
+        backing = self._backing_from_item(item) or item.backing
         return SongItem.model_validate(
             {
                 **item.model_dump(),
                 "playback": Playback.ORIGINAL,
+                "backing": backing,
                 "instrumental_video_id": None,
                 "instrumental_audio": None,
                 "shift_sec": 0.0,
@@ -286,11 +331,49 @@ class RoomStore:
             }
         )
 
-    def fallback_to_original(self, song_id: str) -> SongItem | None:
+    def _restore_backing(self, item: SongItem) -> SongItem | None:
+        backing = item.backing
+        if not backing_available(backing):
+            return None
+        if (
+            item.playback is backing.playback
+            and item.tier is backing.tier
+            and item.instrumental_video_id == backing.instrumental_video_id
+            and item.instrumental_audio == backing.instrumental_audio
+        ):
+            return item
+        return SongItem.model_validate(
+            {
+                **item.model_dump(),
+                "playback": backing.playback,
+                "instrumental_video_id": backing.instrumental_video_id,
+                "instrumental_audio": backing.instrumental_audio,
+                "shift_sec": backing.shift_sec,
+                "alignment": backing.alignment,
+                "tier": backing.tier,
+                "skip_suggested": False,
+                "note": None,
+            }
+        )
+
+    def set_backing(self, song_id: str, source: str) -> SongItem | None:
+        """Switch the now-playing song between the original video and its prepared backing."""
         item = self._state.now_playing
         if item is None or item.id != song_id:
             return None
-        updated = self._downgrade_to_original(item)
-        self._state.now_playing = updated
-        self.save()
+        if source == "original":
+            # Already on the original video: leave its tier and note alone.
+            updated = self._downgrade_to_original(item) if self._backing_from_item(item) else item
+        elif source == "instrumental":
+            updated = self._restore_backing(item)
+            if updated is None:
+                return None
+        else:
+            raise ValueError(f"unknown backing source: {source}")
+        if updated is not item:
+            self._state.now_playing = updated
+            self.save()
         return updated
+
+    def fallback_to_original(self, song_id: str) -> SongItem | None:
+        return self.set_backing(song_id, "original")

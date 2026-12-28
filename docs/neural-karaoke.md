@@ -132,11 +132,15 @@ the song's own timeline). The app encodes `instrumental.wav` to MP3 (`libmp3lame
 
 The host player (`player.js`) plays a generated backing through an `<audio id="local-audio">`
 element instead of the YouTube IFrame: same pause/resume/skip, same lyric clock and
-active-line highlight (shift 0), ended → advance, error → "use original". The header and now
-card show `Backing: vocal removed`; **Use original** (`/api/host/fallback`) downgrades to the
-original video and clears `instrumental_audio`. A remover that is unavailable, errors or
-times out falls back to the instrumental-search flow for that song; generated audio is never
-used without synced lyrics (`instrumental_audio` stays unset for plain/no lyrics).
+active-line highlight (shift 0), ended → advance, error → switch back to the original. The
+header and now card show a **Backing:** **Instrumental / Original** toggle;
+`POST /api/host/backing?room=<code>&source=original` downgrades to the original video
+(`instrumental_audio` is cleared while the generated backing stays in `SongItem.backing`), and
+`source=instrumental` restores it. The same toggle restores a verified instrumental track
+(`instrumental_video_id`, shift and alignment); a song without an instrumental shows a static
+`Backing: Original` label. A remover that is unavailable, errors or times out falls back to
+the instrumental-search flow for that song; generated audio is never used without synced
+lyrics (`instrumental_audio` stays unset for plain/no lyrics).
 
 ### YouTube audio fetch: bundled QuickJS and the app prefetch
 

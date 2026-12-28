@@ -58,6 +58,17 @@ class Alignment(BaseModel):
     duration_delta_sec: float
 
 
+class BackingSource(BaseModel):
+    """The prepared instrumental backing kept while the original video plays."""
+
+    playback: Playback
+    tier: Tier
+    instrumental_video_id: str | None = None
+    instrumental_audio: str | None = None
+    shift_sec: float = 0.0
+    alignment: Alignment | None = None
+
+
 class SearchResult(BaseModel):
     video_id: str = Field(pattern=r"^[A-Za-z0-9_-]{11}$")
     title: str
@@ -90,6 +101,7 @@ class SongItem(SongInput):
     phase: Phase = Phase.QUEUED
     tier: Tier | None = None
     playback: Playback | None = None
+    backing: BackingSource | None = None
     instrumental_video_id: str | None = None
     instrumental_audio: str | None = None
     shift_sec: float = 0.0

@@ -20,7 +20,7 @@ let renderedJoinKey = "";
 let forcedPlayFor = null;
 let advancing = false;
 let reportingPlayback = false;
-let fallingBack = false;
+let switchingBacking = false;
 let sessionStarted = false;
 let setupNeeded = false;
 let toastTimer = 0;
@@ -89,7 +89,7 @@ const remotePill = mountRemoteStatusPill($("#remote-pill"), {
 });
 const player = new HostPlayer({
   onEnded: () => advance(),
-  onInstrumentalError: () => fallbackToOriginal(),
+  onInstrumentalError: () => setBacking("original"),
   onFatalError: (message) => {
     showToast(message);
     advance();
@@ -109,7 +109,7 @@ $("#stage").addEventListener("click", (event) => {
   const button = event.target.closest("[data-action]");
   if (!button) return;
   if (button.dataset.action === "skip") advance();
-  if (button.dataset.action === "use-original") fallbackToOriginal();
+  if (button.dataset.action === "set-backing") setBacking(button.dataset.source);
   if (button.dataset.action === "play-anyway") {
     forcedPlayFor = state?.now_playing?.id ?? null;
     renderedStageKey = "";
@@ -117,7 +117,8 @@ $("#stage").addEventListener("click", (event) => {
   }
 });
 $("#now-card").addEventListener("click", (event) => {
-  if (event.target.closest("[data-action='use-original']")) fallbackToOriginal();
+  const button = event.target.closest("[data-action='set-backing']");
+  if (button) setBacking(button.dataset.source);
 });
 $("#queue-rail").addEventListener("click", (event) => {
   if (event.target.closest("[data-open-search]")) {
@@ -515,7 +516,7 @@ function renderStage(mode, now) {
 }
 
 function playerStateKey(now) {
-  return `${now.id}:${now.tier}:${now.playback}:${now.instrumental_video_id}:${now.singer || ""}`;
+  return `${now.id}:${now.tier}:${now.playback}:${now.instrumental_video_id}:${now.singer || ""}:${now.backing ? 1 : 0}`;
 }
 
 function renderNowCard(now) {
@@ -623,22 +624,26 @@ async function advance() {
   }
 }
 
-async function fallbackToOriginal() {
-  if (fallingBack) return;
-  fallingBack = true;
+async function setBacking(source) {
+  if (switchingBacking) return;
+  switchingBacking = true;
   try {
     const response = await fetch(
-      `/api/host/fallback?room=${encodeURIComponent(room)}`,
+      `/api/host/backing?room=${encodeURIComponent(room)}&source=${encodeURIComponent(source)}`,
       { method: "POST" },
     );
-    if (!response.ok) throw new Error("fallback failed");
+    if (!response.ok) throw new Error("backing switch failed");
     state = await response.json();
     render();
     window.setTimeout(reportPlayback, 250);
   } catch {
-    showToast("Could not switch to the original video.");
+    showToast(
+      source === "original"
+        ? "Could not switch to the original video."
+        : "Could not switch to the instrumental.",
+    );
   } finally {
-    fallingBack = false;
+    switchingBacking = false;
   }
 }
 

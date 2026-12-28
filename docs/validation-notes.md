@@ -536,3 +536,19 @@ this card.
 | S3 | Models that could not run are recorded honestly | **Verified** | EuroLLM-9B-Instruct-2512 and Aya-Expanse-8B HTTP 500 / tokenizer failure evidence from logs recorded in JSON/docs; no fabricated results. |
 | S4 | Reproducibility | **Verified** | `scripts/lyrics_benchmark.py --word-batch 300 --only <probe list>` with llama.cpp b13598; GGUF sources and runtime settings listed in docs/validation notes; `docs/lyrics-benchmark-models.json` probe song list matches the fixture. |
 | S5 | Offline suites unchanged | **Verified** | `uv run pytest -q` → `567 passed, 50 deselected`; `node --test tests/web/*.test.mjs` → `tests 109, pass 109, fail 0`; `compileall` ok (docs-only change). |
+
+
+## Host backing toggle — Instrumental / Original switch (2026-12-28)
+
+- **Date:** 2026-12-28
+- **Branch:** `feat/backing-toggle`, based on `origin/main` `99ee8f4` (v0.4.3); `PREP_VERSION` stays 13.
+- **Host:** Windows 11 development PC; main checkout venv (Python 3.12); scratch data dir on port 8805, headless Chromium over CDP with the disclosed YouTube IFrame API stand-in (no real YouTube embed, TV or microphones).
+- **Shots:** 1440×900 host captures of the generated-backing toggle before/after switching (a 30 s silent MP3 stands in for the vocal-removed backing), plus 1280×720 / 1024×640 / 764×429 layout probes.
+
+| # | Check | Result | Evidence |
+|---:|---|---|---|
+| B1 | API round trip and rejections | **Verified** | Scratch server: initial `playback=generated`, `tier=instrumental_generated`, `backing=null`; `POST /api/host/backing?room=TGGL&source=original` → `playback=original`, `tier=vocal_synced`, `instrumental_audio=null`, `backing={playback: generated, tier: instrumental_generated, instrumental_audio: /media/backing/origAAAAAAA.mp3}`; `source=instrumental` restores `playback=generated`, `tier=instrumental_generated`, `instrumental_audio=/media/backing/origAAAAAAA.mp3`, `note=null`; `source=karaoke` → 422. `tests/test_room.py` and `tests/test_app.py` cover the verified-instrumental snapshot (shift 4.2 s and alignment restored), idempotent switches, 409 on a song without an instrumental, 403 from a remote client, and load-time dropping of an unverified snapshot. |
+| B2 | Host UI toggle, both directions | **Verified (browser)** | Real `/host` page at 1440×900: header and now card both render `Backing: [Instrumental] [Original]` (`aria-pressed` true on the active option) with badge `Neural instrumental · synced lyrics`; clicking **Original** in the header flips both toggles, both badges to `Original vocals · synced lyrics`, the room state to `playback=original` / `tier=vocal_synced`, and keeps the snapshot in `backing`; clicking **Instrumental** in the now card flips both back, restores `audio#local-audio` src `/media/backing/origAAAAAAA.mp3` and the generated tier. Zero page errors, no toast. |
+| B3 | No-instrumental label and layouts | **Verified (browser)** | A seeded `instrumental_unverified` original item renders static `Backing: Original` in header and card with no `.backing-switch` and no `data-action`; 1280×720, 1024×640 and 764×429 keep `.now-card` and `.player-head` at `scrollWidth == clientWidth`, and the now-card row stays on one line at 1280×720. |
+| B4 | Offline suites | **Verified** | `.venv/Scripts/python.exe -m pytest -q` (main checkout venv, worktree cwd) → 667 passed, 50 deselected; `node --test tests/web/*.test.mjs` → tests 201, pass 201, fail 0. |
+| B5 | Real YouTube embed and TV legibility | **Unverified — handed to Douglas** | The browser run used the YouTube IFrame stand-in and a silent generated MP3; switching mid-song on a real embed/video and singing-distance legibility of the toggle are Douglas's to check. |

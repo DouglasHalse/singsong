@@ -31,16 +31,28 @@ const ORIGINAL = {
   shift_sec: 0,
 };
 
-test("backingStatus follows the played video source", () => {
+const ORIGINAL_WITH_BACKING = {
+  ...ORIGINAL,
+  backing: {
+    playback: "instrumental",
+    tier: "instrumental_verified",
+    instrumental_video_id: "instBBBBBBB",
+    shift_sec: 4.2,
+  },
+};
+
+test("backingStatus follows the played source and offers the prepared backing", () => {
   assert.deepEqual(backingStatus(VERIFIED_INSTRUMENTAL), {
     source: "instrumental",
-    label: "Backing: instrumental",
-    canUseOriginal: true,
+    canInstrumental: true,
   });
   assert.deepEqual(backingStatus(ORIGINAL), {
     source: "original",
-    label: "Backing: original video",
-    canUseOriginal: false,
+    canInstrumental: false,
+  });
+  assert.deepEqual(backingStatus(ORIGINAL_WITH_BACKING), {
+    source: "original",
+    canInstrumental: true,
   });
   // Without an instrumental id the player falls back to the original video.
   assert.equal(
@@ -50,18 +62,26 @@ test("backingStatus follows the played video source", () => {
   assert.equal(backingStatus({ ...ORIGINAL, phase: "aligning", tier: null }).source, "original");
 });
 
-test("backingMarkup shows the source and only offers Use original for instrumental playback", () => {
+test("backingMarkup renders a two-option toggle for the instrumental and the original", () => {
   const instrumental = backingMarkup(VERIFIED_INSTRUMENTAL);
   assert.ok(instrumental.includes('data-backing="instrumental"'));
-  assert.ok(instrumental.includes("Backing: <strong>instrumental</strong>"));
-  assert.ok(instrumental.includes('data-action="use-original"'));
-  assert.ok(instrumental.includes(">Use original</button>"));
+  assert.ok(instrumental.includes("Backing:"));
+  assert.ok(instrumental.includes('class="backing-switch"'));
+  assert.ok(instrumental.includes('data-source="instrumental" aria-pressed="true"'));
+  assert.ok(instrumental.includes('data-source="original" aria-pressed="false"'));
+  assert.ok(instrumental.includes(">Instrumental</button>"));
+  assert.ok(instrumental.includes(">Original</button>"));
+  assert.ok(!instrumental.includes("Use original"));
 
-  const original = backingMarkup(ORIGINAL);
+  const original = backingMarkup(ORIGINAL_WITH_BACKING);
   assert.ok(original.includes('data-backing="original"'));
-  assert.ok(original.includes("Backing: <strong>original video</strong>"));
-  assert.ok(!original.includes("data-action"));
-  assert.ok(!original.includes("Use original"));
+  assert.ok(original.includes('data-source="instrumental" aria-pressed="false"'));
+  assert.ok(original.includes('data-source="original" aria-pressed="true"'));
+
+  const plain = backingMarkup(ORIGINAL);
+  assert.ok(plain.includes("Backing: <strong>Original</strong>"));
+  assert.ok(!plain.includes("data-action"));
+  assert.ok(!plain.includes("backing-switch"));
 });
 
 test("playerHeadMarkup renders tier badge, escaped track and backing source", () => {
@@ -74,7 +94,7 @@ test("playerHeadMarkup renders tier badge, escaped track and backing source", ()
   assert.ok(html.includes("Instrumental · verified sync"));
   assert.ok(html.includes("Rock &lt;&amp;&gt; Roll · A&quot;B"));
   assert.ok(html.includes('data-backing="instrumental"'));
-  assert.ok(html.includes('data-action="use-original"'));
+  assert.ok(html.includes('data-action="set-backing" data-source="original" aria-pressed="false"'));
 });
 
 test("nowCardMarkup labels the unverified fallback honestly and offers no instrumental button", () => {
@@ -88,7 +108,7 @@ test("nowCardMarkup labels the unverified fallback honestly and offers no instru
   assert.ok(html.includes('class="now-badge badge tier-unverified"'));
   assert.ok(html.includes("Original vocals · instrumental unverified"));
   assert.ok(!html.includes("Instrumental · "));
-  assert.ok(html.includes("Backing: <strong>original video</strong>"));
+  assert.ok(html.includes("Backing: <strong>Original</strong>"));
   assert.ok(!html.includes("data-action"));
 });
 
@@ -105,8 +125,7 @@ const GENERATED_INSTRUMENTAL = {
 test("backingStatus reports the generated vocal-removed backing", () => {
   assert.deepEqual(backingStatus(GENERATED_INSTRUMENTAL), {
     source: "generated",
-    label: "Backing: vocal removed",
-    canUseOriginal: true,
+    canInstrumental: true,
   });
   // Generated playback without an audio URL falls back to the original video.
   assert.equal(
@@ -115,8 +134,20 @@ test("backingStatus reports the generated vocal-removed backing", () => {
   );
   const markup = backingMarkup(GENERATED_INSTRUMENTAL);
   assert.ok(markup.includes('data-backing="generated"'));
-  assert.ok(markup.includes("Backing: <strong>vocal removed</strong>"));
-  assert.ok(markup.includes('data-action="use-original"'));
+  assert.ok(markup.includes('data-source="instrumental" aria-pressed="true"'));
+  assert.ok(markup.includes('data-source="original" aria-pressed="false"'));
+  // After switching to the original, the kept backing offers the way back.
+  const fallenBack = backingMarkup({
+    ...ORIGINAL,
+    backing: {
+      playback: "generated",
+      tier: "instrumental_generated",
+      instrumental_audio: "/media/backing/origAAAAAAA.mp3",
+    },
+  });
+  assert.ok(fallenBack.includes('data-backing="original"'));
+  assert.ok(fallenBack.includes('data-source="instrumental" aria-pressed="false"'));
+  assert.ok(fallenBack.includes('data-source="original" aria-pressed="true"'));
 });
 
 test("joinCardMarkup shows the QR under the now card with the join URL and room", () => {
