@@ -2,6 +2,7 @@ import { esc, formatDuration, parseSongMetadata } from "./shared.js";
 import {
   historyChipMarkup,
   isYouTubeLink,
+  joinUrl,
   needsNamePrompt,
   nowCardMarkup,
   queueCardMarkup,
@@ -372,6 +373,33 @@ function onSwipeEnd() {
   else applySwipeState();
 }
 
+async function writeClipboard(text) {
+  if (navigator.clipboard && window.isSecureContext) {
+    await navigator.clipboard.writeText(text);
+    return;
+  }
+  // LAN guest pages run over http, where the async clipboard API is unavailable.
+  const field = document.createElement("textarea");
+  field.value = text;
+  field.setAttribute("readonly", "");
+  field.style.position = "fixed";
+  field.style.opacity = "0";
+  document.body.appendChild(field);
+  field.select();
+  const ok = document.execCommand("copy");
+  field.remove();
+  if (!ok) throw new Error("copy failed");
+}
+
+async function copyJoinLink() {
+  try {
+    await writeClipboard(joinUrl(location.origin, room));
+    showToast("Join link copied");
+  } catch {
+    showToast("Could not copy the join link");
+  }
+}
+
 async function skipNow(songId) {
   const title = state?.now_playing?.title || "Song";
   try {
@@ -681,12 +709,13 @@ function boot() {
     $("#no-room").hidden = false;
     return;
   }
-  $("#room-pill").textContent = `Room ${room}`;
+  $("#room-code").textContent = `Room ${room}`;
   $("#app").hidden = false;
   renderMeChip();
   renderRecentSearches();
 
   $("#me-chip").addEventListener("click", startNameEdit);
+  $("#room-pill").addEventListener("click", copyJoinLink);
   $("#me-input").addEventListener("keydown", (event) => {
     if (event.key === "Enter") {
       event.preventDefault();
