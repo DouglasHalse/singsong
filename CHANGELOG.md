@@ -5,7 +5,8 @@
 - The update popup and the Settings dialog sit on solid dark panels now, so page text behind them no longer shows through.
 - The guest page header is a single row — **SINGSONG** on the left with the room pill and name pill beside it — the **Pick a song** label is gone and the **Now singing** / **Up next** / **Recently sang** headings are tighter, giving the scrolling queue 61 px more height on a 390×844 phone (+14.7%). Tapping the room pill copies the room's join link and confirms with a toast.
 - The host window and TV display borrow the guest page's patterns: singer initials and names on the host Now singing card, the queue rail and the TV queue footer; an **Up next** heading with the waiting count and estimated minutes (`5 songs · ~20 min`); a **Recently sang** row under the host queue whose chips queue the song again; hover **×** **Remove** on the host's waiting cards with an **Undo** toast that restores the original slot (`DELETE /api/host/queue/{id}`); the animated equalizer and **Live** dot on the host now card and beside the TV track; phase words plus a thin progress bar on the waiting card being prepared; a copy-join-link pill and the uppercase **SINGSONG** wordmark in the host header; and a **Just sang** line above the TV queue. The display snapshot now carries each item's singer, the queue durations and the last played song.
-
+- Synced lyrics are checked against the video's own audio while a song is prepared: when the lyric timestamps come from a different edit of the song — a music video with a long intro is the usual case (the official "Espresso" video showed every line about 13 seconds early) — every line is shifted to where the song is actually sung. `PREP_VERSION` is 12, so cached songs are prepared again on update.
+
 ## [0.4.1]
 
 - Vocal remover is now the default **Backing track** source and is listed above Instrumental search in Settings → Playback; a saved Instrumental search choice is kept.

@@ -396,6 +396,7 @@ def create_app(
         lyrics_service = lyrics or LyricsService()
         aligner_service = aligner or AudioAligner(youtube)
         prep_cache = cache or PrepCache(settings.prep_cache_dir)
+        detector = vocal_detector or WhisperVocalDetector(settings.models_dir)
         prep = PrepManager(
             store,
             broadcast,
@@ -405,13 +406,14 @@ def create_app(
             prep_cache,
             timeout_sec=settings.prep_timeout_sec,
             max_attempts=settings.max_align_attempts,
-            vocal_detector=vocal_detector or WhisperVocalDetector(settings.models_dir),
+            vocal_detector=detector,
             vocal_cache=vocal_cache or VocalCache(settings.vocal_cache_dir),
             vocal_timeout_sec=settings.vocal_check_timeout_sec,
             backing_mode=lambda: setup_store.config.backing_mode,
             lyrics_source=lambda: setup_store.config.lyrics_source,
             remover=remover,
             remover_timeout_sec=settings.remover_timeout_sec,
+            timing_detector=detector if hasattr(detector, "transcribe_words") else None,
         )
 
     @asynccontextmanager

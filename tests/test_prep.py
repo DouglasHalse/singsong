@@ -42,6 +42,41 @@ def synced(duration=200.0, n=10):
     )
 
 
+def timed_doc(shift=0.0, n=12):
+    return LyricsDoc(
+        source="lrclib",
+        synced=True,
+        duration_sec=200.0,
+        lines=[
+            LyricLine(start_sec=5.0 + i * 10.0, text=f"verse{i} chorus{i} bridge{i}")
+            for i in range(n)
+        ],
+    )
+
+
+def transcript_words(doc, shift=0.0):
+    words = []
+    for line in doc.lines:
+        first, second, third = line.text.split()
+        words.append((first, line.start_sec + shift))
+        words.append((second, line.start_sec + shift + 2.0))
+        words.append((third, line.start_sec + shift + 4.0))
+    return words
+
+
+class FakeTimingDetector:
+    def __init__(self, words=None, error=None):
+        self.words = words or []
+        self.error = error
+        self.calls = []
+
+    def transcribe_words(self, audio_path):
+        self.calls.append(Path(audio_path).stem)
+        if self.error is not None:
+            raise self.error
+        return list(self.words)
+
+
 def candidate(video_id="instBBBBBBB", title="Radiohead - Creep (Instrumental)", duration=200):
     return SearchResult(
         video_id=video_id,
@@ -155,6 +190,7 @@ def build(
     backing_mode=None,
     lyrics_source=None,
     remover=None,
+    timing_detector=None,
 ):
     ids = iter([f"song-{i}" for i in range(1, 30)])
     store = RoomStore(tmp_path / "state.json", room_code="ABCD", id_factory=lambda: next(ids))
@@ -179,6 +215,8 @@ def build(
         extra["lyrics_source"] = lyrics_source
     if remover is not None:
         extra["remover"] = remover
+    if timing_detector is not None:
+        extra["timing_detector"] = timing_detector
     manager = PrepManager(
         store,
         publish,
@@ -233,6 +271,66 @@ async def test_synced_lyrics_without_instrumental_uses_original(tmp_path):
     assert got.lyrics is not None and got.lyrics.synced
     assert youtube.queries, "the instrumental queries should have run"
     assert aligner.calls == []
+
+
+async def test_lyric_timing_shift_realigns_synced_lyrics_to_the_video(tmp_path):
+    doc = timed_doc()
+    detector = FakeTimingDetector(transcript_words(doc, shift=12.0))
+    manager, store, lyrics, youtube, aligner, events = build(
+        tmp_path, docs={"Creep": doc}, candidates=[], timing_detector=detector
+    )
+    item = store.add_song(make_song())
+    await manager.drain()
+    got = store.find_song(item.id)
+    assert got is not None
+    assert got.tier is Tier.VOCAL_SYNCED
+    assert got.lyrics is not None and got.lyrics.synced
+    assert got.lyrics.lines[0].start_sec == pytest.approx(17.0)
+    assert got.lyrics.lines[-1].start_sec == pytest.approx(127.0)
+    assert detector.calls == ["origAAAAAAA"]
+    assert "origAAAAAAA" in youtube.audio_fetches
+
+
+async def test_lyric_timing_keeps_lyrics_that_already_match_the_video(tmp_path):
+    doc = timed_doc()
+    detector = FakeTimingDetector(transcript_words(doc, shift=0.3))
+    manager, store, lyrics, youtube, aligner, events = build(
+        tmp_path, docs={"Creep": doc}, candidates=[], timing_detector=detector
+    )
+    item = store.add_song(make_song())
+    await manager.drain()
+    got = store.find_song(item.id)
+    assert got is not None and got.lyrics is not None
+    assert got.lyrics.lines[0].start_sec == pytest.approx(5.0)
+    assert got.tier is Tier.VOCAL_SYNCED
+    assert detector.calls == ["origAAAAAAA"]
+
+
+async def test_lyric_timing_failure_keeps_the_original_doc(tmp_path):
+    doc = timed_doc()
+    detector = FakeTimingDetector(error=RuntimeError("whisper model unavailable"))
+    manager, store, lyrics, youtube, aligner, events = build(
+        tmp_path, docs={"Creep": doc}, candidates=[], timing_detector=detector
+    )
+    item = store.add_song(make_song())
+    await manager.drain()
+    got = store.find_song(item.id)
+    assert got is not None and got.lyrics is not None
+    assert got.lyrics.lines[0].start_sec == pytest.approx(5.0)
+    assert got.tier is Tier.VOCAL_SYNCED
+
+
+async def test_lyric_timing_skips_plain_lyrics(tmp_path):
+    plain = LyricsDoc(source="lrclib", synced=False, plain_text="hello\nworld")
+    detector = FakeTimingDetector([("hello", 1.0)])
+    manager, store, lyrics, youtube, aligner, events = build(
+        tmp_path, docs={"Creep": plain}, timing_detector=detector
+    )
+    item = store.add_song(make_song())
+    await manager.drain()
+    got = store.find_song(item.id)
+    assert got is not None and got.tier is Tier.PLAIN_LYRICS
+    assert detector.calls == [] and youtube.audio_fetches == []
 
 
 async def test_verified_instrumental_outcome(tmp_path):

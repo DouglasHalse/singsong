@@ -179,6 +179,36 @@ def test_whisper_detector_requires_lyrics(monkeypatch):
     assert result.error
 
 
+def test_transcribe_words_returns_normalized_tokens_with_start_times(monkeypatch):
+    class FakeWord:
+        def __init__(self, word, start):
+            self.word = word
+            self.start = start
+
+    class FakeSegment:
+        words = [FakeWord("Now,", 22.16), FakeWord("he's", 22.8), FakeWord("thinkin'", 23.5)]
+
+    class FakeModel:
+        def __init__(self):
+            self.calls = []
+
+        def transcribe(self, samples, **kwargs):
+            self.calls.append(kwargs)
+            return iter([FakeSegment()]), None
+
+    detector = WhisperVocalDetector(Path("unused-models"))
+    model = FakeModel()
+    monkeypatch.setattr(detector, "_load_model", lambda: model)
+    monkeypatch.setattr(vocal_detect, "decode_audio_16k", lambda path: [0.0] * vocal_detect.SAMPLE_RATE * 2)
+    words = detector.transcribe_words(Path("song.webm"))
+    assert words == [("now", 22.16), ("hes", 22.8), ("thinkin", 23.5)]
+    call = model.calls[0]
+    assert call["word_timestamps"] is True
+    assert call["temperature"] == 0.0
+    assert call["vad_filter"] is False
+    assert call["condition_on_previous_text"] is False
+
+
 @pytest.mark.skipif(shutil.which("ffmpeg") is None, reason="ffmpeg not on PATH")
 def test_decode_audio_16k_reads_mono_float_samples(tmp_path):
     wav_path = tmp_path / "tone.wav"
