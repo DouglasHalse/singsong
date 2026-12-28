@@ -1,4 +1,4 @@
-import { esc, formatDuration, parseSongMetadata } from "./shared.js";
+import { esc, formatDuration, parseSongMetadata, writeClipboard } from "./shared.js";
 import {
   historyChipMarkup,
   isYouTubeLink,
@@ -371,24 +371,6 @@ function onSwipeEnd() {
   if (offset <= -drag.width * 0.45) openSwipeRow(drag.row, drag.id, drag.width);
   else if (openSwipeId === drag.id) closeOpenSwipe();
   else applySwipeState();
-}
-
-async function writeClipboard(text) {
-  if (navigator.clipboard && window.isSecureContext) {
-    await navigator.clipboard.writeText(text);
-    return;
-  }
-  // LAN guest pages run over http, where the async clipboard API is unavailable.
-  const field = document.createElement("textarea");
-  field.value = text;
-  field.setAttribute("readonly", "");
-  field.style.position = "fixed";
-  field.style.opacity = "0";
-  document.body.appendChild(field);
-  field.select();
-  const ok = document.execCommand("copy");
-  field.remove();
-  if (!ok) throw new Error("copy failed");
 }
 
 async function copyJoinLink() {

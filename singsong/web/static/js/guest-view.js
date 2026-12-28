@@ -1,4 +1,6 @@
-import { esc, formatDuration, PHASE_LABEL, TIER_META } from "./shared.js";
+import { esc, formatDuration, initials, PHASE_LABEL, queueSummary, TIER_META } from "./shared.js";
+
+export { initials };
 
 export const ICON = {
   plus: '<svg viewBox="0 0 12 12" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M6 2.2v7.6M2.2 6h7.6"/></svg>',
@@ -8,10 +10,6 @@ export const ICON = {
   trash: '<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4.5h10M6.5 4.5V3h3v1.5M4.5 4.5l.6 8.5h5.8l.6-8.5M6.7 7v3.4M9.3 7v3.4"/></svg>',
   chevronsLeft: '<svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.6 3.6 3.2 8l4.4 4.4M12.4 3.6 8 8l4.4 4.4"/></svg>',
 };
-
-export function initials(name) {
-  return String(name || "?").trim().slice(0, 1).toUpperCase() || "?";
-}
 
 // The first-open name prompt shows once: only while no name is saved and the phone has not answered it.
 export function needsNamePrompt(name, asked) {
@@ -130,11 +128,7 @@ export function historyChipMarkup(item) {
 }
 
 export function queueSummaryText(state) {
-  const queue = state?.queue || [];
-  if (queue.length === 0) return "";
-  const totalSec = queue.reduce((sum, item) => sum + Math.max(0, Number(item.duration_sec) || 0), 0);
-  const minutes = Math.max(1, Math.round(totalSec / 60));
-  return `${queue.length} ${queue.length === 1 ? "song" : "songs"} · ~${minutes} min`;
+  return queueSummary(state?.queue || []);
 }
 
 export function resultState(result, state) {

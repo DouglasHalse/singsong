@@ -339,6 +339,7 @@ def create_app(
                 "id": now.id,
                 "title": now.title,
                 "artist": now.artist,
+                "singer": now.singer,
                 "phase": now.phase.value,
                 "tier": now.tier.value if now.tier else None,
                 "skip_suggested": now.skip_suggested,
@@ -352,12 +353,24 @@ def create_app(
                 "id": item.id,
                 "title": item.title,
                 "artist": item.artist,
+                "singer": item.singer,
+                "duration_sec": item.duration_sec,
                 "phase": item.phase.value,
                 "tier": item.tier.value if item.tier else None,
                 "progress": item.progress,
             }
             for item in store.state.queue
         ]
+        last_played = store.state.history[0] if store.state.history else None
+        just_sang = (
+            {
+                "title": last_played.title,
+                "artist": last_played.artist,
+                "singer": last_played.singer,
+            }
+            if last_played is not None
+            else None
+        )
         return {
             "v": 1,
             "room_code": store.state.room_code,
@@ -366,6 +379,7 @@ def create_app(
             "mode": mode,
             "queue": queue_payload,
             "now": now_payload,
+            "just_sang": just_sang,
             "playback": playback,
         }
 
@@ -974,6 +988,30 @@ def create_app(
         await broadcast(store.state)
         prep.kick()
         return store.state.model_dump(mode="json")
+
+    @app.delete("/api/host/queue/{song_id}")
+    async def host_remove_from_queue(request: Request, song_id: str, room: str = Query(...)):
+        require_local(request)
+        require_room(room)
+        index = next((i for i, item in enumerate(store.state.queue) if item.id == song_id), None)
+        if index is None:
+            raise HTTPException(status_code=404, detail="Song is not waiting in the queue.")
+        item = store.state.queue[index]
+        removed = {
+            "video_id": item.video_id,
+            "title": item.title,
+            "artist": item.artist,
+            "duration_sec": item.duration_sec,
+            "thumbnail_url": item.thumbnail_url,
+            "singer": item.singer,
+        }
+        store.remove_queued(song_id)
+        await broadcast(store.state)
+        prep.kick()
+        payload = store.state.model_dump(mode="json")
+        payload["removed"] = removed
+        payload["index"] = index
+        return payload
 
     @app.post("/api/host/fallback")
     async def host_fallback(request: Request, room: str = Query(...)):

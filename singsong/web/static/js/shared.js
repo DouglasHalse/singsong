@@ -40,6 +40,37 @@ export const PHASE_LABEL = {
   ready: "Ready",
 };
 
+export function initials(name) {
+  return String(name || "?").trim().slice(0, 1).toUpperCase() || "?";
+}
+
+// Waiting-queue summary used by the guest meta, the host rail header and the TV footer.
+export function queueSummary(queue) {
+  const items = Array.isArray(queue) ? queue : [];
+  if (items.length === 0) return "";
+  const totalSec = items.reduce((sum, item) => sum + Math.max(0, Number(item.duration_sec) || 0), 0);
+  const minutes = Math.max(1, Math.round(totalSec / 60));
+  return `${items.length} ${items.length === 1 ? "song" : "songs"} · ~${minutes} min`;
+}
+
+// navigator.clipboard needs a secure context; LAN pages run over plain http, so fall back to execCommand.
+export async function writeClipboard(text) {
+  if (navigator.clipboard && window.isSecureContext) {
+    await navigator.clipboard.writeText(text);
+    return;
+  }
+  const field = document.createElement("textarea");
+  field.value = text;
+  field.setAttribute("readonly", "");
+  field.style.position = "fixed";
+  field.style.opacity = "0";
+  document.body.appendChild(field);
+  field.select();
+  const ok = document.execCommand("copy");
+  field.remove();
+  if (!ok) throw new Error("copy failed");
+}
+
 export function marqueeMetrics(textWidth, availableWidth) {
   if (
     !Number.isFinite(textWidth) ||
