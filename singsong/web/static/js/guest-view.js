@@ -77,8 +77,9 @@ export function nowCardMarkup(now, opts = {}) {
   const status = cardStatus(now);
   const mine = Boolean(opts.mine);
   const swipeable = opts.swipeable ?? mine;
+  const playing = opts.playing !== false;
   const card = `<article class="g-card now ${status.cls}" data-song-id="${esc(now.id)}">
-    <div class="g-num g-live"><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span></div>
+    <div class="g-num g-live"><span class="eq${playing ? "" : " is-paused"}" aria-hidden="true"><i></i><i></i><i></i></span></div>
     <div class="g-main">
       <div class="g-title">${esc(now.title)}</div>
       <div class="g-sub">${subLine(now.artist, now.singer, mine)}</div>

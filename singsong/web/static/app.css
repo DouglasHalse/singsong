@@ -1587,6 +1587,11 @@ label { display: flex; flex-direction: column; gap: 6px; font-size: 0.8rem; colo
 .eq i:nth-child(1) { height: 6px; animation-delay: -0.2s; }
 .eq i:nth-child(2) { height: 12px; animation-delay: -0.55s; }
 .eq i:nth-child(3) { height: 8px; animation-delay: -0.8s; }
+.eq.is-paused i,
+.now-card[data-playing="false"] .eq i { animation-play-state: paused; }
+.eq.is-paused,
+.now-card[data-playing="false"] .eq { opacity: 0.45; }
+.live-meta.paused .live-dot { background: var(--ss-muted); box-shadow: none; }
 @keyframes eq {
   0%, 100% { transform: scaleY(0.4); }
   50% { transform: scaleY(1); }

@@ -207,6 +207,7 @@ test("nowCardMarkup adds the live equalizer row and the singer line", () => {
   assert.ok(html.includes('class="now-eyebrow-row"'));
   assert.ok(html.includes("Now singing"));
   assert.ok(html.includes('class="live-meta"'));
+  assert.ok(html.includes('<span class="live-label">Live</span>'));
   assert.ok(html.includes('class="eq"'));
   assert.ok(html.includes('class="now-who"'));
   assert.ok(html.includes(">A</span>Alex"));

@@ -150,15 +150,31 @@ const RESTART_WINDOW_SEC = 3;
 let goingBack = false;
 
 function syncTransport() {
-  const button = $("#host-toggle");
-  if (!button) return;
   const playing = player.playbackState().playing;
+  const button = $("#host-toggle");
+  if (button) {
+    const next = playing ? "true" : "false";
+    if (button.dataset.playing !== next) {
+      button.dataset.playing = next;
+      const label = playing ? "Pause" : "Play";
+      button.title = label;
+      button.setAttribute("aria-label", label);
+    }
+  }
+  syncNowCardPlayback(playing);
+}
+
+// The Now singing card's equalizer and Live pill follow the same play/pause state.
+function syncNowCardPlayback(playing) {
+  const card = $("#now-card");
+  if (!card) return;
   const next = playing ? "true" : "false";
-  if (button.dataset.playing === next) return;
-  button.dataset.playing = next;
-  const label = playing ? "Pause" : "Play";
-  button.title = label;
-  button.setAttribute("aria-label", label);
+  if (card.dataset.playing !== next) card.dataset.playing = next;
+  const meta = card.querySelector(".live-meta");
+  if (meta) meta.classList.toggle("paused", !playing);
+  const label = card.querySelector(".live-label");
+  const text = playing ? "Live" : "Paused";
+  if (label && label.textContent !== text) label.textContent = text;
 }
 $("#setup-open").addEventListener("click", () => popup.open());
 $("#mic-pill").addEventListener("click", () => popup.open("microphones"));

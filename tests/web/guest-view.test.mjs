@@ -102,6 +102,9 @@ test("nowCardMarkup shows the song, singer, tier and progress for the playing so
   assert.ok(html.includes("<span>Skip</span>"));
   assert.ok(html.includes('class="g-card now tier-verified"'));
   assert.ok(html.includes("g-live"));
+  assert.ok(html.includes('<span class="eq" aria-hidden="true">'));
+  assert.ok(!html.includes("is-paused"));
+  assert.ok(nowCardMarkup(READY, { mine: true, playing: false }).includes('<span class="eq is-paused" aria-hidden="true">'));
   assert.ok(html.includes("Wonderwall"));
   assert.ok(html.includes("Oasis"));
   assert.ok(html.includes("Alex"));
