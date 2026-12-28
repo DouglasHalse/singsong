@@ -118,9 +118,9 @@ Runtime and settings:
   **Install speech model** under Settings → Playback → Generated lyrics → **Qwen3-ASR**
   (`POST /api/remover/install` with a speech-only run; `/api/setup` exposes
   `vocal_remover.asr = {ready, installable}`).
-- existing config files that still carry the old default `llm_refine` move to `qwen_asr` once
-  (`config_version` 2) unless an LLM endpoint is configured (in config or via `SINGSONG_LLM_*`);
-  `llm_refine` and `raw_whisper` stay selectable.
+- existing config files that still carry `llm_refine` move to `qwen_asr` once
+  (`config_version` 2); saved `llm_base_url` / `llm_model` stay, and `llm_refine` / `raw_whisper`
+  remain selectable.
 - CLI flags `--asr-bin` / `--asr-model` / `--asr-mmproj` (or `--asr-base-url` for an
   already-running server; `SINGSONG_ASR_BASE_URL` / `_BIN` / `_MODEL` / `_MMPROJ` are
   developer env fallbacks). `NeuralBackingRemover.command()` adds the three paths when

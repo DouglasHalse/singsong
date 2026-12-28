@@ -93,13 +93,6 @@ def setup_needed(config: SetupConfig) -> bool:
 CONFIG_VERSION = 2
 
 
-def _llm_configured(config: SetupConfig) -> bool:
-    """An LLM endpoint is set in config or through the SINGSONG_LLM_* fallback env vars."""
-    if config.llm_base_url and config.llm_model:
-        return True
-    return bool(os.environ.get("SINGSONG_LLM_BASE_URL", "").strip())
-
-
 class SetupStore:
     def __init__(self, path: Path) -> None:
         self.path = Path(path)
@@ -134,12 +127,11 @@ class SetupStore:
     def _migrate(self, config: SetupConfig) -> SetupConfig:
         """One-time upgrade of stored defaults.
 
-        The generated-lyrics default moved from llm_refine to qwen_asr. llm_refine without an
-        LLM endpoint only falls back to the raw Whisper transcript, so those configs move to
-        qwen_asr; a config with an LLM endpoint keeps its choice (llm_refine stays selectable).
+        The generated-lyrics default moved from llm_refine to qwen_asr, so configs still on
+        llm_refine switch once; saved LLM settings stay, and llm_refine is one radio away.
         """
         updates: dict = {"config_version": CONFIG_VERSION}
-        if config.lyrics_source == "llm_refine" and not _llm_configured(config):
+        if config.lyrics_source == "llm_refine":
             updates["lyrics_source"] = "qwen_asr"
         return config.model_copy(update=updates)
 

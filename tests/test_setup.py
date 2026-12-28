@@ -145,7 +145,7 @@ def test_legacy_llm_refine_without_an_llm_migrates_once_to_qwen_asr(tmp_path):
     assert SetupStore(path).config.lyrics_source == "llm_refine"
 
 
-def test_legacy_llm_refine_with_an_llm_endpoint_keeps_llm_refine(tmp_path):
+def test_legacy_llm_refine_with_an_llm_endpoint_migrates_but_keeps_llm_settings(tmp_path):
     path = tmp_path / "config.json"
     path.write_text(
         json.dumps(
@@ -157,16 +157,20 @@ def test_legacy_llm_refine_with_an_llm_endpoint_keeps_llm_refine(tmp_path):
         ),
         encoding="utf-8",
     )
-    config = SetupStore(path).config
-    assert config.lyrics_source == "llm_refine"
-    assert config.config_version == 2
+    store = SetupStore(path)
+    assert store.config.lyrics_source == "qwen_asr"
+    assert store.config.config_version == 2
+    assert store.config.llm_base_url == "http://127.0.0.1:8081/v1"
+    assert store.config.llm_model == "Qwen4"
+    store.update(lyrics_source="llm_refine")
+    assert SetupStore(path).config.lyrics_source == "llm_refine"
 
 
-def test_legacy_llm_refine_with_llm_env_keeps_llm_refine(tmp_path, monkeypatch):
+def test_legacy_llm_refine_with_llm_env_migrates_too(tmp_path, monkeypatch):
     monkeypatch.setenv("SINGSONG_LLM_BASE_URL", "http://127.0.0.1:8081/v1")
     path = tmp_path / "config.json"
     path.write_text(json.dumps({"lyrics_source": "llm_refine"}), encoding="utf-8")
-    assert SetupStore(path).config.lyrics_source == "llm_refine"
+    assert SetupStore(path).config.lyrics_source == "qwen_asr"
 
 
 def test_legacy_explicit_sources_other_than_llm_refine_are_kept(tmp_path):
