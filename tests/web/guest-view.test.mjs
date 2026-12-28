@@ -6,6 +6,7 @@ import {
   historyChipMarkup,
   initials,
   isYouTubeLink,
+  joinUrl,
   needsNamePrompt,
   nowCardMarkup,
   progressRowMarkup,
@@ -275,6 +276,13 @@ test("needsNamePrompt asks only when no name is saved and the phone has not answ
   assert.equal(needsNamePrompt("Alex", ""), false);
   assert.equal(needsNamePrompt("", "1"), false);
   assert.equal(needsNamePrompt("Alex", "1"), false);
+});
+
+test("joinUrl builds the room link on the origin the guest is already using", () => {
+  assert.equal(joinUrl("http://192.168.1.50:8765", "K7QP"), "http://192.168.1.50:8765/?room=K7QP");
+  assert.equal(joinUrl("http://127.0.0.1:8816/", "K7QP"), "http://127.0.0.1:8816/?room=K7QP");
+  assert.equal(joinUrl("http://host:8765", " A B "), "http://host:8765/?room=A%20B");
+  assert.equal(joinUrl("", "K7QP"), "/?room=K7QP");
 });
 
 test("isYouTubeLink detects the link shapes the server parses", () => {

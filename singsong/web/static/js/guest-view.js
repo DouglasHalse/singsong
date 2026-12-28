@@ -18,6 +18,12 @@ export function needsNamePrompt(name, asked) {
   return !String(name || "").trim() && !asked;
 }
 
+// Join URL for this room on the origin the guest is already using (same shape as the QR link).
+export function joinUrl(origin, room) {
+  const base = String(origin || "").replace(/\/+$/, "");
+  return `${base}/?room=${encodeURIComponent(String(room || "").trim())}`;
+}
+
 export function clampPercent(value) {
   const number = Number(value);
   if (!Number.isFinite(number)) return 0;
