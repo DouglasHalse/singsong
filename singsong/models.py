@@ -10,6 +10,7 @@ class Tier(str, Enum):
     NO_LYRICS = "no_lyrics"
     PLAIN_LYRICS = "plain_lyrics"
     VOCAL_SYNCED = "vocal_synced"
+    NEURAL_SYNCED = "neural_synced"
     INSTRUMENTAL_UNVERIFIED = "instrumental_unverified"
     INSTRUMENTAL_VERIFIED = "instrumental_verified"
     INSTRUMENTAL_GENERATED = "instrumental_generated"

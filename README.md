@@ -17,6 +17,7 @@ LAN-only: no accounts, no TLS, no authentication, no telemetry. Do not expose it
 - **TV-ready host window** — Lobby QR, guest URL and room code; while a song plays, a join QR stays under the **Now singing** card so late arrivals can queue without interrupting playback.
 - **Scrolling synced lyrics** — The active line holds a fixed spot while the track glides up and upcoming lines stay readable. Sources with word timing (LRCLIB, Better Lyrics) highlight word by word; line-timed lyrics scroll line by line.
 - **Lyrics that fit the video** — When lyrics were timed to a different edit (a music video with a long intro is the usual case), the lines are shifted onto the queued video's own audio while the song is prepared.
+- **Neural synced lyrics** — When providers only return plain lyrics, Whisper word timestamps from the song's own audio are matched against the text to estimate line timings, so the plain lyrics still scroll line by line (approximate, typically within a second or two).
 - **Queue rail** — **Up next** heading with waiting count and estimated minutes, singer initials, phase and progress bar on the song being prepared, hover **×** to remove with **Undo**, and a **Recently sang** row that queues a song again.
 - **Search and queue from the host** — **Search a song** in the **Up next** rail opens the phone's search on the host window: **Audio** / **Video** badges, **Now singing** / **In queue** markers, **Recent searches**, the one-time video-track notice, and an **Add to queue** dialog with an optional **Singer** name and **Edit title & artist**. Pasting a YouTube link resolves that video, and the search window closes once a song is queued.
 - **Host controls** — Mics pill, transport buttons (**Back**, **Play/Pause**, **Skip forward**), Settings and the version widget. **Back** restarts the current song, and pressed again within the first 3 seconds of a song it steps back to the previously played song — earlier songs replay instantly with their prepared lyrics and backing, and the interrupted song returns to the front of **Up next**. Lyrics own the stage; the YouTube player runs offscreen.
@@ -52,6 +53,7 @@ Every queued song shows how well SingSong can prepare it.
 | --- | --- |
 | No lyrics · skip suggested | No lyrics were found; the host asks Skip / Play anyway instead of auto-playing. |
 | Lyrics only · no timings | Lyrics exist without reliable timings; the original track plays with plain lyrics. |
+| Neural synced lyrics | Plain lyrics whose line timing was estimated from the song's own audio with Whisper; the text scrolls line by line and the original track plays. |
 | Original vocals · synced lyrics | Synced lyrics over the original video; no usable instrumental was found. |
 | Original vocals · instrumental unverified | An instrumental candidate was found but not verified; the original video plays with synced lyrics and the candidate is never auto-played. |
 | Neural instrumental · synced lyrics | The vocal remover generated the backing track (and lyrics when needed) from the song's own audio. |

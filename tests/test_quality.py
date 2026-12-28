@@ -49,6 +49,22 @@ def test_synced_without_instrumental_is_vocal_synced():
     assert d.shift_sec == 0.0
 
 
+def test_neural_synced_lyrics_without_instrumental_get_their_own_tier():
+    d = decide_quality(synced_doc(source="neural-sync"), 200)
+    assert d.tier is Tier.NEURAL_SYNCED
+    assert d.playback is Playback.ORIGINAL
+    assert d.shift_sec == 0.0
+
+
+def test_neural_synced_lyrics_with_unverified_instrumental_keep_the_unverified_tier():
+    a = Alignment(offset_sec=4.2, standard_score=3.0, duration_delta_sec=2.0)
+    d = decide_quality(
+        synced_doc(source="neural-sync"), 200, instrumental_video_id="instBBBBBBB", alignment=a
+    )
+    assert d.tier is Tier.INSTRUMENTAL_UNVERIFIED
+    assert d.playback is Playback.ORIGINAL
+
+
 def test_verified_instrumental_uses_offset():
     a = Alignment(offset_sec=4.2, standard_score=12.5, duration_delta_sec=2.0)
     d = decide_quality(synced_doc(), 200, instrumental_video_id="instBBBBBBB", alignment=a)
@@ -59,7 +75,7 @@ def test_verified_instrumental_uses_offset():
 
 
 def test_prep_version_bumped_for_safe_fallback():
-    assert PREP_VERSION == 13
+    assert PREP_VERSION == 14
 
 
 def test_unverified_instrumental_decision_plays_original():

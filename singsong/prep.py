@@ -25,8 +25,10 @@ from .models import (
     SongItem,
     Tier,
 )
+from .neural_sync import infer_line_timings, plain_lyric_lines
 from .quality import (
     MAX_USABLE_DURATION_DELTA_SEC,
+    MIN_SYNCED_LINES,
     PREP_VERSION,
     QualityDecision,
     alignment_is_verified,
@@ -240,6 +242,42 @@ class PrepManager:
             estimate.matched_lines,
         )
         return shifted
+
+    async def _neural_sync_lyrics(
+        self, song_id: str, item: SongItem, doc: LyricsDoc | None
+    ) -> LyricsDoc | None:
+        """Infer approximate line timings for plain lyrics from the song's own audio."""
+        detector = self._timing_detector
+        fetch_audio = getattr(self._youtube, "fetch_audio", None)
+        if doc is None or doc.synced or not (doc.plain_text or "").strip():
+            return doc
+        if detector is None or fetch_audio is None:
+            return doc
+        if len(plain_lyric_lines(doc.plain_text)) < MIN_SYNCED_LINES:
+            return doc
+        await self._set_progress(song_id, 5)
+        try:
+            audio_path = await asyncio.wait_for(
+                asyncio.to_thread(fetch_audio, item.video_id), timeout=self._timeout_sec
+            )
+            words = await asyncio.wait_for(
+                asyncio.to_thread(detector.transcribe_words, audio_path),
+                timeout=self._timing_timeout_sec,
+            )
+        except Exception as exc:
+            logger.warning("neural lyric sync failed for %r: %s", item.title, exc)
+            return doc
+        synced = infer_line_timings(doc.plain_text, words, float(item.duration_sec))
+        if synced is None:
+            logger.info("neural lyric sync kept plain lyrics for %r (no confident anchors)", item.title)
+            return doc
+        logger.info(
+            "neural synced lyrics for %r: %d lines timed from %d transcript words",
+            item.title,
+            len(synced.lines),
+            len(words),
+        )
+        return synced
 
     async def _set_progress(self, song_id: str, progress: int) -> None:
         item = self._store.find_song(song_id)
@@ -521,6 +559,8 @@ class PrepManager:
         if doc is None:
             await self._finish(song_id, None, decide_quality(None, item.duration_sec))
             return
+        if not doc.synced:
+            doc = await self._neural_sync_lyrics(song_id, item, doc) or doc
         if not doc.synced:
             await self._finish(song_id, doc, decide_quality(doc, item.duration_sec))
             return
