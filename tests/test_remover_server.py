@@ -1,3 +1,4 @@
+import threading
 import time
 from pathlib import Path
 
@@ -5,7 +6,11 @@ from fastapi.testclient import TestClient
 
 from singsong.backing_remover import BackingRemoval, RemoverStatus
 from singsong.models import LyricLine, LyricsDoc
-from singsong.remover_server import REMOTE_APP_NAME, create_remover_server
+from singsong.remover_server import (
+    DEFAULT_JOB_TIMEOUT_SEC,
+    REMOTE_APP_NAME,
+    create_remover_server,
+)
 
 
 def generated_lyrics():
@@ -22,17 +27,25 @@ def generated_lyrics():
 
 
 class FakeServerRemover:
-    def __init__(self, *, available=True, reason=None, error=None, lyrics=None, wait=None):
+    def __init__(
+        self, *, available=True, reason=None, error=None, lyrics=None, wait=None, timeout_sec=None
+    ):
         self.available = available
         self.reason = reason
         self.error = error
         self.lyrics = lyrics
         self.wait = wait
+        self.timeout_sec = timeout_sec
         self.calls = []
+        self.cancelled = []
         self.backing_dir = Path(".")
 
     def status(self):
         return RemoverStatus(available=self.available, reason=self.reason, llm=False)
+
+    def cancel(self, video_id):
+        self.cancelled.append(video_id)
+        return True
 
     def generate(
         self,
@@ -72,7 +85,9 @@ class FakeServerRemover:
         )
 
 
-def make_server(tmp_path, *, token=None, max_jobs=20, llm_getter=None, **remover_kwargs):
+def make_server(
+    tmp_path, *, token=None, max_jobs=20, llm_getter=None, job_timeout_sec=None, **remover_kwargs
+):
     remover = FakeServerRemover(**remover_kwargs)
     remover.backing_dir = tmp_path / "data" / "backing"
     app = create_remover_server(
@@ -80,6 +95,7 @@ def make_server(tmp_path, *, token=None, max_jobs=20, llm_getter=None, **remover
         remover=remover,
         token=token,
         max_jobs=max_jobs,
+        job_timeout_sec=job_timeout_sec,
         llm_getter=llm_getter,
     )
     return app, remover
@@ -291,3 +307,66 @@ def test_creating_a_job_keeps_awaiting_audio_jobs_until_finished(tmp_path):
         # Neither has finished processing, so neither is pruned.
         assert client.get(f"/api/jobs/{first}").status_code == 200
         assert client.get(f"/api/jobs/{second}").status_code == 200
+
+
+def wait_for_running(client, job_id, timeout=5.0):
+    deadline = time.monotonic() + timeout
+    while time.monotonic() < deadline:
+        job = client.get(f"/api/jobs/{job_id}").json()
+        if job["state"] == "running":
+            return job
+        time.sleep(0.01)
+    raise AssertionError(f"job {job_id} never started running: {job}")
+
+
+def test_job_deadline_fails_the_job_and_cancels_the_remover(tmp_path):
+    wait = threading.Event()
+    app, remover = make_server(tmp_path, wait=wait, job_timeout_sec=0.05)
+    with TestClient(app) as client:
+        job_id = create_job(client)
+        upload_audio(client, job_id)
+        job = wait_for_state(client, job_id, timeout=3.0)
+        assert job["state"] == "error"
+        assert "did not finish within" in job["error"]
+        deadline = time.monotonic() + 1
+        while time.monotonic() < deadline and not remover.cancelled:
+            time.sleep(0.01)
+        assert remover.cancelled == ["wi1zMj-RXlU"]
+        wait.set()
+
+
+def test_job_deadline_fails_even_when_the_remover_cannot_be_cancelled(tmp_path):
+    wait = threading.Event()
+    app, remover = make_server(tmp_path, wait=wait, job_timeout_sec=0.05)
+    remover.cancel = None
+    with TestClient(app) as client:
+        job_id = create_job(client)
+        upload_audio(client, job_id)
+        job = wait_for_state(client, job_id, timeout=3.0)
+        assert job["state"] == "error"
+        assert "did not finish within" in job["error"]
+        wait.set()
+        time.sleep(0.1)
+        assert client.get(f"/api/jobs/{job_id}").json()["state"] == "error"
+
+
+def test_job_timeout_resolution(tmp_path):
+    app, _ = make_server(tmp_path / "a", timeout_sec=100.0)
+    assert app.state.job_timeout_sec == 70.0
+    app, _ = make_server(tmp_path / "b", timeout_sec=None)
+    assert app.state.job_timeout_sec == DEFAULT_JOB_TIMEOUT_SEC
+    app, _ = make_server(tmp_path / "c", timeout_sec=100.0, job_timeout_sec=5.0)
+    assert app.state.job_timeout_sec == 5.0
+
+
+def test_delete_running_job_cancels_the_remover(tmp_path):
+    wait = threading.Event()
+    app, remover = make_server(tmp_path, wait=wait)
+    with TestClient(app) as client:
+        job_id = create_job(client)
+        upload_audio(client, job_id)
+        wait_for_running(client, job_id)
+        assert client.delete(f"/api/jobs/{job_id}").status_code == 200
+        assert remover.cancelled == ["wi1zMj-RXlU"]
+        assert client.get(f"/api/jobs/{job_id}").status_code == 404
+        wait.set()

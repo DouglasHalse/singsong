@@ -38,6 +38,11 @@ logger = logging.getLogger(__name__)
 BACKING_MEDIA_PREFIX = "/media/backing/"
 MEDIA_NAME_RE = re.compile(r"^[A-Za-z0-9_-]{11}\.mp3$")
 PROGRESS_PREFIX = "@@progress "
+# Longest legitimate silence from the CLI while it is computing: one LLM request
+# (`--llm-timeout`, default 180 s). Model loads and downloads happen between `decode` and the
+# first separator chunk, and between separation end and the first transcript chunk; those
+# windows are bounded by `timeout_sec` only so a cold download is never mistaken for a stall.
+IDLE_TIMEOUT_SEC = 240.0
 ENV_REMOVER_PYTHON = "SINGSONG_NEURAL_KARAOKE_PYTHON"
 ENV_REMOVER_DIR = "SINGSONG_NEURAL_KARAOKE_DIR"
 LYRICS_SOURCE_RAW_WHISPER = "raw_whisper"
@@ -137,14 +142,27 @@ def default_remover_paths(
     return python, script
 
 
-def parse_progress_percent(payload: str) -> int | None:
-    """`{"fraction": 0.42, "stage": "separate"}` -> 42 (None when malformed)."""
+def parse_progress(payload: str) -> tuple[int | None, str]:
+    """`{"fraction": 0.42, "stage": "separate"}` -> `(42, "separate")`; `(None, "")` when malformed."""
     try:
         data = json.loads(payload)
         fraction = float(data["fraction"])
     except (ValueError, KeyError, TypeError):
-        return None
-    return max(0, min(100, int(round(fraction * 100))))
+        return None, ""
+    stage = data.get("stage")
+    return max(0, min(100, int(round(fraction * 100)))), stage if isinstance(stage, str) else ""
+
+
+def parse_progress_percent(payload: str) -> int | None:
+    """`{"fraction": 0.42, "stage": "separate"}` -> 42 (None when malformed)."""
+    return parse_progress(payload)[0]
+
+
+def _in_model_load_window(percent: int | None, stage: str) -> bool:
+    """Progress position from which the CLI may be silent while a model loads or downloads."""
+    if stage in ("", "decode"):
+        return True
+    return stage == "separate" and percent is not None and percent >= 62
 
 
 def _encode_mp3(source: Path, destination: Path) -> None:
@@ -193,6 +211,11 @@ def _tail(path: Path, limit: int = 400) -> str:
     return " ".join(text[-limit:].split())
 
 
+def _reason_with_tail(reason: str, path: Path) -> str:
+    tail = _tail(path)
+    return f"{reason}: {tail}" if tail else reason
+
+
 class NeuralBackingRemover:
     """Runs the neural karaoke CLI for a queued song."""
 
@@ -205,6 +228,7 @@ class NeuralBackingRemover:
         models_dir: Path,
         audio_cache_dir: Path,
         timeout_sec: float = 300.0,
+        idle_timeout_sec: float = IDLE_TIMEOUT_SEC,
         env: Mapping[str, str] | None = None,
         popen: Callable[..., Any] = subprocess.Popen,
         encode: Callable[[Path, Path], None] | None = None,
@@ -219,6 +243,7 @@ class NeuralBackingRemover:
         self.models_dir = Path(models_dir)
         self.audio_cache_dir = Path(audio_cache_dir)
         self.timeout_sec = timeout_sec
+        self.idle_timeout_sec = float(idle_timeout_sec)
         self._env = dict(env) if env is not None else None
         self._popen = popen
         self._encode = encode or _encode_mp3
@@ -228,6 +253,8 @@ class NeuralBackingRemover:
         self._audio_fetcher = audio_fetcher
         self._video_locks: dict[str, threading.Lock] = {}
         self._video_locks_guard = threading.Lock()
+        self._active: dict[str, Any] = {}
+        self._active_guard = threading.Lock()
 
     def _video_lock(self, video_id: str) -> threading.Lock:
         with self._video_locks_guard:
@@ -235,6 +262,15 @@ class NeuralBackingRemover:
             if lock is None:
                 lock = self._video_locks[video_id] = threading.Lock()
             return lock
+
+    def cancel(self, video_id: str) -> bool:
+        """Stop the CLI subprocess running for `video_id`, if one is active."""
+        with self._active_guard:
+            process = self._active.get(video_id)
+        if process is None:
+            return False
+        _kill_process(process)
+        return True
 
     @classmethod
     def autodetect(
@@ -415,19 +451,63 @@ class NeuralBackingRemover:
                 errors="replace",
                 env=self._environment(),
             )
-            timer = threading.Timer(self.timeout_sec, _kill_process, args=(process,))
+            with self._active_guard:
+                self._active[item.video_id] = process
+            timed_out = threading.Event()
+            stalled = threading.Event()
+
+            def stop_process(flag: threading.Event) -> None:
+                flag.set()
+                _kill_process(process)
+
+            timer = threading.Timer(self.timeout_sec, stop_process, args=(timed_out,))
+            timer.daemon = True
             timer.start()
+            last_activity = time.monotonic()
+            load_window = True
+            stop_watchdog = threading.Event()
+            poll = min(0.5, max(0.005, self.idle_timeout_sec / 4.0))
+
+            def watch_idle() -> None:
+                while not stop_watchdog.wait(poll):
+                    if not load_window and time.monotonic() - last_activity > self.idle_timeout_sec:
+                        stalled.set()
+                        _kill_process(process)
+                        return
+
+            watchdog = threading.Thread(target=watch_idle, daemon=True)
+            watchdog.start()
             try:
                 stream = process.stdout
                 if stream is not None:
                     for line in stream:
+                        last_activity = time.monotonic()
                         if line.startswith(PROGRESS_PREFIX):
-                            percent = parse_progress_percent(line[len(PROGRESS_PREFIX):].strip())
+                            percent, stage = parse_progress(line[len(PROGRESS_PREFIX):].strip())
+                            load_window = _in_model_load_window(percent, stage)
                             if percent is not None and on_progress is not None:
                                 on_progress(percent)
                 returncode = process.wait()
             finally:
                 timer.cancel()
+                stop_watchdog.set()
+                with self._active_guard:
+                    if self._active.get(item.video_id) is process:
+                        del self._active[item.video_id]
+        if stalled.is_set():
+            raise BackingRemovalError(
+                _reason_with_tail(
+                    f"vocal remover made no progress for {self.idle_timeout_sec:.0f}s and was stopped",
+                    stderr_path,
+                )
+            )
+        if timed_out.is_set():
+            raise BackingRemovalError(
+                _reason_with_tail(
+                    f"vocal remover did not finish within {self.timeout_sec:.0f}s and was stopped",
+                    stderr_path,
+                )
+            )
         if returncode != 0:
             raise BackingRemovalError(
                 f"vocal remover exited with code {returncode}: {_tail(stderr_path)}"

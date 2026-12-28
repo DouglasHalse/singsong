@@ -272,7 +272,12 @@ Overrides: `--separation-model`, `--whisper-model`, `--whisper-compute-type`, `-
 auto|cuda|cpu`. `--device cpu` sets `CUDA_VISIBLE_DEVICES=-1` before torch loads (on Windows an
 empty value unsets the variable instead of hiding the GPU). The app kills a remover run after
 `remover_timeout_sec` (default **1800 s**; it was 300 s when only GPUs were considered) — a
-CPU-only ultrabook needs minutes per song and the song badge shows progress meanwhile.
+CPU-only ultrabook needs minutes per song and the song badge shows progress meanwhile. A run
+that stops emitting progress for `IDLE_TIMEOUT_SEC` (240 s, above the 180 s LLM request
+timeout) while it is computing is stopped and reported as stalled; silence while a model loads
+or downloads (after `decode`, and after separation reaches 62 %) is only bounded by
+`remover_timeout_sec`. The CLI entry (`run.py`) ends with `os._exit`, so a sticky CUDA error
+cannot wedge interpreter teardown after `main()` logs the failure.
 
 Licences: `audio-separator` MIT; Mel-Band RoFormer weights MIT; the UVR MDX-Net ONNX weights
 are a public UVR model whose licence the distributor does not state (see

@@ -47,6 +47,11 @@ logger = logging.getLogger(__name__)
 
 MAX_AUDIO_BYTES = 256 * 1024 * 1024
 TERMINAL_STATES = {"done", "error"}
+DEFAULT_JOB_TIMEOUT_SEC = 1800.0
+# The host client's overall timeout for a remote job defaults to the same remover timeout, so
+# the worker stops its own job first and the host receives that reason instead of inventing a
+# generic timeout.
+JOB_DEADLINE_MARGIN_SEC = 30.0
 
 
 class JobRequest(BaseModel):
@@ -63,7 +68,7 @@ class _WorkerSettings:
     data_dir: Path
     models_dir: Path
     audio_cache_dir: Path
-    remover_timeout_sec: float = 3600.0
+    remover_timeout_sec: float = 1800.0
 
 
 @dataclass
@@ -101,7 +106,8 @@ def create_remover_server(
     remover: Any | None = None,
     token: str | None = None,
     max_jobs: int = 20,
-    remover_timeout_sec: float = 3600.0,
+    remover_timeout_sec: float = 1800.0,
+    job_timeout_sec: float | None = None,
     llm_getter: Any | None = None,
 ) -> FastAPI:
     data_dir = Path(data_dir)
@@ -113,6 +119,14 @@ def create_remover_server(
     )
     if remover is None:
         remover = NeuralBackingRemover.autodetect(settings)
+    if job_timeout_sec is not None:
+        resolved_job_timeout = float(job_timeout_sec)
+    else:
+        own_timeout = getattr(remover, "timeout_sec", None)
+        if isinstance(own_timeout, (int, float)) and own_timeout > JOB_DEADLINE_MARGIN_SEC:
+            resolved_job_timeout = float(own_timeout) - JOB_DEADLINE_MARGIN_SEC
+        else:
+            resolved_job_timeout = DEFAULT_JOB_TIMEOUT_SEC
     jobs_dir = data_dir / "jobs"
     jobs_dir.mkdir(parents=True, exist_ok=True)
     jobs: dict[str, _Job] = {}
@@ -123,6 +137,7 @@ def create_remover_server(
     app = FastAPI(title="SingSong remover server")
     app.state.jobs = jobs
     app.state.executor = executor
+    app.state.job_timeout_sec = resolved_job_timeout
 
     def require_token(authorization: str | None = Header(default=None)) -> None:
         if expected_token is None:
@@ -172,6 +187,18 @@ def create_remover_server(
             job.state = "running"
             job.updated_at = time.time()
             spec = dict(job.spec)
+        deadline_hit = threading.Event()
+
+        def fail(reason: str) -> None:
+            with lock:
+                current = jobs.get(job_id)
+                if current is None or current.state != "running":
+                    return
+                current.state = "error"
+                current.error = reason[:500]
+                current.updated_at = time.time()
+            logger.warning("remover job %s failed: %s", job_id, reason)
+
         try:
             status: RemoverStatus = remover.status()
             if not status.available:
@@ -186,13 +213,32 @@ def create_remover_server(
                 ).model_dump(),
                 id=job_id,
             )
-            removal: BackingRemoval = remover.generate(
-                item,
-                lyrics_known=bool(spec.get("lyrics_known")),
-                lyrics_source=str(spec.get("lyrics_source") or LYRICS_SOURCE_LLM_REFINE),
-                on_progress=lambda pct: _set_progress(job_id, pct),
-                audio_path=audio_path,
-            )
+
+            def on_deadline() -> None:
+                deadline_hit.set()
+                fail(f"vocal remover did not finish within {resolved_job_timeout:.0f}s and was stopped")
+                cancel = getattr(remover, "cancel", None)
+                if callable(cancel):
+                    try:
+                        cancel(item.video_id)
+                    except Exception:
+                        logger.warning("could not cancel remover job %s", job_id, exc_info=True)
+
+            timer = threading.Timer(resolved_job_timeout, on_deadline)
+            timer.daemon = True
+            timer.start()
+            try:
+                removal: BackingRemoval = remover.generate(
+                    item,
+                    lyrics_known=bool(spec.get("lyrics_known")),
+                    lyrics_source=str(spec.get("lyrics_source") or LYRICS_SOURCE_LLM_REFINE),
+                    on_progress=lambda pct: _set_progress(job_id, pct),
+                    audio_path=audio_path,
+                )
+            finally:
+                timer.cancel()
+            if deadline_hit.is_set():
+                return
             source = Path(remover.backing_dir) / backing_audio_name(item.video_id)
             result_audio = jobs_dir / job_id / "result.mp3"
             if not source.is_file():
@@ -206,7 +252,7 @@ def create_remover_server(
             }
             with lock:
                 job = jobs.get(job_id)
-                if job is None:
+                if job is None or job.state != "running":
                     return
                 job.state = "done"
                 job.progress = 100
@@ -222,14 +268,7 @@ def create_remover_server(
                 removal.model,
             )
         except Exception as exc:
-            logger.warning("remover job %s failed: %s", job_id, exc)
-            with lock:
-                job = jobs.get(job_id)
-                if job is None:
-                    return
-                job.state = "error"
-                job.error = str(exc)[:500] or exc.__class__.__name__
-                job.updated_at = time.time()
+            fail(str(exc)[:500] or exc.__class__.__name__)
 
     def _job_or_404(job_id: str) -> _Job:
         with lock:
@@ -325,6 +364,14 @@ def create_remover_server(
             job = jobs.pop(job_id, None)
         if job is None:
             raise HTTPException(status_code=404, detail="Unknown job.")
+        if job.state == "running":
+            cancel = getattr(remover, "cancel", None)
+            video_id = str(job.spec.get("video_id") or "")
+            if callable(cancel) and video_id:
+                try:
+                    cancel(video_id)
+                except Exception:
+                    logger.warning("could not cancel remover job %s", job_id, exc_info=True)
         shutil.rmtree(jobs_dir / job_id, ignore_errors=True)
         return {"id": job_id, "state": "deleted"}
 
@@ -345,7 +392,7 @@ def build_parser() -> Any:
     parser.add_argument("--port", type=int, default=8790)
     parser.add_argument("--token", default=None, help="bearer token (default: SINGSONG_REMOVER_TOKEN)")
     parser.add_argument("--max-jobs", type=int, default=20)
-    parser.add_argument("--remover-timeout-sec", type=float, default=3600.0)
+    parser.add_argument("--remover-timeout-sec", type=float, default=1800.0)
     parser.add_argument("--ffmpeg-dir", default=None, help="directory with ffmpeg to prepend to PATH")
     return parser
 

@@ -21,7 +21,12 @@ prediction for songs without lyrics) moves to the strong PC.
 - Switching local / remote processing, URL or token requeues waiting songs (the prep cache key
   includes `remote:<url>`; local cache keys are unchanged).
 - A remote failure (unreachable server, job error, timeout) is treated like any remover failure:
-  that song falls back to instrumental search; nothing else breaks.
+  that song falls back to instrumental search; nothing else breaks. Every started job is bounded
+  and ends `done` or `error` with a reason: the remover CLI hard-exits on a fatal error, the
+  worker stops it when it makes no progress for 4 minutes while computing (model loads and
+  downloads are exempt) or when the job deadline passes (the remover timeout minus 30 s, so the
+  worker answers before the host's own timeout), and a stalled or crashed run reports the
+  stderr tail.
 
 ## On the strong PC (server)
 
@@ -45,7 +50,7 @@ Linux: the same with `--data-dir ~/.local/share/SingSongData`.
 Options: `--data-dir` (jobs/ and backing/ work files; default `data/remover-server`),
 `--models-dir` (default `<data-dir>/models`), `--audio-cache`, `--host` (default `127.0.0.1`),
 `--port` (default `8790`), `--token` or env `SINGSONG_REMOVER_TOKEN` (bearer auth), `--max-jobs`
-(finished jobs kept before pruning, default 20), `--remover-timeout-sec` (default 3600),
+(finished jobs kept before pruning, default 20), `--remover-timeout-sec` (default 1800),
 `--ffmpeg-dir` (directory with ffmpeg prepended to `PATH`).
 
 LLM lyrics: for `llm_refine` the worker passes its own `SINGSONG_LLM_BASE_URL` /
@@ -135,7 +140,7 @@ are polled with ordinary GETs (no websockets, default body limits are fine).
 - `GET /api/jobs/{id}/result` → `{"lyrics": <LyricsDoc>|null, "seconds", "model", "device"}`
   (`409` until the job is done)
 - `GET /api/jobs/{id}/audio` → the instrumental MP3 (`audio/mpeg`; `409` until done)
-- `DELETE /api/jobs/{id}` → drop a job and its files
+- `DELETE /api/jobs/{id}` → drop a job and its files; a running job's remover process is stopped
 
 With `--token` / `SINGSONG_REMOVER_TOKEN` every request must send
 `Authorization: Bearer <token>` (otherwise `401`).
