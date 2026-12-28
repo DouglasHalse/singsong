@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## [0.4.5]
 
 - The backing toggle now appears only in the **Now singing** card; the lyric header keeps just the tier badge and track title, so it stays on one line at small window sizes.
 
