@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## [0.4.6]
 
 - A cached song queued while another song plays no longer stays on **Waiting** after it is prepared: the host and guest pages ignore room state snapshots older than the one already shown.
 - Queuing a song from search closes the search on both the host window and the phone request page, returning to the queue with the new song and the **Queued** / **Added** toast.
