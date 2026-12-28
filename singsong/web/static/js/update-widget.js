@@ -3,7 +3,9 @@ const REQUEST_TIMEOUT_MS = 8000;
 const CHECK_DELAY_MS = 3000;
 const CHECK_INTERVAL_MS = 6 * 60 * 60 * 1000;
 const INSTALL_POLL_MS = 700;
-const INSTALL_POLL_MAX_FAILURES = 30;
+// The server is down while the installer runs: the Windows NSIS installer copies the bundled
+// server for a minute or more before the relaunched app answers again.
+const INSTALL_POLL_MAX_FAILURES = 240;
 const INSTALL_ACTIVE_STATES = new Set(["requested", "downloading", "installing", "restarting"]);
 const BASE_TITLE = "SingSong version";
 

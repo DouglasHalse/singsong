@@ -23,7 +23,12 @@
       "icons/icon.ico"
     ],
     "createUpdaterArtifacts": true,
-    "windows": { "nsis": { "installMode": "currentUser" } }
+    "windows": {
+      "nsis": {
+        "installMode": "currentUser",
+        "installerHooks": "./windows/hooks.nsh"
+      }
+    }
   },
   "plugins": {
     "updater": {

@@ -609,16 +609,50 @@ fn terminate_child(child: &mut Child) {
 
 #[cfg(not(unix))]
 fn terminate_child(child: &mut Child) {
+    // `Child::kill` ends only the sidecar itself. Its children (prep ffmpeg/ffprobe, the vocal
+    // remover) run from the install directory and keep their exe open, which stops the NSIS
+    // updater from replacing it: end the whole tree.
+    if let Some(taskkill) = system_tool("taskkill.exe") {
+        let pid = child.id().to_string();
+        let _ = sanitized_command(taskkill)
+            .args(["/F", "/T", "/PID", pid.as_str()])
+            .stdin(Stdio::null())
+            .stdout(Stdio::null())
+            .stderr(Stdio::null())
+            .status();
+    }
     let _ = child.kill();
     let _ = child.wait();
 }
 
-fn stop_child(state: &ServerState) {
+#[cfg(not(unix))]
+fn system_tool(name: &str) -> Option<PathBuf> {
+    let root = std::env::var_os("SystemRoot")?;
+    let path = Path::new(&root).join("System32").join(name);
+    path.is_file().then_some(path)
+}
+
+fn stop_child(state: &ServerState) -> bool {
     if let Ok(mut guard) = state.child.lock() {
         if let Some(mut child) = guard.take() {
             terminate_child(&mut child);
+            return true;
         }
     }
+    false
+}
+
+fn start_child(app: &AppHandle) -> Result<(), String> {
+    let child = spawn_server(app)?;
+    let state = app.state::<ServerState>();
+    match state.child.lock() {
+        Ok(mut guard) => *guard = Some(child),
+        Err(_) => return Err("The server state is unavailable.".to_string()),
+    }
+    if let Ok(mut error) = state.last_error.lock() {
+        *error = None;
+    }
+    Ok(())
 }
 
 fn open_in_chrome(app: &AppHandle, page: &str) -> Result<(), String> {
@@ -816,8 +850,8 @@ fn spawn_update(
             .checked_sub(UPDATE_PROGRESS_INTERVAL)
             .unwrap_or_else(Instant::now);
         let mut downloaded: u64 = 0;
-        let result = update
-            .download_and_install(
+        let bytes = match update
+            .download(
                 move |chunk_length, content_length| {
                     downloaded += chunk_length as u64;
                     if last_report.elapsed() >= UPDATE_PROGRESS_INTERVAL {
@@ -836,14 +870,32 @@ fn spawn_update(
                     report_update(&finish_client, serde_json::json!({ "state": "installing" }));
                 },
             )
-            .await;
-        match result {
+            .await
+        {
+            Ok(bytes) => bytes,
+            Err(err) => {
+                update_failed(&client, &busy, format!("Update failed: {err}"));
+                return;
+            }
+        };
+        // On Windows `install` starts the NSIS installer and ends this process, and the installer
+        // rewrites `resources\singsong-server` in the install directory where the running sidecar
+        // has its exe and `_internal` DLLs mapped: the update stops on "Error opening file for
+        // writing" for every locked file unless the sidecar is gone first.
+        let stopped = cfg!(windows) && stop_child(app.state::<ServerState>().inner());
+        match update.install(bytes) {
             Ok(()) => {
                 report_update(&client, serde_json::json!({ "state": "restarting" }));
                 stop_child(app.state::<ServerState>().inner());
                 relaunch_process(&app);
             }
-            Err(err) => update_failed(&client, &busy, format!("Update failed: {err}")),
+            Err(err) => {
+                if stopped {
+                    // The sidecar is already down: bring the current version back up.
+                    let _ = start_child(&app);
+                }
+                update_failed(&client, &busy, format!("Update failed: {err}"));
+            }
         }
     });
 }
@@ -883,13 +935,7 @@ fn quit_app(app: AppHandle, state: State<'_, ServerState>) {
 fn retry_host(app: AppHandle, state: State<'_, ServerState>) -> Result<(), String> {
     let needs_start = state.child.lock().map(|guard| guard.is_none()).unwrap_or(false);
     if needs_start {
-        let child = spawn_server(&app)?;
-        if let Ok(mut guard) = state.child.lock() {
-            *guard = Some(child);
-        }
-        if let Ok(mut error) = state.last_error.lock() {
-            *error = None;
-        }
+        start_child(&app)?;
         if !wait_for_health(Duration::from_secs(20)) {
             return Err("SingSong's local server did not start within 20 s.".to_string());
         }
@@ -1537,6 +1583,40 @@ mod tests {
                 "snap note",
             ]
         );
+    }
+
+    #[test]
+    fn stop_child_reports_whether_it_stopped_a_server() {
+        let state = |child: Option<Child>| ServerState {
+            child: Mutex::new(child),
+            last_error: Mutex::new(None),
+        };
+        assert!(!stop_child(&state(None)));
+
+        #[cfg(windows)]
+        let spawn = || {
+            Command::new("ping")
+                .args(["-n", "30", "127.0.0.1"])
+                .stdin(Stdio::null())
+                .stdout(Stdio::null())
+                .stderr(Stdio::null())
+                .spawn()
+                .expect("spawn ping")
+        };
+        #[cfg(not(windows))]
+        let spawn = || {
+            Command::new("sleep")
+                .arg("30")
+                .stdin(Stdio::null())
+                .stdout(Stdio::null())
+                .stderr(Stdio::null())
+                .spawn()
+                .expect("spawn sleep")
+        };
+
+        let state = state(Some(spawn()));
+        assert!(stop_child(&state));
+        assert!(!stop_child(&state), "the child is gone after the first stop");
     }
 
     #[test]
