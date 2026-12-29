@@ -1,0 +1,106 @@
+name: Cargo cache
+
+# Actions cache entries are scoped to the ref that saved them: a tag run can
+# only read caches from its own tag and from the default branch. The release
+# workflow therefore only restores; this workflow writes the cache on main so
+# every tag run can read it.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - desktop/src-tauri/Cargo.toml
+      - desktop/src-tauri/Cargo.lock
+      - .github/workflows/cargo-cache.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  warm-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+
+      - uses: actions/cache@v6.1.0
+        id: cache
+        with:
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            desktop/src-tauri/target/x86_64-pc-windows-msvc/release/deps
+            desktop/src-tauri/target/x86_64-pc-windows-msvc/release/build
+            desktop/src-tauri/target/x86_64-pc-windows-msvc/release/.fingerprint
+          key: ${{ runner.os }}-cargo-release-${{ hashFiles('desktop/src-tauri/Cargo.toml', 'desktop/src-tauri/Cargo.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-cargo-release-
+
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version: "24"
+      - uses: dtolnay/rust-toolchain@stable
+
+      # The Tauri build script needs the frontend dist and a matching resource
+      # file at compile time; real sidecars are only staged by the release.
+      - name: Build frontend and stage sidecar placeholder
+        if: steps.cache.outputs.cache-hit != 'true'
+        working-directory: desktop
+        run: |
+          npm ci
+          npm run build
+          mkdir -p src-tauri/resources/singsong-server
+          touch src-tauri/resources/singsong-server/.placeholder
+
+      - name: Build release dependencies
+        if: steps.cache.outputs.cache-hit != 'true'
+        working-directory: desktop/src-tauri
+        run: cargo build --release --target x86_64-pc-windows-msvc
+
+  warm-linux:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v7.0.1
+
+      - uses: actions/cache@v6.1.0
+        id: cache
+        with:
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            desktop/src-tauri/target/release/deps
+            desktop/src-tauri/target/release/build
+            desktop/src-tauri/target/release/.fingerprint
+          key: ${{ runner.os }}-cargo-release-${{ hashFiles('desktop/src-tauri/Cargo.toml', 'desktop/src-tauri/Cargo.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-cargo-release-
+
+      - name: Install Linux desktop build dependencies
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            libwebkit2gtk-4.1-dev \
+            libgtk-3-dev \
+            libayatana-appindicator3-dev \
+            librsvg2-dev \
+            libxdo-dev
+
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version: "24"
+      - uses: dtolnay/rust-toolchain@stable
+
+      - name: Build frontend and stage sidecar placeholder
+        if: steps.cache.outputs.cache-hit != 'true'
+        working-directory: desktop
+        run: |
+          npm ci
+          npm run build
+          mkdir -p src-tauri/resources
+          touch src-tauri/resources/singsong-server.tar.gz
+
+      - name: Build release dependencies
+        if: steps.cache.outputs.cache-hit != 'true'
+        working-directory: desktop/src-tauri
+        run: cargo build --release

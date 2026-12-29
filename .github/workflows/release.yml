@@ -14,7 +14,9 @@ jobs:
     steps:
       - uses: actions/checkout@v7.0.1
 
-      - uses: actions/cache@v6.1.0
+      # Restore-only: tag-scoped caches are invisible to other tags, so the
+      # cache these jobs read is written on main by cargo-cache.yml.
+      - uses: actions/cache/restore@v6.1.0
         with:
           path: |
             ~/.cargo/registry/index
@@ -22,7 +24,7 @@ jobs:
             desktop/src-tauri/target/release/deps
             desktop/src-tauri/target/release/build
             desktop/src-tauri/target/release/.fingerprint
-          key: ${{ runner.os }}-cargo-release-${{ hashFiles('desktop/src-tauri/Cargo.toml') }}
+          key: ${{ runner.os }}-cargo-release-${{ hashFiles('desktop/src-tauri/Cargo.toml', 'desktop/src-tauri/Cargo.lock') }}
           restore-keys: |
             ${{ runner.os }}-cargo-release-
 
@@ -76,7 +78,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7.0.1
 
-      - uses: actions/cache@v6.1.0
+      - uses: actions/cache/restore@v6.1.0
         with:
           path: |
             ~/.cargo/registry/index
@@ -84,7 +86,7 @@ jobs:
             desktop/src-tauri/target/x86_64-pc-windows-msvc/release/deps
             desktop/src-tauri/target/x86_64-pc-windows-msvc/release/build
             desktop/src-tauri/target/x86_64-pc-windows-msvc/release/.fingerprint
-          key: ${{ runner.os }}-cargo-release-${{ hashFiles('desktop/src-tauri/Cargo.toml') }}
+          key: ${{ runner.os }}-cargo-release-${{ hashFiles('desktop/src-tauri/Cargo.toml', 'desktop/src-tauri/Cargo.lock') }}
           restore-keys: |
             ${{ runner.os }}-cargo-release-
 
@@ -163,7 +165,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7.0.1
 
-      - uses: actions/cache@v6.1.0
+      - uses: actions/cache/restore@v6.1.0
         with:
           path: |
             ~/.cargo/registry/index
@@ -171,7 +173,7 @@ jobs:
             desktop/src-tauri/target/release/deps
             desktop/src-tauri/target/release/build
             desktop/src-tauri/target/release/.fingerprint
-          key: ${{ runner.os }}-cargo-release-${{ hashFiles('desktop/src-tauri/Cargo.toml') }}
+          key: ${{ runner.os }}-cargo-release-${{ hashFiles('desktop/src-tauri/Cargo.toml', 'desktop/src-tauri/Cargo.lock') }}
           restore-keys: |
             ${{ runner.os }}-cargo-release-
 
