@@ -292,3 +292,40 @@ def test_stop_terminates_loopbacks_and_empty_apply_clears(tmp_path):
     assert len(pipewire.spawned) == 3
     assert monitor.apply([]) is False
     assert pipewire.spawned[2].terminated == 1
+
+
+def fake_proc_entry(root, pid, args, ppid):
+    entry = root / str(pid)
+    entry.mkdir(parents=True)
+    (entry / "cmdline").write_bytes(b"\0".join(arg.encode() for arg in args) + b"\0")
+    (entry / "stat").write_text(f"{pid} (pw-loopback) S {ppid} {pid} {pid} 0 -1 0")
+
+
+def test_orphaned_loopbacks_from_a_dead_sidecar_are_swept(tmp_path):
+    from singsong.mic_monitor import _stale_loopback_pids
+
+    proc = tmp_path / "proc"
+    loopback = ["/usr/bin/pw-loopback", "-n", "singsong-mic-0", "-l", "10", "-C", "alsa_input.x"]
+    fake_proc_entry(proc, 4242, loopback, 1)
+    fake_proc_entry(proc, 4243, loopback, 9001)  # parent alive: a live sidecar's loopback
+    fake_proc_entry(proc, 4244, ["/usr/bin/pw-loopback", "-n", "other", "-C", "alsa_input.x"], 1)
+    fake_proc_entry(proc, 4245, ["/usr/bin/pw-play", "/tmp/tone.wav"], 1)
+
+    assert _stale_loopback_pids(str(proc)) == [4242]
+    assert _stale_loopback_pids(str(tmp_path / "missing")) == []
+
+
+def test_apply_sweeps_orphaned_loopbacks_before_spawning(tmp_path, monkeypatch):
+    import signal
+
+    from singsong import mic_monitor as module
+
+    killed = []
+    monkeypatch.setattr(module, "_stale_loopback_pids", lambda: [999999])
+    monkeypatch.setattr(module.os, "kill", lambda pid, sig: killed.append((pid, sig)))
+    pipewire = FakePipeWire([LOGITECH])
+    monitor, _ = make_monitor(tmp_path, pipewire)
+
+    assert monitor.apply(["Logitech USB Microphone Mono"]) is True
+    assert killed == [(999999, signal.SIGTERM)]
+    assert len(pipewire.spawned) == 1

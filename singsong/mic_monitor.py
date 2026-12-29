@@ -19,6 +19,7 @@ import json
 import logging
 import os
 import shutil
+import signal
 import subprocess
 import sys
 import threading
@@ -159,6 +160,7 @@ class NativeMicMonitor:
             wanted = list(zip(labels, resolved))
             if [(channel.label, channel.source) for channel in self._channels] != wanted:
                 self._stop_locked()
+                _kill_stale_loopbacks()
                 for index, (label, source) in enumerate(wanted):
                     node = f"{NODE_PREFIX}-{index}"
                     command = [
@@ -246,6 +248,49 @@ class NativeMicMonitor:
         with self._lock:
             active = bool(self._channels)
         return {"active": active, "mode": "pipewire" if active else "browser"}
+
+
+def _kill_stale_loopbacks() -> None:
+    """Stop loopbacks orphaned by a sidecar that died without its shutdown hook (crash, SIGKILL).
+
+    A fresh monitor instance cannot know them, so its DELETE would leave them running and a new
+    loopback with the same node name would double the monitor. Only orphaned processes (parent
+    already gone) are touched, never the loopbacks of a live sidecar.
+    """
+    for pid in _stale_loopback_pids():
+        try:
+            os.kill(pid, signal.SIGTERM)
+        except OSError:
+            pass
+
+
+def _stale_loopback_pids(proc_root: str = "/proc") -> list[int]:
+    stale: list[int] = []
+    try:
+        entries = os.listdir(proc_root)
+    except OSError:
+        return stale
+    for entry in entries:
+        if not entry.isdigit():
+            continue
+        try:
+            with open(os.path.join(proc_root, entry, "cmdline"), "rb") as handle:
+                args = [part.decode(errors="ignore") for part in handle.read().split(b"\0") if part]
+            with open(os.path.join(proc_root, entry, "stat"), "rb") as handle:
+                stat = handle.read().decode(errors="ignore")
+        except OSError:
+            continue
+        if not args or os.path.basename(args[0]) != "pw-loopback":
+            continue
+        if "-n" not in args:
+            continue
+        position = args.index("-n")
+        if position + 1 >= len(args) or not args[position + 1].startswith(f"{NODE_PREFIX}-"):
+            continue
+        fields = stat.rsplit(")", 1)[-1].split()
+        if len(fields) >= 2 and fields[1] in ("0", "1"):
+            stale.append(int(entry))
+    return stale
 
 
 def _gain_at(gains: list[float], index: int, fallback: float) -> float:
