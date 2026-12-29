@@ -8,6 +8,9 @@ import {
   lyricTicks,
   nowCardMarkup,
   playerHeadMarkup,
+  qualityBadgePopoverMarkup,
+  qualityCompactMarkup,
+  qualityStackMarkup,
   queueCardMarkup,
   queueRailMarkup,
   timelineMarkup,
@@ -87,17 +90,20 @@ test("backingMarkup renders a two-option toggle for the instrumental and the ori
   assert.ok(!plain.includes("backing-switch"));
 });
 
-test("playerHeadMarkup keeps only the tier badge and escaped track", () => {
+test("playerHeadMarkup renders the compact quality badge and escaped track", () => {
   const html = playerHeadMarkup({
     ...VERIFIED_INSTRUMENTAL,
     title: "Rock <&> Roll",
     artist: "A\"B",
   });
-  assert.ok(html.includes('class="badge tier-verified"'));
-  assert.ok(html.includes("Instrumental · verified sync"));
+  assert.ok(html.includes('class="qbadge qbadge-compact"'));
+  assert.ok(html.includes('data-qbadge="s1"'));
+  assert.ok(html.includes("Instrumental +4.2s"));
+  assert.ok(html.includes("Original") === false);
+  assert.ok(html.includes(">None<"));
   assert.ok(html.includes("Rock &lt;&amp;&gt; Roll · A&quot;B"));
   assert.ok(!html.includes("backing"));
-  assert.ok(!html.includes("data-action"));
+  assert.ok(!html.includes('data-action="set-backing"'));
 });
 
 test("nowCardMarkup carries the backing toggle for a song with an instrumental", () => {
@@ -113,14 +119,76 @@ test("nowCardMarkup labels the unverified fallback honestly and offers no instru
     ...ORIGINAL,
     tier: "instrumental_unverified",
     note: "candidate rejected",
+    lyrics: { source: "lrclib", synced: true, timing: "line" },
   };
   const html = nowCardMarkup(unverified);
   assert.ok(html.includes("Now singing"));
-  assert.ok(html.includes('class="now-badge badge tier-unverified"'));
-  assert.ok(html.includes("Original vocals · instrumental unverified"));
+  assert.ok(html.includes('class="qbadge qbadge-stack"'));
+  assert.ok(html.includes('class="qbdot bg-unverified"'));
+  assert.ok(html.includes(">Original<"));
+  assert.ok(html.includes("Found"));
+  assert.ok(html.includes("Synced · line"));
   assert.ok(!html.includes("Instrumental · "));
   assert.ok(html.includes("Backing: <strong>Original</strong>"));
-  assert.ok(!html.includes("data-action"));
+  assert.ok(!html.includes("data-action=\"set-backing\""));
+});
+
+test("qualityStackMarkup renders the three quality rows and the popover explains them", () => {
+  const item = {
+    id: "s9",
+    video_id: "origBBBBBBB",
+    phase: "ready",
+    tier: "instrumental_generated",
+    playback: "generated",
+    instrumental_audio: "/media/backing/origBBBBBBB.mp3",
+    lyrics: { source: "neural-karaoke", synced: true, timing: "line" },
+  };
+  const stack = qualityStackMarkup(item);
+  assert.ok(stack.includes('class="qbadge qbadge-stack"'));
+  assert.ok(stack.includes('data-qbadge="s9"'));
+  assert.ok(stack.includes('aria-expanded="false"'));
+  for (const label of ["Backing", "Lyrics", "Sync"]) assert.ok(stack.includes(`>${label}</span>`));
+  assert.ok(stack.includes('class="qbdot bg-generated"'));
+  assert.match(stack, />Generated</);
+  assert.ok(stack.includes('class="qbdot lg-generated"'));
+  assert.ok(stack.includes('class="qbdot sg-synced"'));
+  assert.ok(stack.includes("Synced · line"));
+
+  const pop = qualityBadgePopoverMarkup(item);
+  assert.ok(pop.includes(">Backing<"));
+  assert.ok(pop.includes("Generated · vocal separation"));
+  assert.ok(pop.includes("Made from this song&#39;s own audio with the neural vocal remover."));
+  assert.ok(pop.includes("Generated · from audio"));
+  assert.ok(pop.includes("Line timings built from the Whisper word clock."));
+  assert.equal((pop.match(/class="qbadge-prow"/g) || []).length, 3);
+});
+
+test("qualityCompactMarkup signs the shift and the queue card uses the compact badge", () => {
+  const item = {
+    ...READY_SONG,
+    id: "q9",
+    tier: "instrumental_verified",
+    playback: "instrumental",
+    instrumental_video_id: "instBBBBBBB",
+    shift_sec: -3.2,
+    lyrics: { source: "betterlyrics", synced: true, timing: "word" },
+  };
+  const compact = qualityCompactMarkup(item);
+  assert.ok(compact.includes('class="qbadge qbadge-compact"'));
+  assert.ok(compact.includes("Instrumental -3.2s"));
+  assert.ok(compact.includes("Found"));
+  assert.ok(compact.includes("Synced · word"));
+
+  const queued = queueCardMarkup(item, 2);
+  assert.ok(queued.includes('class="qbadge qbadge-compact qbadge-queue"'));
+  assert.ok(queued.includes('data-qbadge="q9"'));
+  assert.ok(queued.includes("Instrumental -3.2s"));
+  assert.ok(!queued.includes(">Verified</div>"));
+
+  const pop = qualityBadgePopoverMarkup(item);
+  assert.ok(pop.includes("aligned 3.2 s earlier"));
+  assert.ok(pop.includes("Found · Better Lyrics"));
+  assert.ok(pop.includes("Synced · word"));
 });
 
 

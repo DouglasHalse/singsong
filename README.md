@@ -48,7 +48,13 @@ LAN-only: no accounts, no TLS, no authentication, no telemetry. Do not expose it
 
 ## Song quality badges
 
-Every queued song shows how well SingSong can prepare it.
+Every queued song shows how well SingSong can prepare it. On the host screen the **Now singing** card shows a three-row quality badge — **Backing**, **Lyrics** and **Sync** — and the player header and queue cards show the same three values as a one-line strip. Click the badge for a short summary explaining each part.
+
+- **Backing** — **Original** · **Instrumental** with its alignment shift (`Instrumental -3.2s`, `Instrumental +2.4s`) · **Generated** (vocal separation).
+- **Lyrics** — **Found** (LRCLIB / Better Lyrics) · **Generated** (from the song's own audio) · **None**.
+- **Sync** — **Synced · word / line / inferred**, **Text only**, **None**.
+
+Guest phones and TV displays keep the tier badges below.
 
 | Badge | What plays |
 | --- | --- |

@@ -7,6 +7,7 @@
 - The Qwen3-ASR stage reports progress every 10 s while the speech model works and allows a 15-minute request on CPU, so slow CPU-only machines no longer trip the vocal remover's 4-minute no-progress watchdog.
 - Stopping a stalled or cancelled vocal-remover run now kills its child processes too, so a llama-server left behind by a killed run no longer keeps using the CPU.
 - The vocal remover ignores inherited `PYTHONPATH`, `PYTHONHOME` and `VIRTUAL_ENV`, so starting SingSong from another Python environment no longer breaks local processing with an import error.
+- The host now card, player header and queue cards show a three-row quality badge — backing source (with any alignment shift), lyrics source and sync — instead of the tier pill; clicking it opens a short summary popover with one sentence per part. Guest phones and TV displays keep the tier badges.
 
 ## [0.5.0]
 
