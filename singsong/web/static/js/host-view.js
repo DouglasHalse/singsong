@@ -1,4 +1,4 @@
-import { backingMarkup, esc, initials, itemStatus, PHASE_LABEL, queueSummary } from "./shared.js";
+import { backingMarkup, esc, initials, itemStatus, PHASE_LABEL, qualityBadgeView, queueSummary } from "./shared.js";
 
 const COPY_ICON =
   '<svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5.5" y="5.5" width="7.5" height="7.5" rx="1.6"/><path d="M3 10.5V4.6A1.6 1.6 0 0 1 4.6 3h5.9"/></svg>';
@@ -6,9 +6,40 @@ const COPY_ICON =
 const SEARCH_ICON =
   '<svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.4"/><path d="m10.3 10.3 2.9 2.9"/></svg>';
 
+function qualityDot(cls) {
+  return `<span class="qbdot ${esc(cls)}"></span>`;
+}
+
+// Host now card: three-row stack badge (Backing / Lyrics / Sync) that opens the summary popover.
+export function qualityStackMarkup(item) {
+  const view = qualityBadgeView(item);
+  if (!view) return "";
+  const row = (label, axis) =>
+    `<span class="qbadge-row"><span class="qbadge-label">${label}</span><span class="qbadge-val">${qualityDot(axis.dot)}<span class="qbadge-text">${esc(axis.value)}</span></span></span>`;
+  return `<button class="qbadge qbadge-stack" type="button" data-action="quality-badge" data-qbadge="${esc(item.id)}" aria-haspopup="dialog" aria-expanded="false" title="Quality summary">${row("Backing", view.backing)}${row("Lyrics", view.lyrics)}${row("Sync", view.sync)}</button>`;
+}
+
+// Player header and queue cards: one-line dot strip of the same three values.
+export function qualityCompactMarkup(item, { queue = false } = {}) {
+  const view = qualityBadgeView(item);
+  if (!view) return "";
+  const part = (axis) => `<span class="qbadge-cpart">${qualityDot(axis.dot)}<span>${esc(axis.value)}</span></span>`;
+  const cls = queue ? " qbadge-queue" : "";
+  return `<button class="qbadge qbadge-compact${cls}" type="button" data-action="quality-badge" data-qbadge="${esc(item.id)}" aria-haspopup="dialog" aria-expanded="false" title="Quality summary">${part(view.backing)}<span class="qbadge-csep">·</span>${part(view.lyrics)}<span class="qbadge-csep">·</span>${part(view.sync)}</button>`;
+}
+
+export function qualityBadgePopoverMarkup(item) {
+  const view = qualityBadgeView(item);
+  if (!view) return "";
+  const row = (kind, axis) =>
+    `<div class="qbadge-prow">${qualityDot(axis.dot)}<div><div class="qbadge-phead"><span class="qbadge-kind">${kind}</span><span>${esc(axis.title)}</span></div><div class="qbadge-pbody">${esc(axis.sentence)}</div></div></div>`;
+  return row("Backing", view.backing) + row("Lyrics", view.lyrics) + row("Sync", view.sync);
+}
+
 export function playerHeadMarkup(now) {
   const meta = itemStatus(now);
-  return `<span class="badge ${meta.cls}">${esc(meta.label)}</span><span class="track">${esc(now.title)} · ${esc(now.artist)}</span>`;
+  const badge = qualityCompactMarkup(now) || `<span class="badge ${meta.cls}">${esc(meta.label)}</span>`;
+  return `${badge}<span class="track">${esc(now.title)} · ${esc(now.artist)}</span>`;
 }
 
 // One tick per lyric line that has text, timed in the lyric document's own clock. The hover
@@ -46,6 +77,10 @@ export function timelineMarkup(now) {
 export function nowCardMarkup(now) {
   const meta = itemStatus(now);
   const singer = String(now.singer || "").trim();
+  const stack = qualityStackMarkup(now);
+  const badge = stack
+    ? `<div class="now-badge qbadge-slot">${stack}</div>`
+    : `<div class="now-badge badge ${meta.cls}">${esc(meta.label)}</div>`;
   return `<div class="now-eyebrow-row">
       <div class="eyebrow">Now singing</div>
       <span class="live-meta"><i class="live-dot"></i><span class="live-label">Live</span></span>
@@ -54,7 +89,7 @@ export function nowCardMarkup(now) {
     <div class="now-title">${esc(now.title)}</div>
     <div class="now-artist">${esc(now.artist)}</div>
     ${singer ? `<div class="now-who"><span class="avatar sm">${esc(initials(singer))}</span>${esc(singer)}</div>` : ""}
-    <div class="now-badge badge ${meta.cls}">${esc(meta.label)}</div>
+    ${badge}
     ${backingMarkup(now)}`;
 }
 
@@ -117,7 +152,7 @@ export function queueCardMarkup(item, index, { active = false } = {}) {
         ${remove}
         <div class="q-index">${index + 1}</div>
         <div class="q-main"><div class="q-title"><span class="marquee-text">${esc(item.title)}</span></div><div class="q-artist"><span class="marquee-text">${esc(item.artist)}</span></div>${singer ? `<div class="q-singer"><span class="avatar sm">${esc(initials(singer))}</span>${esc(singer)}</div>` : ""}${preparingItem(item) ? progressRowHtml(item) : ""}</div>
-        <div class="q-tags">${active ? `<span class="q-now">Now</span>` : ""}<div class="q-badge badge ${meta.cls}">${esc(meta.short)}</div></div>
+        <div class="q-tags">${active ? `<span class="q-now">Now</span>` : ""}${qualityCompactMarkup(item, { queue: true }) || `<div class="q-badge badge ${meta.cls}">${esc(meta.short)}</div>`}</div>
       </article>`;
 }
 

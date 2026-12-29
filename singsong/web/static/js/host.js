@@ -1,5 +1,5 @@
 import { esc, isStaleState, itemStatus, PHASE_LABEL, setupMarquees, writeClipboard } from "./shared.js";
-import { joinCardMarkup, joinHintMarkup, nowCardMarkup, playerHeadMarkup, queueRailMarkup, timelineMarkup, transportMarkup } from "./host-view.js";
+import { joinCardMarkup, joinHintMarkup, nowCardMarkup, playerHeadMarkup, qualityBadgePopoverMarkup, queueRailMarkup, timelineMarkup, transportMarkup } from "./host-view.js";
 import { HostPlayer } from "./player.js";
 import { mountHostTimeline } from "./host-timeline.js";
 import { HostPopup } from "./host-popup.js";
@@ -28,6 +28,7 @@ let toastTimer = 0;
 let playbackTimer = 0;
 let castSender = null;
 let wakeLock = null;
+let qualityPopFor = null;
 
 app.innerHTML = `
   <div class="host-shell">
@@ -64,6 +65,7 @@ app.innerHTML = `
   </div>
   <div class="popup-backdrop" id="host-popup" hidden></div>
   <div id="host-search"></div>
+  <div class="qbadge-pop" id="quality-pop" role="dialog" aria-label="Quality summary" hidden></div>
   <div class="stage-overlay" id="quit-overlay" hidden>
     <div class="gate-card">
       <div class="eyebrow">SingSong</div>
@@ -108,6 +110,11 @@ const hostSearch = mountHostSearch($("#host-search"), {
 });
 
 $("#stage").addEventListener("click", (event) => {
+  const badge = event.target.closest(".qbadge[data-qbadge]");
+  if (badge) {
+    toggleQualityPop(badge);
+    return;
+  }
   const button = event.target.closest("[data-action]");
   if (!button) return;
   if (button.dataset.action === "skip") advance();
@@ -119,10 +126,20 @@ $("#stage").addEventListener("click", (event) => {
   }
 });
 $("#now-card").addEventListener("click", (event) => {
+  const badge = event.target.closest(".qbadge[data-qbadge]");
+  if (badge) {
+    toggleQualityPop(badge);
+    return;
+  }
   const button = event.target.closest("[data-action='set-backing']");
   if (button) setBacking(button.dataset.source);
 });
 $("#queue-rail").addEventListener("click", (event) => {
+  const badge = event.target.closest(".qbadge[data-qbadge]");
+  if (badge) {
+    toggleQualityPop(badge);
+    return;
+  }
   if (event.target.closest("[data-open-search]")) {
     hostSearch.open();
     return;
@@ -254,6 +271,69 @@ function dismissToast() {
   clearTimeout(toastTimer);
   $("#toast").hidden = true;
 }
+
+function itemForBadge(id) {
+  if (!state || !id) return null;
+  const now = state.now_playing;
+  if (now && now.id === id) return now;
+  return (state.queue || []).find((item) => item.id === id) || null;
+}
+
+function closeQualityPop() {
+  const pop = $("#quality-pop");
+  if (pop) {
+    pop.hidden = true;
+    pop.innerHTML = "";
+  }
+  qualityPopFor = null;
+  document.querySelectorAll(".qbadge[aria-expanded='true']").forEach((button) => button.setAttribute("aria-expanded", "false"));
+}
+
+function toggleQualityPop(button) {
+  const pop = $("#quality-pop");
+  const id = button?.dataset?.qbadge;
+  if (!pop || !id) return;
+  if (qualityPopFor === id && !pop.hidden) {
+    closeQualityPop();
+    return;
+  }
+  const item = itemForBadge(id);
+  if (!item) return;
+  closeQualityPop();
+  pop.innerHTML = qualityBadgePopoverMarkup(item);
+  pop.hidden = false;
+  qualityPopFor = id;
+  button.setAttribute("aria-expanded", "true");
+  const rect = button.getBoundingClientRect();
+  const box = pop.getBoundingClientRect();
+  const margin = 8;
+  const center = rect.left + rect.width / 2;
+  const left = Math.min(Math.max(margin, center - box.width / 2), window.innerWidth - box.width - margin);
+  const below = rect.bottom + 10;
+  const above = rect.top - box.height - 10;
+  const placeAbove = below + box.height > window.innerHeight - margin && above >= margin;
+  const top = placeAbove ? above : Math.min(below, window.innerHeight - box.height - margin);
+  pop.classList.toggle("is-above", placeAbove);
+  pop.style.left = `${Math.round(left)}px`;
+  pop.style.top = `${Math.round(Math.max(margin, top))}px`;
+  const arrow = Math.min(Math.max(14, center - left - 4.5), box.width - 24);
+  pop.style.setProperty("--arrow-x", `${Math.round(arrow)}px`);
+}
+
+document.addEventListener("click", (event) => {
+  if (!qualityPopFor) return;
+  if (event.target.closest?.("#quality-pop") || event.target.closest?.(".qbadge")) return;
+  closeQualityPop();
+});
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && qualityPopFor) closeQualityPop();
+});
+window.addEventListener("resize", () => {
+  if (qualityPopFor) closeQualityPop();
+});
+document.addEventListener("scroll", () => {
+  if (qualityPopFor) closeQualityPop();
+}, true);
 
 async function reportPlayback() {
   const now = state?.now_playing;
@@ -583,6 +663,7 @@ function renderJoinCard(now, visible) {
 
 function render() {
   if (!state) return;
+  if (qualityPopFor && !itemForBadge(qualityPopFor)) closeQualityPop();
   const now = state.now_playing;
   $("#room-chip").textContent = room;
   renderQueue();
