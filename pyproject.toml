@@ -25,9 +25,6 @@ benchmark = [
   "alt-eval>=1.2",
 ]
 
-[tool.uv]
-package = false
-
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["."]
@@ -36,3 +33,10 @@ addopts = "-m 'not live'"
 markers = [
   "live: hits real external services (YouTube, lyrics providers); excluded from the default gate",
 ]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["singsong*"]
