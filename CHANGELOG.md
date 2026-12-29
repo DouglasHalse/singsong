@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## [0.5.1]
 
 - Search results show a lyrics pill on every row before a song is picked: **Word sync**, **Synced**, **Text only** or **No lyrics**, from one LRCLIB summary lookup per row that is cached on disk. Rows show **Checking** while the lookup runs; when LRCLIB rate limits the check they show **Not checked** and a brief yellow toast says when it retries.
 - Every LRCLIB request now shares one rate-limit budget: a queued song's lyrics lookup is served before search-result probes, a 429/503 pauses requests for the advertised Retry-After instead of being treated as “no lyrics”, and a throttled lookup is retried (the song stays on **Finding lyrics**) instead of finishing the song without lyrics or caching that outcome. A probe's matched LRCLIB record is reused by prep as a single request by id.
