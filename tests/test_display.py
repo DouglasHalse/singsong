@@ -108,6 +108,7 @@ def test_playback_report_updates_display_snapshot(tmp_path):
             phase=Phase.READY,
             tier=Tier.INSTRUMENTAL_VERIFIED,
             playback=Playback.INSTRUMENTAL,
+            instrumental_video_id="instBBBBBBB",
             shift_sec=4.2,
             lyrics=synced_lyrics(),
         )
@@ -120,6 +121,9 @@ def test_playback_report_updates_display_snapshot(tmp_path):
     assert body["mode"] == "player"
     assert body["now"]["id"] == song_id
     assert body["now"]["tier"] == "instrumental_verified"
+    assert body["now"]["playback"] == "instrumental"
+    assert body["now"]["instrumental_video_id"] == "instBBBBBBB"
+    assert body["now"]["instrumental_audio"] is None
     assert body["now"]["duration_sec"] == 200
     assert body["now"]["shift_sec"] == 4.2
     assert body["now"]["lyrics"]["synced"] is True

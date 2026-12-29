@@ -17,6 +17,8 @@ import {
   prepPhaseLabel,
   prepProgress,
   progressStructureKey,
+  qualityBadgeView,
+  qualityBarMarkup,
   queueHeadMarkup,
   queueMarkup,
   queueStructureKey,
@@ -48,7 +50,10 @@ function snapshot(overrides = {}) {
       skip_suggested: false,
       duration_sec: 30,
       shift_sec: 5,
+      playback: "instrumental",
+      instrumental_video_id: "instBBBBBBB",
       lyrics: {
+        source: "betterlyrics",
         synced: true,
         lines: [
           { start_sec: 0, text: "first" },
@@ -642,6 +647,9 @@ test("display markup puts the equalizer and singer in the meta and the head in t
   const html = displayMarkup(playing, 0, { timeSec: 0 });
   assert.ok(html.includes('<span class="disp-eq" aria-hidden="true"><i></i><i></i><i></i></span>'));
   assert.ok(html.includes('<span class="disp-singer"><span class="avatar sm">A</span>Alex</span>'));
+  assert.ok(html.includes('<div class="disp-meta-main">'));
+  assert.ok(html.includes('class="disp-quality"'));
+  assert.ok(!html.includes('class="badge tier-verified"'));
   assert.ok(html.includes('<footer class="disp-footer"><div class="disp-queue-head">'));
   assert.ok(html.includes('<div class="disp-queue"><article class="disp-q-card tier-verified"'));
   assert.ok(html.includes('class="disp-queue-meta">1 song · ~3 min</span>'));
@@ -825,4 +833,43 @@ test("display surface moves the passive timeline and its lit ticks with the play
   assert.equal(timelineFill.style.width, "90.00%");
   assert.deepEqual(tickEls.map((el) => el.classes.has("cur")), [false, false, true]);
   assert.deepEqual(tickEls.map((el) => el.classes.has("on")), [true, true, true]);
+});
+
+test("qualityBarMarkup renders a labelled horizontal bar with the three quality values", () => {
+  const html = qualityBarMarkup(snapshot().now);
+  assert.ok(html.includes('class="disp-quality"'));
+  assert.ok(html.includes('aria-label="Song quality"'));
+  for (const label of ["Backing", "Lyrics", "Sync"]) assert.ok(html.includes(`>${label}</span>`));
+  assert.ok(html.includes('class="qdot bg-verified"'));
+  assert.ok(html.includes("Instrumental +5.0s"));
+  assert.ok(html.includes('class="qdot lg-found"'));
+  assert.ok(html.includes("Found"));
+  assert.ok(html.includes('class="qdot sg-synced"'));
+  assert.ok(html.includes("Synced · line"));
+  assert.equal((html.match(/class="cell"/g) || []).length, 3);
+
+  const generated = qualityBadgeView({
+    phase: "ready",
+    tier: "instrumental_generated",
+    playback: "generated",
+    instrumental_audio: "/media/backing/x.mp3",
+    lyrics: { source: "neural-karaoke", synced: true, timing: "line" },
+  });
+  assert.equal(generated.backing.value, "Generated");
+  assert.equal(generated.lyrics.value, "Generated");
+  assert.equal(generated.sync.value, "Synced · line");
+  assert.equal(generated.lyrics.sentence, "Transcribed from this song's audio.");
+
+  const generatedHtml = qualityBarMarkup({
+    phase: "ready",
+    tier: "instrumental_generated",
+    playback: "generated",
+    instrumental_audio: "/media/backing/x.mp3",
+    lyrics: { source: "neural-karaoke", synced: true, timing: "line" },
+  });
+  assert.ok(generatedHtml.includes('class="qdot bg-generated"'));
+  assert.ok(generatedHtml.includes('class="qdot lg-generated"'));
+  assert.ok(generatedHtml.includes(">Generated</span>"));
+  assert.equal(qualityBarMarkup({ phase: "separating_vocals", tier: null }), "");
+  assert.equal(qualityBarMarkup(null), "");
 });

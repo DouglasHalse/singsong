@@ -54,7 +54,7 @@ Every queued song shows how well SingSong can prepare it. On the host screen the
 - **Lyrics** — **Found** (LRCLIB / Better Lyrics) · **Generated** (from the song's own audio) · **None**.
 - **Sync** — **Synced · word / line / inferred**, **Text only**, **None**.
 
-Guest phones and TV displays keep the tier badges below.
+Guest phones and the TV display's **Up next** cards keep the tier badges below. The TV display shows the playing song's quality as a horizontal **Backing / Lyrics / Sync** bar under the track title.
 
 | Badge | What plays |
 | --- | --- |
