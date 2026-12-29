@@ -182,6 +182,9 @@ export function resultRowMarkup(result, state, lyricsLevel = "") {
     ? '<span class="res-kind" title="Official audio track">Audio</span>'
     : '<span class="res-kind is-video" title="YouTube video upload">Video</span>';
   const lyricsPill = lyricsPillMarkup(lyricsLevel);
+  const channel = result.channel
+    ? `<span class="res-channel">${esc(result.channel)}</span>`
+    : "";
   const trailing = st === "now"
     ? `<span class="res-state tier-verified">${ICON.check}Now singing</span>`
     : st === "queued"
@@ -190,7 +193,7 @@ export function resultRowMarkup(result, state, lyricsLevel = "") {
   const attrs = st ? " disabled" : ` data-result="${esc(result.video_id)}"`;
   return `<button type="button" class="res${st ? " is-set" : ""}"${attrs}>
     <img src="${esc(result.thumbnail_url)}" alt="" loading="lazy">
-    <span class="res-txt"><span class="res-title">${esc(result.title)}</span><span class="res-sub">${kind}${lyricsPill}${formatDuration(result.duration_sec)} · ${esc(result.channel)}</span></span>
+    <span class="res-txt"><span class="res-title">${esc(result.title)}</span><span class="res-meta">${kind}${lyricsPill}<span class="res-dur">${formatDuration(result.duration_sec)}</span></span>${channel}</span>
     ${trailing}
   </button>`;
 }
