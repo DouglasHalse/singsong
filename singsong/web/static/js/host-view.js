@@ -37,9 +37,7 @@ export function qualityBadgePopoverMarkup(item) {
 }
 
 export function playerHeadMarkup(now) {
-  const meta = itemStatus(now);
-  const badge = qualityCompactMarkup(now) || `<span class="badge ${meta.cls}">${esc(meta.label)}</span>`;
-  return `${badge}<span class="track">${esc(now.title)} · ${esc(now.artist)}</span>`;
+  return `<span class="track">${esc(now.title)} · ${esc(now.artist)}</span>`;
 }
 
 // One tick per lyric line that has text, timed in the lyric document's own clock. The hover

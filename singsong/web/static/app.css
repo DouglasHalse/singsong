@@ -1057,7 +1057,6 @@ label { display: flex; flex-direction: column; gap: 6px; font-size: 0.8rem; colo
 }
 .qbadge-cpart { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
 .qbadge-csep { color: rgba(255, 255, 255, 0.28); }
-.player-head .qbadge-compact { padding: 7px 12px; font-size: clamp(0.78rem, 0.78vw, 0.94rem); }
 .qbadge-queue {
   padding: 4px 8px;
   border-radius: var(--ss-radius-input);

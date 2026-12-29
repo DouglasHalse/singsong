@@ -90,20 +90,16 @@ test("backingMarkup renders a two-option toggle for the instrumental and the ori
   assert.ok(!plain.includes("backing-switch"));
 });
 
-test("playerHeadMarkup renders the compact quality badge and escaped track", () => {
+test("playerHeadMarkup renders only the escaped track", () => {
   const html = playerHeadMarkup({
     ...VERIFIED_INSTRUMENTAL,
     title: "Rock <&> Roll",
     artist: "A\"B",
   });
-  assert.ok(html.includes('class="qbadge qbadge-compact"'));
-  assert.ok(html.includes('data-qbadge="s1"'));
-  assert.ok(html.includes("Instrumental +4.2s"));
-  assert.ok(html.includes("Original") === false);
-  assert.ok(html.includes(">None<"));
-  assert.ok(html.includes("Rock &lt;&amp;&gt; Roll · A&quot;B"));
+  assert.equal(html, '<span class="track">Rock &lt;&amp;&gt; Roll · A&quot;B</span>');
+  assert.ok(!html.includes("qbadge"));
+  assert.ok(!html.includes("badge"));
   assert.ok(!html.includes("backing"));
-  assert.ok(!html.includes('data-action="set-backing"'));
 });
 
 test("nowCardMarkup carries the backing toggle for a song with an instrumental", () => {
