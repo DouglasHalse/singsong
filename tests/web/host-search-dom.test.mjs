@@ -63,10 +63,12 @@ const RESULT = {
 };
 
 let routes = {};
-globalThis.fetch = async (url) => {
+let levelRequests = [];
+globalThis.fetch = async (url, opts = {}) => {
   const path = String(url).split("?")[0];
   const handler = routes[path];
   if (!handler) throw new Error(`unexpected fetch: ${url}`);
+  if (path === "/api/search/levels") levelRequests.push(JSON.parse(opts.body));
   const { ok = true, body = {} } = await handler();
   return { ok, json: async () => body };
 };
@@ -76,16 +78,20 @@ const { mountHostSearch } = await import("../../singsong/web/static/js/host-sear
 function mount({ queueResponse = { ok: true, body: { now_playing: null, queue: [] } } } = {}) {
   const container = freshDom();
   const state = { now_playing: null, queue: [] };
-  const calls = { onState: [], toasts: [] };
+  const calls = { onState: [], toasts: [], toastTones: [] };
   routes = {
     "/api/search": async () => ({ body: { results: [RESULT] } }),
     "/api/queue": async () => queueResponse,
   };
+  levelRequests = [];
   const api = mountHostSearch(container, {
     getRoom: () => "K7QP",
     getState: () => state,
     onState: (next) => calls.onState.push(next),
-    showToast: (message) => calls.toasts.push(message),
+    showToast: (message, action, tone) => {
+      calls.toasts.push(message);
+      calls.toastTones.push(tone);
+    },
   });
   return { api, calls };
 }
@@ -169,4 +175,50 @@ test("a video result still closes the search window after the notice is accepted
   assert.ok(await waitFor(() => calls.onState.length === 1));
   assert.equal(el("host-search-dialog").hidden, true);
   assert.equal(el("host-add-dialog").hidden, true);
+});
+
+test("search rows show a lyrics level pill from the level probe", async () => {
+  const { api } = mount();
+  routes["/api/search/levels"] = async () => ({
+    body: {
+      levels: { [RESULT.video_id]: "word" },
+      pending: [],
+      rate_limited: false,
+      retry_after: null,
+    },
+  });
+  api.open();
+  el("host-search-input").value = "never gonna";
+  el("host-search-form").emit("submit", { preventDefault() {} });
+  assert.ok(await waitFor(() => el("host-search-results").innerHTML.includes("Word sync")));
+  assert.equal(levelRequests.length, 1);
+  assert.equal(levelRequests[0].room, "K7QP");
+  assert.deepEqual(levelRequests[0].rows, [
+    {
+      video_id: RESULT.video_id,
+      artist: "Rick Astley",
+      title: "Never Gonna Give You Up",
+      duration_sec: 213,
+    },
+  ]);
+  api.close();
+});
+
+test("a rate-limited level probe shows Not checked pills and a warning toast", async () => {
+  const { api, calls } = mount();
+  routes["/api/search/levels"] = async () => ({
+    body: {
+      levels: {},
+      pending: [RESULT.video_id],
+      rate_limited: true,
+      retry_after: 20,
+    },
+  });
+  api.open();
+  el("host-search-input").value = "never gonna";
+  el("host-search-form").emit("submit", { preventDefault() {} });
+  assert.ok(await waitFor(() => el("host-search-results").innerHTML.includes("Not checked")));
+  assert.equal(calls.toasts.at(-1), "Lyrics search is rate limited — retrying in 20 s");
+  assert.equal(calls.toastTones.at(-1), "warn");
+  api.close();
 });
