@@ -250,11 +250,11 @@ label { display: flex; flex-direction: column; gap: 6px; font-size: 0.8rem; colo
   grid-template-columns: minmax(0, 1fr) minmax(300px, 23vw);
   grid-template-rows: 68px minmax(0, 1fr) auto;
 }
-.host-shell:not(.is-playing) { grid-template-columns: minmax(0, 1fr); }
-.host-shell:not(.is-playing) .side { display: none; }
-.host-shell:not(.is-playing) .stage { grid-column: 1; }
-.host-shell:not(.is-playing) .host-top,
-.host-shell:not(.is-playing) .queue-rail { grid-column: 1 / -1; }
+.host-shell:not(.has-side) { grid-template-columns: minmax(0, 1fr); }
+.host-shell:not(.has-side) .side { display: none; }
+.host-shell:not(.has-side) .stage { grid-column: 1; }
+.host-shell:not(.has-side) .host-top,
+.host-shell:not(.has-side) .queue-rail { grid-column: 1 / -1; }
 
 .host-top {
   position: relative;

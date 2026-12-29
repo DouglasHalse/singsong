@@ -49,6 +49,15 @@ test("narrow host layouts stack the sidebar row and keep header actions in view"
   assert.match(block(appCss, ".update-card"), /width: min\(380px, calc\(100vw - 32px\)\)/);
 });
 
+test("host right panel and join QR stay visible while a song is preparing", () => {
+  assert.match(block(appCss, ".host-shell:not(.has-side)"), /grid-template-columns: minmax\(0, 1fr\)/);
+  assert.match(appCss, /\.host-shell:not\(\.has-side\) \.side \{ display: none; \}/);
+  assert.doesNotMatch(appCss, /\.host-shell:not\(\.is-playing\)/);
+  assert.match(hostJs, /const sideVisible = mode !== "lobby";/);
+  assert.match(hostJs, /classList\.toggle\("has-side", sideVisible\)/);
+  assert.match(hostJs, /renderJoinCard\(now, sideVisible\);/);
+});
+
 test("TV display fills the viewport and never relies on :has for placeholder padding", () => {
   const shell = block(displayCss, ".display-shell");
   assert.match(shell, /grid-template-columns: minmax\(0, 1fr\)/);
