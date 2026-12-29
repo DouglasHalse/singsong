@@ -1,5 +1,9 @@
 # Changelog
 
+## [Unreleased]
+
+- While a song is being prepared, the host window keeps its right panel up with the join QR card, so guests can keep scanning and queueing until the song starts.
+
 ## [0.5.1]
 
 - Search results show a lyrics pill on every row before a song is picked: **Word sync**, **Synced**, **Text only** or **No lyrics**, from one LRCLIB summary lookup per row that is cached on disk. Rows show **Checking** while the lookup runs; when LRCLIB rate limits the check they show **Not checked** and a brief yellow toast says when it retries.

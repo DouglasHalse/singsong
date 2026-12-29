@@ -683,20 +683,23 @@ function render() {
     stageKey = `player:${now.id}`;
   }
 
+  // The right panel stays up whenever there is a current song: the join QR card is shown
+  // during preparing and prompt screens too, so guests can still scan while a song processes.
+  const sideVisible = mode !== "lobby";
+  $(".host-shell")?.classList.toggle("has-side", sideVisible);
+
   if (mode !== "player") {
-    $(".host-shell")?.classList.remove("is-playing");
     player.stop();
     $("#video-frame").classList.add("hidden");
     $("#now-card").hidden = true;
-    renderJoinCard(now, false);
+    renderJoinCard(now, sideVisible);
     $("#host-transport").hidden = true;
   } else {
-    $(".host-shell")?.classList.add("is-playing");
     $("#video-frame").classList.remove("hidden");
     $("#now-card").hidden = false;
     $("#host-transport").hidden = false;
     renderNowCard(now);
-    renderJoinCard(now, true);
+    renderJoinCard(now, sideVisible);
     syncTransport();
   }
 

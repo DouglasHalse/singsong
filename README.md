@@ -15,7 +15,7 @@ LAN-only: no accounts, no TLS, no authentication, no telemetry. Do not expose it
 - **Share the room** — Tapping the room pill copies the join link.
 
 ### Host screen and lyrics
-- **TV-ready host window** — Lobby QR, guest URL and room code; while a song plays, a join QR stays under the **Now singing** card so late arrivals can queue without interrupting playback.
+- **TV-ready host window** — Lobby QR, guest URL and room code; while a song is preparing or playing, a join QR stays in the right panel — beside the stage while the song is prepared and under the **Now singing** card once it plays — so late arrivals can queue without interrupting anything.
 - **Scrolling synced lyrics** — The active line holds a fixed spot while the track glides up and upcoming lines stay readable. Sources with word timing (LRCLIB, Better Lyrics) highlight word by word; line-timed lyrics scroll line by line.
 - **Lyrics that fit the video** — When lyrics were timed to a different edit (a music video with a long intro is the usual case), the lines are shifted onto the queued video's own audio while the song is prepared.
 - **Neural synced lyrics** — When providers only return plain lyrics, Whisper word timestamps from the song's own audio are matched against the text to estimate line timings, so the plain lyrics still scroll line by line (approximate, typically within a second or two).
