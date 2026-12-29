@@ -6,6 +6,7 @@ import {
   videoNoticeNeeded,
 } from "./guest-view.js";
 import { hostSearchMarkup } from "./host-view.js";
+import { trackLyricsLevels } from "./search-levels.js";
 
 const SEARCH_TIMEOUT_MS = 15000;
 const RECENT_SEARCH_LIMIT = 5;
@@ -76,6 +77,8 @@ export function mountHostSearch(container, { getRoom, getState, onState, showToa
 
   let open = false;
   let lastResults = [];
+  let lyricsLevels = new Map();
+  let lyricsTracker = null;
   let selected = null;
   let pendingVideo = null;
   let searchAbort = null;
@@ -121,15 +124,42 @@ export function mountHostSearch(container, { getRoom, getState, onState, showToa
   }
   function renderResults() {
     $("#host-search-results").innerHTML = lastResults
-      .map((result) => resultRowMarkup(result, getState()))
+      .map((result) =>
+        resultRowMarkup(result, getState(), lyricsLevels.get(result.video_id) || ""),
+      )
       .join("");
     resultsKey = resultSignature();
+  }
+
+  function stopLyricsLevels() {
+    if (lyricsTracker) {
+      lyricsTracker.stop();
+      lyricsTracker = null;
+    }
+  }
+
+  // Start pills as "checking" right away, then follow the level answers for this result list.
+  function startLyricsLevels(seq) {
+    stopLyricsLevels();
+    lyricsLevels = new Map(lastResults.map((result) => [result.video_id, "checking"]));
+    if (!lastResults.length) return;
+    lyricsTracker = trackLyricsLevels({
+      room: getRoom(),
+      results: lastResults,
+      onChange: (levels) => {
+        if (seq !== searchSeq || !open) return;
+        lyricsLevels = levels;
+        renderResults();
+      },
+      onToast: (message, tone) => showToast(message, null, tone),
+    });
   }
 
   async function doSearch(rawQuery) {
     const query = String(rawQuery || "").trim();
     if (query.length < 2) return;
     if (searchAbort) searchAbort.abort();
+    stopLyricsLevels();
     const controller = new AbortController();
     searchAbort = controller;
     const seq = ++searchSeq;
@@ -148,6 +178,7 @@ export function mountHostSearch(container, { getRoom, getState, onState, showToa
       if (seq !== searchSeq) return;
       lastResults = data.results || [];
       if (!isYouTubeLink(query)) rememberRecentSearch(query);
+      startLyricsLevels(seq);
       renderResults();
       setStatus(lastResults.length ? "" : "No results. Try another spelling.");
     } catch (error) {
@@ -155,11 +186,13 @@ export function mountHostSearch(container, { getRoom, getState, onState, showToa
       if (error.name === "AbortError") {
         if (!timedOut) return;
         lastResults = [];
+        lyricsLevels = new Map();
         $("#host-search-results").innerHTML = "";
         setStatus("Search timed out — try again.");
         return;
       }
       lastResults = [];
+      lyricsLevels = new Map();
       $("#host-search-results").innerHTML = "";
       setStatus(error.message || "Search failed.");
     } finally {
@@ -183,6 +216,8 @@ export function mountHostSearch(container, { getRoom, getState, onState, showToa
     searchBackdrop.hidden = false;
     input.value = "";
     lastResults = [];
+    stopLyricsLevels();
+    lyricsLevels = new Map();
     resultsKey = "";
     $("#host-search-results").innerHTML = "";
     setStatus("");
@@ -197,6 +232,8 @@ export function mountHostSearch(container, { getRoom, getState, onState, showToa
       searchAbort.abort();
       searchAbort = null;
     }
+    stopLyricsLevels();
+    lyricsLevels = new Map();
     searchBackdrop.hidden = true;
     closeAdd();
     closeVideoNotice();

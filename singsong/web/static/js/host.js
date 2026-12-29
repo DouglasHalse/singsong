@@ -224,9 +224,10 @@ function startSession() {
   requestWakeLock();
 }
 
-function showToast(message, action = null) {
+function showToast(message, action = null, tone = "") {
   const toast = $("#toast");
   toast.innerHTML = "";
+  toast.classList.toggle("is-warn", tone === "warn");
   const text = document.createElement("span");
   text.textContent = message;
   toast.appendChild(text);

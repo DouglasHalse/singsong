@@ -144,11 +144,44 @@ export function resultState(result, state) {
   return "";
 }
 
-export function resultRowMarkup(result, state) {
+// Search-result lyrics pills. Levels come from the LRCLIB probe (word/line/plain/none);
+// "checking" is a probe in flight and "unknown" means LRCLIB is rate limiting the check.
+const LYRICS_PILLS = {
+  word: {
+    cls: "tier-verified",
+    label: "Word sync",
+    tip: "LRCLIB word-level timing — best for karaoke",
+  },
+  line: { cls: "tier-vocal", label: "Synced", tip: "LRCLIB line-timed lyrics" },
+  plain: {
+    cls: "tier-plain",
+    label: "Text only",
+    tip: "Plain lyrics — SingSong can add timings after queueing",
+  },
+  none: { cls: "tier-none", label: "No lyrics", tip: "No matching LRCLIB record for this row" },
+  checking: {
+    cls: "tier-wait",
+    label: "Checking",
+    tip: "Looking up lyrics in LRCLIB",
+    dot: true,
+  },
+  unknown: { cls: "tier-wait", label: "Not checked", tip: "Lyrics check paused", unknown: true },
+};
+
+export function lyricsPillMarkup(level) {
+  const meta = LYRICS_PILLS[level];
+  if (!meta) return "";
+  const dot = meta.dot ? '<span class="res-lp-dot" aria-hidden="true"></span>' : "";
+  const cls = `res-lp ${meta.cls}${meta.unknown ? " is-unknown" : ""}`;
+  return `<span class="${cls}" title="${esc(meta.tip)}">${dot}${meta.label}</span>`;
+}
+
+export function resultRowMarkup(result, state, lyricsLevel = "") {
   const st = resultState(result, state);
   const kind = result.kind === "song"
     ? '<span class="res-kind" title="Official audio track">Audio</span>'
     : '<span class="res-kind is-video" title="YouTube video upload">Video</span>';
+  const lyricsPill = lyricsPillMarkup(lyricsLevel);
   const trailing = st === "now"
     ? `<span class="res-state tier-verified">${ICON.check}Now singing</span>`
     : st === "queued"
@@ -157,7 +190,7 @@ export function resultRowMarkup(result, state) {
   const attrs = st ? " disabled" : ` data-result="${esc(result.video_id)}"`;
   return `<button type="button" class="res${st ? " is-set" : ""}"${attrs}>
     <img src="${esc(result.thumbnail_url)}" alt="" loading="lazy">
-    <span class="res-txt"><span class="res-title">${esc(result.title)}</span><span class="res-sub">${kind}${esc(result.channel)} · ${formatDuration(result.duration_sec)}</span></span>
+    <span class="res-txt"><span class="res-title">${esc(result.title)}</span><span class="res-sub">${kind}${lyricsPill}${formatDuration(result.duration_sec)} · ${esc(result.channel)}</span></span>
     ${trailing}
   </button>`;
 }
