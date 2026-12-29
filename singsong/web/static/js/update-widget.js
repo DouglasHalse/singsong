@@ -15,24 +15,54 @@ function parseVersionParts(value) {
   if (!core) return null;
   if (core[0] === "v" || core[0] === "V") core = core.slice(1);
   if (!/^\d/.test(core)) return null;
-  core = core.split(/[-+]/, 1)[0];
-  return core.split(".").map((part) => {
+  const plus = core.indexOf("+");
+  if (plus !== -1) core = core.slice(0, plus);
+  const dash = core.indexOf("-");
+  const numeric = dash === -1 ? core : core.slice(0, dash);
+  const tail = dash === -1 ? "" : core.slice(dash + 1);
+  const prerelease = tail ? tail.split(".") : [];
+  const parts = numeric.split(".").map((part) => {
     const digits = /^\d+/.exec(part.trim());
     return digits ? Number(digits[0]) : 0;
   });
+  return { parts, prerelease };
+}
+
+function comparePrerelease(left, right) {
+  if (!left.length || !right.length) {
+    return left.length === right.length ? 0 : left.length ? -1 : 1;
+  }
+  const length = Math.max(left.length, right.length);
+  for (let index = 0; index < length; index += 1) {
+    const x = left[index];
+    const y = right[index];
+    if (x === undefined) return -1;
+    if (y === undefined) return 1;
+    if (x === y) continue;
+    const xNumeric = /^\d+$/.test(x);
+    const yNumeric = /^\d+$/.test(y);
+    if (xNumeric && yNumeric) {
+      const delta = Number(x) - Number(y);
+      if (delta !== 0) return delta < 0 ? -1 : 1;
+      continue;
+    }
+    if (xNumeric !== yNumeric) return xNumeric ? -1 : 1;
+    return x < y ? -1 : 1;
+  }
+  return 0;
 }
 
 export function compareVersions(a, b) {
   const left = parseVersionParts(a);
   const right = parseVersionParts(b);
   if (!left || !right) return 0;
-  const length = Math.max(left.length, right.length);
+  const length = Math.max(left.parts.length, right.parts.length);
   for (let index = 0; index < length; index += 1) {
-    const x = left[index] ?? 0;
-    const y = right[index] ?? 0;
+    const x = left.parts[index] ?? 0;
+    const y = right.parts[index] ?? 0;
     if (x !== y) return x < y ? -1 : 1;
   }
-  return 0;
+  return comparePrerelease(left.prerelease, right.prerelease);
 }
 
 export function parseRelease(payload) {

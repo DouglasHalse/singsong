@@ -1,5 +1,9 @@
 # Changelog
 
+## [Unreleased]
+
+- Update checks rank a release candidate below the release it leads to, so an installed release candidate is offered the final release and later updates (for example v0.6.0-rc.2 is offered v0.6.0).
+
 ## [0.6.0]
 
 - While a song is being prepared, the host window keeps its right panel up with the join QR card, so guests can keep scanning and queueing until the song starts.

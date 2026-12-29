@@ -518,9 +518,11 @@ must survive `prefers-reduced-motion`.
   `Access-Control-Allow-Origin: *` (verified). Response fields used: `tag_name` (strip leading `v`),
   `body` (release notes), `html_url` (release page), `published_at`, `draft`/`prerelease` (ignore if
   either is true). Rate limit without a token is 60 req/h per IP — far above 1 + manual checks.
-- Version comparison: `compareVersions(a, b)` parses dot-separated numeric cores (`v` prefix stripped,
-  `-prerelease` / `+build` suffixes ignored, missing parts 0, non-numeric parts 0) and returns -1/0/1; an
-  unparseable version never counts as newer.
+- Version comparison: `compareVersions(a, b)` follows semver precedence: dot-separated numeric cores
+  (`v` prefix stripped, missing parts 0, non-numeric parts 0), then a `-prerelease` suffix compared by
+  its dot-separated identifiers (numeric numerically, numeric below alphanumeric, fewer identifiers
+  below more) so a prerelease sorts below its release (`0.6.0-rc.2 < 0.6.0`); `+build` metadata is
+  ignored. Returns -1/0/1; an unparseable version never counts as newer.
 
 **Schedule** (owned by `update-widget.js`, never blocking render)
 - First check 3 s after the widget mounts (`setTimeout`), skipped while `current` is unknown.
@@ -792,8 +794,8 @@ in a historical record that stays untouched (`docs/linux-support.md`, `docs/desi
   registry adapter, unsupported cases.
 - `tests/test_launch.py`: `target_path` always `/host` (even `setup_complete=False`/`None`);
   `ensure_and_open` opens `/host`.
-- `tests/web/update-widget.test.mjs` (new): `compareVersions` (`0.10.0 > 0.9.0`, `v` prefix, suffixes,
-  equal, unparseable), `parseRelease` (valid / draft / missing fields / garbage), `updateView` for all
+- `tests/web/update-widget.test.mjs` (new): `compareVersions` (`0.10.0 > 0.9.0`, `v` prefix, prerelease
+  ordering, build suffixes, equal, unparseable), `parseRelease` (valid / draft / missing fields / garbage), `updateView` for all
   four levels incl. `highlight` true only for `available`, `checkLatestRelease` with a fake fetch (200
   valid, 404, 403 rate-limit, network throw, invalid JSON, timeout) always resolves `{status:"error",
   release:null}` without throwing.
