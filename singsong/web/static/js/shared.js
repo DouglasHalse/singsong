@@ -182,7 +182,7 @@ export function formatShift(sec) {
 function shiftSentence(sec) {
   const value = Number(sec);
   const amount = Math.abs(value).toFixed(1);
-  return `A separate YouTube instrumental, matched to this song and aligned ${amount} s ${value < 0 ? "earlier" : "later"}.`;
+  return `A separate YouTube instrumental, aligned ${amount} s ${value < 0 ? "earlier" : "later"}.`;
 }
 
 // The three outcomes behind a ready song: backing source, lyric text source and sync.
@@ -197,8 +197,8 @@ export function qualityBadgeView(item) {
     backing = {
       dot: "bg-generated",
       value: "Generated",
-      title: "Generated · vocal separation",
-      sentence: "Made from this song's own audio with the neural vocal remover.",
+      title: "Generated separation",
+      sentence: "Made from this song's own audio with the vocal remover.",
     };
   } else if (item.playback === "instrumental" && item.instrumental_video_id) {
     const shift = formatShift(item.shift_sec);
@@ -208,14 +208,14 @@ export function qualityBadgeView(item) {
       title: shift ? `Instrumental · ${shift}` : "Instrumental",
       sentence: shift
         ? shiftSentence(item.shift_sec)
-        : "A separate YouTube instrumental, matched to this song's timing.",
+        : "A separate YouTube instrumental, matched to this song.",
     };
   } else if (tier === "instrumental_unverified") {
     backing = {
       dot: "bg-unverified",
       value: "Original",
       title: "Original · instrumental unverified",
-      sentence: "A YouTube instrumental candidate couldn't be verified, so the original plays.",
+      sentence: "The instrumental candidate couldn't be verified, so the original plays.",
     };
   } else {
     backing = {
@@ -232,21 +232,21 @@ export function qualityBadgeView(item) {
       dot: "lg-none",
       value: "None",
       title: "None",
-      sentence: "No lyrics were found and none were generated.",
+      sentence: "No lyrics were found for this song.",
     };
   } else if (source === "neural-karaoke") {
     lyricAxis = {
       dot: "lg-generated",
       value: "Generated",
-      title: "Generated · from audio",
-      sentence: "Generated from this song's audio — not a lyrics database.",
+      title: "Generated from audio",
+      sentence: "Transcribed from this song's audio.",
     };
   } else if (source === "neural-sync") {
     lyricAxis = {
       dot: "lg-found",
       value: "Found",
       title: "Found · lyrics database",
-      sentence: "Words from a lyrics database — not generated.",
+      sentence: "Lyrics from a lyrics database.",
     };
   } else {
     const provider =
@@ -255,7 +255,7 @@ export function qualityBadgeView(item) {
       dot: "lg-found",
       value: "Found",
       title: `Found · ${provider}`,
-      sentence: `Words from ${provider} (a lyrics database) — not generated.`,
+      sentence: `Lyrics from ${provider}.`,
     };
   }
 
@@ -265,49 +265,49 @@ export function qualityBadgeView(item) {
       dot: "sg-none",
       value: "None",
       title: "None",
-      sentence: "No timed lyrics — the song is skipped when it comes up.",
+      sentence: "No timed lyrics, so the song is skipped.",
     };
   } else if (!lyrics.synced) {
     syncAxis = {
       dot: "sg-plain",
       value: "Text only",
       title: "Text only",
-      sentence: "Lyrics are shown without timings.",
+      sentence: "Lyrics shown without timings.",
     };
   } else if (source === "neural-sync") {
     syncAxis = {
       dot: "sg-synced",
       value: "Synced · inferred",
       title: "Synced · inferred",
-      sentence: "Line timings were inferred from this song's own audio.",
+      sentence: "Line timings inferred from this song's audio.",
     };
   } else if (lyrics.timing === "word") {
     syncAxis = {
       dot: "sg-synced",
       value: "Synced · word",
       title: "Synced · word",
-      sentence: "Word-level timings from the lyrics record matched this song.",
+      sentence: "Word timings matched this song.",
     };
   } else if (lyrics.timing === "syllable") {
     syncAxis = {
       dot: "sg-synced",
       value: "Synced · syllable",
       title: "Synced · syllable",
-      sentence: "Syllable-level timings from the lyrics record matched this song.",
+      sentence: "Syllable timings matched this song.",
     };
   } else if (source === "neural-karaoke") {
     syncAxis = {
       dot: "sg-synced",
       value: "Synced · line",
       title: "Synced · line",
-      sentence: "Line timings built from the Whisper word clock.",
+      sentence: "Timings from the Whisper word clock.",
     };
   } else {
     syncAxis = {
       dot: "sg-synced",
       value: "Synced · line",
       title: "Synced · line",
-      sentence: "Line timings matched the song and passed the timing check.",
+      sentence: "Line timings matched this song.",
     };
   }
 

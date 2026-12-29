@@ -156,10 +156,10 @@ test("qualityStackMarkup renders the three quality rows and the popover explains
 
   const pop = qualityBadgePopoverMarkup(item);
   assert.ok(pop.includes(">Backing<"));
-  assert.ok(pop.includes("Generated · vocal separation"));
-  assert.ok(pop.includes("Made from this song&#39;s own audio with the neural vocal remover."));
-  assert.ok(pop.includes("Generated · from audio"));
-  assert.ok(pop.includes("Line timings built from the Whisper word clock."));
+  assert.ok(pop.includes("Generated separation"));
+  assert.ok(pop.includes("Made from this song&#39;s own audio with the vocal remover."));
+  assert.ok(pop.includes("Generated from audio"));
+  assert.ok(pop.includes("Timings from the Whisper word clock."));
   assert.equal((pop.match(/class="qbadge-prow"/g) || []).length, 3);
 });
 

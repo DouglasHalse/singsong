@@ -183,14 +183,15 @@ test("qualityBadgeView reports backing, lyrics and sync for a verified instrumen
   assert.equal(view.backing.title, "Instrumental · +4.2s");
   assert.equal(
     view.backing.sentence,
-    "A separate YouTube instrumental, matched to this song and aligned 4.2 s later.",
+    "A separate YouTube instrumental, aligned 4.2 s later.",
   );
   assert.equal(view.lyrics.dot, "lg-found");
   assert.equal(view.lyrics.value, "Found");
   assert.equal(view.lyrics.title, "Found · Better Lyrics");
+  assert.equal(view.lyrics.sentence, "Lyrics from Better Lyrics.");
   assert.equal(view.sync.dot, "sg-synced");
   assert.equal(view.sync.value, "Synced · word");
-  assert.match(view.sync.sentence, /Word-level timings/);
+  assert.equal(view.sync.sentence, "Word timings matched this song.");
 
   const earlier = qualityBadgeView({ ...item, shift_sec: -3.2 });
   assert.equal(earlier.backing.value, "Instrumental -3.2s");
@@ -198,7 +199,7 @@ test("qualityBadgeView reports backing, lyrics and sync for a verified instrumen
 
   const unshifted = qualityBadgeView({ ...item, shift_sec: 0 });
   assert.equal(unshifted.backing.value, "Instrumental");
-  assert.equal(unshifted.backing.sentence, "A separate YouTube instrumental, matched to this song's timing.");
+  assert.equal(unshifted.backing.sentence, "A separate YouTube instrumental, matched to this song.");
 });
 
 test("qualityBadgeView reports generated lyrics over a generated separation", () => {
@@ -213,9 +214,10 @@ test("qualityBadgeView reports generated lyrics over a generated separation", ()
   assert.equal(view.backing.value, "Generated");
   assert.equal(view.lyrics.dot, "lg-generated");
   assert.equal(view.lyrics.value, "Generated");
-  assert.equal(view.lyrics.title, "Generated · from audio");
+  assert.equal(view.lyrics.title, "Generated from audio");
+  assert.equal(view.lyrics.sentence, "Transcribed from this song's audio.");
   assert.equal(view.sync.value, "Synced · line");
-  assert.equal(view.sync.sentence, "Line timings built from the Whisper word clock.");
+  assert.equal(view.sync.sentence, "Timings from the Whisper word clock.");
 });
 
 test("qualityBadgeView reports plain, inferred and missing lyrics", () => {
@@ -229,7 +231,9 @@ test("qualityBadgeView reports plain, inferred and missing lyrics", () => {
   assert.equal(plain.backing.dot, "bg-original");
   assert.equal(plain.lyrics.title, "Found · LRCLIB");
   assert.equal(plain.sync.dot, "sg-plain");
+  assert.equal(plain.lyrics.sentence, "Lyrics from LRCLIB.");
   assert.equal(plain.sync.value, "Text only");
+  assert.equal(plain.sync.sentence, "Lyrics shown without timings.");
 
   const inferred = qualityBadgeView({
     ...base,
@@ -238,15 +242,17 @@ test("qualityBadgeView reports plain, inferred and missing lyrics", () => {
   });
   assert.equal(inferred.lyrics.value, "Found");
   assert.equal(inferred.lyrics.title, "Found · lyrics database");
+  assert.equal(inferred.lyrics.sentence, "Lyrics from a lyrics database.");
   assert.equal(inferred.sync.value, "Synced · inferred");
-  assert.match(inferred.sync.sentence, /inferred from this song's own audio/);
+  assert.equal(inferred.sync.sentence, "Line timings inferred from this song's audio.");
 
   const none = qualityBadgeView({ phase: "ready", tier: "no_lyrics", playback: "original", lyrics: null });
   assert.equal(none.lyrics.dot, "lg-none");
   assert.equal(none.lyrics.value, "None");
   assert.equal(none.sync.dot, "sg-none");
+  assert.equal(none.lyrics.sentence, "No lyrics were found for this song.");
   assert.equal(none.sync.value, "None");
-  assert.match(none.sync.sentence, /skipped/);
+  assert.equal(none.sync.sentence, "No timed lyrics, so the song is skipped.");
 });
 
 test("qualityBadgeView keeps an unverified candidate on Original and ignores preparing songs", () => {
@@ -261,7 +267,7 @@ test("qualityBadgeView keeps an unverified candidate on Original and ignores pre
   assert.equal(unverified.backing.title, "Original · instrumental unverified");
   assert.match(unverified.backing.sentence, /couldn't be verified/);
   assert.equal(unverified.sync.value, "Synced · line");
-  assert.equal(unverified.sync.sentence, "Line timings matched the song and passed the timing check.");
+  assert.equal(unverified.sync.sentence, "Line timings matched this song.");
 
   const syllable = qualityBadgeView({
     phase: "ready",
@@ -270,6 +276,7 @@ test("qualityBadgeView keeps an unverified candidate on Original and ignores pre
     lyrics: { source: "lrclib", synced: true, timing: "syllable" },
   });
   assert.equal(syllable.sync.value, "Synced · syllable");
+  assert.equal(syllable.sync.sentence, "Syllable timings matched this song.");
 
   assert.equal(qualityBadgeView({ phase: "separating_vocals", tier: null }), null);
   assert.equal(qualityBadgeView(null), null);
