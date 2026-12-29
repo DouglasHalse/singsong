@@ -1,6 +1,7 @@
+import sys
 from pathlib import Path
 
-from PyInstaller.utils.hooks import collect_all
+from PyInstaller.utils.hooks import collect_all, collect_data_files
 
 # PyInstaller resolves relative spec paths against the spec's own directory, not the cwd.
 SPEC_DIR = Path(SPECPATH)
@@ -47,6 +48,12 @@ for package in (
     datas += pkg_datas
     binaries += pkg_binaries
     hiddenimports += pkg_hidden
+
+# Windows microphone monitor: sounddevice is imported lazily and loads PortAudio with ctypes
+# from the _sounddevice_data package, so neither is discovered by the import graph.
+if sys.platform == "win32":
+    datas += collect_data_files("_sounddevice_data")
+    hiddenimports += ["sounddevice", "_sounddevice", "_sounddevice_data"]
 
 a = Analysis(
     [str(SPEC_DIR / "server_entry.py")],

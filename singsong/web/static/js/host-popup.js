@@ -1608,9 +1608,10 @@ export class HostPopup {
     return true;
   }
 
-  // Native PipeWire monitoring (Linux): the sidecar routes each microphone straight to the
-  // speakers through pw-loopback (~10 ms) instead of the browser Web Audio path (~200 ms).
-  // The server answers whether it took over; when it did, the browser monitor is silenced.
+  // Native monitoring: on Linux the sidecar loops each microphone through PipeWire
+  // (pw-loopback, ~10 ms), on Windows through WASAPI streams (~50 ms), instead of the
+  // browser Web Audio path (~200 ms). The server answers which backend took over; when one
+  // did, the browser monitor is silenced.
   async syncNativeMonitor() {
     const count = this.mixer.channels.length;
     const payload = {
@@ -1620,7 +1621,8 @@ export class HostPopup {
     };
     try {
       const result = await api("/api/mics/monitor", jsonOptions("POST", payload));
-      this.setNativeMonitor(result?.mode === "pipewire");
+      const mode = result?.mode;
+      this.setNativeMonitor(mode === "pipewire" || mode === "wasapi");
     } catch {
       this.setNativeMonitor(false);
     }

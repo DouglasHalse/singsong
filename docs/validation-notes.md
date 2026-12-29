@@ -601,3 +601,10 @@ this card.
 | S4 | Failed add keeps the search open | **Verified (tests)** | `tests/web/host-search-dom.test.mjs` and `tests/web/guest-search-dom.test.mjs` return HTTP 500 with `{"detail": "Room is full."}` from `/api/queue`: the search dialog/overlay and add dialog/sheet stay open, the submit button re-enables, the error toast is shown and `onState` is not called on the host. |
 | S5 | Offline suites | **Verified** | `.venv/Scripts/python.exe -m pytest -q` (main checkout venv, worktree cwd) → 669 passed, 50 deselected; `node --test tests/web/*.test.mjs` → tests 208, pass 208, fail 0. |
 | S6 | Real YouTube embed | **Unverified — not changed** | The browser runs used the YouTube IFrame stand-in; playback itself is unchanged. |
+
+## Windows WASAPI microphone monitor (`feat/windows-mic-monitor`)
+
+- **Date:** 2026-12-29 · **Host:** Windows 11 development PC (`DouglasGamingPc`) · **Devices:** virtual endpoints only — GSX 1000 Communication Audio (48 kHz capture) → GSX 1000 Main Audio (96 kHz render); no USB singing microphones attached.
+- **Measured on the pair:** PortAudio stream latencies 22 ms input + 22 ms output plus the 20 ms ring target (≈ 65 ms total); ring fill held at its 960-frame target over 1.5 s; gain/mute apply in place without reopening streams; `stop()` closes both.
+- **Verified (tests / HTTP / frozen):** `tests/test_win_mic_monitor.py` (11 tests — label matching incl. case and substring, stream parameters at each endpoint rate, gain/mute callback math across the resampling ring, unknown-label browser fallback, device-loss silence then reopen on a new index with the old gain, stop); a scratch server answered `{"mode": "wasapi"}` for a matching label, `{"mode": "browser"}` for an unknown one and after `DELETE`; a PyInstaller probe built with the spec's `_sounddevice_data` collect flags loaded PortAudio and enumerated 50 devices.
+- **Not verified here:** real USB microphones, physical unplug/replug (recovery is covered by the fake-sounddevice test), and the rebuilt NSIS sidecar with the new spec (the release build runs it).

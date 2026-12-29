@@ -282,8 +282,9 @@ def test_health_endpoint_reports_app_and_setup_state(tmp_path):
 
 
 class FakeMicMonitor:
-    def __init__(self, active=True):
+    def __init__(self, active=True, mode="pipewire"):
         self.active = active
+        self.mode = mode
         self.calls = []
         self.stops = 0
 
@@ -323,6 +324,13 @@ def test_mic_monitor_endpoint_falls_back_to_browser_mode(tmp_path):
     with TestClient(app) as client:
         response = client.post("/api/mics/monitor", json={"mics": [{"label": "Unknown"}]})
     assert response.json() == {"mode": "browser"}
+
+
+def test_mic_monitor_endpoint_reports_the_monitor_mode(tmp_path):
+    app, *rest = make_app(tmp_path, mic_monitor=FakeMicMonitor(mode="wasapi"))
+    with TestClient(app) as client:
+        response = client.post("/api/mics/monitor", json={"mics": [{"label": "Mic"}]})
+    assert response.json() == {"mode": "wasapi"}
 
 
 def test_mic_monitor_endpoint_rejects_more_than_two_mics(tmp_path):

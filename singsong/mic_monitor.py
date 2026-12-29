@@ -25,7 +25,7 @@ import sys
 import threading
 import time
 from dataclasses import dataclass
-from typing import Callable
+from typing import Callable, Protocol
 
 logger = logging.getLogger(__name__)
 
@@ -51,8 +51,22 @@ class _Channel:
     muted: bool = False
 
 
+class MicMonitor(Protocol):
+    """What the host page's /api/mics/monitor needs from a platform monitor."""
+
+    mode: str
+
+    def apply(
+        self, labels: list[str], gains: list[float] | None = None, mutes: list[bool] | None = None
+    ) -> bool: ...
+
+    def stop(self) -> None: ...
+
+
 class NativeMicMonitor:
     """Owns the per-microphone pw-loopback processes on a PipeWire host."""
+
+    mode = "pipewire"
 
     def __init__(
         self,
@@ -247,7 +261,7 @@ class NativeMicMonitor:
     def status(self) -> dict:
         with self._lock:
             active = bool(self._channels)
-        return {"active": active, "mode": "pipewire" if active else "browser"}
+        return {"active": active, "mode": self.mode if active else "browser"}
 
 
 def _kill_stale_loopbacks() -> None:
