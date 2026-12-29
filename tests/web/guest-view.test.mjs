@@ -227,7 +227,8 @@ test("resultState and resultRowMarkup know what is already playing or queued", (
   assert.ok(addable.includes('data-result="freshAAAAAA"'));
   assert.ok(addable.includes("res-add"));
   assert.ok(addable.includes("Wonderwall (Live)"));
-  assert.ok(addable.includes("4:18 · Oasis"));
+  assert.ok(addable.includes('<span class="res-dur">4:18</span>'));
+  assert.ok(addable.includes('<span class="res-channel">Oasis</span>'));
   assert.ok(!addable.includes("res-lp"));
   assert.ok(addable.includes('<span class="res-kind is-video" title="YouTube video upload">Video</span>'));
   assert.ok(!addable.includes(">Audio<"));
@@ -235,7 +236,22 @@ test("resultState and resultRowMarkup know what is already playing or queued", (
   const audio = resultRowMarkup({ ...fresh, kind: "song" }, STATE);
   assert.ok(audio.includes('<span class="res-kind" title="Official audio track">Audio</span>'));
   assert.ok(!audio.includes("is-video"));
-  assert.ok(audio.includes("4:18 · Oasis"));
+  assert.ok(audio.includes('<span class="res-dur">4:18</span>'));
+  assert.ok(audio.includes('<span class="res-channel">Oasis</span>'));
+});
+
+test("resultRowMarkup gives the channel its own line below the meta row", () => {
+  const fresh = { ...READY, video_id: "freshAAAAAA", title: "Wonderwall (Live)", channel: "Oasis", kind: "song" };
+
+  const row = resultRowMarkup(fresh, STATE, "line");
+  assert.ok(row.includes('<span class="res-meta">'));
+  assert.ok(row.includes('<span class="res-channel">Oasis</span>'));
+  assert.ok(row.indexOf('class="res-meta"') < row.indexOf('class="res-channel"'));
+  assert.ok(!row.includes("res-sub"));
+  assert.ok(!row.includes("4:18 · Oasis"));
+
+  const noChannel = resultRowMarkup({ ...fresh, channel: "" }, STATE, "line");
+  assert.ok(!noChannel.includes("res-channel"));
 });
 
 test("resultRowMarkup renders the lyrics level pill between the kind tag and the duration", () => {
@@ -244,7 +260,8 @@ test("resultRowMarkup renders the lyrics level pill between the kind tag and the
   const word = resultRowMarkup(fresh, STATE, "word");
   assert.ok(word.includes('<span class="res-lp tier-verified" title="LRCLIB word-level timing — best for karaoke">Word sync</span>'));
   assert.ok(word.indexOf("Audio</span>") < word.indexOf("res-lp"));
-  assert.ok(word.indexOf("res-lp") < word.indexOf("4:18 · Oasis"));
+  assert.ok(word.indexOf("res-lp") < word.indexOf('<span class="res-dur">4:18</span>'));
+  assert.ok(word.indexOf('<span class="res-dur">') < word.indexOf('<span class="res-channel">'));
 
   assert.ok(resultRowMarkup(fresh, STATE, "line").includes("tier-vocal") && resultRowMarkup(fresh, STATE, "line").includes(">Synced<"));
   assert.ok(resultRowMarkup(fresh, STATE, "plain").includes("tier-plain") && resultRowMarkup(fresh, STATE, "plain").includes(">Text only<"));
