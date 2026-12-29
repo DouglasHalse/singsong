@@ -1,5 +1,9 @@
 # Changelog
 
+## [Unreleased]
+
+- On NVIDIA GPUs the vocal remover separates about twice as fast and uses about 40% less graphics memory, with the same audio quality.
+
 ## [0.6.1]
 
 - Update checks rank a release candidate below the release it leads to, so an installed release candidate is offered the final release and later updates (for example v0.6.0-rc.2 is offered v0.6.0).
