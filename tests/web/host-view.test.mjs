@@ -156,9 +156,10 @@ test("qualityStackMarkup renders the three quality rows and the popover explains
 
   const pop = qualityBadgePopoverMarkup(item);
   assert.ok(pop.includes(">Backing<"));
-  assert.ok(pop.includes("Generated separation"));
+  assert.ok(pop.includes('<span class="qbadge-kind">Backing</span><span>Generated</span>'));
   assert.ok(pop.includes("Made from this song&#39;s own audio with the vocal remover."));
-  assert.ok(pop.includes("Generated from audio"));
+  assert.ok(pop.includes('<span class="qbadge-kind">Lyrics</span><span>Generated</span>'));
+  assert.ok(pop.includes("Transcribed from this song&#39;s audio."));
   assert.ok(pop.includes("Timings from the Whisper word clock."));
   assert.equal((pop.match(/class="qbadge-prow"/g) || []).length, 3);
 });
@@ -187,7 +188,8 @@ test("qualityCompactMarkup signs the shift and the queue card uses the compact b
 
   const pop = qualityBadgePopoverMarkup(item);
   assert.ok(pop.includes("aligned 3.2 s earlier"));
-  assert.ok(pop.includes("Found · Better Lyrics"));
+  assert.ok(pop.includes('<span class="qbadge-kind">Lyrics</span><span>Found</span>'));
+  assert.ok(pop.includes("Lyrics from Better Lyrics."));
   assert.ok(pop.includes("Synced · word"));
 });
 
