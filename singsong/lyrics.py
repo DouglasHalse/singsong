@@ -3,12 +3,21 @@ from __future__ import annotations
 import logging
 import math
 import re
+import time
 from dataclasses import dataclass, field
 from xml.etree import ElementTree as ET
 
 import httpx
 import yaml
 
+from .lrclib import (
+    LRCLIB_GET_URL,
+    LRCLIB_SEARCH_URL,
+    USER_AGENT,
+    LrclibGate,
+    client_headers,
+    is_throttled,
+)
 from .metadata import normalize_album, normalize_artist, normalize_title, token_scores, tokenize
 from .models import LyricLine, LyricsDoc, LyricWord
 from .vocal_detect import lyric_reference
@@ -16,10 +25,24 @@ from .vocal_detect import lyric_reference
 logger = logging.getLogger(__name__)
 
 BETTER_LYRICS_URL = "https://api.betterlyrics.org/getLyrics"
-LRCLIB_GET_URL = "https://lrclib.net/api/get"
-LRCLIB_SEARCH_URL = "https://lrclib.net/api/search"
 ITUNES_SEARCH_URL = "https://itunes.apple.com/search"
-USER_AGENT = "singsong/0.1 (private karaoke party app)"
+
+# How long a queued song's lookup may wait inside the LRCLIB budget (pauses and token
+# pacing included) before prep treats the answer as unknown and retries later.
+LRCLIB_LOOKUP_DEADLINE_SEC = 20.0
+
+LYRICS_LEVEL_WORD = "word"
+LYRICS_LEVEL_LINE = "line"
+LYRICS_LEVEL_PLAIN = "plain"
+LYRICS_LEVEL_NONE = "none"
+
+
+class LyricsThrottledError(RuntimeError):
+    """LRCLIB rate-limited the lookup: the lyrics are unknown, not absent."""
+
+    def __init__(self, retry_after: float | None = None) -> None:
+        super().__init__("LRCLIB rate limited the lyrics lookup")
+        self.retry_after = retry_after
 
 # Better Lyrics is cache-only without an API key: uncached queries answer 401/422/429,
 # a missed cache key can answer 404. All of them mean "no cached lyrics", not an outage.
@@ -376,12 +399,19 @@ def _json_or_none(response: httpx.Response):
         return None
 
 
+def _record_lyrics_flags(record: dict) -> tuple[bool, bool]:
+    """(synced, plain) availability for a v1 record or a v2 search summary."""
+    if "hasSyncedLyrics" in record or "hasPlainLyrics" in record:
+        return bool(record.get("hasSyncedLyrics")), bool(record.get("hasPlainLyrics"))
+    return bool(record.get("syncedLyrics")), bool(record.get("plainLyrics"))
+
+
 def _record_rank(record, duration_sec: int, query_artist: list[str], query_title: list[str]):
     """Sort key for a plausible LRCLIB match; None when the record is a different song."""
     if not isinstance(record, dict) or record.get("instrumental"):
         return None
-    synced = bool(record.get("syncedLyrics"))
-    if not synced and not record.get("plainLyrics"):
+    synced, plain = _record_lyrics_flags(record)
+    if not synced and not plain:
         return None
     try:
         delta = abs(float(record.get("duration")) - float(duration_sec))
@@ -450,12 +480,25 @@ def _album_candidates(
     return albums
 
 
+def lyrics_level_of_record(record: dict, duration_sec: int) -> str:
+    """Search-result pill level for a ranked LRCLIB record (v1 record or v2 summary)."""
+    synced, plain = _record_lyrics_flags(record)
+    if record.get("hasWordSync") and record_matches_duration(record.get("duration"), duration_sec):
+        return LYRICS_LEVEL_WORD
+    if synced:
+        return LYRICS_LEVEL_LINE
+    if plain:
+        return LYRICS_LEVEL_PLAIN
+    return LYRICS_LEVEL_NONE
+
+
 @dataclass
 class _LrclibOutcome:
     doc: LyricsDoc | None = None
     record: dict | None = None
     albums: list[str] = field(default_factory=list)
     strategy: str | None = None
+    throttled: bool = False
 
 
 def _doc_lines(doc: LyricsDoc) -> list[str]:
@@ -481,13 +524,23 @@ def lyrics_docs_agree(
 
 
 class LyricsService:
-    def __init__(self, client: httpx.Client | None = None, *, timeout: float = 8.0) -> None:
+    def __init__(
+        self,
+        client: httpx.Client | None = None,
+        *,
+        timeout: float = 8.0,
+        gate: LrclibGate | None = None,
+        level_store=None,
+    ) -> None:
         self._owns_client = client is None
         self._client = client or httpx.Client(
             timeout=timeout,
-            headers={"User-Agent": USER_AGENT},
+            headers=client_headers(),
             follow_redirects=True,
         )
+        # The gate is shared with the search-result probes, so LRCLIB sees one budget.
+        self.gate = gate or LrclibGate(self._client, timeout=timeout)
+        self._level_store = level_store
 
     def close(self) -> None:
         if self._owns_client:
@@ -518,6 +571,8 @@ class LyricsService:
         except Exception:
             logger.warning("lyrics provider lrclib failed", exc_info=True)
             lrclib = _LrclibOutcome()
+        if lrclib.throttled:
+            raise LyricsThrottledError(self.gate.paused_for() or None)
         canonical_artist, canonical_title = _canonical_names(lrclib.record, artist, title)
         albums = list(lrclib.albums)
         if not albums:
@@ -681,6 +736,17 @@ class LyricsService:
             source="betterlyrics", synced=True, lines=lines, timing=_doc_timing(lines) or "line"
         )
 
+    def _level_record_hint(self, artist: str, title: str, duration_sec: int) -> int | None:
+        """LRCLIB record id the search-result probe already matched for this row."""
+        store = self._level_store
+        if store is None:
+            return None
+        try:
+            return store.record_id_for(artist, title, duration_sec)
+        except Exception:
+            logger.warning("lyrics level store lookup failed", exc_info=True)
+            return None
+
     def _fetch_lrclib(self, artist: str, title: str, duration_sec: int) -> _LrclibOutcome:
         variants = [(artist, title)]
         if (title.lower(), artist.lower()) != (artist.lower(), title.lower()):
@@ -689,6 +755,45 @@ class LyricsService:
         outcome = _LrclibOutcome()
         plain: tuple[LyricsDoc, dict, str] | None = None
         attempts: list[str] = []
+        deadline = time.monotonic() + LRCLIB_LOOKUP_DEADLINE_SEC
+
+        def throttled() -> _LrclibOutcome:
+            outcome.throttled = True
+            attempts.append("throttled")
+            logger.warning(
+                "lyrics lrclib throttled artist=%r title=%r attempts=%s",
+                artist,
+                title,
+                ",".join(attempts),
+            )
+            return outcome
+
+        # The search-result probe already ranked a matching record for this row: fetching it
+        # by id costs one request instead of the get + three search strategies per variant.
+        hint_id = self._level_record_hint(artist, title, duration_sec)
+        if hint_id is not None:
+            response = self.gate.get(
+                f"{LRCLIB_GET_URL}/{hint_id}", priority=True, deadline=deadline
+            )
+            if is_throttled(response):
+                return throttled()
+            if response.status_code == 200:
+                record = _json_or_none(response)
+                if isinstance(record, dict):
+                    album = normalize_album(record.get("albumName"))
+                    if album and album not in outcome.albums:
+                        outcome.albums.insert(0, album)
+                    doc = self._doc_from_lrclib(record, duration_sec=duration_sec)
+                    if doc is not None:
+                        outcome.doc, outcome.record, outcome.strategy = doc, record, "hint"
+                        logger.info(
+                            "lyrics lrclib hint hit record=%r - %r duration=%s timing=%s",
+                            record.get("artistName"),
+                            record.get("trackName"),
+                            record.get("duration"),
+                            doc.timing if doc.synced else "plain",
+                        )
+                        return outcome
 
         def word_record_doc(record) -> LyricsDoc | None:
             """Word-timed doc for a record only when it matches artist/title/duration closely."""
@@ -757,14 +862,18 @@ class LyricsService:
         for index, (v_artist, v_title) in enumerate(variants):
             tag = "swap-" if index else ""
 
-            response = self._client.get(
+            response = self.gate.get(
                 LRCLIB_GET_URL,
                 params={
                     "artist_name": v_artist,
                     "track_name": v_title,
                     "duration": int(round(duration_sec)),
                 },
+                priority=True,
+                deadline=deadline,
             )
+            if is_throttled(response):
+                return throttled()
             attempts.append(f"{tag}get={response.status_code}")
             get_hit: tuple[LyricsDoc, dict, str] | None = None
             if response.status_code == 200:
@@ -800,7 +909,13 @@ class LyricsService:
             for strategy, params in searches:
                 if get_hit is not None and strategy != "search":
                     break
-                response = self._client.get(LRCLIB_SEARCH_URL, params=params)
+                response = self.gate.get(
+                    LRCLIB_SEARCH_URL, params=params, priority=True, deadline=deadline
+                )
+                if is_throttled(response):
+                    if get_hit is None and plain is None:
+                        return throttled()
+                    break  # keep the record already in hand instead of losing it to a pause
                 label = f"{tag}{strategy}"
                 if response.status_code != 200:
                     attempts.append(f"{label}={response.status_code}")
