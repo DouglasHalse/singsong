@@ -228,6 +228,7 @@ def make_app(
     folder_opener=None,
     ytmusic=None,
     lyrics_levels=None,
+    mic_monitor=None,
 ):
     ids = iter([f"s{i}" for i in range(1, 30)])
     store = RoomStore(
@@ -262,6 +263,7 @@ def make_app(
         autostart=autostart,
         folder_opener=folder_opener,
         lyrics_levels=lyrics_levels,
+        mic_monitor=mic_monitor,
     )
     return app, prep, youtube, store, setup, firewall
 
@@ -277,6 +279,60 @@ def test_health_endpoint_reports_app_and_setup_state(tmp_path):
         "setup_complete": False,
         "setup_needed": True,
     }
+
+
+class FakeMicMonitor:
+    def __init__(self, active=True):
+        self.active = active
+        self.calls = []
+        self.stops = 0
+
+    def apply(self, labels, gains=None, mutes=None):
+        self.calls.append((list(labels), list(gains or []), list(mutes or [])))
+        return self.active
+
+    def stop(self):
+        self.stops += 1
+
+
+def test_mic_monitor_endpoint_reports_pipewire_mode_and_levels(tmp_path):
+    monitor = FakeMicMonitor()
+    app, *rest = make_app(tmp_path, mic_monitor=monitor)
+    with TestClient(app) as client:
+        response = client.post(
+            "/api/mics/monitor",
+            json={
+                "mics": [{"label": "Logitech USB Microphone Mono"}],
+                "gains": [0.5],
+                "mutes": [True],
+            },
+        )
+        assert response.status_code == 200
+        assert response.json() == {"mode": "pipewire"}
+        assert monitor.calls == [(["Logitech USB Microphone Mono"], [0.5], [True])]
+
+        cleared = client.delete("/api/mics/monitor")
+        assert cleared.json() == {"mode": "browser"}
+        assert monitor.stops == 1
+    assert monitor.stops == 2
+
+
+def test_mic_monitor_endpoint_falls_back_to_browser_mode(tmp_path):
+    monitor = FakeMicMonitor(active=False)
+    app, *rest = make_app(tmp_path, mic_monitor=monitor)
+    with TestClient(app) as client:
+        response = client.post("/api/mics/monitor", json={"mics": [{"label": "Unknown"}]})
+    assert response.json() == {"mode": "browser"}
+
+
+def test_mic_monitor_endpoint_rejects_more_than_two_mics(tmp_path):
+    app, *rest = make_app(tmp_path, mic_monitor=FakeMicMonitor())
+    with TestClient(app) as client:
+        response = client.post(
+            "/api/mics/monitor",
+            json={"mics": [{"label": "a"}, {"label": "b"}, {"label": "c"}]},
+        )
+    assert response.status_code == 422
 
 
 def test_room_endpoint_has_qr_svg_and_guest_url(tmp_path):

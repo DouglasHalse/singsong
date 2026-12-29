@@ -825,6 +825,9 @@ async function boot() {
   mountVersionWidget($("#version-widget"), { current: roomInfo.server_version });
   $("#join-hint").innerHTML = joinHintMarkup(roomInfo.guest_url);
   popup.setDevices(roomInfo.mic_device_ids || []);
+  // Microphones start only from the session gate, so a native loopback left behind by a
+  // previous page load is stale.
+  void popup.stopNativeMonitor();
   setupNeeded = Boolean(roomInfo.setup_needed);
   applySetupNeeded();
   renderMicPill();
@@ -843,6 +846,10 @@ document.addEventListener("visibilitychange", () => {
   if (sessionStarted && document.visibilityState === "visible") {
     requestWakeLock();
   }
+});
+
+window.addEventListener("pagehide", () => {
+  void popup.stopNativeMonitor();
 });
 
 boot();

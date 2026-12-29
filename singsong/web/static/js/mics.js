@@ -20,6 +20,10 @@ export class MicMixer {
     this.getUserMedia = getUserMedia;
     this.ctx = null;
     this.channels = [];
+    // When the server monitors natively (PipeWire loopback) the browser path stays silent
+    // but keeps running: the Web Audio graph only renders what reaches the destination, so
+    // the microphone chain still feeds its analyser for the level meters.
+    this.monitorOutput = true;
   }
 
   async listInputs() {
@@ -52,16 +56,22 @@ export class MicMixer {
         compressor.attack.value = 0.003;
         compressor.release.value = 0.25;
         const gain = this.ctx.createGain();
+        const out = this.ctx.createGain();
+        out.gain.value = this.monitorOutput ? 1 : 0;
+        out.connect(this.ctx.destination);
         const analyser = this.ctx.createAnalyser();
         analyser.fftSize = 256;
         source.connect(highpass).connect(compressor).connect(gain);
-        gain.connect(this.ctx.destination);
+        gain.connect(out);
         gain.connect(analyser);
+        const track = stream.getAudioTracks?.()?.[0];
         this.channels.push({
           stream,
           source,
           gain,
+          out,
           analyser,
+          label: track?.label || "",
           userGain: 1,
           muted: false,
         });
@@ -90,6 +100,13 @@ export class MicMixer {
     this._applyGain(channel);
   }
 
+  setMonitorOutput(enabled) {
+    this.monitorOutput = Boolean(enabled);
+    for (const channel of this.channels) {
+      if (channel.out) channel.out.gain.value = this.monitorOutput ? 1 : 0;
+    }
+  }
+
   level(index) {
     const channel = this.channels[index];
     if (!channel) return 0;
@@ -109,6 +126,7 @@ export class MicMixer {
       try {
         channel.source.disconnect();
         channel.gain.disconnect();
+        channel.out?.disconnect();
       } catch {}
     }
     this.channels = [];

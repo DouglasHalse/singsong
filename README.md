@@ -37,6 +37,7 @@ LAN-only: no accounts, no TLS, no authentication, no telemetry. Do not expose it
 ### Microphones
 - Two USB microphones on the host PC, each its own audio input device (one mic also works). A single stereo USB receiver exposing both mics on one device is not supported in v1.
 - Per-mic gain slider, mute checkbox and live meter; **Test selected mics** before the party.
+- On Linux with PipeWire the monitor runs natively in the sound server (`pw-loopback`) instead of through the browser: the delay between speaking and hearing yourself through the speakers drops from about 200 ms to about 10 ms. Gain and mute still apply per mic.
 - Tuned for singing: echo cancellation, noise suppression and automatic gain control are disabled; an 80 Hz high-pass, compressor and per-mic gain sit in the chain. No feedback suppressor is included.
 
 ### Displays
@@ -143,7 +144,7 @@ Live network checks: `uv run pytest -o addopts="" -m live -q`.
 - **Playback** uses the official embedded YouTube IFrame player. Audio extraction via `yt-dlp` is for analysis only and never served to guests. YouTube's terms, the lyrics providers' terms and copyright still apply — do not redistribute downloaded audio or lyrics.
 - **Lyrics** come from LRCLIB and the Better Lyrics API; no API keys are involved. Word-timed records are only used when they match the song within 3 seconds of the video's duration. Requests identify as `SingSong/<version>` with the project link and SingSong's registered client-side app id (`Lrclib-App-Id`), lifting LRCLIB's per-IP allowance from about 90 to about 180 requests per minute; set `SINGSONG_LRCLIB_APP_ID` to use your own registration.
 - **Local analysis only.** Instrumental vocal verification and the lyrics timing check transcribe audio on this PC with `faster-whisper` (CPU); nothing is uploaded. The Whisper `tiny` model is downloaded once from Hugging Face into the data folder.
-- **Microphones** are captured with Web Audio (echo cancellation, noise suppression and AGC off for singing). Speaker feedback is still possible: keep TV volume sensible, point mics away from the TV and mute unused mics. Two mics must be separate input devices; a single stereo USB receiver is not supported in v1.
+- **Microphones** are captured with Web Audio (echo cancellation, noise suppression and AGC off for singing). On a Linux host running PipeWire the monitor is routed natively (`pw-loopback`, about 10 ms) instead of through Web Audio. Speaker feedback is still possible: keep TV volume sensible, point mics away from the TV and mute unused mics. Two mics must be separate input devices; a single stereo USB receiver is not supported in v1.
 - **Use the Chrome window SingSong opens** — microphone permission and the YouTube sign-in belong to that dedicated profile.
 - **Storage** lives in the SingSong data folder; clear the audio and processing caches from **Settings → App** (they leave `vocal_cache/` and `models/` in place).
 - **Installers** are signed with the Tauri updater key and published with a combined `latest.json`; the Windows installer is not Authenticode-signed (SmartScreen may warn on first download). Third-party notices and licenses: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

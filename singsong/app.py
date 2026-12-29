@@ -33,6 +33,7 @@ from .lrclib import LrclibGate
 from .lyrics import LyricsService
 from .lyrics_levels import MAX_LEVEL_ROWS, LyricsLevelService, LyricsLevelStore
 from .metadata import parse_video_song
+from .mic_monitor import NativeMicMonitor
 from .models import Phase, RoomState, SearchResult, SongInput, Tier
 from .network import candidate_lan_ips, detect_lan_ip
 from .prep import PrepCache, PrepManager
@@ -117,6 +118,16 @@ class SetupUpdate(BaseModel):
     remover_share: bool | None = None
     remover_share_port: int | None = None
     remover_share_token: str | None = None
+
+
+class MicMonitorMic(BaseModel):
+    label: str = Field(default="", max_length=200)
+
+
+class MicMonitorRequest(BaseModel):
+    mics: list[MicMonitorMic] = Field(default_factory=list, max_length=2)
+    gains: list[float] = Field(default_factory=list, max_length=2)
+    mutes: list[bool] = Field(default_factory=list, max_length=2)
 
 
 class PlaybackReport(BaseModel):
@@ -225,10 +236,12 @@ def create_app(
     shell: ShellContext | None = None,
     autostart: AutostartManager | None = None,
     folder_opener=None,
+    mic_monitor: NativeMicMonitor | None = None,
 ) -> FastAPI:
     store = store or RoomStore(settings.state_path)
     hub = hub or EventHub()
     setup_store = setup_store or SetupStore(settings.config_path)
+    mic_monitor = mic_monitor or NativeMicMonitor()
     firewall_requester = firewall_requester or request_firewall_rule
     firewall_info = firewall_info or firewall_status
     youtube = youtube or YouTubeGateway(
@@ -538,6 +551,7 @@ def create_app(
         try:
             yield
         finally:
+            await asyncio.to_thread(mic_monitor.stop)
             await asyncio.to_thread(shared_remover.shutdown)
             closer = getattr(lyrics_levels, "close", None)
             if callable(closer):
@@ -625,6 +639,18 @@ def create_app(
     def get_setup(request: Request):
         require_local(request)
         return setup_payload()
+
+    @app.post("/api/mics/monitor")
+    def set_mic_monitor(body: MicMonitorRequest, request: Request):
+        require_local(request)
+        active = mic_monitor.apply([mic.label for mic in body.mics], body.gains, body.mutes)
+        return {"mode": "pipewire" if active else "browser"}
+
+    @app.delete("/api/mics/monitor")
+    def clear_mic_monitor(request: Request):
+        require_local(request)
+        mic_monitor.stop()
+        return {"mode": "browser"}
 
     @app.patch("/api/setup")
     async def patch_setup(update: SetupUpdate, request: Request):

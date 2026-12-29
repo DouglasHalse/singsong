@@ -576,6 +576,8 @@ export class HostPopup {
     this.onQuit = onQuit;
     this.lastRemotePill = null;
     this.mixer = new MicMixer();
+    this.nativeMonitor = false;
+    this.monitorSyncTimer = 0;
     this.info = null;
     this.devices = [];
     this.savedIds = [];
@@ -1542,6 +1544,7 @@ export class HostPopup {
       input.addEventListener("input", () => {
         this.gains[index] = Number(input.value);
         if (this.mixer.channels.length) this.mixer.setGain(index, this.gains[index]);
+        this.scheduleMonitorSync();
       });
     });
     container.querySelectorAll("input[data-mute]").forEach((input) => {
@@ -1550,6 +1553,7 @@ export class HostPopup {
       input.addEventListener("change", () => {
         this.mutes[index] = input.checked;
         if (this.mixer.channels.length) this.mixer.setMuted(index, this.mutes[index]);
+        this.scheduleMonitorSync();
       });
     });
   }
@@ -1593,13 +1597,57 @@ export class HostPopup {
     try {
       await this.mixer.start(ids);
     } catch {
+      void this.stopNativeMonitor();
       return false;
     }
     for (let index = 0; index < this.mixer.channels.length; index += 1) {
       this.mixer.setGain(index, this.gains[index] ?? 1);
       this.mixer.setMuted(index, Boolean(this.mutes[index]));
     }
+    await this.syncNativeMonitor();
     return true;
+  }
+
+  // Native PipeWire monitoring (Linux): the sidecar routes each microphone straight to the
+  // speakers through pw-loopback (~10 ms) instead of the browser Web Audio path (~200 ms).
+  // The server answers whether it took over; when it did, the browser monitor is silenced.
+  async syncNativeMonitor() {
+    const count = this.mixer.channels.length;
+    const payload = {
+      mics: this.mixer.channels.map((channel) => ({ label: channel.label || "" })),
+      gains: this.gains.slice(0, count),
+      mutes: this.mutes.slice(0, count),
+    };
+    try {
+      const result = await api("/api/mics/monitor", jsonOptions("POST", payload));
+      this.setNativeMonitor(result?.mode === "pipewire");
+    } catch {
+      this.setNativeMonitor(false);
+    }
+  }
+
+  setNativeMonitor(active) {
+    this.nativeMonitor = Boolean(active);
+    this.mixer.setMonitorOutput(!this.nativeMonitor);
+  }
+
+  scheduleMonitorSync() {
+    if (!this.nativeMonitor || this.monitorSyncTimer) return;
+    this.monitorSyncTimer = setTimeout(() => {
+      this.monitorSyncTimer = 0;
+      void this.syncNativeMonitor();
+    }, 80);
+  }
+
+  async stopNativeMonitor() {
+    if (this.monitorSyncTimer) {
+      clearTimeout(this.monitorSyncTimer);
+      this.monitorSyncTimer = 0;
+    }
+    this.setNativeMonitor(false);
+    try {
+      await api("/api/mics/monitor", { method: "DELETE" });
+    } catch {}
   }
 
   setMicMode(mode) {

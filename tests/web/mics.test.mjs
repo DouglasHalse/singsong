@@ -111,3 +111,31 @@ test("a failed second microphone rolls back the first", async () => {
   assert.equal(stopped, true);
   assert.equal(mixer.channels.length, 0);
 });
+
+test("monitor output runs through a gain node the server can silence", async () => {
+  const mixer = new MicMixer({
+    AudioContextClass: FakeContext,
+    getUserMedia: async () => ({
+      getTracks: () => [{ stop() {} }],
+      getAudioTracks: () => [{ label: "Logitech USB Microphone Mono" }],
+    }),
+  });
+  await mixer.start(["mic-1"]);
+  assert.equal(mixer.channels[0].label, "Logitech USB Microphone Mono");
+  assert.equal(mixer.channels[0].out.gain.value, 1);
+  mixer.setMonitorOutput(false);
+  assert.equal(mixer.channels[0].out.gain.value, 0);
+  mixer.setMonitorOutput(true);
+  assert.equal(mixer.channels[0].out.gain.value, 1);
+});
+
+test("channels started while native monitoring owns the output stay silent in the browser", async () => {
+  const mixer = new MicMixer({
+    AudioContextClass: FakeContext,
+    getUserMedia: async () => ({ getTracks: () => [{ stop() {} }] }),
+  });
+  mixer.setMonitorOutput(false);
+  await mixer.start(["mic-1"]);
+  assert.equal(mixer.channels[0].out.gain.value, 0);
+  assert.equal(mixer.channels[0].label, "");
+});

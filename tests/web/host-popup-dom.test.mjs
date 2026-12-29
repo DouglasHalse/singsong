@@ -1332,3 +1332,131 @@ test("Force generated lyrics checkbox renders from config and PATCHes the toggle
     delete globalThis.fetch;
   }
 });
+
+function fakeMixer(channels = [{ label: "Logitech USB Microphone Mono" }]) {
+  return {
+    channels,
+    monitorOutput: true,
+    async start() {},
+    setGain() {},
+    setMuted() {},
+    setMonitorOutput(value) {
+      this.monitorOutput = value;
+    },
+  };
+}
+
+test("starting microphones hands monitoring to the server when PipeWire takes over", async () => {
+  const requests = [];
+  globalThis.fetch = async (path, options = {}) => {
+    requests.push({
+      path,
+      method: options.method || "GET",
+      body: options.body ? JSON.parse(options.body) : null,
+    });
+    return { ok: true, json: async () => ({ mode: "pipewire" }) };
+  };
+  try {
+    const popup = resetDom();
+    popup.mixer = fakeMixer();
+    popup.gains = [0.5, 1];
+    popup.mutes = [false, false];
+    assert.equal(await popup.startMixer(["mic-1"]), true);
+    assert.deepEqual(requests, [
+      {
+        path: "/api/mics/monitor",
+        method: "POST",
+        body: {
+          mics: [{ label: "Logitech USB Microphone Mono" }],
+          gains: [0.5],
+          mutes: [false],
+        },
+      },
+    ]);
+    assert.equal(popup.nativeMonitor, true);
+    assert.equal(popup.mixer.monitorOutput, false);
+  } finally {
+    delete globalThis.fetch;
+  }
+});
+
+test("a browser fallback answer keeps the Web Audio monitor connected", async () => {
+  globalThis.fetch = async () => ({ ok: true, json: async () => ({ mode: "browser" }) });
+  try {
+    const popup = resetDom();
+    popup.mixer = fakeMixer();
+    assert.equal(await popup.startMixer(["mic-1"]), true);
+    assert.equal(popup.nativeMonitor, false);
+    assert.equal(popup.mixer.monitorOutput, true);
+  } finally {
+    delete globalThis.fetch;
+  }
+});
+
+test("a failed monitor request falls back to the browser monitor", async () => {
+  globalThis.fetch = async () => ({ ok: false, json: async () => ({ detail: "nope" }) });
+  try {
+    const popup = resetDom();
+    popup.mixer = fakeMixer();
+    assert.equal(await popup.startMixer(["mic-1"]), true);
+    assert.equal(popup.nativeMonitor, false);
+    assert.equal(popup.mixer.monitorOutput, true);
+  } finally {
+    delete globalThis.fetch;
+  }
+});
+
+test("gain changes sync to the native monitor after it takes over", async () => {
+  const requests = [];
+  globalThis.fetch = async (path, options = {}) => {
+    requests.push({
+      path,
+      method: options.method || "GET",
+      body: options.body ? JSON.parse(options.body) : null,
+    });
+    return { ok: true, json: async () => ({ mode: "pipewire" }) };
+  };
+  try {
+    const popup = resetDom();
+    popup.mixer = fakeMixer([{ label: "Mic A" }, { label: "Mic B" }]);
+    await popup.startMixer(["mic-1", "mic-2"]);
+    requests.length = 0;
+    popup.gains[1] = 0.25;
+    popup.scheduleMonitorSync();
+    assert.equal(requests.length, 0);
+    await new Promise((resolve) => setTimeout(resolve, 150));
+    assert.deepEqual(requests, [
+      {
+        path: "/api/mics/monitor",
+        method: "POST",
+        body: {
+          mics: [{ label: "Mic A" }, { label: "Mic B" }],
+          gains: [1, 0.25],
+          mutes: [false, false],
+        },
+      },
+    ]);
+  } finally {
+    delete globalThis.fetch;
+  }
+});
+
+test("browser fallback clears the native monitor and restores the browser output", async () => {
+  const requests = [];
+  globalThis.fetch = async (path, options = {}) => {
+    requests.push({ path, method: options.method || "GET" });
+    return { ok: true, json: async () => ({ mode: "browser" }) };
+  };
+  try {
+    const popup = resetDom();
+    popup.mixer = fakeMixer([]);
+    popup.mixer.monitorOutput = false;
+    popup.nativeMonitor = true;
+    await popup.stopNativeMonitor();
+    assert.deepEqual(requests, [{ path: "/api/mics/monitor", method: "DELETE" }]);
+    assert.equal(popup.nativeMonitor, false);
+    assert.equal(popup.mixer.monitorOutput, true);
+  } finally {
+    delete globalThis.fetch;
+  }
+});
