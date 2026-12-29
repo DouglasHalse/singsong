@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## [0.6.1]
 
 - Update checks rank a release candidate below the release it leads to, so an installed release candidate is offered the final release and later updates (for example v0.6.0-rc.2 is offered v0.6.0).
 
