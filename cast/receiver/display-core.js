@@ -139,6 +139,100 @@ export function itemStatus(item) {
   return { label, short: label, cls: "tier-wait" };
 }
 
+// Mirrors qualityBadgeView in shared.js; the Cast receiver bundles this module standalone.
+export function formatShift(sec) {
+  const value = Number(sec);
+  if (!Number.isFinite(value) || Math.abs(value) < 0.05) return "";
+  return `${value < 0 ? "-" : "+"}${Math.abs(value).toFixed(1)}s`;
+}
+
+function shiftSentence(sec) {
+  const value = Number(sec);
+  const amount = Math.abs(value).toFixed(1);
+  return `A separate YouTube instrumental, aligned ${amount} s ${value < 0 ? "earlier" : "later"}.`;
+}
+
+export function qualityBadgeView(item) {
+  if (!item || item.phase !== "ready") return null;
+  const lyrics = item.lyrics || null;
+  const source = String(lyrics?.source || "");
+  const tier = String(item.tier || "");
+
+  let backing;
+  if (item.playback === "generated" && item.instrumental_audio) {
+    backing = { dot: "bg-generated", value: "Generated", title: "Generated", sentence: "Made from this song's own audio with the vocal remover." };
+  } else if (item.playback === "instrumental" && item.instrumental_video_id) {
+    const shift = formatShift(item.shift_sec);
+    backing = {
+      dot: "bg-verified",
+      value: shift ? `Instrumental ${shift}` : "Instrumental",
+      title: shift ? `Instrumental ${shift}` : "Instrumental",
+      sentence: shift
+        ? shiftSentence(item.shift_sec)
+        : "A separate YouTube instrumental, matched to this song.",
+    };
+  } else if (tier === "instrumental_unverified") {
+    backing = {
+      dot: "bg-unverified",
+      value: "Original",
+      title: "Original",
+      sentence: "An instrumental candidate couldn't be verified, so the original plays.",
+    };
+  } else {
+    backing = { dot: "bg-original", value: "Original", title: "Original", sentence: "Plays the original YouTube track." };
+  }
+
+  let lyricAxis;
+  if (!lyrics) {
+    lyricAxis = { dot: "lg-none", value: "None", title: "None", sentence: "No lyrics were found for this song." };
+  } else if (source === "neural-karaoke") {
+    lyricAxis = { dot: "lg-generated", value: "Generated", title: "Generated", sentence: "Transcribed from this song's audio." };
+  } else if (source === "neural-sync") {
+    lyricAxis = { dot: "lg-found", value: "Found", title: "Found", sentence: "Lyrics from a lyrics database." };
+  } else {
+    const provider =
+      source === "betterlyrics" ? "Better Lyrics" : source === "lrclib" ? "LRCLIB" : source || "lyrics database";
+    lyricAxis = { dot: "lg-found", value: "Found", title: "Found", sentence: `Lyrics from ${provider}.` };
+  }
+
+  let syncAxis;
+  if (!lyrics) {
+    syncAxis = { dot: "sg-none", value: "None", title: "None", sentence: "No timed lyrics, so the song is skipped." };
+  } else if (!lyrics.synced) {
+    syncAxis = { dot: "sg-plain", value: "Text only", title: "Text only", sentence: "Lyrics shown without timings." };
+  } else if (source === "neural-sync") {
+    syncAxis = {
+      dot: "sg-synced",
+      value: "Synced · inferred",
+      title: "Synced · inferred",
+      sentence: "Line timings inferred from this song's audio.",
+    };
+  } else if (lyrics.timing === "word") {
+    syncAxis = { dot: "sg-synced", value: "Synced · word", title: "Synced · word", sentence: "Word timings matched this song." };
+  } else if (lyrics.timing === "syllable") {
+    syncAxis = {
+      dot: "sg-synced",
+      value: "Synced · syllable",
+      title: "Synced · syllable",
+      sentence: "Syllable timings matched this song.",
+    };
+  } else if (source === "neural-karaoke") {
+    syncAxis = { dot: "sg-synced", value: "Synced · line", title: "Synced · line", sentence: "Timings from the Whisper word clock." };
+  } else {
+    syncAxis = { dot: "sg-synced", value: "Synced · line", title: "Synced · line", sentence: "Line timings matched this song." };
+  }
+
+  return { backing, lyrics: lyricAxis, sync: syncAxis };
+}
+
+export function qualityBarMarkup(item) {
+  const view = qualityBadgeView(item);
+  if (!view) return "";
+  const cell = (label, axis) =>
+    `<span class="cell"><span class="label">${label}</span><span class="val"><span class="qdot ${esc(axis.dot)}"></span>${esc(axis.value)}</span></span>`;
+  return `<div class="disp-quality" role="group" aria-label="Song quality">${cell("Backing", view.backing)}${cell("Lyrics", view.lyrics)}${cell("Sync", view.sync)}</div>`;
+}
+
 export function playbackTimeSec(snapshot, hostNowMs) {
   const playback = snapshot?.playback;
   if (!playback) return null;
@@ -298,8 +392,11 @@ export function stageStructureKey(snapshot) {
     now?.singer || "",
     now?.phase || "",
     now?.tier || "",
+    now?.playback || "",
+    now?.lyrics?.source || "",
     now?.lyrics?.synced ? "s" : "u",
     now?.lyrics?.timing || "",
+    now?.shift_sec ?? "",
     wordCount,
     lines.length,
   ].join("|");
@@ -509,7 +606,6 @@ export function joinRailMarkup(snapshot) {
 export function displayMarkup(snapshot, lineIdx = -1, { stale = false, paused = false, timeSec } = {}) {
   const mode = snapshot?.mode || "lobby";
   const now = snapshot?.now;
-  const meta = itemStatus(now);
   let stage = "";
   if (mode === "lobby") {
     stage = `<section class="disp-stage disp-lobby">
@@ -556,7 +652,10 @@ export function displayMarkup(snapshot, lineIdx = -1, { stale = false, paused = 
     const positionSec =
       (Number.isFinite(Number(timeSec)) ? Number(timeSec) : 0) + (Number(now?.shift_sec) || 0);
     stage = `<section class="disp-stage disp-player">
-      <div class="disp-meta">${eq}<span class="badge ${meta.cls}">${esc(meta.label)}</span><span class="disp-track">${esc(now?.title || "")} · ${esc(now?.artist || "")}</span>${singer}</div>
+      <div class="disp-meta">
+        <div class="disp-meta-main">${eq}<span class="disp-track">${esc(now?.title || "")} · ${esc(now?.artist || "")}</span>${singer}</div>
+        ${qualityBarMarkup(now)}
+      </div>
       <div class="disp-player-body">
         <div class="disp-lyrics-col">
           <div id="disp-lyrics" class="disp-lyrics">${lyricsMarkup(snapshot, lineIdx, timeSec)}</div>
