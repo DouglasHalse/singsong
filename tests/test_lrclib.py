@@ -5,7 +5,9 @@ import httpx
 
 from singsong import __version__
 from singsong.lrclib import (
+    DEFAULT_APP_ID,
     LRCLIB_APP_ID_ENV,
+    REGISTERED_PER_MINUTE,
     LrclibGate,
     USER_AGENT,
     client_headers,
@@ -13,17 +15,41 @@ from singsong.lrclib import (
 )
 
 
-def test_client_headers_identify_the_app_and_optional_app_id(monkeypatch):
+def test_client_headers_identify_the_app_and_registered_client_id(monkeypatch):
     monkeypatch.delenv(LRCLIB_APP_ID_ENV, raising=False)
     headers = client_headers()
     assert headers["User-Agent"] == USER_AGENT
     assert USER_AGENT.startswith(f"SingSong/{__version__}")
     assert "https://github.com/DouglasHalse/singsong" in USER_AGENT
-    assert "Lrclib-App-Id" not in headers
+    assert headers["Lrclib-App-Id"] == DEFAULT_APP_ID
 
     assert client_headers(" my-app-id ")["Lrclib-App-Id"] == "my-app-id"
+    assert "Lrclib-App-Id" not in client_headers("")
     monkeypatch.setenv(LRCLIB_APP_ID_ENV, "env-app-id")
     assert client_headers()["Lrclib-App-Id"] == "env-app-id"
+
+
+def test_gate_uses_the_registered_client_id_and_spaces_requests(monkeypatch):
+    monkeypatch.delenv(LRCLIB_APP_ID_ENV, raising=False)
+    headers = []
+    calls = []
+
+    def handler(request):
+        headers.append(request.headers.get("lrclib-app-id"))
+        calls.append(time.monotonic())
+        return httpx.Response(200, json=[])
+
+    gate = LrclibGate(
+        httpx.Client(transport=httpx.MockTransport(handler), headers=client_headers()),
+        burst=5,
+        max_attempts=1,
+    )
+    assert gate.app_id == DEFAULT_APP_ID
+    assert gate._per_minute == REGISTERED_PER_MINUTE
+    gate.get("https://lrclib.net/api/get")
+    gate.get("https://lrclib.net/api/get")
+    assert headers == [DEFAULT_APP_ID, DEFAULT_APP_ID]
+    assert calls[1] - calls[0] >= 0.15  # default 0.2 s spacing between request starts
 
 
 def test_is_throttled_covers_none_and_provider_statuses():

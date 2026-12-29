@@ -27,6 +27,11 @@ LRCLIB_SEARCH_URL = "https://lrclib.net/api/search"
 LRCLIB_V2_SEARCH_URL = "https://lrclib.net/api/v2/search"
 LRCLIB_APP_ID_HEADER = "Lrclib-App-Id"
 LRCLIB_APP_ID_ENV = "SINGSONG_LRCLIB_APP_ID"
+# Registered client-side application id for SingSong (lrclib.net/developers). Client-side
+# app ids are public identifiers meant to ship inside the client; they lift the per-IP
+# allowance to about 180 req/min. Override with SINGSONG_LRCLIB_APP_ID for your own
+# registration, or pass app_id="" to send no id.
+DEFAULT_APP_ID = "u69TRzM8r1DkgF_hRjc5U6fdJVtd2TMPWezqj_AL9r8"
 
 USER_AGENT = f"SingSong/{__version__} (https://github.com/DouglasHalse/singsong)"
 
@@ -45,11 +50,17 @@ DEFAULT_RETRY_AFTER_SEC = 5.0
 OVERLOADED_RETRY_AFTER_SEC = 1.0
 MIN_PAUSE_SEC = 0.2
 MAX_WAIT_SLICE_SEC = 0.25
+# LRCLIB asks clients to send requests sequentially with a 200-500 ms gap between them;
+# the token bucket alone lets a cold search page fire its probes all at once.
+DEFAULT_MIN_INTERVAL_SEC = 0.2
 
 
 def client_headers(app_id: str | None = None) -> dict[str, str]:
     headers = {"User-Agent": USER_AGENT}
-    resolved = (app_id if app_id is not None else os.environ.get(LRCLIB_APP_ID_ENV, "")).strip()
+    if app_id is None:
+        resolved = os.environ.get(LRCLIB_APP_ID_ENV, "").strip() or DEFAULT_APP_ID
+    else:
+        resolved = app_id.strip()
     if resolved:
         headers[LRCLIB_APP_ID_HEADER] = resolved
     return headers
@@ -88,14 +99,16 @@ class LrclibGate:
         per_minute: float | None = None,
         burst: float = DEFAULT_BURST,
         max_attempts: int = DEFAULT_MAX_ATTEMPTS,
+        min_interval_sec: float = DEFAULT_MIN_INTERVAL_SEC,
         timeout: float = 8.0,
         clock: Callable[[], float] = time.monotonic,
         rng: random.Random | None = None,
     ) -> None:
         self._owns_client = client is None
-        resolved_app_id = (
-            app_id if app_id is not None else os.environ.get(LRCLIB_APP_ID_ENV, "")
-        ).strip()
+        if app_id is None:
+            resolved_app_id = os.environ.get(LRCLIB_APP_ID_ENV, "").strip() or DEFAULT_APP_ID
+        else:
+            resolved_app_id = app_id.strip()
         if client is None:
             client = httpx.Client(
                 timeout=timeout,
@@ -111,6 +124,7 @@ class LrclibGate:
         )
         self._burst = float(burst)
         self._max_attempts = max(1, int(max_attempts))
+        self._min_interval = max(0.0, float(min_interval_sec))
         self._clock = clock
         self._rng = rng or random.Random()
         self._refill_per_sec = self._per_minute / 60.0
@@ -118,6 +132,7 @@ class LrclibGate:
         self._tokens = self._burst
         self._refilled_at = self._clock()
         self._paused_until = 0.0
+        self._next_send_at = 0.0
         self._priority_waiters = 0
 
     def close(self) -> None:
@@ -164,7 +179,14 @@ class LrclibGate:
                         self._cond.wait(timeout=min(remaining, MAX_WAIT_SLICE_SEC))
                         continue
                     if self._tokens >= 1.0 and (priority or self._priority_waiters == 0):
+                        if now < self._next_send_at:
+                            wait = self._next_send_at - now
+                            if deadline is not None and now + wait > deadline:
+                                return False
+                            self._cond.wait(timeout=min(wait, MAX_WAIT_SLICE_SEC))
+                            continue
                         self._tokens -= 1.0
+                        self._next_send_at = now + self._min_interval
                         return True
                     if deadline is not None and now >= deadline:
                         return False
