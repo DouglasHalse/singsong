@@ -180,14 +180,14 @@ test("qualityBadgeView reports backing, lyrics and sync for a verified instrumen
   const view = qualityBadgeView(item);
   assert.equal(view.backing.dot, "bg-verified");
   assert.equal(view.backing.value, "Instrumental +4.2s");
-  assert.equal(view.backing.title, "Instrumental · +4.2s");
+  assert.equal(view.backing.title, "Instrumental +4.2s");
   assert.equal(
     view.backing.sentence,
     "A separate YouTube instrumental, aligned 4.2 s later.",
   );
   assert.equal(view.lyrics.dot, "lg-found");
   assert.equal(view.lyrics.value, "Found");
-  assert.equal(view.lyrics.title, "Found · Better Lyrics");
+  assert.equal(view.lyrics.title, "Found");
   assert.equal(view.lyrics.sentence, "Lyrics from Better Lyrics.");
   assert.equal(view.sync.dot, "sg-synced");
   assert.equal(view.sync.value, "Synced · word");
@@ -199,6 +199,7 @@ test("qualityBadgeView reports backing, lyrics and sync for a verified instrumen
 
   const unshifted = qualityBadgeView({ ...item, shift_sec: 0 });
   assert.equal(unshifted.backing.value, "Instrumental");
+  assert.equal(unshifted.backing.title, "Instrumental");
   assert.equal(unshifted.backing.sentence, "A separate YouTube instrumental, matched to this song.");
 });
 
@@ -214,7 +215,7 @@ test("qualityBadgeView reports generated lyrics over a generated separation", ()
   assert.equal(view.backing.value, "Generated");
   assert.equal(view.lyrics.dot, "lg-generated");
   assert.equal(view.lyrics.value, "Generated");
-  assert.equal(view.lyrics.title, "Generated from audio");
+  assert.equal(view.lyrics.title, "Generated");
   assert.equal(view.lyrics.sentence, "Transcribed from this song's audio.");
   assert.equal(view.sync.value, "Synced · line");
   assert.equal(view.sync.sentence, "Timings from the Whisper word clock.");
@@ -229,7 +230,7 @@ test("qualityBadgeView reports plain, inferred and missing lyrics", () => {
   };
   const plain = qualityBadgeView(base);
   assert.equal(plain.backing.dot, "bg-original");
-  assert.equal(plain.lyrics.title, "Found · LRCLIB");
+  assert.equal(plain.lyrics.title, "Found");
   assert.equal(plain.sync.dot, "sg-plain");
   assert.equal(plain.lyrics.sentence, "Lyrics from LRCLIB.");
   assert.equal(plain.sync.value, "Text only");
@@ -241,7 +242,7 @@ test("qualityBadgeView reports plain, inferred and missing lyrics", () => {
     lyrics: { source: "neural-sync", synced: true, timing: "line" },
   });
   assert.equal(inferred.lyrics.value, "Found");
-  assert.equal(inferred.lyrics.title, "Found · lyrics database");
+  assert.equal(inferred.lyrics.title, "Found");
   assert.equal(inferred.lyrics.sentence, "Lyrics from a lyrics database.");
   assert.equal(inferred.sync.value, "Synced · inferred");
   assert.equal(inferred.sync.sentence, "Line timings inferred from this song's audio.");
@@ -264,8 +265,8 @@ test("qualityBadgeView keeps an unverified candidate on Original and ignores pre
   });
   assert.equal(unverified.backing.dot, "bg-unverified");
   assert.equal(unverified.backing.value, "Original");
-  assert.equal(unverified.backing.title, "Original · instrumental unverified");
-  assert.match(unverified.backing.sentence, /couldn't be verified/);
+  assert.equal(unverified.backing.title, "Original");
+  assert.equal(unverified.backing.sentence, "An instrumental candidate couldn't be verified, so the original plays.");
   assert.equal(unverified.sync.value, "Synced · line");
   assert.equal(unverified.sync.sentence, "Line timings matched this song.");
 

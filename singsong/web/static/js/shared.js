@@ -197,7 +197,7 @@ export function qualityBadgeView(item) {
     backing = {
       dot: "bg-generated",
       value: "Generated",
-      title: "Generated separation",
+      title: "Generated",
       sentence: "Made from this song's own audio with the vocal remover.",
     };
   } else if (item.playback === "instrumental" && item.instrumental_video_id) {
@@ -205,7 +205,7 @@ export function qualityBadgeView(item) {
     backing = {
       dot: "bg-verified",
       value: shift ? `Instrumental ${shift}` : "Instrumental",
-      title: shift ? `Instrumental · ${shift}` : "Instrumental",
+      title: shift ? `Instrumental ${shift}` : "Instrumental",
       sentence: shift
         ? shiftSentence(item.shift_sec)
         : "A separate YouTube instrumental, matched to this song.",
@@ -214,8 +214,8 @@ export function qualityBadgeView(item) {
     backing = {
       dot: "bg-unverified",
       value: "Original",
-      title: "Original · instrumental unverified",
-      sentence: "The instrumental candidate couldn't be verified, so the original plays.",
+      title: "Original",
+      sentence: "An instrumental candidate couldn't be verified, so the original plays.",
     };
   } else {
     backing = {
@@ -238,14 +238,14 @@ export function qualityBadgeView(item) {
     lyricAxis = {
       dot: "lg-generated",
       value: "Generated",
-      title: "Generated from audio",
+      title: "Generated",
       sentence: "Transcribed from this song's audio.",
     };
   } else if (source === "neural-sync") {
     lyricAxis = {
       dot: "lg-found",
       value: "Found",
-      title: "Found · lyrics database",
+      title: "Found",
       sentence: "Lyrics from a lyrics database.",
     };
   } else {
@@ -254,7 +254,7 @@ export function qualityBadgeView(item) {
     lyricAxis = {
       dot: "lg-found",
       value: "Found",
-      title: `Found · ${provider}`,
+      title: "Found",
       sentence: `Lyrics from ${provider}.`,
     };
   }
