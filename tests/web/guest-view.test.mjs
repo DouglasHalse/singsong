@@ -7,6 +7,7 @@ import {
   initials,
   isYouTubeLink,
   joinUrl,
+  lyricsPillMarkup,
   needsNamePrompt,
   nowCardMarkup,
   progressRowMarkup,
@@ -226,14 +227,43 @@ test("resultState and resultRowMarkup know what is already playing or queued", (
   assert.ok(addable.includes('data-result="freshAAAAAA"'));
   assert.ok(addable.includes("res-add"));
   assert.ok(addable.includes("Wonderwall (Live)"));
-  assert.ok(addable.includes("Oasis · 4:18"));
+  assert.ok(addable.includes("4:18 · Oasis"));
+  assert.ok(!addable.includes("res-lp"));
   assert.ok(addable.includes('<span class="res-kind is-video" title="YouTube video upload">Video</span>'));
   assert.ok(!addable.includes(">Audio<"));
 
   const audio = resultRowMarkup({ ...fresh, kind: "song" }, STATE);
   assert.ok(audio.includes('<span class="res-kind" title="Official audio track">Audio</span>'));
   assert.ok(!audio.includes("is-video"));
-  assert.ok(audio.includes("Oasis · 4:18"));
+  assert.ok(audio.includes("4:18 · Oasis"));
+});
+
+test("resultRowMarkup renders the lyrics level pill between the kind tag and the duration", () => {
+  const fresh = { ...READY, video_id: "freshAAAAAA", title: "Wonderwall (Live)", channel: "Oasis", kind: "song" };
+
+  const word = resultRowMarkup(fresh, STATE, "word");
+  assert.ok(word.includes('<span class="res-lp tier-verified" title="LRCLIB word-level timing — best for karaoke">Word sync</span>'));
+  assert.ok(word.indexOf("Audio</span>") < word.indexOf("res-lp"));
+  assert.ok(word.indexOf("res-lp") < word.indexOf("4:18 · Oasis"));
+
+  assert.ok(resultRowMarkup(fresh, STATE, "line").includes("tier-vocal") && resultRowMarkup(fresh, STATE, "line").includes(">Synced<"));
+  assert.ok(resultRowMarkup(fresh, STATE, "plain").includes("tier-plain") && resultRowMarkup(fresh, STATE, "plain").includes(">Text only<"));
+  assert.ok(resultRowMarkup(fresh, STATE, "none").includes("tier-none") && resultRowMarkup(fresh, STATE, "none").includes(">No lyrics<"));
+
+  const checking = resultRowMarkup(fresh, STATE, "checking");
+  assert.ok(checking.includes('class="res-lp tier-wait"'));
+  assert.ok(checking.includes('<span class="res-lp-dot" aria-hidden="true"></span>'));
+  assert.ok(checking.includes(">Checking<"));
+
+  const unknown = resultRowMarkup(fresh, STATE, "unknown");
+  assert.ok(unknown.includes("res-lp tier-wait is-unknown"));
+  assert.ok(unknown.includes(">Not checked<"));
+});
+
+test("lyricsPillMarkup is empty for unknown pill states", () => {
+  assert.equal(lyricsPillMarkup(""), "");
+  assert.equal(lyricsPillMarkup(undefined), "");
+  assert.equal(lyricsPillMarkup("bogus"), "");
 });
 
 test("resultRowMarkup escapes titles and thumbnails", () => {
