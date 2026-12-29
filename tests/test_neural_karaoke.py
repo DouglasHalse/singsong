@@ -1247,6 +1247,43 @@ def test_audio_separator_backend_is_lazy_import_safe():
     assert backend.models_dir == Path("models")
 
 
+def test_audio_separator_backend_enables_native_fp16_for_cuda_roformer_only(tmp_path, monkeypatch):
+    import types
+
+    init_kwargs = []
+
+    class FakeAudioSeparator:
+        def __init__(self, **kwargs):
+            init_kwargs.append(kwargs)
+
+        def load_model(self, model_filename):
+            self.model_filename = model_filename
+
+        def separate(self, wav_path, custom_output_names=None):
+            out = Path(init_kwargs[-1]["output_dir"])
+            (out / "vocals.wav").write_bytes(b"v")
+            (out / "instrumental.wav").write_bytes(b"i")
+            return ["vocals.wav", "instrumental.wav"]
+
+    package = types.ModuleType("audio_separator")
+    package.__path__ = []
+    module = types.ModuleType("audio_separator.separator")
+    module.Separator = FakeAudioSeparator
+    monkeypatch.setitem(sys.modules, "audio_separator", package)
+    monkeypatch.setitem(sys.modules, "audio_separator.separator", module)
+
+    backend = AudioSeparatorBackend(tmp_path / "models")
+    wav = tmp_path / "song.wav"
+    wav.write_bytes(b"wav")
+    cuda = DeviceInfo("cuda", "RTX 3080 Ti", 12288)
+
+    backend.separate(wav, tmp_path / "cuda", model=ROFORMER_MODEL, device=cuda)
+    backend.separate(wav, tmp_path / "cpu", model=ROFORMER_MODEL, device=DeviceInfo("cpu", "cpu"))
+    backend.separate(wav, tmp_path / "mdx", model=MDX_MODEL, device=cuda)
+
+    assert [call["use_native_fp16"] for call in init_kwargs] == [True, False, False]
+
+
 # --- progress reporting and instrumental-only -------------------------------
 
 
