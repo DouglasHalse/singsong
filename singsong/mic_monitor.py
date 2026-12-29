@@ -5,7 +5,9 @@ monitor on the reference laptop, against ~15 ms for the PipeWire/ALSA path itsel
 PipeWire host the monitor is therefore routed natively: one ``pw-loopback`` per microphone
 (source -> default sink) with gain and mute applied to the loopback playback node through
 its ``Props`` param. The host page keeps capturing the microphones (meters, gain UI) but
-stops outputting them to the speakers while the native monitor is running.
+stops outputting them to the speakers while the native monitor is running. If a microphone
+disappears the loopback stays silent and waiting for it, instead of following the default
+source (which is how WirePlumber would otherwise route it).
 
 Chrome's audioinput labels are the PipeWire source descriptions (``node.description``);
 microphones of the same model share a label and map to matching sources in node-name order.
@@ -32,6 +34,10 @@ REQUIRED_TOOLS = ("pw-loopback", "pw-dump", "pw-cli")
 MAX_MICS = 2
 NODE_WAIT_SEC = 1.5
 GAIN_MAX = 2.0
+# When a microphone disappears WirePlumber re-links a capture stream whose target is gone to
+# the default source (the built-in mic) -> acoustic feedback howl. dont-fallback makes the
+# stream wait for its mic instead, and linger keeps that stream alive for the mic to return.
+CAPTURE_PROPS = "node.dont-fallback=true node.linger=true"
 
 
 @dataclass
@@ -159,6 +165,7 @@ class NativeMicMonitor:
                         self._which("pw-loopback") or "pw-loopback",
                         "-n", node,
                         "-l", str(LOOPBACK_LATENCY_MS),
+                        "-i", CAPTURE_PROPS,
                         "-C", source,
                     ]
                     try:

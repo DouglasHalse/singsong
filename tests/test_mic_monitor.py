@@ -150,6 +150,8 @@ def test_apply_spawns_loopback_for_matching_source_and_sets_levels(tmp_path):
         f"{NODE_PREFIX}-0",
         "-l",
         str(LOOPBACK_LATENCY_MS),
+        "-i",
+        "node.dont-fallback=true node.linger=true",
         "-C",
         "alsa_input.usb-Logitech_USB_Microphone-00.mono-fallback",
     ]
