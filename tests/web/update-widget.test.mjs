@@ -49,9 +49,17 @@ test("compareVersions orders numeric cores and handles the v prefix", () => {
   assert.equal(compareVersions("1.0.0.1", "1.0.0"), 1);
 });
 
-test("compareVersions ignores prerelease and build suffixes and non-numeric parts", () => {
+test("compareVersions orders prereleases below their release and ignores build metadata", () => {
   assert.equal(compareVersions("0.3.0-beta.1", "0.2.9"), 1);
-  assert.equal(compareVersions("0.2.0-rc.1", "0.2.0"), 0);
+  assert.equal(compareVersions("0.6.0-rc.2", "0.6.0"), -1);
+  assert.equal(compareVersions("0.6.0", "0.6.0-rc.2"), 1);
+  assert.equal(compareVersions("0.6.0-rc.10", "0.6.0-rc.2"), 1);
+  assert.equal(compareVersions("0.6.0-rc.2", "0.6.0-rc.1"), 1);
+  assert.equal(compareVersions("0.6.0-rc.2", "0.6.0-rc.2"), 0);
+  assert.equal(compareVersions("0.6.0-alpha", "0.6.0-beta"), -1);
+  assert.equal(compareVersions("0.6.0-alpha", "0.6.0-alpha.1"), -1);
+  assert.equal(compareVersions("0.6.0-1", "0.6.0-alpha"), -1);
+  assert.equal(compareVersions("0.6.0-rc.2+build.7", "0.6.0-rc.2"), 0);
   assert.equal(compareVersions("0.2.0+build.5", "0.2.0"), 0);
   assert.equal(compareVersions("0.2.x", "0.2.0"), 0);
 });
@@ -161,6 +169,32 @@ test("updateView highlights and exposes the release when a newer version exists"
   assert.equal(view.notes, "- Faster lyric lookup");
   assert.equal(view.actionLabel, "Download v0.3.0");
   assert.equal(view.actionUrl, "https://github.com/DouglasHalse/singsong/releases/tag/v0.3.0");
+});
+
+test("updateView offers the final release from an installed release candidate", () => {
+  const view = updateView({
+    status: "ok",
+    current: "0.6.0-rc.2",
+    release: release({ version: "0.6.0" }),
+    checkedAt: new Date(2026, 11, 29, 12, 0),
+    shell: true,
+  });
+  assert.equal(view.level, "available");
+  assert.equal(view.highlight, true);
+  assert.equal(view.pillLabel, "v0.6.0-rc.2");
+  assert.equal(view.title, "Update available: v0.6.0");
+  assert.equal(view.actionKind, "install");
+  assert.equal(view.actionLabel, "Install v0.6.0");
+});
+
+test("updateView keeps a release candidate ahead of the last stable release", () => {
+  const view = updateView({
+    status: "ok",
+    current: "0.6.0-rc.2",
+    release: release({ version: "0.5.1" }),
+  });
+  assert.equal(view.level, "up_to_date");
+  assert.equal(view.highlight, false);
 });
 
 test("updateView highlights only for the available level", () => {
