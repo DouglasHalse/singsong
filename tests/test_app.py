@@ -227,6 +227,7 @@ def make_app(
     autostart=None,
     folder_opener=None,
     ytmusic=None,
+    lyrics_levels=None,
 ):
     ids = iter([f"s{i}" for i in range(1, 30)])
     store = RoomStore(
@@ -260,6 +261,7 @@ def make_app(
         shell=shell,
         autostart=autostart,
         folder_opener=folder_opener,
+        lyrics_levels=lyrics_levels,
     )
     return app, prep, youtube, store, setup, firewall
 
@@ -2579,3 +2581,70 @@ def test_patch_force_generated_lyrics_requeues_waiting_songs(tmp_path):
 
         bad = client.patch("/api/setup", json={"force_generated_lyrics": None})
         assert bad.status_code == 422
+
+
+
+def test_search_levels_endpoint_resolves_rows_through_the_probe_service(tmp_path):
+    class FakeLevels:
+        def __init__(self):
+            self.calls = []
+
+        def resolve(self, rows):
+            self.calls.append(rows)
+            return {
+                "levels": {rows[0].video_id: "line", rows[1].video_id: "none"},
+                "pending": [],
+                "rate_limited": False,
+                "retry_after": None,
+            }
+
+    levels = FakeLevels()
+    app, *rest = make_app(tmp_path, lyrics_levels=levels)
+    with TestClient(app) as client:
+        response = client.post(
+            "/api/search/levels",
+            json={
+                "room": "ABCD",
+                "rows": [
+                    {
+                        "video_id": "origAAAAAAA",
+                        "artist": "Queen",
+                        "title": "Bohemian Rhapsody",
+                        "duration_sec": 355,
+                    },
+                    {"video_id": "instBBBBBBB", "artist": "", "title": "", "duration_sec": 0},
+                ],
+            },
+        )
+    assert response.status_code == 200
+    assert response.json() == {
+        "levels": {"origAAAAAAA": "line", "instBBBBBBB": "none"},
+        "pending": [],
+        "rate_limited": False,
+        "retry_after": None,
+    }
+    assert len(levels.calls) == 1
+    assert [row.artist for row in levels.calls[0]] == ["Queen", ""]
+    assert levels.calls[0][0].duration_sec == 355
+
+
+def test_search_levels_rejects_unknown_rooms_and_oversized_batches(tmp_path):
+    class FakeLevels:
+        def resolve(self, rows):
+            raise AssertionError("must not resolve")
+
+    app, *rest = make_app(tmp_path, lyrics_levels=FakeLevels())
+    with TestClient(app) as client:
+        bad_room = client.post("/api/search/levels", json={"room": "NOPE", "rows": []})
+        too_many = client.post(
+            "/api/search/levels",
+            json={
+                "room": "ABCD",
+                "rows": [
+                    {"video_id": "v", "artist": "", "title": "", "duration_sec": 1}
+                ]
+                * 13,
+            },
+        )
+    assert bad_room.status_code == 403
+    assert too_many.status_code == 422

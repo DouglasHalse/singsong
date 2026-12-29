@@ -17,6 +17,7 @@ from .backing_remover import (
 )
 from .instrumental import build_queries, rank_instrumentals
 from .lyric_timing import estimate_offset, shift_lyrics, timing_check_skip_reason
+from .lyrics import LyricsThrottledError
 from .models import (
     Alignment,
     LyricsDoc,
@@ -48,6 +49,20 @@ SEARCH_BUDGET_SEC = 45.0
 
 BACKING_INSTRUMENTAL_SEARCH = "instrumental_search"
 BACKING_VOCAL_REMOVER = "vocal_remover"
+
+# LRCLIB rate-limited a queued song's lyrics lookup: hold the song on "Finding lyrics"
+# and retry instead of finishing it as "no lyrics". The gate has already waited out any
+# short pause, so the retry delay only lets the next attempt hit a refilled window.
+MAX_LYRICS_THROTTLE_RETRIES = 2
+LYRICS_RETRY_DELAY_SEC = 0.25
+
+
+class PrepRetryLater(RuntimeError):
+    """Prep must come back to the same song after a short wait (lyrics lookup throttled)."""
+
+    def __init__(self, delay_sec: float) -> None:
+        super().__init__(f"retry preparation in {delay_sec:.2f}s")
+        self.delay_sec = delay_sec
 
 
 class PreparedOutcome(BaseModel):
@@ -148,6 +163,7 @@ class PrepManager:
         self._timing_detector = timing_detector
         self._timing_timeout_sec = timing_timeout_sec
         self._task: asyncio.Task[None] | None = None
+        self._lyrics_retries: dict[str, int] = {}
 
     def kick(self) -> None:
         if self._task is not None and not self._task.done():
@@ -195,6 +211,9 @@ class PrepManager:
                 return
             try:
                 await self._prepare(song_id)
+            except PrepRetryLater as exc:
+                await asyncio.sleep(exc.delay_sec)
+                continue
             except Exception:
                 logger.exception("preparation failed for %s", song_id)
                 item = self._store.find_song(song_id)
@@ -214,6 +233,8 @@ class PrepManager:
             return await asyncio.to_thread(
                 self._lyrics.lookup, item.artist, item.title, item.duration_sec
             )
+        except LyricsThrottledError:
+            raise
         except Exception:
             logger.exception("lyrics lookup failed for %s", item.title)
             return None
@@ -558,7 +579,29 @@ class PrepManager:
 
         if not await self._set_phase(song_id, Phase.FINDING_LYRICS, progress=2):
             return
-        doc = sanitize_lyrics(await self._lookup_lyrics(item), item.duration_sec)
+        cacheable = True
+        try:
+            raw_doc = await self._lookup_lyrics(item)
+        except LyricsThrottledError as exc:
+            attempts = self._lyrics_retries.get(song_id, 0) + 1
+            if attempts <= MAX_LYRICS_THROTTLE_RETRIES:
+                self._lyrics_retries[song_id] = attempts
+                logger.warning(
+                    "lyrics lookup throttled for %r (attempt %d/%d); retrying shortly",
+                    item.title,
+                    attempts,
+                    MAX_LYRICS_THROTTLE_RETRIES,
+                )
+                raise PrepRetryLater(LYRICS_RETRY_DELAY_SEC) from exc
+            logger.warning(
+                "lyrics lookup still throttled for %r; continuing without a lyrics answer",
+                item.title,
+            )
+            raw_doc = None
+            # A rate-limited lookup says nothing about the song: never store its outcome.
+            cacheable = False
+        self._lyrics_retries.pop(song_id, None)
+        doc = sanitize_lyrics(raw_doc, item.duration_sec)
         doc = await self._fit_lyric_timing(song_id, item, doc)
 
         if mode == BACKING_VOCAL_REMOVER:
@@ -579,17 +622,21 @@ class PrepManager:
                 elif lyrics is None:
                     lyrics = generated
                 decision = generated_instrumental_decision(lyrics, removal.instrumental_audio)
-                await self._finish(song_id, lyrics, decision)
+                await self._finish(song_id, lyrics, decision, cache=cacheable)
                 return
             # Remover unavailable or failed: fall back to the instrumental search flow.
 
         if doc is None:
-            await self._finish(song_id, None, decide_quality(None, item.duration_sec))
+            await self._finish(
+                song_id, None, decide_quality(None, item.duration_sec), cache=cacheable
+            )
             return
         if not doc.synced:
             doc = await self._neural_sync_lyrics(song_id, item, doc) or doc
         if not doc.synced:
-            await self._finish(song_id, doc, decide_quality(doc, item.duration_sec))
+            await self._finish(
+                song_id, doc, decide_quality(doc, item.duration_sec), cache=cacheable
+            )
             return
 
         if not await self._set_phase(song_id, Phase.FINDING_INSTRUMENTAL, lyrics=doc, progress=8):
@@ -600,7 +647,9 @@ class PrepManager:
 
         candidates = await self._find_candidates(item, progress=search_progress)
         if not candidates:
-            await self._finish(song_id, doc, decide_quality(doc, item.duration_sec))
+            await self._finish(
+                song_id, doc, decide_quality(doc, item.duration_sec), cache=cacheable
+            )
             return
 
         if not await self._set_phase(song_id, Phase.ALIGNING, progress=45):
@@ -614,9 +663,13 @@ class PrepManager:
         )
         if best is None:
             if detector_blocked:
-                await self._finish(song_id, doc, unverified_instrumental_decision())
+                await self._finish(
+                    song_id, doc, unverified_instrumental_decision(), cache=cacheable
+                )
             else:
-                await self._finish(song_id, doc, decide_quality(doc, item.duration_sec))
+                await self._finish(
+                    song_id, doc, decide_quality(doc, item.duration_sec), cache=cacheable
+                )
             return
 
         candidate, alignment = best
@@ -634,7 +687,7 @@ class PrepManager:
                 alignment.standard_score,
                 alignment.duration_delta_sec,
             )
-        await self._finish(song_id, doc, decision, alignment=alignment)
+        await self._finish(song_id, doc, decision, alignment=alignment, cache=cacheable)
 
     async def _finish(
         self,
@@ -643,6 +696,7 @@ class PrepManager:
         decision: QualityDecision,
         *,
         alignment: Alignment | None = None,
+        cache: bool = True,
     ) -> None:
         item = self._store.find_song(song_id)
         if item is None:
@@ -657,7 +711,7 @@ class PrepManager:
             skip_suggested=decision.skip_suggested,
             alignment=alignment if decision.instrumental_video_id else None,
         )
-        if self._cache is not None:
+        if self._cache is not None and cache:
             self._cache.put(self._cache_key(item), outcome)
         await self._apply(song_id, outcome)
 

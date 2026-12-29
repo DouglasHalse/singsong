@@ -32,6 +32,10 @@ class Settings:
         return self.data_dir / "prep_cache"
 
     @property
+    def lyrics_levels_path(self) -> Path:
+        return self.data_dir / "lyrics_levels.json"
+
+    @property
     def vocal_cache_dir(self) -> Path:
         return self.data_dir / "vocal_cache"
 

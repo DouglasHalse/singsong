@@ -29,7 +29,9 @@ from .config import Settings
 from .events import EventHub
 from .firewall import firewall_command, firewall_status, request_firewall_rule
 from .llm import check_llm_connection
+from .lrclib import LrclibGate
 from .lyrics import LyricsService
+from .lyrics_levels import MAX_LEVEL_ROWS, LyricsLevelService, LyricsLevelStore
 from .metadata import parse_video_song
 from .models import Phase, RoomState, SearchResult, SongInput, Tier
 from .network import candidate_lan_ips, detect_lan_ip
@@ -83,6 +85,18 @@ class SkipRequest(BaseModel):
     room: str
     device: str = Field(default="", max_length=64)
     song_id: str | None = None
+
+
+class SearchLevelRow(BaseModel):
+    video_id: str = Field(min_length=1, max_length=32)
+    artist: str = Field(default="", max_length=200)
+    title: str = Field(default="", max_length=300)
+    duration_sec: int = Field(default=0, ge=0, le=4 * 60 * 60)
+
+
+class SearchLevelsRequest(BaseModel):
+    room: str
+    rows: list[SearchLevelRow] = Field(default_factory=list, max_length=MAX_LEVEL_ROWS)
 
 
 class SetupUpdate(BaseModel):
@@ -200,6 +214,7 @@ def create_app(
     lyrics=None,
     aligner=None,
     cache=None,
+    lyrics_levels=None,
     setup_store: SetupStore | None = None,
     firewall_requester=None,
     firewall_info=None,
@@ -475,8 +490,10 @@ def create_app(
         await hub.publish(json.dumps(guest_state_payload()))
         await display_hub.publish(json.dumps(display_snapshot()))
 
+    lyrics_level_store = LyricsLevelStore(settings.lyrics_levels_path)
+    lyrics_service = lyrics
     if prep is None:
-        lyrics_service = lyrics or LyricsService()
+        lyrics_service = lyrics_service or LyricsService(level_store=lyrics_level_store)
         aligner_service = aligner or AudioAligner(youtube)
         prep_cache = cache or PrepCache(settings.prep_cache_dir)
         detector = vocal_detector or WhisperVocalDetector(settings.models_dir)
@@ -499,6 +516,12 @@ def create_app(
             remover_timeout_sec=settings.remover_timeout_sec,
             timing_detector=detector if hasattr(detector, "transcribe_words") else None,
         )
+    if lyrics_service is None:
+        # Injected prep keeps its own lyrics stub; the search probe still needs a gate.
+        lyrics_service = LyricsService(level_store=lyrics_level_store)
+    if lyrics_levels is None:
+        gate = getattr(lyrics_service, "gate", None) or LrclibGate()
+        lyrics_levels = LyricsLevelService(gate, lyrics_level_store)
 
     @asynccontextmanager
     async def lifespan(app: FastAPI):
@@ -516,6 +539,9 @@ def create_app(
             yield
         finally:
             await asyncio.to_thread(shared_remover.shutdown)
+            closer = getattr(lyrics_levels, "close", None)
+            if callable(closer):
+                closer()
 
     app = FastAPI(title="SingSong", lifespan=lifespan)
     search_cache: dict[str, tuple[float, list[dict]]] = {}
@@ -1072,6 +1098,11 @@ def create_app(
             raise HTTPException(status_code=502, detail=str(exc)) from exc
         result = await prefer_official_audio(result)
         return {"results": [result.model_dump(mode="json")]}
+
+    @app.post("/api/search/levels")
+    async def search_lyrics_levels(payload: SearchLevelsRequest):
+        require_room(payload.room)
+        return await asyncio.to_thread(lyrics_levels.resolve, payload.rows)
 
     @app.post("/api/queue", status_code=201)
     async def add_to_queue(request: QueueRequest):

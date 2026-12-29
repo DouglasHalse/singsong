@@ -16,6 +16,7 @@ from singsong.models import (
     Tier,
 )
 from singsong.backing_remover import BackingRemoval, RemoverStatus
+from singsong.lyrics import LyricsThrottledError
 from singsong.prep import PrepCache, PrepManager, PreparedOutcome, prep_cache_key
 from singsong.room import RoomStore
 from singsong.vocal_detect import VocalCache, VocalCheckResult, lyric_fingerprint
@@ -193,6 +194,7 @@ def build(
     force_generated_lyrics=None,
     remover=None,
     timing_detector=None,
+    lyrics=None,
 ):
     ids = iter([f"song-{i}" for i in range(1, 30)])
     store = RoomStore(tmp_path / "state.json", room_code="ABCD", id_factory=lambda: next(ids))
@@ -201,7 +203,7 @@ def build(
     async def publish(state):
         events.append(state.model_copy(deep=True))
 
-    lyrics = FakeLyrics({"Creep": synced()} if docs is None else docs)
+    lyrics = lyrics or FakeLyrics({"Creep": synced()} if docs is None else docs)
     youtube = youtube or FakeYouTube(candidates or [], vocal_ids, search_delay=search_delay)
     aligner = FakeAligner(alignments or {})
     if detector is DEFAULT_DETECTOR:
@@ -1459,3 +1461,68 @@ async def test_force_generated_lyrics_outcomes_are_cached_separately(tmp_path):
     assert remover2.calls == [("origAAAAAAA", True)]
     got = store2.find_song(item2.id)
     assert got is not None and got.lyrics is not None and got.lyrics.source == "test"
+
+
+
+class FlakyThrottledLyrics:
+    """Raises the throttle error for the first N lookups, then returns synced lyrics."""
+
+    def __init__(self, failures=2, error=None):
+        self.failures = failures
+        self.calls = 0
+        self.error = error or LyricsThrottledError(retry_after=1.0)
+
+    def lookup(self, artist, title, duration):
+        self.calls += 1
+        if self.calls <= self.failures:
+            raise self.error
+        return synced()
+
+
+async def test_throttled_lyrics_lookup_retries_before_using_other_paths(tmp_path):
+    lyrics = FlakyThrottledLyrics(failures=2)
+    manager, store, *_ = build(tmp_path, lyrics=lyrics)
+    item = store.add_song(make_song())
+    await manager.drain()
+    got = store.find_song(item.id)
+    assert got is not None and got.phase is Phase.READY
+    assert got.tier is Tier.VOCAL_SYNCED
+    assert got.lyrics is not None and got.lyrics.source == "test"
+    assert lyrics.calls == 3
+
+
+async def test_persistent_throttle_finishes_without_poisoning_the_prep_cache(tmp_path):
+    cache = PrepCache(tmp_path / "cache")
+    lyrics = FlakyThrottledLyrics(failures=10**6)
+    manager, store, *_ = build(tmp_path, cache=cache, lyrics=lyrics)
+    item = store.add_song(make_song())
+    await manager.drain()
+    got = store.find_song(item.id)
+    assert got is not None and got.phase is Phase.READY
+    assert got.tier is Tier.NO_LYRICS
+    assert got.skip_suggested is True
+    assert lyrics.calls == 3
+    # The unknown answer from a rate-limited lookup must not stick in the prep cache.
+    assert list((tmp_path / "cache").glob("*.json")) == []
+    assert cache.get(prep_cache_key(item)) is None
+
+
+async def test_throttled_lyrics_in_vocal_remover_mode_uses_generated_lyrics_uncached(tmp_path):
+    cache = PrepCache(tmp_path / "cache")
+    remover = FakeRemover(removal(lyrics=generated()))
+    lyrics = FlakyThrottledLyrics(failures=10**6)
+    manager, store, *_ = build(
+        tmp_path,
+        cache=cache,
+        remover=remover,
+        backing_mode=lambda: "vocal_remover",
+        lyrics=lyrics,
+    )
+    item = store.add_song(make_song())
+    await manager.drain()
+    got = store.find_song(item.id)
+    assert got is not None and got.phase is Phase.READY
+    assert got.tier is Tier.INSTRUMENTAL_GENERATED
+    assert got.lyrics is not None and got.lyrics.source == "neural-karaoke"
+    assert remover.calls == [("origAAAAAAA", False)]
+    assert list((tmp_path / "cache").glob("*.json")) == []

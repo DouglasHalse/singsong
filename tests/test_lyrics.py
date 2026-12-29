@@ -1053,3 +1053,157 @@ def test_lyrics_docs_agree_uses_content_words_across_line_splits_and_plain_text(
     assert lyrics_docs_agree(better, plain)
     assert not lyrics_docs_agree(better, void)
     assert not lyrics_docs_agree(better, empty)
+
+
+
+def test_lrclib_throttle_raises_and_aborts_the_fallback_requests():
+    from singsong.lyrics import LyricsThrottledError
+
+    calls = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        calls.append(request.url.host)
+        if request.url.host == "lrclib.net":
+            return httpx.Response(429, headers={"Retry-After": "0"})
+        raise AssertionError(f"unexpected request to {request.url.host}")
+
+    client = httpx.Client(transport=httpx.MockTransport(handler))
+    with pytest.raises(LyricsThrottledError) as threw:
+        LyricsService(client=client).lookup("Radiohead", "Creep", 239)
+    assert threw.value.retry_after is not None
+    # One retry after the Retry-After pause; the search fallbacks and Better Lyrics are skipped.
+    assert calls == ["lrclib.net", "lrclib.net"]
+
+
+def test_lrclib_retries_after_a_throttle_and_uses_the_record():
+    calls = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        calls.append(request.url.host)
+        if request.url.host != "lrclib.net":
+            return httpx.Response(404)
+        if calls.count("lrclib.net") == 1:
+            return httpx.Response(429, headers={"Retry-After": "0"})
+        return httpx.Response(
+            200,
+            json={
+                "syncedLyrics": "[00:10.00]One\n[00:12.00]Two",
+                "plainLyrics": "One\nTwo",
+                "duration": 239.0,
+                "instrumental": False,
+                "albumName": "Pablo Honey",
+            },
+        )
+
+    client = httpx.Client(transport=httpx.MockTransport(handler))
+    doc = LyricsService(client=client).lookup("Radiohead", "Creep", 239)
+    assert doc is not None and doc.source == "lrclib" and doc.synced is True
+    assert calls[:2] == ["lrclib.net", "lrclib.net"]
+
+
+def test_lrclib_hint_fetches_the_probed_record_by_id():
+    class Store:
+        def record_id_for(self, artist, title, duration):
+            return 4242
+
+    calls = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        calls.append((request.url.host, request.url.path))
+        if request.url.host != "lrclib.net":
+            return httpx.Response(404)
+        if request.url.path != "/api/get/4242":
+            raise AssertionError(f"unexpected lrclib request {request.url}")
+        return httpx.Response(
+            200,
+            json={
+                "syncedLyrics": "[00:10.00]One\n[00:12.00]Two",
+                "plainLyrics": "One\nTwo",
+                "duration": 239.0,
+                "instrumental": False,
+                "albumName": "Pablo Honey",
+            },
+        )
+
+    client = httpx.Client(transport=httpx.MockTransport(handler))
+    doc = LyricsService(client=client, level_store=Store()).lookup("Radiohead", "Creep", 239)
+    assert doc is not None and doc.source == "lrclib"
+    assert [call for call in calls if call[0] == "lrclib.net"] == [
+        ("lrclib.net", "/api/get/4242")
+    ]
+
+
+def test_ranked_lrclib_records_accept_v2_search_summaries_and_levels():
+    from singsong.lyrics import lyrics_level_of_record
+
+    summaries = [
+        {
+            "id": 1,
+            "trackName": "Bohemian Rhapsody",
+            "artistName": "Queen",
+            "albumName": "A Night at the Opera",
+            "duration": 355.0,
+            "instrumental": False,
+            "hasWordSync": False,
+            "hasPlainLyrics": True,
+            "hasSyncedLyrics": False,
+            "hasLyricsfile": True,
+        },
+        {
+            "id": 2,
+            "trackName": "Bohemian Rhapsody",
+            "artistName": "Queen",
+            "albumName": "A Night at the Opera",
+            "duration": 355.0,
+            "instrumental": False,
+            "hasWordSync": True,
+            "hasPlainLyrics": True,
+            "hasSyncedLyrics": True,
+            "hasLyricsfile": True,
+        },
+        {
+            "id": 3,
+            "trackName": "Bohemian Rhapsody",
+            "artistName": "Queen",
+            "albumName": "Bohemian Rhapsody",
+            "duration": 355.0,
+            "instrumental": True,
+            "hasWordSync": False,
+            "hasPlainLyrics": False,
+            "hasSyncedLyrics": False,
+            "hasLyricsfile": False,
+        },
+    ]
+    ranked = ranked_lrclib_records(summaries, 355, artist="Queen", title="Bohemian Rhapsody")
+    assert [record["id"] for record in ranked] == [2, 1]
+    assert lyrics_level_of_record(ranked[0], 355) == "word"
+    assert lyrics_level_of_record(ranked[1], 355) == "plain"
+    assert lyrics_level_of_record(ranked[0], 360) == "line"
+
+
+
+def test_lrclib_throttle_during_the_word_sync_probe_keeps_the_record_already_found():
+    lrclib_calls = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        if request.url.host != "lrclib.net":
+            return httpx.Response(404)
+        lrclib_calls.append(request.url.path)
+        if request.url.path == "/api/get":
+            return httpx.Response(
+                200,
+                json={
+                    "syncedLyrics": "[00:10.00]One\n[00:12.00]Two",
+                    "plainLyrics": "One\nTwo",
+                    "duration": 239.0,
+                    "instrumental": False,
+                    "albumName": "Pablo Honey",
+                },
+            )
+        return httpx.Response(429, headers={"Retry-After": "0"})
+
+    client = httpx.Client(transport=httpx.MockTransport(handler))
+    doc = LyricsService(client=client).lookup("Radiohead", "Creep", 239)
+    assert doc is not None and doc.source == "lrclib" and doc.synced is True
+    assert lrclib_calls[0] == "/api/get"
+    assert lrclib_calls[1:] == ["/api/search", "/api/search"]
