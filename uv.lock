@@ -1142,7 +1142,7 @@ wheels = [
 [[package]]
 name = "singsong"
 version = "0.6.1"
-source = { virtual = "." }
+source = { editable = "." }
 dependencies = [
     { name = "audio-offset-finder" },
     { name = "fastapi" },
