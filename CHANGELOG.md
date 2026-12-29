@@ -4,6 +4,7 @@
 
 - While a song is being prepared, the host window keeps its right panel up with the join QR card, so guests can keep scanning and queueing until the song starts.
 - On Linux with PipeWire the microphones are monitored straight through the sound server instead of the browser: the delay between speaking and hearing yourself through the speakers drops from about 200 ms to about 10 ms, and the per-mic volume and Mute controls keep working.
+- On Windows the microphones are monitored through WASAPI streams in the sidecar instead of the browser: the delay between speaking and hearing yourself through the speakers drops from about 200 ms to about 50 ms, with the same per-mic volume and Mute controls.
 
 ## [0.5.1]
 

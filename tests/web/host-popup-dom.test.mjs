@@ -1460,3 +1460,16 @@ test("browser fallback clears the native monitor and restores the browser output
     delete globalThis.fetch;
   }
 });
+
+test("wasapi mode also hands monitoring to the server", async () => {
+  globalThis.fetch = async () => ({ ok: true, json: async () => ({ mode: "wasapi" }) });
+  try {
+    const popup = resetDom();
+    popup.mixer = fakeMixer();
+    assert.equal(await popup.startMixer(["mic-1"]), true);
+    assert.equal(popup.nativeMonitor, true);
+    assert.equal(popup.mixer.monitorOutput, false);
+  } finally {
+    delete globalThis.fetch;
+  }
+});
