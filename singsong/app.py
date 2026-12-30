@@ -103,6 +103,17 @@ class SkipRequest(BaseModel):
     song_id: str | None = None
 
 
+class TransportRequest(BaseModel):
+    room: str
+    device: str = Field(default="", max_length=64)
+    song_id: str | None = None
+    action: Literal["pause", "play", "back"]
+
+
+class TransportAck(BaseModel):
+    id: int = Field(ge=0)
+
+
 class SearchLevelRow(BaseModel):
     video_id: str = Field(min_length=1, max_length=32)
     artist: str = Field(default="", max_length=200)
@@ -382,6 +393,9 @@ def create_app(
         autostart_speech_runtime_if_needed()
     display_hub = EventHub()
     playback_state: dict | None = None
+    # Newest guest transport request for the host page (pause/play/back); cleared by its ack.
+    transport_request: dict | None = None
+    transport_seq = 0
 
     def current_guest() -> tuple[str, str]:
         host = setup_store.config.advertise_host or detect_lan_ip()
@@ -566,6 +580,8 @@ def create_app(
         payload["guest_control"] = bool(setup_store.config.guest_control)
         # Lets the guest page freeze its now-playing equalizer while the host has the song paused.
         payload["playing"] = guest_playing()
+        if transport_request is not None:
+            payload["transport"] = dict(transport_request)
         return payload
 
     async def broadcast(state: RoomState) -> None:
@@ -1287,6 +1303,30 @@ def create_app(
         prep.kick()
         return guest_state_payload()
 
+    @app.post("/api/queue/transport")
+    async def guest_transport(request: TransportRequest):
+        nonlocal transport_request, transport_seq
+        require_room(request.room)
+        now = store.state.now_playing
+        if now is None:
+            raise HTTPException(status_code=409, detail="Nothing is playing.")
+        if request.song_id is not None and request.song_id != now.id:
+            raise HTTPException(status_code=409, detail="That song is no longer playing.")
+        owner = store.owner_of(now.id)
+        own_song = owner != "" and owner == request.device.strip()
+        if not (setup_store.config.guest_control or own_song):
+            raise HTTPException(status_code=403, detail="Only the host can control playback.")
+        transport_seq += 1
+        transport_request = {
+            "id": transport_seq,
+            "action": request.action,
+            "song_id": now.id,
+            "at_ms": int(time.time() * 1000),
+        }
+        payload = guest_state_payload()
+        await hub.publish(json.dumps(payload))
+        return payload
+
     @app.post("/api/host/advance")
     async def host_advance(request: Request, room: str = Query(...)):
         require_local(request)
@@ -1307,6 +1347,15 @@ def create_app(
         payload = store.state.model_dump(mode="json")
         payload["went_back"] = item is not None
         return payload
+
+    @app.post("/api/host/transport/ack")
+    async def host_transport_ack(request: Request, ack: TransportAck, room: str = Query(...)):
+        nonlocal transport_request
+        require_local(request)
+        require_room(room)
+        if transport_request is not None and transport_request["id"] == ack.id:
+            transport_request = None
+        return {"ok": True}
 
     @app.delete("/api/host/queue/{song_id}")
     async def host_remove_from_queue(request: Request, song_id: str, room: str = Query(...)):

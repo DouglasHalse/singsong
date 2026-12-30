@@ -29,6 +29,8 @@ let playbackTimer = 0;
 let castSender = null;
 let wakeLock = null;
 let qualityPopFor = null;
+let currentMode = "lobby";
+let lastTransportId = 0;
 
 app.innerHTML = `
   <div class="host-shell">
@@ -681,6 +683,7 @@ function render() {
 
   // The right panel stays up whenever there is a current song: the join QR card is shown
   // during preparing and prompt screens too, so guests can still scan while a song processes.
+  currentMode = mode;
   const sideVisible = mode !== "lobby";
   $(".host-shell")?.classList.toggle("has-side", sideVisible);
 
@@ -778,6 +781,39 @@ async function goBack() {
   }
 }
 
+// Guest phones send pause/play/back through the room payload; only the host page owns the player.
+const TRANSPORT_MAX_AGE_MS = 10000;
+
+function handleTransport(request) {
+  const id = Number(request?.id);
+  if (!Number.isFinite(id) || id <= lastTransportId) return;
+  lastTransportId = id;
+  const now = state?.now_playing;
+  const fresh = Date.now() - Number(request.at_ms || 0) <= TRANSPORT_MAX_AGE_MS;
+  if (fresh && now && request.song_id === now.id && currentMode === "player") {
+    if (request.action === "pause") setPlaying(false);
+    else if (request.action === "play") setPlaying(true);
+    else if (request.action === "back") void goBack();
+  }
+  void ackTransport(id);
+}
+
+async function ackTransport(id) {
+  try {
+    await fetch(`/api/host/transport/ack?room=${encodeURIComponent(room)}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id }),
+    });
+  } catch {}
+}
+
+function setPlaying(playing) {
+  player.setPlaying(playing);
+  syncTransport();
+  window.setTimeout(reportPlayback, 200);
+}
+
 async function setBacking(source) {
   if (switchingBacking) return;
   switchingBacking = true;
@@ -835,7 +871,9 @@ async function boot() {
   syncCast(roomInfo.cast_app_id);
   const events = new EventSource(`/api/events?room=${encodeURIComponent(room)}`);
   events.addEventListener("state", (event) => {
-    applyState(JSON.parse(event.data));
+    const data = JSON.parse(event.data);
+    applyState(data);
+    handleTransport(data.transport);
   });
   render();
   window.setInterval(pollSetupNeeded, 5000);

@@ -7,6 +7,10 @@ export const ICON = {
   check: '<svg viewBox="0 0 12 12" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2.2 6.3 2.4 2.4 5.2-5.5"/></svg>',
   repeat: '<svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.9 6.4A5.5 5.5 0 0 1 13 5"/><path d="M13.1 2.2V5H10.3"/><path d="M13.1 9.6A5.5 5.5 0 0 1 3 11"/><path d="M2.9 13.8V11h2.8"/></svg>',
   skip: '<svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M3.2 2.8v10.4L10.4 8 3.2 2.8Z"/><rect x="11.4" y="2.8" width="1.9" height="10.4" rx="0.9"/></svg>',
+  back: '<svg viewBox="0 0 16 16" width="15" height="15" fill="currentColor" aria-hidden="true"><path d="M4 3.2h1.8v9.6H4z"/><path d="M12.4 3.2v9.6L6.1 8z"/></svg>',
+  play: '<svg class="tp-play" viewBox="0 0 16 16" width="15" height="15" fill="currentColor" aria-hidden="true"><path d="M5.2 3.2v9.6L12.6 8z"/></svg>',
+  pause: '<svg class="tp-pause" viewBox="0 0 16 16" width="15" height="15" fill="currentColor" aria-hidden="true"><rect x="4.2" y="3.2" width="2.6" height="9.6" rx="1"/><rect x="9.2" y="3.2" width="2.6" height="9.6" rx="1"/></svg>',
+  next: '<svg viewBox="0 0 16 16" width="15" height="15" fill="currentColor" aria-hidden="true"><path d="M3.6 3.2v9.6L9.9 8z"/><path d="M10.2 3.2H12v9.6h-1.8z"/></svg>',
   trash: '<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4.5h10M6.5 4.5V3h3v1.5M4.5 4.5l.6 8.5h5.8l.6-8.5M6.7 7v3.4M9.3 7v3.4"/></svg>',
   chevronsLeft: '<svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.6 3.6 3.2 8l4.4 4.4M12.4 3.6 8 8l4.4 4.4"/></svg>',
 };
@@ -78,6 +82,7 @@ export function nowCardMarkup(now, opts = {}) {
   const mine = Boolean(opts.mine);
   const swipeable = opts.swipeable ?? mine;
   const playing = opts.playing !== false;
+  const controls = status.ready && swipeable;
   const card = `<article class="g-card now ${status.cls}" data-song-id="${esc(now.id)}">
     <div class="g-num g-live"><span class="eq${playing ? "" : " is-paused"}" aria-hidden="true"><i></i><i></i><i></i></span></div>
     <div class="g-main">
@@ -87,6 +92,7 @@ export function nowCardMarkup(now, opts = {}) {
       ${progressRowMarkup(now)}
     </div>
     ${swipeable ? swipeHint() : "<span></span>"}
+    ${controls ? transportRowMarkup(playing) : ""}
   </article>`;
   if (!swipeable) return card;
   return swipeWrap(
@@ -94,6 +100,16 @@ export function nowCardMarkup(now, opts = {}) {
     `<button class="swipe-action skip" type="button" data-skip-now="${esc(now.id)}" tabindex="-1">${ICON.skip}<span>Skip</span></button>`,
     " now-swipe",
   );
+}
+
+// Same Back / Play-Pause / Skip group as the host header, in the Now singing card.
+function transportRowMarkup(playing) {
+  const label = playing ? "Pause" : "Play";
+  return `<div class="transport g-transport" role="group" aria-label="Playback controls">
+      <button class="transport-btn" type="button" data-transport="back" title="Restart song (press again for the previous song)" aria-label="Restart song or play the previous song">${ICON.back}</button>
+      <button class="transport-btn play" type="button" data-transport="toggle" title="${label}" aria-label="${label}" data-playing="${playing ? "true" : "false"}">${ICON.play}${ICON.pause}</button>
+      <button class="transport-btn" type="button" data-transport="skip" title="Skip song" aria-label="Skip song">${ICON.next}</button>
+    </div>`;
 }
 
 export function queueCardMarkup(item, index, opts = {}) {

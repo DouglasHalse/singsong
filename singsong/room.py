@@ -134,11 +134,11 @@ class RoomStore:
             return {}
         if not isinstance(raw, dict):
             return {}
-        active = {item.id for item in self._active_songs()}
+        active = self._remembered_song_ids()
         return {str(song_id): str(device) for song_id, device in raw.items() if song_id in active and device}
 
     def _save_owners(self) -> None:
-        active = {item.id for item in self._active_songs()}
+        active = self._remembered_song_ids()
         self._owners = {song_id: device for song_id, device in self._owners.items() if song_id in active}
         self._owners_path.parent.mkdir(parents=True, exist_ok=True)
         tmp = self._owners_path.with_name(self._owners_path.name + ".tmp")
@@ -150,6 +150,12 @@ class RoomStore:
         if self._state.now_playing is not None:
             items.insert(0, self._state.now_playing)
         return items
+
+    # Owned songs include the Back replay stack so a restored song keeps its requester's controls.
+    def _remembered_song_ids(self) -> set[str]:
+        ids = {item.id for item in self._active_songs()}
+        ids.update(item.id for item in self._state.played)
+        return ids
 
     def _location(self, song_id: str) -> tuple[str, int | None]:
         if self._state.now_playing is not None and self._state.now_playing.id == song_id:
@@ -219,7 +225,6 @@ class RoomStore:
         if self._state.now_playing is not None:
             self._remember_played(self._state.now_playing)
             self._remember_previous(self._state.now_playing)
-            self._owners.pop(self._state.now_playing.id, None)
         self._state.now_playing = self._state.queue.pop(0) if self._state.queue else None
         self.save()
         return self._state.now_playing
@@ -237,7 +242,6 @@ class RoomStore:
         self._state.history = [song for song in self._state.history if song.video_id != item.video_id]
         if self._state.now_playing is not None:
             interrupted = self._state.now_playing
-            self._owners.pop(interrupted.id, None)
             self._state.queue = [song for song in self._state.queue if song.video_id != interrupted.video_id]
             self._state.queue.insert(0, interrupted)
         self._state.queue = [song for song in self._state.queue if song.video_id != item.video_id]

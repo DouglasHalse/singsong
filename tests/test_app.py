@@ -536,6 +536,7 @@ def test_setup_and_host_endpoints_are_local_only(tmp_path):
         assert remote.post("/api/llm/test", json={}).status_code == 403
         assert remote.post("/api/host/advance?room=ABCD").status_code == 403
         assert remote.post("/api/host/previous?room=ABCD").status_code == 403
+        assert remote.post("/api/host/transport/ack?room=ABCD", json={"id": 1}).status_code == 403
         assert remote.post("/api/host/backing?room=ABCD&source=instrumental").status_code == 403
         assert remote.post("/api/host/fallback?room=ABCD").status_code == 403
         assert remote.delete("/api/host/queue/anything?room=ABCD").status_code == 403
@@ -2620,6 +2621,149 @@ def test_guest_control_setting_allows_any_guest_to_skip_and_remove(tmp_path):
         assert patched_off.json()["config"]["guest_control"] is False
         refused = client.post("/api/queue/skip", json={"room": "ABCD", "device": "device-3"})
         assert refused.status_code == 403
+
+
+def test_guest_transport_requests_reach_the_host_stream_and_clear_on_ack(tmp_path):
+    store = RoomStore(tmp_path / "state.json", room_code="ABCD")
+    hub = EventHub()
+    app = create_app(
+        Settings(data_dir=tmp_path, port=8765),
+        store=store,
+        hub=hub,
+        prep=FakePrep(),
+        youtube=FakeYouTube(),
+        setup_store=SetupStore(tmp_path / "config.json"),
+        firewall_requester=FakeFirewall(),
+        firewall_info=FakeFirewallInfo(),
+    )
+    queue = hub.subscribe()
+
+    def drain():
+        messages = []
+        while True:
+            try:
+                messages.append(json.loads(queue.get_nowait()))
+            except asyncio.QueueEmpty:
+                return messages
+
+    with TestClient(app) as client:
+        first = client.post(
+            "/api/queue",
+            json={"room": "ABCD", "device": "device-1", "song": song_json("origAAAAAAA")},
+        ).json()
+        now_id = first["now_playing"]["id"]
+        client.post(
+            "/api/queue",
+            json={
+                "room": "ABCD",
+                "device": "device-2",
+                "song": song_json("origBBBBBBB", title="Other"),
+            },
+        )
+        drain()
+
+        denied = client.post(
+            "/api/queue/transport",
+            json={"room": "ABCD", "device": "device-2", "song_id": now_id, "action": "pause"},
+        )
+        assert denied.status_code == 403
+        anonymous = client.post(
+            "/api/queue/transport",
+            json={"room": "ABCD", "song_id": now_id, "action": "pause"},
+        )
+        assert anonymous.status_code == 403
+        stale = client.post(
+            "/api/queue/transport",
+            json={"room": "ABCD", "device": "device-1", "song_id": "gone", "action": "pause"},
+        )
+        assert stale.status_code == 409
+        bad = client.post(
+            "/api/queue/transport",
+            json={"room": "ABCD", "device": "device-1", "action": "skip"},
+        )
+        assert bad.status_code == 422
+        assert drain() == []
+
+        paused = client.post(
+            "/api/queue/transport",
+            json={"room": "ABCD", "device": "device-1", "song_id": now_id, "action": "pause"},
+        )
+        assert paused.status_code == 200
+        request = paused.json()["transport"]
+        assert request["action"] == "pause"
+        assert request["song_id"] == now_id
+        assert [message.get("transport", {}).get("action") for message in drain()] == ["pause"]
+
+        back = client.post(
+            "/api/queue/transport",
+            json={"room": "ABCD", "device": "device-1", "action": "back"},
+        ).json()
+        assert back["transport"]["id"] == request["id"] + 1
+        assert back["transport"]["action"] == "back"
+        drain()
+
+        # A late ack for an older request leaves the newer one pending.
+        client.post("/api/host/transport/ack?room=ABCD", json={"id": request["id"]})
+        play = client.post(
+            "/api/queue/transport", json={"room": "ABCD", "device": "device-1", "action": "play"}
+        ).json()
+        assert play["transport"]["id"] == request["id"] + 2
+        drain()
+        acked = client.post("/api/host/transport/ack?room=ABCD", json={"id": request["id"] + 2})
+        assert acked.status_code == 200
+        # The host's next playback report broadcasts the guest payload without the acked request.
+        client.post(
+            "/api/host/playback?room=ABCD",
+            json={"song_id": now_id, "playing": True, "position_sec": 4.0},
+        )
+        assert [message["playing"] for message in drain()] == [True]
+        assert "transport" not in client.get("/api/room").json()["state"]
+
+        # Queue control opens the same transport requests to every guest.
+        client.patch("/api/setup", json={"guest_control": True})
+        drain()
+        other = client.post(
+            "/api/queue/transport",
+            json={"room": "ABCD", "device": "device-2", "action": "back"},
+        )
+        assert other.status_code == 200
+        assert other.json()["transport"]["action"] == "back"
+        drain()
+
+        for _ in range(2):
+            client.post("/api/queue/skip", json={"room": "ABCD", "device": "device-1"})
+        nothing = client.post(
+            "/api/queue/transport", json={"room": "ABCD", "device": "device-1", "action": "pause"}
+        )
+        assert nothing.status_code == 409
+
+
+def test_guest_controls_follow_the_restored_song_after_back(tmp_path):
+    app, prep, youtube, store, setup, firewall = make_app(tmp_path)
+    with TestClient(app) as client:
+        first = client.post(
+            "/api/queue",
+            json={"room": "ABCD", "device": "device-1", "song": song_json("origAAAAAAA")},
+        ).json()
+        client.post(
+            "/api/queue",
+            json={"room": "ABCD", "device": "device-2", "song": song_json("origBBBBBBB", title="Other")},
+        )
+        now_id = first["now_playing"]["id"]
+        client.post("/api/host/advance?room=ABCD")
+        back = client.post("/api/host/previous?room=ABCD").json()
+        assert back["went_back"] is True
+        assert back["now_playing"]["id"] == now_id
+        restored = client.post(
+            "/api/queue/transport",
+            json={"room": "ABCD", "device": "device-1", "song_id": now_id, "action": "pause"},
+        )
+        assert restored.status_code == 200
+        interrupted_id = back["queue"][0]["id"]
+        refused = client.delete(f"/api/queue/{interrupted_id}?room=ABCD&device=device-1")
+        assert refused.status_code == 403
+        removed = client.delete(f"/api/queue/{interrupted_id}?room=ABCD&device=device-2")
+        assert removed.status_code == 200
 
 
 def test_remover_install_endpoint_fetches_only_the_speech_runtime(tmp_path):

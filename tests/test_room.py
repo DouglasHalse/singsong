@@ -481,6 +481,17 @@ def test_remove_queued_clears_the_owner_and_advance_remembers_history(tmp_path):
     store.advance()
     assert [entry.video_id for entry in store.state.history] == ["origAAAAAAA"]
     assert store.state.history[0].singer == "Alex"
+    # The advanced song stays on the Back replay stack, so its requester keeps it.
+    assert store.owner_of(first.id) == "d1"
+
+
+def test_owner_is_dropped_once_the_replay_stack_evicts_the_song(tmp_path):
+    store = RoomStore(tmp_path / "state.json", room_code="ABCD")
+    first = store.add_song(song("origAAAAAAA"), added_by="d1")
+    for index in range(13):
+        store.add_song(song(f"vid{index + 1:08d}"))
+        store.advance()
+    assert first.id not in [item.id for item in store.state.played]
     assert store.owner_of(first.id) == ""
 
 
@@ -550,8 +561,29 @@ def test_request_ownership_survives_reload_without_entering_state(tmp_path):
     reloaded.advance()
     again = RoomStore(tmp_path / "state.json")
     assert again.owner_of(second.id) == ""
-    assert again.owner_of(first.id) == ""
-    assert json.loads(owners_file.read_text(encoding="utf-8")) == {}
+    # The advanced song is on the Back replay stack and keeps its requester's ownership.
+    assert again.owner_of(first.id) == "device-1"
+    assert json.loads(owners_file.read_text(encoding="utf-8")) == {first.id: "device-1"}
+
+
+def test_previous_keeps_request_ownership_for_the_restored_and_interrupted_songs(tmp_path):
+    ids = iter(["song-1", "song-2"])
+    store = ready_store(tmp_path, ids)
+    a = store.add_song(song("origAAAAAAA"), singer="Alex", added_by="d1")
+    b = store.add_song(song("origBBBBBBB", title="Other"), singer="Jordan", added_by="d2")
+    mark_ready(store, a.id)
+    mark_ready(store, b.id)
+    store.advance()  # b playing, a on the replay stack
+    assert store.owner_of(b.id) == "d2"
+    restored = store.previous()
+    assert restored is not None and restored.id == a.id
+    assert store.owner_of(a.id) == "d1"
+    # The interrupted song returns to Up next and keeps its requester too.
+    assert store.state.queue[0].id == b.id
+    assert store.owner_of(b.id) == "d2"
+    reloaded = RoomStore(tmp_path / "state.json")
+    assert reloaded.owner_of(a.id) == "d1"
+    assert reloaded.owner_of(b.id) == "d2"
 
 
 def test_state_revision_increments_on_every_save_and_persists(tmp_path):

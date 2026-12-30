@@ -180,6 +180,26 @@ test("host header uses Back, Play/Pause and Skip forward transport buttons inste
   assert.match(appCss, /\.transport-btn\[data-playing="true"\] \.tp-pause \{ display: block; \}/);
 });
 
+test("the phone's Now singing card carries the host's Back, Play/Pause and Skip transport buttons", () => {
+  const guestViewJs = readFileSync("singsong/web/static/js/guest-view.js", "utf8");
+  const guestJs = readFileSync("singsong/web/static/js/guest.js", "utf8");
+  const transport = block(appCss, ".g-transport");
+  assert.match(transport, /grid-column: 1 \/ -1/);
+  assert.match(transport, /justify-self: center/);
+  assert.match(block(appCss, ".g-transport .transport-btn"), /width: 40px; height: 40px/);
+  assert.match(guestViewJs, /function transportRowMarkup\(playing\)/);
+  assert.match(guestViewJs, /const controls = status\.ready && swipeable;/);
+  assert.match(guestViewJs, /data-transport="back"/);
+  assert.match(guestViewJs, /data-transport="toggle"/);
+  assert.match(guestViewJs, /data-transport="skip"/);
+  assert.match(guestJs, /\/api\/queue\/transport/);
+  assert.match(guestJs, /function controlPlayback\(action\)/);
+  assert.match(guestJs, /closest\("\.swipe-action"\) \|\| event\.target\.closest\("\.g-transport"\)/);
+  assert.match(hostJs, /handleTransport\(data\.transport\)/);
+  assert.match(hostJs, /\/api\/host\/transport\/ack\?room=/);
+  assert.match(hostJs, /player\.setPlaying\(playing\)/);
+});
+
 test("equalizers stop animating while the host has the song paused", () => {
   assert.match(hostJs, /function syncNowCardPlayback\(playing\)/);
   assert.match(hostJs, /label\.textContent !== text/);

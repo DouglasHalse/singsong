@@ -330,7 +330,7 @@ function closeOpenSwipe() {
 function installSwipe(container) {
   container.addEventListener("pointerdown", (event) => {
     if (event.button !== undefined && event.button !== 0) return;
-    if (event.target.closest(".swipe-action")) return;
+    if (event.target.closest(".swipe-action") || event.target.closest(".g-transport")) return;
     const card = event.target.closest(".swipe-row[data-swipe] > .g-card");
     if (!card) {
       if (openSwipeId) closeOpenSwipe();
@@ -416,6 +416,24 @@ async function skipNow(songId) {
     showToast(`Skipped ${title}`);
   } catch (error) {
     showToast(error.message || "Could not skip the song.");
+  }
+}
+
+// Pause/Play and Back are relayed to the host page, which owns the player.
+async function controlPlayback(action) {
+  const now = state?.now_playing;
+  if (!now) return;
+  try {
+    const response = await fetch("/api/queue/transport", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ room, device: getDevice(), song_id: now.id, action }),
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.detail || "Could not control playback.");
+    applyState(data);
+  } catch (error) {
+    showToast(error.message || "Could not control playback.");
   }
 }
 
@@ -826,8 +844,17 @@ function boot() {
   });
   $("#video-back").addEventListener("click", closeVideoNotice);
   $("#now-card").addEventListener("click", (event) => {
-    const button = event.target.closest("[data-skip-now]");
-    if (button) skipNow(button.dataset.skipNow);
+    const skip = event.target.closest("[data-skip-now]");
+    if (skip) {
+      skipNow(skip.dataset.skipNow);
+      return;
+    }
+    const button = event.target.closest("[data-transport]");
+    if (!button) return;
+    const action = button.dataset.transport;
+    if (action === "skip") skipNow(state?.now_playing?.id);
+    else if (action === "toggle") controlPlayback(state?.playing === false ? "play" : "pause");
+    else if (action === "back") controlPlayback("back");
   });
   installSwipe($("#queue-list"));
   installSwipe($("#now-card"));
