@@ -249,3 +249,146 @@ def test_latency_ms_adds_both_stream_latencies_and_the_ring_fill():
 
     monitor.stop()
     assert monitor.latency_ms() is None
+
+
+class FakeDuplexStream:
+    def __init__(self, **kwargs):
+        self.kwargs = kwargs
+        self.callback = kwargs.get("callback")
+        self.active = False
+        self.closed = False
+        self.started = 0
+        self.latency = (0.022, 0.027)
+
+    def start(self):
+        self.started += 1
+        self.active = True
+
+    def stop(self):
+        self.active = False
+
+    def close(self):
+        self.active = False
+        self.closed = True
+
+
+class FakeWasapiSettings:
+    def __init__(self, exclusive=False, auto_convert=False, explicit_sample_format=False):
+        self.exclusive = exclusive
+        self.auto_convert = auto_convert
+        self.explicit_sample_format = explicit_sample_format
+
+
+class DuplexFakeSD(FakeSD):
+    """FakeSD plus the sounddevice duplex API used for the direct mic -> output stream."""
+
+    WasapiSettings = FakeWasapiSettings
+
+    def Stream(self, **kwargs):
+        stream = FakeDuplexStream(**kwargs)
+        self.streams.append(stream)
+        return stream
+
+
+def test_duplex_stream_replaces_the_bridge_when_available():
+    fake = DuplexFakeSD(inputs=(("Microphone (Webcam)", 48000),), output=("Out", 96000))
+    monitor = make_monitor(fake)
+
+    assert monitor.apply(["Microphone (Webcam)"]) is True
+    assert len(fake.streams) == 1
+    stream = fake.streams[0]
+    assert isinstance(stream, FakeDuplexStream)
+    assert stream.kwargs["device"] == (2, 3)  # WASAPI input, default WASAPI output
+    assert stream.kwargs["channels"] == (1, 2)
+    assert stream.kwargs["samplerate"] == 96000
+    assert stream.kwargs["blocksize"] == 480  # 5 ms at 96 kHz
+    assert stream.kwargs["latency"] == "low"
+    input_settings, output_settings = stream.kwargs["extra_settings"]
+    assert input_settings.auto_convert is True and output_settings is None
+    channel = monitor._channels[0]
+    assert channel.stream is stream and channel.in_stream is None and channel.ring is None
+    assert monitor.latency_ms() == pytest.approx(49.0)
+    monitor.stop()
+    assert stream.closed
+
+
+def test_duplex_stream_skips_auto_convert_when_the_rates_match():
+    fake = DuplexFakeSD(inputs=(("Microphone (Webcam)", 48000),), output=("Out", 48000))
+    monitor = make_monitor(fake)
+
+    assert monitor.apply(["Microphone (Webcam)"]) is True
+    stream = fake.streams[0]
+    assert stream.kwargs["extra_settings"] is None
+    assert stream.kwargs["blocksize"] == 240  # 5 ms at 48 kHz
+    assert monitor.latency_ms() == pytest.approx(49.0)
+    monitor.stop()
+
+
+def test_duplex_callback_applies_gain_and_mute():
+    fake = DuplexFakeSD(inputs=(("Microphone (Webcam)", 48000),), output=("Out", 96000))
+    monitor = make_monitor(fake)
+    assert monitor.apply(["Microphone (Webcam)"], [0.5], [False]) is True
+    callback = fake.streams[0].callback
+    indata = np.full((480, 1), 0.4, dtype=np.float32)
+    outdata = np.zeros((480, 2), dtype=np.float32)
+
+    callback(indata, outdata, 480, None, None)
+    assert np.allclose(outdata, 0.2)  # 0.4 * gain, both output channels
+
+    assert monitor.apply(["Microphone (Webcam)"], [0.5], [True]) is True
+    callback(indata, outdata, 480, None, None)
+    assert np.all(outdata == 0.0)
+    monitor.stop()
+
+
+def test_duplex_stream_failure_falls_back_to_the_bridged_pair():
+    class FailingDuplexSD(DuplexFakeSD):
+        def Stream(self, **kwargs):
+            raise RuntimeError("duplex not available")
+
+    fake = FailingDuplexSD(inputs=(("Microphone (Webcam)", 48000),), output=("Out", 96000))
+    monitor = make_monitor(fake)
+
+    assert monitor.apply(["Microphone (Webcam)"]) is True
+    assert [stream.kind for stream in fake.streams] == ["in", "out"]
+    assert monitor._channels[0].ring is not None
+    assert monitor.latency_ms() == pytest.approx((0.022 + 0.022 + TARGET_FILL_SEC) * 1000)
+    monitor.stop()
+
+
+def test_duplex_channel_recovers_after_its_stream_stops():
+    fake = DuplexFakeSD(inputs=(("Microphone (Webcam)", 48000),), output=("Out", 96000))
+    monitor = make_monitor(fake)
+    assert monitor.apply(["Microphone (Webcam)"], [0.5], [False]) is True
+    first = fake.streams[0]
+    first.stop()
+
+    monitor._watchdog_tick()
+    assert first.closed
+    assert len(fake.streams) == 2
+    recovered = monitor._channels[0]
+    assert recovered.stream is fake.streams[1] and fake.streams[1].active
+    assert recovered.gain == 0.5
+    monitor.stop()
+    assert fake.streams[1].closed
+
+
+def test_duplex_stream_is_closed_when_it_fails_to_start():
+    class StartFailsSD(DuplexFakeSD):
+        def Stream(self, **kwargs):
+            stream = FakeDuplexStream(**kwargs)
+
+            def fail():
+                raise RuntimeError("device busy")
+
+            stream.start = fail
+            self.streams.append(stream)
+            return stream
+
+    fake = StartFailsSD(inputs=(("Microphone (Webcam)", 48000),), output=("Out", 96000))
+    monitor = make_monitor(fake)
+
+    assert monitor.apply(["Microphone (Webcam)"]) is True
+    assert fake.streams[0].closed
+    assert [stream.kind for stream in fake.streams[1:]] == ["in", "out"]
+    monitor.stop()
