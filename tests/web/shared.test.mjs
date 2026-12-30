@@ -6,7 +6,7 @@ test("THEMES lists the palettes with Midnight as the default", () => {
   assert.equal(DEFAULT_THEME, "midnight");
   assert.deepEqual(
     THEMES.map((theme) => theme.id),
-    ["midnight", "stage-lights", "neon-arcade", "vinyl-lounge"],
+    ["midnight", "stage-lights", "neon-arcade", "green-room", "vinyl-lounge"],
   );
   assert.equal(themeFor("neon-arcade").label, "Neon Arcade");
   assert.equal(themeFor(undefined).id, "midnight");

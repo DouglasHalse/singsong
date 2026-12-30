@@ -2670,6 +2670,37 @@ label { display: flex; flex-direction: column; gap: 6px; font-size: 0.8rem; colo
   --ss-panel: rgba(6, 8, 26, 0.92);
 }
 
+:root[data-theme="green-room"] {
+  --ss-bg: #07130E;
+  --ss-bg-glow: #143D2C;
+  --ss-surface: #0D2118;
+  --ss-surface-2: #143024;
+  --ss-text: #F1F8F2;
+  --ss-muted: #93B3A2;
+  --ss-line: rgba(150, 235, 190, 0.14);
+  --ss-line-strong: rgba(150, 235, 190, 0.30);
+  --ss-glass: rgba(150, 235, 190, 0.055);
+  --ss-glass-strong: rgba(150, 235, 190, 0.09);
+  --ss-accent: #45D68A;
+  --ss-accent-hover: #6BE3A4;
+  --ss-accent-contrast: #04150C;
+  --ss-accent-2: #DFC77E;
+  --ss-ok: #7DE0A6;
+  --ss-warn: #E6CE7E;
+  --ss-bad: #F29A96;
+  --ss-tier-verified: #7DE0A6;
+  --ss-tier-unverified: #E6CE7E;
+  --ss-tier-generated: #72D8C8;
+  --ss-tier-vocal: #96C0EE;
+  --ss-tier-plain: #C3B4E8;
+  --ss-tier-none: #F29A96;
+  --ss-tier-wait: #93B3A2;
+  --ss-tint-rgb: 200 240 215;
+  --ss-ink-rgb: 7 19 14;
+  --ss-pop: #0F2A1E;
+  --ss-panel: rgba(7, 19, 14, 0.92);
+}
+
 :root[data-theme="vinyl-lounge"] {
   --ss-bg: #F4EADB;
   --ss-bg-glow: #FFF6E6;

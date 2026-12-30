@@ -18,10 +18,12 @@ import {
 
 test("themeOptionsHtml renders one radio per theme with its swatch palette", () => {
   const html = themeOptionsHtml("stage-lights");
-  assert.equal((html.match(/name="theme"/g) || []).length, 4);
+  assert.equal((html.match(/name="theme"/g) || []).length, 5);
   assert.match(html, /value="stage-lights" checked/);
   assert.match(html, /class="theme-option is-selected" data-theme-id="stage-lights"/);
   assert.match(html, /--sw-bg:#120906;--sw-surface:#1D0F09;--sw-accent:#FFB347;--sw-text:#FFF4E6/);
+  assert.match(html, /--sw-bg:#07130E;--sw-surface:#0D2118;--sw-accent:#45D68A;--sw-text:#F1F8F2/);
+  assert.match(html, />Green Room</);
   assert.match(html, />Stage Lights</);
   assert.match(themeOptionsHtml("bogus"), /value="midnight" checked/);
 });

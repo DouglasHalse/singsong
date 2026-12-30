@@ -295,6 +295,8 @@ def test_theme_defaults_to_midnight_and_persists(tmp_path):
     assert store.config.theme == "midnight"
     assert store.update(theme="vinyl-lounge").theme == "vinyl-lounge"
     assert SetupStore(path).config.theme == "vinyl-lounge"
+    assert store.update(theme="green-room").theme == "green-room"
+    assert SetupStore(path).config.theme == "green-room"
     legacy = tmp_path / "legacy.json"
     legacy.write_text(json.dumps({"setup_complete": True}), encoding="utf-8")
     assert SetupStore(legacy).config.theme == "midnight"
