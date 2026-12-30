@@ -504,10 +504,16 @@ export function queueMarkup(snapshot) {
       const prog = preparingCard(item)
         ? `<span class="disp-q-prog"><span class="disp-q-phase">${esc(prepStageLabel(item))}</span><span class="disp-bar-mini"><span style="width:${prepProgress(item)}%"></span></span></span>`
         : "";
+      // Only a song that is not ready yet gets a badge (waiting or its progress percent);
+      // ready cards carry no compatibility tier text.
+      const badge =
+        item?.phase === "ready"
+          ? ""
+          : `<span class="disp-q-badge badge ${meta.cls}">${esc(meta.short)}</span>`;
       return `<article class="disp-q-card ${meta.cls}" data-id="${esc(item.id)}">
         <span class="disp-q-index">${index + 1}</span>
         <span class="disp-q-main"><span class="disp-q-title"><span class="marquee-text">${esc(item.title)}</span></span><span class="disp-q-artist"><span class="marquee-text">${esc(item.artist)}</span></span>${singer}${prog}</span>
-        <span class="disp-q-badge badge ${meta.cls}">${esc(meta.short)}</span>
+        ${badge}
       </article>`;
     })
     .join("");

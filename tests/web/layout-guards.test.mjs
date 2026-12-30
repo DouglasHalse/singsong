@@ -207,10 +207,32 @@ test("equalizers stop animating while the host has the song paused", () => {
   assert.match(appCss, /\.eq\.is-paused i,\s*\n\.now-card\[data-playing="false"\] \.eq i \{ animation-play-state: paused; \}/);
   assert.match(appCss, /\.now-card\[data-playing="false"\] \.eq \{ opacity: 0\.45; \}/);
   assert.match(appCss, /\.live-meta\.paused \.live-dot \{ background: var\(--ss-muted\); box-shadow: none; \}/);
+});
+
+test("the phone page drops the Now singing header and covers itself with Reconnecting when not live", () => {
   const guestJs = readFileSync("singsong/web/static/js/guest.js", "utf8");
   const guestHtml = readFileSync("singsong/web/index.html", "utf8");
-  assert.match(guestJs, /function syncNowLive\(playing\)/);
-  assert.match(guestHtml, /class="sec-meta live-meta"><i class="live-dot"><\/i><span class="live-label">Live<\/span><\/span>/);
+  const guestViewJs = readFileSync("singsong/web/static/js/guest-view.js", "utf8");
+  const overlay = block(appCss, ".reconnect-overlay");
+  assert.match(overlay, /position: fixed/);
+  assert.match(overlay, /inset: 0/);
+  assert.match(overlay, /z-index: 45/);
+  assert.match(appCss, /\.reconnect-overlay\[hidden\] \{ display: none; \}/);
+  assert.match(block(appCss, ".reconnect-ring"), /animation: signin-spin/);
+  assert.match(appCss, /\.guest-overlay,\s*\n\s*\.reconnect-overlay,\s*\n\s*\.reconnect-ring,/);
+  assert.match(
+    guestHtml,
+    /<div class="reconnect-overlay" id="reconnect-overlay" role="status" aria-live="polite" hidden>\s*<span class="reconnect-ring" aria-hidden="true"><\/span>\s*<span>Reconnecting…<\/span>\s*<\/div>/,
+  );
+  assert.ok(!guestHtml.includes("live-meta"));
+  assert.ok(!guestHtml.includes("<h2>Now singing</h2>"));
+  assert.ok(!guestJs.includes("syncNowLive"));
+  assert.match(guestJs, /function setLive\(live\)/);
+  assert.match(guestJs, /source\.addEventListener\("open"/);
+  assert.match(guestJs, /source\.addEventListener\("error"/);
+  assert.match(guestJs, /setLive\(false\);/);
+  assert.match(guestJs, /setLive\(true\);/);
+  assert.match(guestViewJs, /if \(!status\.label\) return "";/);
 });
 
 test("host lyrics timeline keeps its hairline rail, tick emphasis and hover preview", () => {

@@ -60,13 +60,28 @@ const realSetTimeout = globalThis.setTimeout;
 globalThis.setTimeout = (fn, ms, ...args) =>
   ms >= 3000 ? { long: true, ms } : realSetTimeout(fn, ms, ...args);
 
+const eventSources = [];
 class FakeEventSource {
-  addEventListener() {}
-  close() {}
+  constructor(url) {
+    this.url = url;
+    this.listeners = {};
+    this.closed = false;
+    eventSources.push(this);
+  }
+  addEventListener(type, fn) {
+    (this.listeners[type] ||= []).push(fn);
+  }
+  emit(type, event = {}) {
+    for (const fn of this.listeners[type] || []) fn(event);
+  }
+  close() {
+    this.closed = true;
+  }
 }
 
 function installGlobals() {
   elements = new Map();
+  eventSources.length = 0;
   globalThis.location = { search: "?room=K7QP", origin: "http://192.168.0.5:8765" };
   globalThis.document = {
     visibilityState: "visible",
@@ -193,4 +208,35 @@ test("a failed add keeps the guest search overlay and add sheet open", async () 
   assert.equal(el("#confirm-sheet").hidden, false);
   assert.equal(el("#confirm-add").disabled, false);
   assert.match(el("#search-results").innerHTML, new RegExp(RESULT.video_id));
+});
+
+test("the phone page covers itself with the Reconnecting overlay while the stream is down", async () => {
+  await loadGuest("reconnect", {});
+  const source = eventSources[0];
+  const overlay = el("#reconnect-overlay");
+  overlay.hidden = true;
+  const pause = (ms) => new Promise((resolve) => realSetTimeout(resolve, ms));
+
+  source.emit("open");
+  assert.equal(overlay.hidden, true);
+  await pause(750);
+  assert.equal(overlay.hidden, true);
+
+  source.emit("error");
+  await pause(50);
+  assert.equal(overlay.hidden, true); // still inside the grace window
+  await pause(700);
+  assert.equal(overlay.hidden, false);
+
+  source.emit("state", {
+    data: JSON.stringify({ room_code: "K7QP", revision: 1, now_playing: null, queue: [], history: [] }),
+  });
+  assert.equal(overlay.hidden, true);
+
+  source.emit("error");
+  await pause(750);
+  assert.equal(overlay.hidden, false);
+
+  source.emit("open");
+  assert.equal(overlay.hidden, true);
 });

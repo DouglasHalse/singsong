@@ -223,7 +223,6 @@ function renderNow() {
   const mine = isMine(now.id);
   const swipeable = mine || guestControl();
   const playing = state.playing !== false;
-  syncNowLive(playing);
   const key = [now.id, now.phase, now.prep_stage || "", now.tier, now.singer, now.title, now.artist, mine ? "1" : "0", swipeable ? "1" : "0", playing ? "1" : "0"].join("|");
   if (key !== nowKey) {
     $("#now-card").innerHTML = nowCardMarkup(now, { mine, swipeable, playing });
@@ -231,15 +230,6 @@ function renderNow() {
   }
   patchProgress($("#now-card"), now);
   applySwipeState();
-}
-
-function syncNowLive(playing) {
-  const meta = $("#now-section .live-meta");
-  if (!meta) return;
-  meta.classList.toggle("paused", !playing);
-  const label = meta.querySelector(".live-label");
-  const text = playing ? "Live" : "Paused";
-  if (label && label.textContent !== text) label.textContent = text;
 }
 
 function renderQueue() {
@@ -439,23 +429,50 @@ async function controlPlayback(action) {
 }
 
 /* Live state stream */
+// The page is live while its EventSource is open and delivering frames. When it is not,
+// the Reconnecting overlay covers the page; a short grace keeps a page load or a wake-up
+// reconnect from flashing it.
+const RECONNECT_GRACE_MS = 600;
+let reconnectTimer = 0;
+
+function setLive(live) {
+  clearTimeout(reconnectTimer);
+  const overlay = $("#reconnect-overlay");
+  if (live) {
+    overlay.hidden = true;
+  } else if (document.visibilityState !== "hidden") {
+    reconnectTimer = setTimeout(() => {
+      overlay.hidden = false;
+    }, RECONNECT_GRACE_MS);
+  }
+}
+
 function openEvents() {
   if (events || !room) return;
+  setLive(false);
   const source = new EventSource(`/api/events?room=${encodeURIComponent(room)}`);
   events = source;
+  source.addEventListener("open", () => {
+    if (events === source) setLive(true);
+  });
   source.addEventListener("state", (event) => {
     if (events !== source) return;
+    setLive(true);
     try {
       applyState(JSON.parse(event.data));
     } catch {
       // ignore a malformed frame; the next state event replaces it
     }
   });
+  source.addEventListener("error", () => {
+    if (events === source) setLive(false);
+  });
 }
 function closeEvents() {
   if (!events) return;
   events.close();
   events = null;
+  setLive(false);
 }
 
 /* Search overlay */

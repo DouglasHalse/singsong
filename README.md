@@ -10,7 +10,7 @@ LAN-only: no accounts, no TLS, no authentication, no telemetry. Do not expose it
 - **Join by QR** — Guests scan the QR code on the TV (or open the guest URL) and land on a phone page with no app or account. A remembered name is shown on each request.
 - **Search that prefers real audio** — Official audio tracks from YouTube Music's song catalogue come first with an **Audio** badge and videos of the same recording fold into the song row. Live, remix, karaoke and cover videos stay listed with a **Video** badge (a one-time notice explains audio tracks usually sync best). Pasting a YouTube link requests that exact video — or its official song track when one matches. Queueing a song closes the search and returns to the queue.
 - **Lyrics hints in search** — Every result row carries a lyrics pill before you pick it: **Word sync** (word-level timing), **Synced** (line-timed), **Text only** (plain lyrics) or **No lyrics**, and **Generated lyrics** when LRCLIB has no record and the vocal remover will transcribe the song after queueing. **Checking** shows while the lookup runs; when LRCLIB rate limits the check rows show **Not checked** and a brief yellow toast says when it retries. Search and queueing are unaffected; preparing a song can still find lyrics on the web or add timings.
-- **Live queue** — **Now singing**, **Up next** (the only scrolling list), and **Recently sang** with one-tap **Sing again**. Songs already in the room are marked **Now singing** or **In queue**.
+- **Live queue** — the playing song's card, **Up next** (the only scrolling list), and **Recently sang** with one-tap **Sing again**. The page covers itself with **Reconnecting…** whenever its live connection drops. Songs already in the room are marked **Now singing** or **In queue**.
 - **Remove and skip** — Swipe left on your own waiting song to remove it (Undo restores its slot), or on your playing song to skip it. **Settings → Guests → Queue control** lets every guest remove any waiting song and control the playing one.
 - **Playback controls** — The **Now singing** card carries the host's **Back**, **Play/Pause** and **Skip** buttons while a song plays. **Back** restarts the current song; pressed again within the first 3 seconds, it steps back to the previously played song.
 - **Share the room** — Tapping the room pill copies the join link.
@@ -62,17 +62,7 @@ Every queued song shows how well SingSong can prepare it. On the host screen the
 - **Lyrics** — **Found** (LRCLIB / Better Lyrics) · **Generated** (from the song's own audio) · **None**.
 - **Sync** — **Synced · word / line / inferred**, **Text only**, **None**.
 
-Guest phones and the TV display's **Up next** cards keep the tier badges below. The TV display shows the playing song's quality as a horizontal **Backing / Lyrics / Sync** bar under the track title.
-
-| Badge | What plays |
-| --- | --- |
-| No lyrics · skip suggested | No lyrics were found; the host asks Skip / Play anyway instead of auto-playing. |
-| Lyrics only · no timings | Lyrics exist without reliable timings; the original track plays with plain lyrics. |
-| Neural synced lyrics | Plain lyrics whose line timing was estimated from the song's own audio with Whisper; the text scrolls line by line and the original track plays. |
-| Original vocals · synced lyrics | Synced lyrics over the original video; no usable instrumental was found. |
-| Original vocals · instrumental unverified | An instrumental candidate was found but not verified; the original video plays with synced lyrics and the candidate is never auto-played. |
-| Neural instrumental · synced lyrics | The vocal remover generated the backing track (and lyrics when needed) from the song's own audio. |
-| Instrumental · verified sync | A verified instrumental with synced lyrics and a clean vocal check. |
+Guest phones and the TV display's **Up next** cards carry no quality badge: a ready song shows just its title, artist and singer, and a song that is still preparing shows its preparation phase and progress instead. The TV display shows the playing song's quality as a horizontal **Backing / Lyrics / Sync** bar under the track title.
 
 ## Install
 

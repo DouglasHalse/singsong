@@ -37,11 +37,11 @@ export function clampPercent(value) {
   return Math.max(0, Math.min(100, Math.round(number)));
 }
 
-// Plain-language status for a card: the full tier label once prepared, the sub-state while preparing.
+// Plain-language status for a card: the prep sub-state while preparing; a ready song
+// only carries its tier class (left border colour), never a text line.
 export function cardStatus(item) {
   if (item?.phase === "ready" && item.tier && TIER_META[item.tier]) {
-    const meta = TIER_META[item.tier];
-    return { label: meta.label, cls: meta.cls, ready: true };
+    return { label: "", cls: TIER_META[item.tier].cls, ready: true };
   }
   if (item?.phase && item.phase !== "ready" && item.phase !== "queued") {
     return { label: prepLabel(item) || "Preparing…", cls: "tier-wait", ready: false };
@@ -74,7 +74,8 @@ function subLine(artist, singer, mine) {
 }
 
 function tierMarkup(status) {
-  return `<div class="g-tier ${status.cls}">${status.ready ? ICON.check : ""}${esc(status.label)}</div>`;
+  if (!status.label) return "";
+  return `<div class="g-tier ${status.cls}">${esc(status.label)}</div>`;
 }
 
 export function nowCardMarkup(now, opts = {}) {
