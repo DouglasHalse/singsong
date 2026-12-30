@@ -114,7 +114,7 @@ globalThis.document = {
 globalThis.window = { confirm: () => true };
 globalThis.requestAnimationFrame = () => 0;
 
-const { HostPopup, LLM_REFINE_WARNING, YOUTUBE_SIGNIN_LABEL, YOUTUBE_WAITING_LABEL, YOUTUBE_SIGNED_NONE, youtubeSignInView } = await import(
+const { HostPopup, LLM_REFINE_WARNING, YOUTUBE_SIGNIN_LABEL, YOUTUBE_WAITING_LABEL, YOUTUBE_SIGNED_NONE, delayResultMarkup, youtubeSignInView } = await import(
   "../../singsong/web/static/js/host-popup.js"
 );
 
@@ -2144,6 +2144,171 @@ test("the live mix skips a saved microphone that is no longer listed", async () 
     assert.deepEqual(started, [["mic-a"]]);
     assert.equal(await popup.startMixer(["gone"]), false);
     assert.deepEqual(started, [["mic-a"]]);
+  } finally {
+    delete globalThis.fetch;
+  }
+});
+
+test("the Microphones pane carries the delay test card", () => {
+  const popup = resetDom();
+  const html = popup.root.innerHTML;
+  assert.match(html, /id="mic-delay-card"/);
+  assert.match(html, /<h3>Delay test<\/h3>/);
+  assert.match(html, /id="mic-delay-run"[^>]*>Play test tone</);
+  assert.match(html, /id="mic-delay-results" hidden/);
+});
+
+test("delayResultMarkup renders milliseconds or no response", () => {
+  assert.equal(
+    delayResultMarkup({ label: "Mic 1", ms: 186.6 }),
+    '<div class="delay-row"><span class="mic-label">Mic 1</span><span class="delay-value">187 ms</span></div>',
+  );
+  assert.equal(
+    delayResultMarkup({ label: "Mic 2", ms: null }),
+    '<div class="delay-row"><span class="mic-label">Mic 2</span><span class="delay-value is-missing">No response</span></div>',
+  );
+});
+
+test("the delay test stays idle until microphones are running", () => {
+  const popup = resetDom();
+  popup.applyPayload(setupPayload({ mic_device_ids: ["mic-1"] }));
+  assert.equal(el("mic-delay-run").disabled, true);
+  assert.equal(el("mic-delay-run").textContent, "Play test tone");
+  assert.equal(el("mic-delay-status").textContent, "Enable microphones first.");
+  assert.equal(el("mic-delay-results").hidden, true);
+
+  popup.mixer = fakeMixer([{ label: "Mic A", source: "src-a" }]);
+  popup.setMicMode("test");
+  assert.equal(el("mic-delay-run").disabled, false);
+  assert.equal(el("mic-delay-status").textContent, "");
+});
+
+test("the delay test silences the browser monitor while measuring and restores it", async () => {
+  const popup = resetDom();
+  popup.mixer = fakeMixer([
+    { label: "Mic A", source: "src-a" },
+    { label: "Mic B", source: "src-b" },
+  ]);
+  popup.mixer.ctx = { id: "ctx" };
+  let during = null;
+  let sources = null;
+  popup.measureDelay = async (ctx, list) => {
+    during = popup.mixer.monitorOutput;
+    sources = list;
+    assert.equal(popup.delayRunning, true);
+    assert.equal(el("mic-delay-run").disabled, true);
+    assert.equal(el("mic-delay-run").textContent, "Playing tone…");
+    return [187.4, null];
+  };
+  await popup.runDelayTest();
+  assert.equal(during, false);
+  assert.deepEqual(sources, ["src-a", "src-b"]);
+  assert.equal(popup.mixer.monitorOutput, true);
+  assert.equal(popup.delayRunning, false);
+  assert.equal(el("mic-delay-run").disabled, false);
+  assert.equal(el("mic-delay-run").textContent, "Play test tone");
+  assert.equal(el("mic-delay-status").textContent, "");
+  assert.equal(el("mic-delay-results").hidden, false);
+  assert.match(
+    el("mic-delay-results").innerHTML,
+    /<span class="mic-label">Mic 1<\/span><span class="delay-value">187 ms<\/span>/,
+  );
+  assert.match(
+    el("mic-delay-results").innerHTML,
+    /<span class="mic-label">Mic 2<\/span><span class="delay-value is-missing">No response<\/span>/,
+  );
+});
+
+test("the delay test pauses the native monitor before measuring and restores it afterwards", async () => {
+  const requests = [];
+  globalThis.fetch = async (path, options = {}) => {
+    requests.push({
+      path,
+      method: options.method || "GET",
+      body: options.body ? JSON.parse(options.body) : null,
+    });
+    return { ok: true, json: async () => ({ mode: "pipewire" }) };
+  };
+  try {
+    const popup = resetDom();
+    popup.mixer = fakeMixer([{ label: "Mic A", source: "src-a" }]);
+    popup.mixer.ctx = {};
+    popup.mixer.monitorOutput = false;
+    popup.nativeMonitor = true;
+    let atMeasure = null;
+    let during = null;
+    popup.measureDelay = async () => {
+      atMeasure = requests.map((r) => `${r.method} ${r.path}`);
+      during = popup.mixer.monitorOutput;
+      return [168];
+    };
+    await popup.runDelayTest();
+    assert.deepEqual(atMeasure, ["DELETE /api/mics/monitor"]);
+    assert.equal(during, false);
+    assert.deepEqual(
+      requests.map((r) => `${r.method} ${r.path}`),
+      ["DELETE /api/mics/monitor", "POST /api/mics/monitor"],
+    );
+    assert.deepEqual(requests[1].body, { mics: [{ label: "Mic A" }], gains: [1], mutes: [false] });
+    assert.equal(popup.nativeMonitor, true);
+    assert.equal(popup.mixer.monitorOutput, false);
+    assert.match(el("mic-delay-results").innerHTML, /168 ms/);
+  } finally {
+    delete globalThis.fetch;
+  }
+});
+
+test("the delay test stops when the native monitor cannot be paused", async () => {
+  globalThis.fetch = async () => ({ ok: false, json: async () => ({ detail: "nope" }) });
+  try {
+    const popup = resetDom();
+    popup.mixer = fakeMixer([{ label: "Mic A", source: "src-a" }]);
+    popup.mixer.ctx = {};
+    popup.mixer.monitorOutput = false;
+    popup.nativeMonitor = true;
+    let measured = false;
+    popup.measureDelay = async () => {
+      measured = true;
+      return [100];
+    };
+    await popup.runDelayTest();
+    assert.equal(measured, false);
+    assert.equal(el("mic-delay-status").textContent, "Could not pause microphone monitoring.");
+    assert.equal(popup.nativeMonitor, true);
+    assert.equal(popup.mixer.monitorOutput, false);
+    assert.equal(el("mic-delay-run").disabled, false);
+    assert.equal(el("mic-delay-results").hidden, true);
+  } finally {
+    delete globalThis.fetch;
+  }
+});
+
+test("the delay test reports a failed measurement and still restores the monitor", async () => {
+  const popup = resetDom();
+  popup.mixer = fakeMixer([{ label: "Mic A", source: "src-a" }]);
+  popup.mixer.ctx = {};
+  popup.measureDelay = async () => {
+    throw new Error("no worklet");
+  };
+  await popup.runDelayTest();
+  assert.equal(el("mic-delay-status").textContent, "Could not run the delay test.");
+  assert.equal(popup.mixer.monitorOutput, true);
+  assert.equal(el("mic-delay-results").hidden, true);
+  assert.equal(el("mic-delay-run").disabled, false);
+});
+
+test("restarting the microphones clears a previous delay result", async () => {
+  globalThis.fetch = async () => ({ ok: true, json: async () => ({ mode: "browser" }) });
+  try {
+    const popup = resetDom();
+    popup.mixer = fakeMixer([{ label: "Mic A", source: "src-a" }]);
+    popup.mixer.ctx = {};
+    popup.measureDelay = async () => [150];
+    await popup.runDelayTest();
+    assert.equal(el("mic-delay-results").hidden, false);
+    assert.equal(await popup.startMixer(["mic-1"]), true);
+    assert.equal(el("mic-delay-results").hidden, true);
+    assert.equal(popup.delayResults, null);
   } finally {
     delete globalThis.fetch;
   }
