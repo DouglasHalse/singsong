@@ -145,6 +145,7 @@ export function resultState(result, state) {
 }
 
 // Search-result lyrics pills. Levels come from the LRCLIB probe (word/line/plain/none);
+// "generated" marks a miss the host's vocal remover will transcribe after queueing,
 // "checking" is a probe in flight and "unknown" means LRCLIB is rate limiting the check.
 const LYRICS_PILLS = {
   word: {
@@ -159,6 +160,11 @@ const LYRICS_PILLS = {
     tip: "Plain lyrics — SingSong can add timings after queueing",
   },
   none: { cls: "tier-none", label: "No lyrics", tip: "No matching LRCLIB record for this row" },
+  generated: {
+    cls: "tier-generated",
+    label: "Generated lyrics",
+    tip: "No LRCLIB record — lyrics generated from the audio after queueing",
+  },
   checking: {
     cls: "tier-wait",
     label: "Checking",

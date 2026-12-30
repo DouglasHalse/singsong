@@ -31,12 +31,17 @@ from .firewall import firewall_command, firewall_status, request_firewall_rule
 from .llm import check_llm_connection
 from .lrclib import LrclibGate
 from .lyrics import LyricsService
-from .lyrics_levels import MAX_LEVEL_ROWS, LyricsLevelService, LyricsLevelStore
+from .lyrics_levels import (
+    MAX_LEVEL_ROWS,
+    LyricsLevelService,
+    LyricsLevelStore,
+    presentation_levels,
+)
 from .metadata import parse_video_song
 from .mic_monitor import MicMonitor, NativeMicMonitor
 from .models import Phase, RoomState, SearchResult, SongInput, Tier
 from .network import candidate_lan_ips, detect_lan_ip
-from .prep import PrepCache, PrepManager
+from .prep import BACKING_VOCAL_REMOVER, PrepCache, PrepManager
 from .quality import PREP_VERSION
 from .remote_remover import RemoteBackingRemover, check_remote_remover
 from .remover_install import RemoverInstaller, remover_venv_python
@@ -587,6 +592,16 @@ def create_app(
     if lyrics_levels is None:
         gate = getattr(lyrics_service, "gate", None) or LrclibGate()
         lyrics_levels = LyricsLevelService(gate, lyrics_level_store)
+
+    def generated_lyrics_available() -> bool:
+        """True when prep runs the vocal remover and will transcribe a song without lyrics."""
+        if setup_store.config.backing_mode != BACKING_VOCAL_REMOVER:
+            return False
+        try:
+            return bool(remover is not None and remover.status().available)
+        except Exception:
+            logger.warning("could not read the vocal remover status", exc_info=True)
+            return False
 
     @asynccontextmanager
     async def lifespan(app: FastAPI):
@@ -1202,7 +1217,11 @@ def create_app(
     @app.post("/api/search/levels")
     async def search_lyrics_levels(payload: SearchLevelsRequest):
         require_room(payload.room)
-        return await asyncio.to_thread(lyrics_levels.resolve, payload.rows)
+        result = await asyncio.to_thread(lyrics_levels.resolve, payload.rows)
+        result["levels"] = presentation_levels(
+            result.get("levels") or {}, generation_available=generated_lyrics_available()
+        )
+        return result
 
     @app.post("/api/queue", status_code=201)
     async def add_to_queue(request: QueueRequest):

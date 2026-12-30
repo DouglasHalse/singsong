@@ -9,6 +9,7 @@ from singsong.lyrics_levels import (
     LyricsLevelService,
     LyricsLevelStore,
     level_key,
+    presentation_levels,
 )
 
 
@@ -62,6 +63,16 @@ def test_level_key_normalizes_metadata_and_case():
     noisy = level_key("Queen - Topic", "Bohemian Rhapsody (Official Video)", 355.4)
     plain = level_key("queen", "bohemian rhapsody", 355)
     assert noisy == plain
+
+
+def test_presentation_levels_marks_misses_generated_only_when_prep_will_transcribe():
+    levels = {"a": "word", "b": "none", "c": "plain"}
+    assert presentation_levels(levels, generation_available=True) == {
+        "a": "word",
+        "b": "generated",
+        "c": "plain",
+    }
+    assert presentation_levels(levels, generation_available=False) == levels
 
 
 def test_resolve_probes_the_v2_summary_once_and_serves_repeats_from_cache(tmp_path):
