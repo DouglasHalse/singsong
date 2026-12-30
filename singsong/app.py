@@ -44,7 +44,13 @@ from .remover_share import SharedRemoverServer
 from .qr import display_url, guest_url, make_qr_svg
 from .resources import resource_path
 from .room import DuplicateSongError, RoomStore
-from .setup import SetupStore, missing_setup_steps, setup_needed
+from .setup import (
+    SetupStore,
+    asr_required,
+    missing_setup_steps,
+    remover_step_ready,
+    setup_needed,
+)
 from .support import (
     AutostartManager,
     ShellContext,
@@ -203,10 +209,7 @@ def autostart_speech_runtime(installer, local_remover, config) -> bool:
     ready = getattr(installer, "speech_runtime_ready", None)
     if not callable(ready) or ready():
         return False
-    if not (
-        (config.lyrics_source == "qwen_asr" and config.remover_location == "local")
-        or config.remover_share
-    ):
+    if not asr_required(config):
         return False
     project_dir = getattr(installer, "project_dir", None)
     if project_dir is not None and remover_venv_python(project_dir) is None:
@@ -357,6 +360,27 @@ def create_app(
         host = setup_store.config.advertise_host or detect_lan_ip()
         return display_url(host, settings.port, store.state.room_code)
 
+    def local_remover_status():
+        return local_remover.status() if local_remover is not None else remover.status()
+
+    def remover_step_ready_now(config=None) -> bool:
+        status = local_remover_status()
+        return remover_step_ready(
+            config or setup_store.config,
+            local_available=status.available,
+            asr_ready=bool(getattr(status, "asr", False)),
+        )
+
+    def setup_missing(config=None) -> list[str]:
+        return missing_setup_steps(
+            config or setup_store.config, remover_ready=remover_step_ready_now(config)
+        )
+
+    def setup_is_needed(config=None) -> bool:
+        return setup_needed(
+            config or setup_store.config, remover_ready=remover_step_ready_now(config)
+        )
+
     def setup_payload() -> dict:
         url, qr = current_guest()
         config = setup_store.config
@@ -378,8 +402,8 @@ def create_app(
             "qr_svg": qr,
             "display_url": current_display_url(),
             "room_code": store.state.room_code,
-            "missing": missing_setup_steps(config),
-            "setup_needed": setup_needed(config),
+            "missing": setup_missing(config),
+            "setup_needed": setup_is_needed(config),
             "firewall": firewall_info(settings.port),
             "vocal_remover": {
                 "available": remover_status.available,
@@ -625,7 +649,7 @@ def create_app(
             "app": "singsong",
             "server_version": __version__,
             "setup_complete": setup_store.config.setup_complete,
-            "setup_needed": setup_needed(setup_store.config),
+            "setup_needed": setup_is_needed(setup_store.config),
         }
 
     @app.get("/api/room")
@@ -639,7 +663,7 @@ def create_app(
             "qr_svg": qr,
             "state": store.state.model_dump(mode="json"),
             "setup_complete": config.setup_complete,
-            "setup_needed": setup_needed(config),
+            "setup_needed": setup_is_needed(config),
             "server_version": __version__,
             "mic_device_ids": config.mic_device_ids,
             "cast_app_id": config.cast_app_id,
@@ -819,7 +843,7 @@ def create_app(
     @app.post("/api/setup/complete")
     def complete_setup(request: Request):
         require_local(request)
-        missing = missing_setup_steps(setup_store.config)
+        missing = setup_missing()
         if missing:
             raise HTTPException(
                 status_code=409,
@@ -987,7 +1011,7 @@ def create_app(
                 os_name_value=os_name() if sys.platform == "linux" else None,
                 desktop_shell=desktop_shell,
                 setup_complete=config.setup_complete,
-                setup_needed=setup_needed(config),
+                setup_needed=setup_is_needed(config),
                 now_playing_title=now.title if now is not None else None,
                 queue_length=len(store.state.queue),
                 chrome_path=shell.chrome_path,

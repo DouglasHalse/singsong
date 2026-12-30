@@ -387,7 +387,7 @@ function renderGate() {
   if (setupNeeded) {
     $("#gate-title").textContent = "Set up SingSong";
     $("#gate-copy").textContent =
-      "Confirm YouTube Premium, choose your microphones, and check that phones can join on the same Wi-Fi.";
+      "Confirm YouTube Premium, install the vocal remover, choose your microphones, and check that phones can join on the same Wi-Fi.";
     $("#session-start").textContent = "Open setup";
   } else {
     $("#gate-title").textContent = "Start the party";

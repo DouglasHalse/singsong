@@ -154,12 +154,12 @@ def _stage_from_line(line: str) -> str:
     if "resolv" in low or "lock" in low:
         return "Resolving packages…"
     if "prepar" in low or "download" in low:
-        return "Downloading packages (large one-time download)…"
+        return "Downloading packages…"
     if "install" in low:
         return "Installing packages…"
     if "audit" in low or "bytecode" in low or "virtual environment" in low:
         return "Finishing…"
-    return "Installing packages (large one-time download)…"
+    return "Installing packages…"
 
 
 @dataclass
@@ -332,7 +332,7 @@ class RemoverInstaller:
             self._stage_files()
             self._update(8, "Locating uv…")
             uv = self._ensure_uv()
-            self._update(15, "Installing packages (large one-time download)…")
+            self._update(15, "Installing packages…")
             self._uv_sync(uv)
             if remover_venv_python(self.project_dir) is None:
                 raise RemoverInstallError("uv sync finished but the virtual environment is missing")

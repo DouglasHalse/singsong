@@ -958,11 +958,6 @@ test("Get started shows only while setup is needed and disappears after finishin
   assert.equal(el("tab-get-started").hidden, false);
   assert.equal(el("nav-get-started-count").textContent, "3");
   assert.equal(el("nav-get-started-count").hidden, false);
-  assert.equal(
-    el("setup-banner").textContent,
-    "Setup steps remaining: YouTube Premium, Microphones, Phones and network.",
-  );
-  assert.equal(el("setup-banner").hidden, false);
   assert.equal(el("step-youtube").classList.contains("done"), false);
   assert.equal(el("step-mics").classList.contains("done"), false);
   assert.equal(el("step-network").classList.contains("done"), false);
@@ -974,12 +969,9 @@ test("Get started shows only while setup is needed and disappears after finishin
   );
   assert.equal(el("nav-get-started-count").textContent, "1");
   assert.equal(el("step-youtube").classList.contains("done"), true);
-  assert.equal(el("setup-banner").textContent, "Setup steps remaining: Phones and network.");
 
   popup.applyPayload(setupPayload({ setup_complete: true, missing: [] }));
   assert.equal(el("tab-get-started").hidden, true);
-  assert.equal(el("setup-banner").textContent, "");
-  assert.equal(el("setup-banner").hidden, true);
   assert.equal(el("finish-setup").hidden, true);
 });
 
@@ -1100,6 +1092,249 @@ test("network confirmation updates both the guide step and the Guests card", () 
   assert.equal(el("network-confirm").disabled, true);
   assert.equal(el("network-confirm").textContent, "Checked");
   assert.equal(el("step-network").classList.contains("done"), true);
+});
+
+test("Get started vocal remover step markup carries the copy, pill, disclaimer and controls", () => {
+  const popup = resetDom();
+  const html = popup.root.innerHTML;
+  assert.match(html, /id="step-remover"/);
+  assert.match(
+    html,
+    /<h3>Vocal remover <span class="rec-pill" id="remover-step-pill">Recommended<\/span><\/h3>/,
+  );
+  assert.match(
+    html,
+    /SingSong can create instrumental versions of any song\. Requires a one-time ~7 GB download\./,
+  );
+  assert.match(html, /might not find one for every song you play\. The vocal remover creates an instrumental for any song\./);
+  assert.match(html, /id="remover-step-install"[^>]*>Install vocal remover<\/button>/);
+  assert.match(html, /id="remover-step-search"[^>]*>Use instrumental search instead<\/button>/);
+  assert.match(html, /id="remover-step-playback"[^>]*>Open Playback<\/button>/);
+  assert.doesNotMatch(html, /Four steps to get the party going/);
+  assert.doesNotMatch(html, /Setup steps remaining/);
+  assert.doesNotMatch(html, /id="setup-banner"/);
+});
+
+test("Get started vocal remover step follows install, search, speech-model and error states", () => {
+  const popup = resetDom();
+  popup.applyPayload(
+    setupPayload({
+      setup_complete: false,
+      youtube_confirmed: true,
+      lyrics_source: "qwen_asr",
+      available: false,
+      asr: { ready: false, installable: false },
+      install: { state: "idle", percent: 0, stage: "", error: null },
+      missing: ["vocal_remover", "microphones", "network"],
+    }),
+  );
+  assert.equal(el("step-remover").classList.contains("done"), false);
+  assert.equal(el("remover-step-pill").hidden, false);
+  assert.equal(el("remover-step-copy").hidden, false);
+  assert.equal(el("remover-step-warning").hidden, true);
+  assert.equal(el("remover-step-status").hidden, true);
+  assert.equal(el("remover-step-error").hidden, true);
+  assert.equal(el("remover-step-install").hidden, false);
+  assert.equal(el("remover-step-install").textContent, "Install vocal remover");
+  assert.equal(el("remover-step-search").hidden, false);
+  assert.equal(el("remover-step-playback").hidden, true);
+  assert.equal(el("remover-step-progress").hidden, true);
+
+  popup.applyPayload(
+    setupPayload({
+      setup_complete: false,
+      youtube_confirmed: true,
+      lyrics_source: "qwen_asr",
+      available: false,
+      asr: { ready: false, installable: false },
+      install: { state: "installing", percent: 62, stage: "Downloading packages…", error: null },
+      missing: ["vocal_remover", "microphones", "network"],
+    }),
+  );
+  assert.equal(el("step-remover").classList.contains("done"), false);
+  assert.equal(el("remover-step-progress").hidden, false);
+  assert.equal(el("remover-step-fill").style.width, "62%");
+  assert.equal(el("remover-step-stage").textContent, "Downloading packages… · 62%");
+  assert.equal(el("remover-step-install").hidden, true);
+  assert.equal(el("remover-step-search").hidden, true);
+
+  popup.applyPayload(
+    setupPayload({
+      setup_complete: false,
+      youtube_confirmed: true,
+      lyrics_source: "qwen_asr",
+      available: true,
+      asr: { ready: true, installable: false },
+      mic_device_ids: ["mic-1"],
+      network_confirmed: true,
+      missing: [],
+    }),
+  );
+  assert.equal(el("step-remover").classList.contains("done"), true);
+  assert.equal(el("remover-step-pill").hidden, true);
+  assert.equal(el("remover-step-copy").hidden, true);
+  assert.equal(el("remover-step-status").hidden, false);
+  assert.equal(el("remover-step-status").textContent, "Installed in the SingSong data folder.");
+  assert.equal(el("remover-step-install").hidden, true);
+  assert.equal(el("remover-step-progress").hidden, true);
+
+  popup.applyPayload(
+    setupPayload({
+      setup_complete: false,
+      youtube_confirmed: true,
+      lyrics_source: "qwen_asr",
+      available: true,
+      asr: { ready: false, installable: true },
+      install: { state: "idle", percent: 0, stage: "", error: null },
+      missing: ["vocal_remover", "microphones", "network"],
+    }),
+  );
+  assert.equal(el("step-remover").classList.contains("done"), false);
+  assert.equal(el("remover-step-status").textContent, "The Qwen3-ASR speech model is not installed yet.");
+  assert.equal(el("remover-step-install").hidden, false);
+  assert.equal(el("remover-step-install").textContent, "Install speech model");
+  assert.equal(el("remover-step-search").hidden, false);
+
+  popup.applyPayload(
+    setupPayload({
+      setup_complete: false,
+      youtube_confirmed: true,
+      backing_mode: "instrumental_search",
+      lyrics_source: "qwen_asr",
+      available: false,
+      missing: ["microphones", "network"],
+    }),
+  );
+  assert.equal(el("step-remover").classList.contains("done"), true);
+  assert.equal(el("remover-step-warning").hidden, false);
+  assert.equal(el("remover-step-copy").hidden, true);
+  assert.equal(el("remover-step-install").hidden, false);
+  assert.equal(el("remover-step-install").textContent, "Install vocal remover");
+  assert.equal(el("remover-step-search").hidden, true);
+
+  popup.applyPayload(
+    setupPayload({
+      setup_complete: false,
+      youtube_confirmed: true,
+      lyrics_source: "qwen_asr",
+      available: false,
+      install: { state: "error", percent: 0, stage: "", error: "disk full" },
+      missing: ["vocal_remover", "microphones", "network"],
+    }),
+  );
+  assert.equal(el("step-remover").classList.contains("done"), false);
+  assert.equal(el("remover-step-error").hidden, false);
+  assert.equal(el("remover-step-error").textContent, "Install failed: disk full");
+  assert.equal(el("remover-step-install").textContent, "Retry install");
+  assert.equal(el("remover-step-search").hidden, false);
+});
+
+test("the Get started vocal remover buttons PATCH backing mode and start the install", async () => {
+  const requests = [];
+  let mode = "vocal_remover";
+  globalThis.fetch = async (path, options = {}) => {
+    const body = options.body ? JSON.parse(options.body) : null;
+    requests.push({ path, method: options.method || "GET", body });
+    if (body?.backing_mode) mode = body.backing_mode;
+    return {
+      ok: true,
+      json: async () =>
+        setupPayload({
+          setup_complete: false,
+          youtube_confirmed: true,
+          backing_mode: mode,
+          lyrics_source: "qwen_asr",
+          available: false,
+          missing: ["vocal_remover", "microphones", "network"],
+        }),
+    };
+  };
+  try {
+    const popup = resetDom();
+    popup.applyPayload(
+      setupPayload({
+        setup_complete: false,
+        youtube_confirmed: true,
+        backing_mode: "vocal_remover",
+        lyrics_source: "qwen_asr",
+        available: false,
+        missing: ["vocal_remover", "microphones", "network"],
+      }),
+    );
+    el("remover-step-search").emit("click");
+    await nextTick();
+    assert.deepEqual(requests, [
+      { path: "/api/setup", method: "PATCH", body: { backing_mode: "instrumental_search" } },
+    ]);
+    assert.equal(mode, "instrumental_search");
+
+    requests.length = 0;
+    el("remover-step-install").emit("click");
+    await nextTick();
+    await nextTick();
+    assert.deepEqual(requests, [
+      { path: "/api/setup", method: "PATCH", body: { backing_mode: "vocal_remover" } },
+      { path: "/api/remover/install", method: "POST", body: null },
+    ]);
+  } finally {
+    delete globalThis.fetch;
+  }
+});
+
+test("an install finishing while the dialog is open refreshes the Get started badge, banner and Finish button", async () => {
+  let available = false;
+  let asrReady = false;
+  let missing = ["vocal_remover"];
+  globalThis.fetch = async () => ({
+    ok: true,
+    json: async () =>
+      setupPayload({
+        setup_complete: false,
+        youtube_confirmed: true,
+        mic_device_ids: ["mic-1"],
+        network_confirmed: true,
+        lyrics_source: "qwen_asr",
+        available,
+        asr: { ready: asrReady, installable: !asrReady },
+        install: available
+          ? { state: "done", percent: 100, stage: "Installed", error: null }
+          : { state: "installing", percent: 62, stage: "Downloading packages…", error: null },
+        missing,
+      }),
+  });
+  try {
+    const popup = resetDom();
+    popup.applyPayload(
+      setupPayload({
+        setup_complete: false,
+        youtube_confirmed: true,
+        mic_device_ids: ["mic-1"],
+        network_confirmed: true,
+        lyrics_source: "qwen_asr",
+        available: false,
+        install: { state: "installing", percent: 62, stage: "Downloading packages…", error: null },
+        missing: ["vocal_remover"],
+      }),
+    );
+    popup.selectTab("get-started");
+    assert.equal(el("nav-get-started-count").textContent, "1");
+    assert.equal(el("finish-setup").disabled, true);
+
+    await popup.refreshRemoverState();
+    assert.equal(el("remover-step-progress").hidden, false);
+
+    available = true;
+    asrReady = true;
+    missing = [];
+    await popup.refreshRemoverState();
+    assert.equal(el("step-remover").classList.contains("done"), true);
+    assert.equal(el("nav-get-started-count").hidden, true);
+    assert.equal(el("finish-setup").disabled, false);
+    assert.equal(el("finish-setup").hidden, false);
+    popup.pollRemoverInstall(false);
+  } finally {
+    delete globalThis.fetch;
+  }
 });
 
 test("Queue control toggle PATCHes guest_control and follows the saved config", async () => {

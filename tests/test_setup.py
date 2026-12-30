@@ -3,7 +3,14 @@ import json
 import pytest
 from pydantic import ValidationError
 
-from singsong.setup import SetupConfig, SetupStore, missing_setup_steps, setup_needed
+from singsong.setup import (
+    SetupConfig,
+    SetupStore,
+    asr_required,
+    missing_setup_steps,
+    remover_step_ready,
+    setup_needed,
+)
 
 
 def test_defaults_and_updates_persist(tmp_path):
@@ -44,9 +51,20 @@ def test_more_than_two_mics_rejected(tmp_path):
 
 def test_missing_steps_and_complete_flag(tmp_path):
     store = SetupStore(tmp_path / "config.json")
-    assert missing_setup_steps(store.config) == ["youtube", "microphones", "network"]
+    assert missing_setup_steps(store.config) == [
+        "youtube",
+        "vocal_remover",
+        "microphones",
+        "network",
+    ]
+    assert missing_setup_steps(store.config, remover_ready=True) == [
+        "youtube",
+        "microphones",
+        "network",
+    ]
     store.update(youtube_confirmed=True, mic_device_ids=["mic-1"], network_confirmed=True)
-    assert missing_setup_steps(store.config) == []
+    assert missing_setup_steps(store.config) == ["vocal_remover"]
+    assert missing_setup_steps(store.config, remover_ready=True) == []
     store.update(setup_complete=True)
     assert SetupStore(tmp_path / "config.json").config.setup_complete is True
 
@@ -56,18 +74,53 @@ def test_setup_needed_requires_complete_flag_and_every_step():
     all_confirmed = SetupConfig(
         youtube_confirmed=True, mic_device_ids=["mic-1"], network_confirmed=True
     )
-    assert setup_needed(all_confirmed) is True
+    assert setup_needed(all_confirmed, remover_ready=True) is True
     completed = SetupConfig(
         setup_complete=True,
         youtube_confirmed=True,
         mic_device_ids=["mic-1"],
         network_confirmed=True,
     )
-    assert setup_needed(completed) is False
-    assert setup_needed(completed.model_copy(update={"youtube_confirmed": False})) is True
-    assert setup_needed(completed.model_copy(update={"mic_device_ids": []})) is True
-    assert setup_needed(completed.model_copy(update={"network_confirmed": False})) is True
-    assert setup_needed(completed.model_copy(update={"setup_complete": False})) is True
+    assert setup_needed(completed) is True
+    assert setup_needed(completed, remover_ready=True) is False
+    assert setup_needed(completed.model_copy(update={"youtube_confirmed": False}), remover_ready=True) is True
+    assert setup_needed(completed.model_copy(update={"mic_device_ids": []}), remover_ready=True) is True
+    assert setup_needed(completed.model_copy(update={"network_confirmed": False}), remover_ready=True) is True
+    assert setup_needed(completed.model_copy(update={"setup_complete": False}), remover_ready=True) is True
+
+
+def test_remover_step_is_ready_for_search_remote_or_a_local_install_with_the_speech_runtime():
+    base = SetupConfig(
+        setup_complete=True,
+        youtube_confirmed=True,
+        mic_device_ids=["mic-1"],
+        network_confirmed=True,
+    )
+    assert remover_step_ready(base) is False
+    assert remover_step_ready(base, local_available=True) is False
+    assert remover_step_ready(base, local_available=True, asr_ready=True) is True
+    software_lyrics = base.model_copy(update={"lyrics_source": "llm_refine"})
+    assert remover_step_ready(software_lyrics, local_available=True) is True
+    search = base.model_copy(update={"backing_mode": "instrumental_search"})
+    assert remover_step_ready(search) is True
+    remote = base.model_copy(update={"remover_location": "remote"})
+    assert remover_step_ready(remote, local_available=True, asr_ready=True) is False
+    remote_url = remote.model_copy(update={"remover_remote_url": "http://worker.example:8790"})
+    assert remover_step_ready(remote_url) is True
+    shared = base.model_copy(update={"remover_share": True})
+    assert remover_step_ready(shared, local_available=True) is False
+    assert remover_step_ready(shared, local_available=True, asr_ready=True) is True
+
+
+def test_asr_required_matches_the_autostart_speech_runtime_gate():
+    assert asr_required(SetupConfig()) is True
+    assert asr_required(SetupConfig(lyrics_source="llm_refine")) is False
+    assert asr_required(SetupConfig(lyrics_source="raw_whisper")) is False
+    remote = SetupConfig(
+        remover_location="remote", remover_remote_url="http://worker.example:8790"
+    )
+    assert asr_required(remote) is False
+    assert asr_required(SetupConfig(lyrics_source="raw_whisper", remover_share=True)) is True
 
 
 def test_corrupt_config_file_falls_back_to_defaults(tmp_path):

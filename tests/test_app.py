@@ -82,15 +82,19 @@ class FakeYouTubeMusic:
 
 
 class FakeRemoverStatus:
-    def __init__(self, available=True, reason=None, llm=False):
+    def __init__(self, available=True, reason=None, llm=False, asr=None):
         self.available = available
         self.reason = reason
         self.llm = llm
+        # An available remover stands in with its speech runtime installed unless a test says not.
+        self.asr = bool(available) if asr is None else asr
 
 
 class FakeRemover:
-    def __init__(self, available=True, reason=None, llm=False):
-        self.status_value = FakeRemoverStatus(available=available, reason=reason, llm=llm)
+    def __init__(self, available=True, reason=None, llm=False, asr=None):
+        self.status_value = FakeRemoverStatus(
+            available=available, reason=reason, llm=llm, asr=asr
+        )
         self.generate_calls = []
         self.refreshed = 0
 
@@ -1306,7 +1310,7 @@ def test_setup_payload_reports_vocal_remover_availability(tmp_path):
         "llm": False,
         "installable": False,
         "install": {"state": "idle", "percent": 0, "stage": "", "error": None},
-        "asr": {"ready": False, "installable": True},
+        "asr": {"ready": True, "installable": False},
         "local": {"available": True, "reason": None},
         "remote": {"configured": False, "url": None},
         "share": {
@@ -1318,6 +1322,63 @@ def test_setup_payload_reports_vocal_remover_availability(tmp_path):
             "error": None,
         },
     }
+
+
+def test_vocal_remover_step_gates_setup_until_installed_skipped_or_remote(tmp_path):
+    remover = FakeRemover(available=False, reason="Vocal remover is not installed yet.")
+    app, *rest = make_app(tmp_path, remover=remover)
+    with TestClient(app) as client:
+        client.patch(
+            "/api/setup",
+            json={
+                "youtube_confirmed": True,
+                "mic_device_ids": ["mic-1"],
+                "network_confirmed": True,
+            },
+        )
+        body = client.get("/api/setup").json()
+        assert body["missing"] == ["vocal_remover"]
+        assert body["setup_needed"] is True
+        blocked = client.post("/api/setup/complete")
+        assert blocked.status_code == 409
+        assert blocked.json()["detail"]["missing"] == ["vocal_remover"]
+
+        skipped = client.patch("/api/setup", json={"backing_mode": "instrumental_search"})
+        assert skipped.status_code == 200
+        assert skipped.json()["missing"] == []
+        completed = client.post("/api/setup/complete")
+        assert completed.status_code == 200
+        assert completed.json()["setup_needed"] is False
+        assert client.get("/api/health").json()["setup_needed"] is False
+
+
+def test_vocal_remover_step_needs_the_speech_runtime_for_qwen_asr_and_accepts_remote(tmp_path):
+    remover = FakeRemover(available=True, asr=False)
+    app, *rest = make_app(tmp_path, remover=remover)
+    with TestClient(app) as client:
+        client.patch(
+            "/api/setup",
+            json={
+                "youtube_confirmed": True,
+                "mic_device_ids": ["mic-1"],
+                "network_confirmed": True,
+            },
+        )
+        assert client.get("/api/setup").json()["missing"] == ["vocal_remover"]
+        remover.status_value.asr = True
+        assert client.get("/api/setup").json()["missing"] == []
+
+        remover.status_value.available = False
+        remover.status_value.asr = False
+        remote = client.patch(
+            "/api/setup",
+            json={
+                "remover_location": "remote",
+                "remover_remote_url": "http://worker.example:8790",
+            },
+        )
+        assert remote.status_code == 200
+        assert remote.json()["missing"] == []
 
 
 def test_setup_payload_llm_flag_reflects_the_llm_env_behind_the_inline_warning(tmp_path):
@@ -2451,7 +2512,7 @@ def test_remover_install_endpoint_fetches_only_the_speech_runtime(tmp_path):
         def speech_runtime_ready(self):
             return self.ready
 
-    remover = FakeRemover(available=True)
+    remover = FakeRemover(available=True, asr=False)
     installer = SpeechInstaller()
     app = create_app(
         Settings(data_dir=tmp_path, port=8765),

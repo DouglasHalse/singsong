@@ -103,7 +103,7 @@ Every existing control/indicator in the Control Center and Setup is listed with 
 | C1 | App version pill `#app-version` (`index.html:15`, `main.js:23`) | Header **version widget** `#version-widget` (default pill `v<version>`), §4.1/§5.2 |
 | C2 | "SingSong / Control center" heading (`index.html:12-13`) | Retired — the host screen is the app; its brand (`.brand` + room chip) identifies the app |
 | C3 | Server tile `#server-state` "Running · vX" / "Not running" (`index.html:19`, `main.js:25-29`) | Settings → App → **Status** row `Server`: `Running · v<server_version>` (`/api/app`). "Not running" = existing host boot error "Could not reach the SingSong server." (`host.js:388`) |
-| C4 | Setup tile `#setup-state` Complete/Needed (`index.html:20`, `main.js:31-33`) | **Settings button highlight** (§5.1) + Get started banner `#setup-banner` |
+| C4 | Setup tile `#setup-state` Complete/Needed (`index.html:20`, `main.js:31-33`) | **Settings button highlight** (§5.1) + Get started checklist |
 | C5 | Party tile `#party-state` + `#party-sub` waiting count (`index.html:21`, `main.js:35-42`) | Already on the host screen: stage (lobby/preparing/prompt/player), now card, queue rail. Tile retired |
 | C6 | Chrome warning `#chrome-warning` (`index.html:24`, `main.js:46-50`; text from `chrome_help`, `lib.rs:270-299`) | **Fallback error window** shown by the Tauri shell when the host window cannot open (Chrome missing/failed), §7; Chrome path + note also shown in Settings → App → Files |
 | C7 | Server error `#server-error` (`index.html:25`, `main.js:13-17,51,60-64`; `server_error` from `last_error`) | **Fallback error window** (kind `server`) at launch; mid-run loss = host boot error (existing) |
@@ -138,7 +138,7 @@ Every existing control/indicator in the Control Center and Setup is listed with 
 |---|---|---|
 | S1 | Header "SingSong / Setup" (`start.html:11-15`) | Settings dialog itself (sidebar categories; no separate page) |
 | S2 | Room pill `#setup-room` "Room XXXX" (`start.html:16`, `setup.js:67`) | Host header room chip (already there) + Settings → Guests join info `#popup-room-code` |
-| S3 | Banner `#setup-banner` (`start.html:19`, `setup.js:71-75`) | Get started `#setup-banner` (copy updated: no "open the TV display"); exact strings §5.1 |
+| S3 | Banner `#setup-banner` (`start.html:19`, `setup.js:71-75`) | Dropped — the Get started checklist shows progress itself (numbered markers turn into checks, rail badge counts missing steps) |
 | S4 | `#step-youtube` header + `#state-youtube` Done/Pending (`start.html:23-26`, `setup.js:32-36,77`) | Get started `#step-youtube` row; YouTube Premium controls live in Settings → Playback (`#youtube-card`, `#state-youtube`, `#youtube-confirm`), with an inline `#youtube-confirm-step` in the guide |
 | S5 | YouTube copy (`start.html:28`) | Same card |
 | S6 | `Open YouTube` link → https://www.youtube.com, new tab (`start.html:30`) | Same card, unchanged |
@@ -282,11 +282,20 @@ buttons per `.btn` (`min-height: 44px`).
 **Get started** (default when setup is needed; the rail item and pane exist only while
 `setup_needed` is true):
 
-1. `.pane-head` (`First run` / `Get started`), `#setup-banner` (texts §5.1; hidden when empty).
-2. `.check-list` of `.check-item` rows (`#step-youtube`, `#step-mics`, `#step-network`) with a
+1. `.pane-head` (`First run` / `Get started`) — no subtitle or remaining-steps banner; the checklist
+   rows and the rail badge show progress.
+2. `.check-list` of `.check-item` rows (`#step-youtube`, `#step-remover`, `#step-mics`, `#step-network`) with a
    numbered `.check-index` that becomes a ✓ in `--ss-ok` when the step is done:
    - YouTube Premium — copy (`#youtube-step-copy`, hidden once confirmed), `Open YouTube` link,
      `#youtube-confirm-step` `I'm signed in` (confirms inline, same PATCH as `#youtube-confirm`).
+   - Vocal remover — `RECOMMENDED` pill (`#remover-step-pill`), `#remover-step-copy` "SingSong can
+     create instrumental versions of any song. Requires a one-time ~7 GB download.", the
+     instrumental-search disclaimer `#remover-step-warning` (shown when `backing_mode` is
+     `instrumental_search`), `#remover-step-status` / `#remover-step-error`, `#remover-step-install`,
+     `#remover-step-search` (`Use instrumental search instead` → `backing_mode: instrumental_search`),
+     `#remover-step-playback` (`Open Playback`), and the shared install progress block
+     (`#remover-step-progress` / `#remover-step-stage`). States and copy: `docs/settings.md`
+     "State rules" (`removerStepView`).
    - Microphones — `#mic-step-status` ("N microphones saved." / "No microphones saved yet."),
      `#mic-jump` `Set up microphones` → select the Microphones pane.
    - Phones and network — `#guests-jump` `Open guests` → select the Guests pane (the QR, guest
@@ -403,9 +412,10 @@ Escape, or a second click. Contents:
 The gate stays the first-click audio/mic unlock. Text/state depends on `setup_needed`:
 
 - **`setup_needed === true`** (at boot, or when it flips while the gate is still up): eyebrow `SingSong
-  host`, h2 `Set up SingSong`, copy "Confirm YouTube Premium, choose your microphones, and check that
-  phones can join on the same Wi-Fi.", button `#session-start` label `Open setup`. Clicking opens the
-  Settings dialog on Get started; the gate stays (it does not set `sessionStarted`).
+  host`, h2 `Set up SingSong`, copy "Confirm YouTube Premium, install the vocal remover, choose your
+  microphones, and check that phones can join on the same Wi-Fi.", button `#session-start` label
+  `Open setup`. Clicking opens the Settings dialog on Get started; the gate stays (it does not set
+  `sessionStarted`).
 - **`setup_needed === false`**: unchanged today's copy — h2 `Start the party`, "One click unlocks audio
   playback and starts the saved microphones for this session.", button `Enable sound & microphones`;
   clicking runs the existing `startSession()` (dismisses gate, enables the saved mics, starts playback
@@ -440,35 +450,45 @@ re-renders from it and reports changes to the host:
 
 ```
 setup_needed = (not config.setup_complete)
-               or bool(missing_setup_steps(config))
+               or bool(missing_setup_steps(config, remover_ready=...))
 
-missing_setup_steps(config):
-  "youtube"       if not config.youtube_confirmed
-  "microphones"   if config.mic_device_ids == []
-  "network"       if not config.network_confirmed
+missing_setup_steps(config, *, remover_ready):
+  "youtube"        if not config.youtube_confirmed
+  "vocal_remover"  if not remover_ready
+  "microphones"    if config.mic_device_ids == []
+  "network"        if not config.network_confirmed
+
+remover_step_ready(config, local_available, asr_ready):
+  True  if config.backing_mode == "instrumental_search"
+  config.remover_remote_url  if config.remover_location == "remote"
+  False if not local_available
+  asr_ready  if asr_required(config)   # qwen_asr + Local processing, or Host processing
+  True  otherwise
 ```
 
 Equivalently, setup is **not** needed iff `config.setup_complete is True` **and**
-`youtube_confirmed is True` **and** `len(mic_device_ids) >= 1` **and** `network_confirmed is True`.
+`youtube_confirmed is True` **and** the vocal remover step is ready **and**
+`len(mic_device_ids) >= 1` **and** `network_confirmed is True`.
 
-- Implemented as `setup_needed(config) -> bool` in `singsong/setup.py` next to `missing_setup_steps`.
+- Implemented as `setup_needed(config, *, remover_ready=False) -> bool` and
+  `remover_step_ready(...)` in `singsong/setup.py`; `app.py` supplies `local_available` /
+  `asr_ready` from the local remover status.
 - Included in `GET /api/health` (`setup_needed`), `GET /api/room` (`setup_needed`, plus
   `server_version`), and the `/api/setup` payload (GET, PATCH, complete).
-- `cast_app_id`, `advertise_host` and `backing_mode` do **not** by themselves make setup needed. Note the
+- `cast_app_id` and `advertise_host` do **not** by themselves make setup needed; `backing_mode`
+  only through the vocal remover step (instrumental search satisfies it). Note the
   server already resets `network_confirmed = false` when `advertise_host` changes via PATCH
   (`app.py:296-303`); that makes `network` missing again → `setup_needed` becomes true until
   `network_confirmed` is confirmed again (highlight returns without a restart; no extra server change).
 - **Not** part of the condition (documented so nobody guesses): browser microphone permission (not
   persisted server-side), whether saved devices are currently plugged in, Chrome presence, server
-  running, Cast configuration, Playback mode.
+  running, Cast configuration.
 
-**Banner copy** (`#setup-banner`, from `config` + `missing`; shown only inside the Get started pane,
-which exists only while `setup_needed` is true):
-- `missing.length > 0` → `Setup steps remaining: <labels>.` with labels `youtube` → `YouTube Premium`,
-  `microphones` → `Microphones`, `network` → `Phones and network` (comma-separated, in that order).
-- otherwise, while `setup_complete` is still false → `Everything is ready. Press Finish setup.`
-- `setup_complete && missing.length === 0` → `""`; the banner element is hidden and the Get started
-  category disappears from the sidebar (the dialog switches to Playback).
+**No banner or subtitle** in the Get started pane: the checklist itself carries progress — each
+row's numbered `.check-index` turns into a ✓ when done, the rail item's `#nav-get-started-count`
+counts the missing steps, and `#finish-setup` stays disabled while `missing.length > 0`. When
+`setup_complete && missing.length === 0` the category disappears from the sidebar (the dialog
+switches to Playback).
 
 **Host screen behaviour:** `let setupNeeded = Boolean(roomInfo.setup_needed)` in `host.js`:
 - `applySetupNeeded()` toggles `.attention` on `#setup-open`, sets `data-setup-needed="true|false"` and

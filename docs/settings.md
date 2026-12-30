@@ -15,7 +15,7 @@ and `HostPopup`), `singsong/web/static/app.css` (`.popup`, `.settings-nav`, `.se
 
 | Category (`data-tab`) | Pane (`data-pane`) | Contents |
 |---|---|---|
-| `get-started` | Get started | Shown only while `setup_needed` is true (missing steps or `setup_complete` false). Three-step checklist (`#step-youtube`, `#step-mics`, `#step-network`) with a numbered marker that turns into a check when done, a remaining-steps count on the rail item (`#nav-get-started-count`), `#setup-banner`, and `#finish-setup` / `#finish-status`. Step 1 confirms YouTube Premium inline (`#youtube-confirm-step`); steps 2 and 3 jump to Microphones (`#mic-jump`) and Guests (`#guests-jump`). |
+| `get-started` | Get started | Shown only while `setup_needed` is true (missing steps or `setup_complete` false). Four-step checklist (`#step-youtube`, `#step-remover`, `#step-mics`, `#step-network`) with a numbered marker that turns into a check when done, a remaining-steps count on the rail item (`#nav-get-started-count`), and `#finish-setup` / `#finish-status`. Step 1 confirms YouTube Premium inline (`#youtube-confirm-step`); step 2 is the vocal remover: `RECOMMENDED` pill `#remover-step-pill`, copy `#remover-step-copy` (“SingSong can create instrumental versions of any song. Requires a one-time ~7 GB download.”), `#remover-step-install` (`Install vocal remover` / `Retry install` / `Install speech model`), `#remover-step-search` (`Use instrumental search instead`), `#remover-step-playback` (`Open Playback`), status/error lines `#remover-step-status` / `#remover-step-error`, and the shared install progress bar (`#remover-step-progress`, `#remover-step-bar`, `#remover-step-fill`, `#remover-step-stage`); the skipped state shows the `#remover-step-warning` disclaimer. Steps 3 and 4 jump to Microphones (`#mic-jump`) and Guests (`#guests-jump`). |
 | `playback` | Playback | Backing track (`#backing-options` radios — Vocal remover first and the default, `#state-backing` chip) with the nested `#remover-location` (Local/Remote processing, remote server URL/token, Host processing share block), `#lyrics-source` (Generated lyrics: Qwen3-ASR first and the default, with its inline speech-model download progress note `#lyrics-source-asr-note` and a **Retry download** button `#lyrics-source-asr-retry` shown only after a failed download; LLM refine with its LLM URL/model/test fields; Raw Whisper transcript; and the **Force generated lyrics** checkbox `#lyrics-force`, off by default, and the **web lyrics** checkbox `#lyrics-web`, on by default), `#backing-install`; then the YouTube Premium card (`#youtube-card`, `#state-youtube`, copy + `Open YouTube` + `#youtube-confirm`). Default pane when setup is complete. |
 | `microphones` | Microphones | `#mic-intro` (hidden once microphones are saved), `#mic-tab` (permission, Mic 1 / optional Mic 2 selects, test, save) and `#mic-live-card` (`#mic-enable`, gain/mute rows, meters). |
 | `guests` | Guests | `#room-join` (room code `#popup-room-code`, guest URL `#popup-guest-url`, QR `#popup-qr`) and `#network-card` (`#state-network`, `#host-select`, `#host-custom`, `#host-save`, `#firewall-open`, `#network-confirm`, firewall status/command) and `#guest-control-card` (`#guest-control-toggle` **Let any guest skip the playing song and remove any waiting song** → `PATCH /api/setup { guest_control }`, status line `#guest-control-status`). |
@@ -31,9 +31,25 @@ and `HostPopup`), `singsong/web/static/app.css` (`.popup`, `.settings-nav`, `.se
   category directly. Clicking a rail item selects it explicitly.
 - **Finishing**: after `POST /api/setup/complete` returns `setup_needed: false`, the Get started
   rail item hides and the dialog switches to **Playback**.
-- **Banner**: `setupBannerText(config, missing)` → `Setup steps remaining: <labels>.` while steps
-  are missing, `Everything is ready. Press Finish setup.` when only completion is left, and `""`
-  once complete (the banner element hides).
+- **Progress without a banner**: the pane has no subtitle or remaining-steps line; the numbered
+  markers that turn into checks, the rail badge and the disabled `#finish-setup` show it.
+  `#finish-status` also carries a setup-load error.
+- **Vocal remover step** (`removerStepView(config, remover)`): done when the remover is usable for
+  the configured mode — `backing_mode` is `instrumental_search` (state `search`: warning disclaimer
+  + `Install vocal remover`), Remote processing has a saved server URL (`remote`), or the local
+  install is ready (`installed`; `Installed in the SingSong data folder.`, shown in
+  `#remover-step-status`). A local install only counts when the Qwen3-ASR speech runtime is ready
+  too if the config needs it (`qwen_asr` with Local processing, or Host processing) — while the
+  runtime is missing the step reads `The Qwen3-ASR speech model is not installed yet.` with an
+  `Install speech model` button. `installing` shows the shared install progress (`vocal_remover.install`
+  stage/percent, polled like the Playback install box — the progress covers both the environment
+  and a speech-only download); `error` shows `Install failed: …` + `Retry install`; `unavailable`
+  hides the install button and keeps only the skip; `remote-missing` offers `Open Playback`.
+  `Install vocal remover` / `Retry install` / `Install speech model` post to
+  `/api/remover/install` (a saved instrumental-search mode is PATCHed back to `vocal_remover`
+  first); `Use instrumental search instead` PATCHes `backing_mode: instrumental_search`.
+  The server's `missing` list carries `vocal_remover` from the same predicate
+  (`remover_step_ready(config, local_available, asr_ready)` in `singsong/setup.py`).
 - **Display address**: `display_url` comes from the server (`/api/setup`), derived from the same `advertise_host` / detected IP as `guest_url`, so changing the guest address updates both. The Copy link button copies it with `navigator.clipboard` and reports success/failure in `#display-url-status`.
 - **Collapse on configuration**: YouTube Premium's descriptive copy (`#youtube-copy`,
   `#youtube-step-copy`) hides and both confirm buttons read `Confirmed` (disabled) once
@@ -59,7 +75,7 @@ and `HostPopup`), `singsong/web/static/app.css` (`.popup`, `.settings-nav`, `.se
 
 ## Tests
 
-- `tests/web/host-popup.test.mjs` — `setupBannerText`, remover/lyrics views, markup helpers.
+- `tests/web/host-popup.test.mjs` — `removerStepView`, remover/lyrics views, markup helpers.
 - `tests/web/host-popup-dom.test.mjs` — category shell, Get started visibility/count/completion
   hand-off, collapse-on-configured copy, previews, remote/host processing pills.
 - `tests/web/layout-guards.test.mjs` — sidebar grid and the ≤760px horizontal rail.
