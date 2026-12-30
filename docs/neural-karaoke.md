@@ -364,7 +364,11 @@ Whisper 162 s, separation 91 s; a cached phase jumps ahead): the model downloads
 bytes (`@@download {"done", "total"}` lines from audio-separator's and Hugging Face's tqdm
 bars, bars under 1 MB skipped) and `uv sync` advances on elapsed time from a 1 s heartbeat
 while uv is silent, so a cold install's percent moves evenly from 0 to 99 through the ~5 GB of
-model downloads. LLM text
+model downloads. Instrumental search (candidate vocal checks) and lyric timing (`_fit_lyric_timing`,
+`_neural_sync_lyrics`) use faster-whisper's ~78 MB `tiny` vocal-detector model in the sidecar's
+own environment; the app prefetches it in the background at startup into `<data_dir>/models`
+(alongside the remover-installed models) instead of on the first song, and the detector waits
+for an in-flight prefetch. LLM text
 prediction uses the **LLM URL** and **Model name** saved under Settings → Playback → Backing track → Generated
 lyrics → LLM refine (falling back to `SINGSONG_LLM_BASE_URL` / `SINGSONG_LLM_MODEL`, plus
 `SINGSONG_LLM_DISABLE_THINKING=1` for the local Qwen4 router). Without a saved or environment

@@ -70,7 +70,7 @@ from .support import (
     sidecar_label,
     youtube_account_from_profile,
 )
-from .vocal_detect import VocalCache, WhisperVocalDetector
+from .vocal_detect import VocalCache, WhisperVocalDetector, prefetch_vocal_detector_model
 from .youtube import YouTubeError, YouTubeGateway, extract_video_id
 from .ytmusic import (
     YouTubeMusicError,
@@ -203,6 +203,17 @@ def require_local(request: Request) -> None:
             status_code=403,
             detail="Setup and host controls are only available on the host PC.",
         )
+
+
+def prefetch_vocal_detector_model_if_needed(settings, vocal_detector) -> bool:
+    """Start the tiny vocal-detector model download for apps that use the real detector."""
+    if vocal_detector is not None:
+        return False
+    try:
+        return prefetch_vocal_detector_model(settings.models_dir) is not None
+    except Exception:
+        logger.warning("could not start the vocal detector model prefetch", exc_info=True)
+        return False
 
 
 def autostart_speech_runtime(installer, local_remover, config) -> bool:
@@ -568,6 +579,7 @@ def create_app(
         aligner_service = aligner or AudioAligner(youtube)
         prep_cache = cache or PrepCache(settings.prep_cache_dir)
         detector = vocal_detector or WhisperVocalDetector(settings.models_dir)
+        prefetch_vocal_detector_model_if_needed(settings, vocal_detector)
         prep = PrepManager(
             store,
             broadcast,

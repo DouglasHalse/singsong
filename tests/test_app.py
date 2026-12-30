@@ -2656,6 +2656,25 @@ def test_remover_install_endpoint_fetches_only_the_speech_runtime(tmp_path):
     assert len(installer.starts) == 1
 
 
+def test_vocal_detector_prefetch_only_starts_for_the_real_detector(tmp_path, monkeypatch):
+    from types import SimpleNamespace
+
+    from singsong import app as app_module
+
+    calls = []
+
+    def fake_prefetch(models_dir):
+        calls.append(models_dir)
+        return "thread"
+
+    monkeypatch.setattr(app_module, "prefetch_vocal_detector_model", fake_prefetch)
+    settings = SimpleNamespace(models_dir=tmp_path / "models")
+    assert app_module.prefetch_vocal_detector_model_if_needed(settings, object()) is False
+    assert calls == []
+    assert app_module.prefetch_vocal_detector_model_if_needed(settings, None) is True
+    assert calls == [tmp_path / "models"]
+
+
 def test_autostart_speech_runtime_fetches_when_the_default_engine_needs_it(tmp_path, monkeypatch):
     from singsong.app import autostart_speech_runtime
     from singsong.setup import SetupConfig
