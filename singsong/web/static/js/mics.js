@@ -26,9 +26,7 @@ export class MicMixer {
     this.monitorOutput = true;
   }
 
-  async listInputs() {
-    const probe = await this.getUserMedia({ audio: true });
-    for (const track of probe.getTracks()) track.stop();
+  async enumerateInputs() {
     const devices = await navigator.mediaDevices.enumerateDevices();
     return devices
       .filter((device) => device.kind === "audioinput")
@@ -36,6 +34,12 @@ export class MicMixer {
         deviceId: device.deviceId,
         label: device.label || `Microphone ${index + 1}`,
       }));
+  }
+
+  async listInputs() {
+    const probe = await this.getUserMedia({ audio: true });
+    for (const track of probe.getTracks()) track.stop();
+    return this.enumerateInputs();
   }
 
   async start(deviceIds) {

@@ -139,3 +139,42 @@ test("channels started while native monitoring owns the output stay silent in th
   assert.equal(mixer.channels[0].out.gain.value, 0);
   assert.equal(mixer.channels[0].label, "");
 });
+
+
+test("enumerateInputs lists the audio inputs without opening a stream", async () => {
+  const originalNavigator = Object.getOwnPropertyDescriptor(globalThis, "navigator");
+  Object.defineProperty(globalThis, "navigator", {
+    configurable: true,
+    value: {
+      mediaDevices: {
+        enumerateDevices: async () => [
+          { kind: "audioinput", deviceId: "mic-1", label: "Logitech USB Microphone" },
+          { kind: "audiooutput", deviceId: "spk-1", label: "Speakers" },
+          { kind: "audioinput", deviceId: "mic-2", label: "" },
+        ],
+      },
+    },
+  });
+  const opened = [];
+  const mixer = new MicMixer({
+    AudioContextClass: FakeContext,
+    getUserMedia: async (constraints) => {
+      opened.push(constraints);
+      return { getTracks: () => [{ stop() {} }] };
+    },
+  });
+  try {
+    assert.deepEqual(await mixer.enumerateInputs(), [
+      { deviceId: "mic-1", label: "Logitech USB Microphone" },
+      { deviceId: "mic-2", label: "Microphone 2" },
+    ]);
+    assert.deepEqual(opened, []);
+    assert.deepEqual(await mixer.listInputs(), [
+      { deviceId: "mic-1", label: "Logitech USB Microphone" },
+      { deviceId: "mic-2", label: "Microphone 2" },
+    ]);
+    assert.deepEqual(opened, [{ audio: true }]);
+  } finally {
+    if (originalNavigator) Object.defineProperty(globalThis, "navigator", originalNavigator);
+  }
+});

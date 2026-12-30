@@ -1988,3 +1988,163 @@ test("wasapi mode also hands monitoring to the server", async () => {
     delete globalThis.fetch;
   }
 });
+
+
+test("a saved microphone missing from the device list shows as not connected", async () => {
+  const popup = resetDom();
+  popup.mixer = {
+    ...fakeMixer([]),
+    listInputs: async () => [{ deviceId: "mic-new", label: "USB Mic" }],
+  };
+  popup.applyPayload(setupPayload({ mic_device_ids: ["stale-id"] }));
+  await popup.askPermission();
+  assert.match(
+    el("mic-select-0").innerHTML,
+    /<option value="stale-id" selected>Saved microphone — not connected<\/option>/,
+  );
+  assert.match(el("mic-select-1").innerHTML, /^<option value="">Off<\/option>/);
+});
+
+test("a pick in Mic 2 saves when Mic 1's saved microphone is not connected", async () => {
+  const requests = [];
+  globalThis.fetch = async (path, options = {}) => {
+    requests.push({
+      path,
+      method: options.method || "GET",
+      body: options.body ? JSON.parse(options.body) : null,
+    });
+    return { ok: true, json: async () => setupPayload({ mic_device_ids: ["mic-new"] }) };
+  };
+  try {
+    const popup = resetDom();
+    popup.mixer = {
+      ...fakeMixer([]),
+      listInputs: async () => [{ deviceId: "mic-new", label: "USB Mic" }],
+    };
+    popup.applyPayload(setupPayload({ mic_device_ids: ["stale-id"] }));
+    await popup.askPermission();
+    el("mic-select-0").value = "stale-id";
+    el("mic-select-1").value = "mic-new";
+    await popup.saveMics();
+    assert.deepEqual(requests, [
+      { path: "/api/setup", method: "PATCH", body: { mic_device_ids: ["mic-new"] } },
+    ]);
+    assert.equal(el("mic-select-error").textContent, "");
+    assert.equal(el("mic-select-status").textContent, "Microphones saved.");
+    assert.match(el("mic-select-0").innerHTML, /value="mic-new" selected/);
+    assert.match(el("mic-select-1").innerHTML, /^<option value="">Off<\/option>/);
+  } finally {
+    delete globalThis.fetch;
+  }
+});
+
+test("another /api/setup response keeps a pending microphone pick", async () => {
+  const popup = resetDom();
+  popup.mixer = {
+    ...fakeMixer([]),
+    listInputs: async () => [
+      { deviceId: "mic-a", label: "Mic A" },
+      { deviceId: "mic-b", label: "Mic B" },
+    ],
+  };
+  popup.applyPayload(setupPayload({ mic_device_ids: ["mic-a"] }));
+  await popup.askPermission();
+  el("mic-select-0").value = "mic-a";
+  el("mic-select-1").value = "mic-b";
+  popup.applyPayload(setupPayload({ mic_device_ids: ["mic-a"], guest_control: true }));
+  assert.match(el("mic-select-1").innerHTML, /value="mic-b" selected/);
+  assert.match(el("mic-select-0").innerHTML, /value="mic-a" selected/);
+});
+
+test("picking the same microphone in both slots clears the other slot and saves one id", async () => {
+  const requests = [];
+  globalThis.fetch = async (path, options = {}) => {
+    requests.push({
+      path,
+      method: options.method || "GET",
+      body: options.body ? JSON.parse(options.body) : null,
+    });
+    return { ok: true, json: async () => setupPayload({ mic_device_ids: ["mic-a"] }) };
+  };
+  try {
+    const popup = resetDom();
+    popup.mixer = {
+      ...fakeMixer([]),
+      listInputs: async () => [
+        { deviceId: "mic-a", label: "Mic A" },
+        { deviceId: "mic-b", label: "Mic B" },
+      ],
+    };
+    popup.applyPayload(setupPayload({ mic_device_ids: ["mic-a"] }));
+    await popup.askPermission();
+    el("mic-select-0").value = "mic-a";
+    el("mic-select-1").value = "mic-a";
+    el("mic-select-1").emit("change");
+    assert.equal(el("mic-select-0").value, "");
+    el("mic-select-0").value = "mic-a";
+    el("mic-select-1").value = "mic-a";
+    await popup.saveMics();
+    assert.deepEqual(requests[0].body, { mic_device_ids: ["mic-a"] });
+  } finally {
+    delete globalThis.fetch;
+  }
+});
+
+test("a microphone plugged in after Enable microphone access appears after devicechange", async () => {
+  const listeners = {};
+  const media = {
+    addEventListener(type, fn) {
+      (listeners[type] ||= []).push(fn);
+    },
+    enumerateDevices: async () => [
+      { kind: "audioinput", deviceId: "mic-a", label: "Mic A" },
+      { kind: "audioinput", deviceId: "mic-new", label: "USB Mic" },
+    ],
+  };
+  const originalNavigator = Object.getOwnPropertyDescriptor(globalThis, "navigator");
+  Object.defineProperty(globalThis, "navigator", {
+    configurable: true,
+    value: { mediaDevices: media },
+  });
+  try {
+    const popup = resetDom();
+    popup.mixer = {
+      ...fakeMixer([]),
+      listInputs: async () => [{ deviceId: "mic-a", label: "Mic A" }],
+      enumerateInputs: async () =>
+        (await media.enumerateDevices()).map(({ deviceId, label }) => ({ deviceId, label })),
+    };
+    popup.applyPayload(setupPayload({ mic_device_ids: ["mic-a"] }));
+    await popup.askPermission();
+    assert.doesNotMatch(el("mic-select-1").innerHTML, /mic-new/);
+    el("mic-select-0").value = "mic-a";
+    for (const listener of listeners.devicechange || []) listener();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    assert.match(el("mic-select-1").innerHTML, /value="mic-new"/);
+    assert.match(el("mic-select-0").innerHTML, /value="mic-a" selected/);
+  } finally {
+    if (originalNavigator) Object.defineProperty(globalThis, "navigator", originalNavigator);
+  }
+});
+
+test("the live mix skips a saved microphone that is no longer listed", async () => {
+  globalThis.fetch = async () => ({ ok: true, json: async () => ({ mode: "browser" }) });
+  try {
+    const started = [];
+    const popup = resetDom();
+    popup.mixer = {
+      ...fakeMixer([]),
+      listInputs: async () => [{ deviceId: "mic-a", label: "Mic A" }],
+      async start(ids) {
+        started.push(ids);
+      },
+    };
+    await popup.askPermission();
+    assert.equal(await popup.startMixer(["gone", "mic-a"]), true);
+    assert.deepEqual(started, [["mic-a"]]);
+    assert.equal(await popup.startMixer(["gone"]), false);
+    assert.deepEqual(started, [["mic-a"]]);
+  } finally {
+    delete globalThis.fetch;
+  }
+});

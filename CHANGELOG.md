@@ -6,6 +6,7 @@
 - **Microsoft Edge as the Windows host browser** — when Google Chrome is not installed, the host window opens in Microsoft Edge; Chrome is still preferred, and the Cast display still needs Chrome.
 - Vocal removal now runs for songs whose YouTube video id starts with `-`: the id was passed to the vocal-remover CLI as an option flag, the CLI exited with an argument error, and the song fell back to the original track.
 - Settings → **Appearance** adds five colour themes — **Midnight** (the default), **Stage Lights**, **Neon Arcade**, **Green Room** and **Vinyl Lounge** (a light theme) — that recolour the host window, the phone page and the TV display. Picking one applies it immediately everywhere, including phones and displays already open.
+- Microphones survive a USB port change: the microphone list refreshes when a mic is plugged in or moved, a saved mic the browser no longer lists shows as **Saved microphone — not connected** instead of **Off**, and a pick in **Mic 2** saves even when **Mic 1** has no connected mic. Picking the same mic in both slots clears the other slot.
 
 ## [0.7.0]
 
