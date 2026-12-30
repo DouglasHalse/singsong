@@ -179,29 +179,42 @@ test("enumerateInputs lists the audio inputs without opening a stream", async ()
   }
 });
 
-test("the mic mix level scales the monitor output and keeps the native silence", async () => {
+test("the mic mix level scales each channel's monitor output and keeps the native silence", async () => {
   const mixer = new MicMixer({
     AudioContextClass: FakeContext,
     getUserMedia: async () => ({ getTracks: () => [{ stop() {} }] }),
   });
-  mixer.setOutputGain(0.5);
-  await mixer.start(["mic-1"]);
+  await mixer.start(["mic-1", "mic-2"]);
+  assert.equal(mixer.channels.length, 2);
+  // A channel starts at full level; the fader applies to running channels.
+  assert.equal(mixer.channels[0].out.gain.value, 1);
+  mixer.setOutputLevel(0, 0.5);
   assert.equal(mixer.channels[0].out.gain.value, 0.5);
+  assert.equal(mixer.channels[1].out.gain.value, 1);
   assert.equal(mixer.channels[0].gain.gain.value, 1);
 
-  mixer.setOutputGain(0.25);
+  mixer.setOutputLevel(0, 0.25);
+  mixer.setOutputLevel(1, 0.75);
+  assert.equal(mixer.channels[0].out.gain.value, 0.25);
+  assert.equal(mixer.channels[1].out.gain.value, 0.75);
+  // The per-mic user gain and the meter tap stay independent of the fader.
+  mixer.setGain(0, 0.5);
+  assert.equal(mixer.channels[0].gain.gain.value, 0.5);
   assert.equal(mixer.channels[0].out.gain.value, 0.25);
 
-  // Native monitoring silences the browser output regardless of the fader.
+  // Native monitoring silences the browser output regardless of the faders.
   mixer.setMonitorOutput(false);
   assert.equal(mixer.channels[0].out.gain.value, 0);
-  mixer.setOutputGain(0.5);
+  assert.equal(mixer.channels[1].out.gain.value, 0);
+  mixer.setOutputLevel(0, 0.5);
   assert.equal(mixer.channels[0].out.gain.value, 0);
   mixer.setMonitorOutput(true);
   assert.equal(mixer.channels[0].out.gain.value, 0.5);
+  assert.equal(mixer.channels[1].out.gain.value, 0.75);
 
-  mixer.setOutputGain(4);
+  mixer.setOutputLevel(0, 4);
   assert.equal(mixer.channels[0].out.gain.value, 1);
-  mixer.setOutputGain(-1);
+  mixer.setOutputLevel(0, -1);
   assert.equal(mixer.channels[0].out.gain.value, 0);
+  mixer.setOutputLevel(5, 0.5);
 });

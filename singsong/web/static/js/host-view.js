@@ -1,7 +1,7 @@
 import { backingMarkup, esc, initials, itemStatus, prepLabel, qualityBadgeView, queueSummary } from "./shared.js";
-import { MIX_KEYS, clampMixLevel } from "./mix.js";
+import { SONG_KEYS, MIC_KEYS, clampMixLevel } from "./mix.js";
 
-const MIX_LABELS = { master: "Master", song: "Song", mic: "Mic" };
+const MIX_LABELS = { master: "Master", song: "Song", mic1: "Mic 1", mic2: "Mic 2" };
 
 const COPY_ICON =
   '<svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5.5" y="5.5" width="7.5" height="7.5" rx="1.6"/><path d="M3 10.5V4.6A1.6 1.6 0 0 1 4.6 3h5.9"/></svg>';
@@ -76,8 +76,10 @@ export function mixRowMarkup(levels, key) {
     </label>`;
 }
 
-export function mixPanelMarkup(levels = {}) {
-  return `<div class="mix-head"><span class="eyebrow">Audio mix</span></div>${MIX_KEYS.map((key) => mixRowMarkup(levels, key)).join("")}`;
+export function mixPanelMarkup(levels = {}, micCount = 0) {
+  const count = Math.max(0, Math.min(MIC_KEYS.length, Number(micCount) || 0));
+  const keys = [...SONG_KEYS, ...MIC_KEYS.slice(0, count)];
+  return `<div class="mix-head"><span class="eyebrow">Audio mix</span></div>${keys.map((key) => mixRowMarkup(levels, key)).join("")}`;
 }
 
 export function nowCardMarkup(now) {

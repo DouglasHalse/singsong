@@ -104,7 +104,7 @@ const player = new HostPlayer({
     advance();
   },
 });
-// Master scales both the song player and the microphone monitor; the three levels persist locally.
+// Master scales both the song player and the microphone monitor; the levels persist locally.
 const mix = new AudioMix({ onChange: applyMix });
 $("#mix-pop").addEventListener("input", (event) => {
   const input = event.target.closest("input[data-mix]");
@@ -118,7 +118,21 @@ $("#mix-pop").addEventListener("input", (event) => {
 
 function applyMix() {
   player.setVolume(mix.songGain());
-  popup.setMicLevel(mix.micGain());
+  popup.setMicLevels(mix.micGains());
+}
+
+// One microphone fader per configured microphone, like the header's Mic pill.
+let renderedMixMics = -1;
+
+function mixMicCount() {
+  return Math.min(2, (roomInfo?.mic_device_ids || []).filter(Boolean).length);
+}
+
+function renderMixPanel() {
+  const count = mixMicCount();
+  if (count === renderedMixMics) return;
+  renderedMixMics = count;
+  $("#mix-pop").innerHTML = mixPanelMarkup(mix.levels, count);
 }
 
 function setMixPop(open) {
@@ -453,6 +467,7 @@ function applySetupPayload(payload) {
   setupNeeded = Boolean(needed);
   applySetupNeeded();
   renderMicPill();
+  renderMixPanel();
   syncCast(config.cast_app_id);
   $("#room-chip").textContent = room;
   $("#join-hint").innerHTML = joinHintMarkup(roomInfo.guest_url);
@@ -903,7 +918,7 @@ async function boot() {
   mountVersionWidget($("#version-widget"), { current: roomInfo.server_version });
   $("#join-hint").innerHTML = joinHintMarkup(roomInfo.guest_url);
   popup.setDevices(roomInfo.mic_device_ids || []);
-  $("#mix-pop").innerHTML = mixPanelMarkup(mix.levels);
+  renderMixPanel();
   applyMix();
   // Microphones start only from the session gate, so a native loopback left behind by a
   // previous page load is stale.

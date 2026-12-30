@@ -2,8 +2,10 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   AudioMix,
+  MIC_KEYS,
   MIX_KEYS,
   MIX_STORAGE_KEY,
+  SONG_KEYS,
   clampMixLevel,
   loadMixLevels,
   normalizeMixLevels,
@@ -20,14 +22,19 @@ function memoryStorage(initial = null) {
   };
 }
 
+const FULL = { master: 1, song: 1, mic1: 1, mic2: 1 };
+
 test("mix levels default to full volume and clamp into 0..1", () => {
-  assert.deepEqual(MIX_KEYS, ["master", "song", "mic"]);
-  assert.deepEqual(normalizeMixLevels(null), { master: 1, song: 1, mic: 1 });
-  assert.deepEqual(normalizeMixLevels({ song: 0.4 }), { master: 1, song: 0.4, mic: 1 });
-  assert.deepEqual(normalizeMixLevels({ master: "0.5", mic: 9, song: -3 }), {
+  assert.deepEqual(SONG_KEYS, ["master", "song"]);
+  assert.deepEqual(MIC_KEYS, ["mic1", "mic2"]);
+  assert.deepEqual(MIX_KEYS, ["master", "song", "mic1", "mic2"]);
+  assert.deepEqual(normalizeMixLevels(null), FULL);
+  assert.deepEqual(normalizeMixLevels({ song: 0.4 }), { ...FULL, song: 0.4 });
+  assert.deepEqual(normalizeMixLevels({ master: "0.5", mic1: 9, mic2: -3, song: 0.2 }), {
     master: 0.5,
-    song: 0,
-    mic: 1,
+    song: 0.2,
+    mic1: 1,
+    mic2: 0,
   });
   assert.equal(clampMixLevel(Number.NaN), 1);
   assert.equal(clampMixLevel(0.25), 0.25);
@@ -41,45 +48,48 @@ test("set clamps, persists and notifies; unknown keys and junk values are ignore
   mix.set("song", 0.35);
   assert.equal(mix.levels.song, 0.35);
   assert.equal(JSON.parse(storage.getItem(MIX_STORAGE_KEY)).song, 0.35);
-  assert.deepEqual(changes, [{ master: 1, song: 0.35, mic: 1 }]);
+  assert.deepEqual(changes, [{ ...FULL, song: 0.35 }]);
 
   // Same value -> no write, no notification.
   mix.set("song", 0.35);
   assert.equal(changes.length, 1);
 
   mix.set("bass", 0.5);
-  mix.set("mic", "not a number");
-  mix.set("mic", 7); // clamps to 1, which is already the level
-  assert.equal(mix.levels.mic, 1);
+  mix.set("mic2", "not a number");
+  mix.set("mic2", 7); // clamps to 1, which is already the level
+  assert.equal(mix.levels.mic2, 1);
   assert.equal(changes.length, 1);
+  mix.set("mic1", 0.4);
   mix.set("master", -0.5);
   assert.equal(mix.levels.master, 0);
-  assert.equal(changes.length, 2);
+  assert.equal(mix.levels.mic1, 0.4);
+  assert.equal(changes.length, 3);
   assert.equal(mix.levels.bass, undefined);
 });
 
-test("master scales both the song and the mic gain", () => {
+test("master scales the song gain and each microphone gain", () => {
   const mix = new AudioMix({ storage: memoryStorage() });
   assert.equal(mix.songGain(), 1);
-  assert.equal(mix.micGain(), 1);
+  assert.deepEqual(mix.micGains(), [1, 1]);
   mix.set("master", 0.5);
   mix.set("song", 0.5);
-  mix.set("mic", 0.5);
+  mix.set("mic1", 0.5);
+  mix.set("mic2", 0.8);
   assert.equal(mix.songGain(), 0.25);
-  assert.equal(mix.micGain(), 0.25);
+  assert.deepEqual(mix.micGains(), [0.25, 0.4]);
   mix.set("master", 0);
   assert.equal(mix.songGain(), 0);
-  assert.equal(mix.micGain(), 0);
+  assert.deepEqual(mix.micGains(), [0, 0]);
 });
 
 test("saved levels are loaded back and corrupt storage falls back to full volume", () => {
   const storage = memoryStorage();
-  saveMixLevels({ master: 0.8, song: 0.6, mic: 0.4 }, storage);
-  assert.deepEqual(loadMixLevels(storage), { master: 0.8, song: 0.6, mic: 0.4 });
+  saveMixLevels({ master: 0.8, song: 0.6, mic1: 0.4, mic2: 0.9 }, storage);
+  assert.deepEqual(loadMixLevels(storage), { master: 0.8, song: 0.6, mic1: 0.4, mic2: 0.9 });
 
   const corrupt = memoryStorage("{not json");
-  assert.deepEqual(loadMixLevels(corrupt), { master: 1, song: 1, mic: 1 });
-  assert.deepEqual(new AudioMix({ storage: corrupt }).levels, { master: 1, song: 1, mic: 1 });
+  assert.deepEqual(loadMixLevels(corrupt), FULL);
+  assert.deepEqual(new AudioMix({ storage: corrupt }).levels, FULL);
 
   // Without a usable storage the mix still works, in memory.
   const thrower = {
@@ -91,8 +101,8 @@ test("saved levels are loaded back and corrupt storage falls back to full volume
     },
   };
   const mix = new AudioMix({ storage: thrower });
-  assert.deepEqual(mix.levels, { master: 1, song: 1, mic: 1 });
+  assert.deepEqual(mix.levels, FULL);
   assert.doesNotThrow(() => mix.set("master", 0.5));
   assert.equal(mix.levels.master, 0.5);
-  assert.deepEqual(loadMixLevels(null), { master: 1, song: 1, mic: 1 });
+  assert.deepEqual(loadMixLevels(null), FULL);
 });
