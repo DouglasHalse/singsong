@@ -870,6 +870,29 @@ test("qualityBarMarkup renders a labelled horizontal bar with the three quality 
   assert.ok(generatedHtml.includes('class="qdot bg-generated"'));
   assert.ok(generatedHtml.includes('class="qdot lg-generated"'));
   assert.ok(generatedHtml.includes(">Generated</span>"));
+
+  const web = qualityBadgeView({
+    phase: "ready",
+    tier: "instrumental_generated",
+    playback: "generated",
+    instrumental_audio: "/media/backing/x.mp3",
+    lyrics: { source: "web-lyrics", synced: true, timing: "line" },
+  });
+  assert.equal(web.lyrics.value, "Web");
+  assert.equal(web.lyrics.title, "Web");
+  assert.equal(web.lyrics.sentence, "Lyrics found on the web and matched to this song's audio.");
+  assert.equal(web.sync.value, "Synced · inferred");
+  assert.equal(web.sync.sentence, "Line timings inferred from this song's audio.");
+
+  const webHtml = qualityBarMarkup({
+    phase: "ready",
+    tier: "instrumental_generated",
+    playback: "generated",
+    instrumental_audio: "/media/backing/x.mp3",
+    lyrics: { source: "web-lyrics", synced: true, timing: "line" },
+  });
+  assert.ok(webHtml.includes(">Web</span>"));
+  assert.ok(webHtml.includes(">Synced · inferred</span>"));
   assert.equal(qualityBarMarkup({ phase: "separating_vocals", tier: null }), "");
   assert.equal(qualityBarMarkup(null), "");
 });

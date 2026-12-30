@@ -187,6 +187,13 @@ export function qualityBadgeView(item) {
     lyricAxis = { dot: "lg-none", value: "None", title: "None", sentence: "No lyrics were found for this song." };
   } else if (source === "neural-karaoke") {
     lyricAxis = { dot: "lg-generated", value: "Generated", title: "Generated", sentence: "Transcribed from this song's audio." };
+  } else if (source === "web-lyrics") {
+    lyricAxis = {
+      dot: "lg-found",
+      value: "Web",
+      title: "Web",
+      sentence: "Lyrics found on the web and matched to this song's audio.",
+    };
   } else if (source === "neural-sync") {
     lyricAxis = { dot: "lg-found", value: "Found", title: "Found", sentence: "Lyrics from a lyrics database." };
   } else {
@@ -200,7 +207,7 @@ export function qualityBadgeView(item) {
     syncAxis = { dot: "sg-none", value: "None", title: "None", sentence: "No timed lyrics, so the song is skipped." };
   } else if (!lyrics.synced) {
     syncAxis = { dot: "sg-plain", value: "Text only", title: "Text only", sentence: "Lyrics shown without timings." };
-  } else if (source === "neural-sync") {
+  } else if (source === "neural-sync" || source === "web-lyrics") {
     syncAxis = {
       dot: "sg-synced",
       value: "Synced · inferred",
