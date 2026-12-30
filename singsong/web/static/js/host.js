@@ -1,6 +1,7 @@
 import { applyTheme, esc, isStaleState, itemStatus, prepLabel, setupMarquees, setupPeekLines, writeClipboard } from "./shared.js";
-import { joinCardMarkup, joinHintMarkup, nowCardMarkup, playerHeadMarkup, qualityBadgePopoverMarkup, queueRailMarkup, timelineMarkup, transportMarkup } from "./host-view.js";
+import { joinCardMarkup, joinHintMarkup, mixPanelMarkup, nowCardMarkup, playerHeadMarkup, qualityBadgePopoverMarkup, queueRailMarkup, timelineMarkup, transportMarkup } from "./host-view.js";
 import { HostPlayer } from "./player.js";
+import { AudioMix } from "./mix.js";
 import { mountHostTimeline } from "./host-timeline.js";
 import { HostPopup } from "./host-popup.js";
 import { CastSender } from "./cast-sender.js";
@@ -40,6 +41,10 @@ app.innerHTML = `
       <div class="top-actions">
         <button class="remote-pill" id="remote-pill" type="button" hidden></button>
         <button class="mic-pill off" id="mic-pill" type="button" hidden><i></i><span id="mic-pill-text"></span></button>
+        <span class="mix-wrap" id="mix-wrap">
+          <button class="mix-pill" id="mix-pill" type="button" aria-haspopup="dialog" aria-controls="mix-pop" aria-expanded="false">Mix</button>
+          <div class="mix-pop" id="mix-pop" role="dialog" aria-label="Audio mix" hidden></div>
+        </span>
         ${transportMarkup()}
         <button class="btn ghost" id="cast-open" hidden>Cast display</button>
         <button class="btn ghost" id="setup-open" type="button" aria-haspopup="dialog" aria-controls="host-popup" aria-expanded="false">Settings</button>
@@ -98,6 +103,40 @@ const player = new HostPlayer({
     showToast(message);
     advance();
   },
+});
+// Master scales both the song player and the microphone monitor; the three levels persist locally.
+const mix = new AudioMix({ onChange: applyMix });
+$("#mix-pop").addEventListener("input", (event) => {
+  const input = event.target.closest("input[data-mix]");
+  if (!input) return;
+  const key = input.dataset.mix;
+  const percent = Number(input.value);
+  const value = $(`#mix-pop [data-mix-value="${key}"]`);
+  if (value) value.textContent = `${percent}%`;
+  mix.set(key, percent / 100);
+});
+
+function applyMix() {
+  player.setVolume(mix.songGain());
+  popup.setMicLevel(mix.micGain());
+}
+
+function setMixPop(open) {
+  const pop = $("#mix-pop");
+  const pill = $("#mix-pill");
+  pop.hidden = !open;
+  pill.setAttribute("aria-expanded", String(open));
+}
+
+$("#mix-pill").addEventListener("click", () => setMixPop($("#mix-pop").hidden));
+document.addEventListener("click", (event) => {
+  if (!$("#mix-pop").hidden && !event.target.closest?.("#mix-wrap")) setMixPop(false);
+});
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && !$("#mix-pop").hidden) {
+    setMixPop(false);
+    $("#mix-pill").focus();
+  }
 });
 const timeline = mountHostTimeline($("#stage"), {
   player,
@@ -864,6 +903,8 @@ async function boot() {
   mountVersionWidget($("#version-widget"), { current: roomInfo.server_version });
   $("#join-hint").innerHTML = joinHintMarkup(roomInfo.guest_url);
   popup.setDevices(roomInfo.mic_device_ids || []);
+  $("#mix-pop").innerHTML = mixPanelMarkup(mix.levels);
+  applyMix();
   // Microphones start only from the session gate, so a native loopback left behind by a
   // previous page load is stale.
   void popup.stopNativeMonitor();

@@ -8,6 +8,7 @@
 - Settings → **Appearance** adds five colour themes — **Midnight** (the default), **Stage Lights**, **Neon Arcade**, **Green Room** and **Vinyl Lounge** (a light theme) — that recolour the host window, the phone page and the TV display. Picking one applies it immediately everywhere, including phones and displays already open.
 - Microphones survive a USB port change: the microphone list refreshes when a mic is plugged in or moved, a saved mic the browser no longer lists shows as **Saved microphone — not connected** instead of **Off**, and a pick in **Mic 2** saves even when **Mic 1** has no connected mic. Picking the same mic in both slots clears the other slot.
 - **Microphone delay test** — Settings → Microphones: **Play test tone** plays short 1 kHz bursts through the speakers and reports how many milliseconds each microphone takes to hear them (the speaker-to-mic round trip). Monitoring is muted while it measures so the tone cannot loop back.
+- **Audio mix**: **Mix** in the host header opens **Master**, **Song** and **Mic** faders. Master scales the whole output, Song sets the playback volume of the YouTube video or generated backing, and Mic sets the microphone monitor level; the levels are remembered on the host.
 
 ## [0.7.0]
 
