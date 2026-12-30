@@ -83,11 +83,15 @@ def prep_cache_key(
     llm_signature: str = "",
     remover_signature: str = "",
     force_generated: bool = False,
+    web_lyrics: bool = False,
 ) -> str:
     parts = f"{PREP_VERSION}|{backing_mode}|{lyrics_source}|{llm_signature}"
     # Only forced outcomes append a segment, so existing cache entries stay valid.
     if force_generated:
         parts = f"{parts}|forced"
+    # Only web research appends this segment, so caches made with it off stay valid.
+    if web_lyrics:
+        parts = f"{parts}|web"
     # Only remote processing appends a segment, so existing local cache entries stay valid.
     if remover_signature:
         parts = f"{parts}|{remover_signature}"
@@ -138,6 +142,7 @@ class PrepManager:
         backing_mode: Callable[[], str] | None = None,
         lyrics_source: Callable[[], str] | None = None,
         force_generated_lyrics: Callable[[], bool] | None = None,
+        web_lyrics: Callable[[], bool] | None = None,
         remover: Any | None = None,
         remover_timeout_sec: float = 1800.0,
         timing_detector: Any | None = None,
@@ -158,6 +163,7 @@ class PrepManager:
         self._backing_mode = backing_mode or (lambda: BACKING_INSTRUMENTAL_SEARCH)
         self._lyrics_source = lyrics_source or (lambda: LYRICS_SOURCE_LLM_REFINE)
         self._force_generated_lyrics = force_generated_lyrics or (lambda: False)
+        self._web_lyrics = web_lyrics or (lambda: False)
         self._remover = remover
         self._remover_timeout_sec = remover_timeout_sec
         self._timing_detector = timing_detector
@@ -193,6 +199,7 @@ class PrepManager:
             signature,
             remover_signature,
             force_generated=bool(self._force_generated_lyrics()),
+            web_lyrics=bool(self._web_lyrics()),
         )
 
     def _on_task_done(self, task: asyncio.Task[None]) -> None:
@@ -377,6 +384,7 @@ class PrepManager:
                 item,
                 lyrics_known=lyrics_known,
                 lyrics_source=self._lyrics_source(),
+                web_lyrics=self._web_lyrics(),
                 on_progress=on_progress,
             )
         )

@@ -226,3 +226,11 @@ def test_force_generated_lyrics_defaults_off_and_persists(tmp_path):
     assert store.config.force_generated_lyrics is False
     assert store.update(force_generated_lyrics=True).force_generated_lyrics is True
     assert SetupStore(path).config.force_generated_lyrics is True
+
+
+def test_web_lyrics_defaults_on_and_persists(tmp_path):
+    path = tmp_path / "config.json"
+    store = SetupStore(path)
+    assert store.config.web_lyrics is True
+    assert store.update(web_lyrics=False).web_lyrics is False
+    assert SetupStore(path).config.web_lyrics is False
