@@ -799,6 +799,8 @@ export class HostPopup {
     this.info = null;
     this.devices = [];
     this.savedIds = [];
+    this.resetMicPicks = false;
+    this.deviceWatch = null;
     this.mode = "idle";
     this.gains = [1, 1];
     this.mutes = [false, false];
@@ -817,6 +819,7 @@ export class HostPopup {
 
     this.root.innerHTML = popupShellHtml();
     this.bind();
+    this.watchDevices();
     this.renderMicStatus();
     this.renderLiveRows();
     this.renderLiveStatus();
@@ -963,6 +966,8 @@ export class HostPopup {
     $("#mic-permission").addEventListener("click", () => this.askPermission());
     $("#mic-test").addEventListener("click", () => this.testSelected());
     $("#mic-save").addEventListener("click", () => this.saveMics());
+    $("#mic-select-0").addEventListener("change", () => this.micPickChanged(0));
+    $("#mic-select-1").addEventListener("change", () => this.micPickChanged(1));
     $("#mic-enable").addEventListener("click", () => this.enableMics());
 
     $("#open-data").addEventListener("click", () => this.openFolder("data"));
@@ -1925,18 +1930,79 @@ export class HostPopup {
 
   micOptions(selected) {
     const options = [`<option value="">Off</option>`];
+    let matched = false;
     for (const device of this.devices) {
+      const active = device.deviceId === selected;
+      if (active) matched = true;
       options.push(
-        `<option value="${esc(device.deviceId)}" ${device.deviceId === selected ? "selected" : ""}>${esc(device.label)}</option>`,
+        `<option value="${esc(device.deviceId)}"${active ? " selected" : ""}>${esc(device.label)}</option>`,
+      );
+    }
+    if (selected && !matched) {
+      // A saved id the browser no longer lists (unplugged, or moved to another USB port,
+      // which gives the device a new id on Windows). Keep the slot explicit instead of
+      // letting the select fall back to "Off".
+      options.push(
+        `<option value="${esc(selected)}" selected>Saved microphone — not connected</option>`,
       );
     }
     return options.join("");
   }
 
   populateMicSelects() {
+    const hadOptions = Boolean($("#mic-select-0").innerHTML);
+    const keep = hadOptions && !this.resetMicPicks;
+    this.resetMicPicks = false;
     const [saved1 = "", saved2 = ""] = this.savedIds;
-    $("#mic-select-0").innerHTML = this.micOptions(saved1);
-    $("#mic-select-1").innerHTML = this.micOptions(saved2);
+    const [first, second] = this.distinctPicks(
+      keep ? $("#mic-select-0").value : saved1,
+      keep ? $("#mic-select-1").value : saved2,
+    );
+    $("#mic-select-0").innerHTML = this.micOptions(first);
+    $("#mic-select-1").innerHTML = this.micOptions(second);
+  }
+
+  // The same device cannot fill both slots: the server saves one id and two streams would
+  // record the same microphone.
+  distinctPicks(first, second) {
+    if (!first || first !== second) return [first || "", second || ""];
+    return [first, ""];
+  }
+
+  micPickChanged(changed) {
+    const other = changed === 0 ? $("#mic-select-1") : $("#mic-select-0");
+    const pick = $(`#mic-select-${changed}`).value;
+    if (pick && other.value === pick) other.value = "";
+  }
+
+  // Device ids picked in the selects that the browser can actually open: a "not connected"
+  // saved id is left out, and the same device picked in both slots counts once.
+  pickedMicIds() {
+    const picks = [
+      ...new Set([$("#mic-select-0").value, $("#mic-select-1").value].filter(Boolean)),
+    ];
+    if (!this.devices.length) return picks;
+    const available = new Set(this.devices.map((device) => device.deviceId));
+    return picks.filter((id) => available.has(id));
+  }
+
+  // Chrome fires devicechange when a microphone is plugged in, unplugged or moved to another
+  // USB port; the list read at "Enable microphone access" is stale by then.
+  watchDevices() {
+    const media = globalThis.navigator?.mediaDevices;
+    if (!media?.addEventListener || this.deviceWatch) return;
+    this.deviceWatch = () => void this.refreshDevices();
+    media.addEventListener("devicechange", this.deviceWatch);
+  }
+
+  async refreshDevices() {
+    if (!this.devices.length) return;
+    try {
+      this.devices = await this.mixer.enumerateInputs();
+    } catch {
+      return;
+    }
+    this.renderMic();
   }
 
   renderMic() {
@@ -2034,8 +2100,11 @@ export class HostPopup {
   }
 
   async startMixer(ids) {
+    const available = new Set(this.devices.map((device) => device.deviceId));
+    const openable = ids.filter(Boolean).filter((id) => !available.size || available.has(id));
+    if (!openable.length) return false;
     try {
-      await this.mixer.start(ids);
+      await this.mixer.start(openable);
     } catch {
       void this.stopNativeMonitor();
       return false;
@@ -2133,16 +2202,15 @@ export class HostPopup {
   }
 
   async testSelected() {
-    const first = $("#mic-select-0").value;
-    const second = $("#mic-select-1").value;
     this.selectError = "";
     this.renderMicErrors();
-    if (!first) {
+    const ids = this.pickedMicIds();
+    if (!ids.length) {
       this.selectError = "Choose a microphone for Mic 1.";
       this.renderMicErrors();
       return;
     }
-    const ok = await this.startMixer([first, second].filter(Boolean));
+    const ok = await this.startMixer(ids);
     if (!ok) {
       this.selectError = "Could not start the selected microphones.";
       this.renderMicErrors();
@@ -2156,16 +2224,14 @@ export class HostPopup {
   }
 
   async saveMics() {
-    const first = $("#mic-select-0").value;
-    const second = $("#mic-select-1").value;
-    if (!first) {
+    this.selectError = "";
+    this.renderMicErrors();
+    const ids = this.pickedMicIds();
+    if (!ids.length) {
       this.selectError = "Choose a microphone for Mic 1.";
       this.renderMicErrors();
       return;
     }
-    this.selectError = "";
-    this.renderMicErrors();
-    const ids = [first, second].filter(Boolean);
     const wasRunning = this.mixer.channels.length > 0;
     let payload;
     try {
@@ -2176,6 +2242,7 @@ export class HostPopup {
       return;
     }
     this.selectStatus = "Microphones saved.";
+    this.resetMicPicks = true;
     this.applyPayload(payload);
     if (wasRunning) {
       const ok = await this.startMixer(this.savedIds);

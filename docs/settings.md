@@ -74,6 +74,12 @@ and `HostPopup`), `singsong/web/static/app.css` (`.popup`, `.settings-nav`, `.se
   `#youtube-step-copy`) hides once `youtube_confirmed`; `#mic-intro` hides once `mic_device_ids` is non-empty and the Microphones
   card chip reads `Done`; `#cast-setup-ref` hides once `cast_app_id` is set; the setup banner is
   empty for a completed setup.
+- **Microphone select**: the device list is read when **Enable microphone access** is pressed and
+  refreshed on `devicechange` (a mic plugged in, unplugged or moved to another USB port); a pick
+  already made in either select survives the re-render. A saved id the browser no longer lists
+  stays selected as `Saved microphone — not connected` instead of falling back to `Off`; a pick in
+  Mic 2 saves even when Mic 1 has no connected mic, the same device picked twice clears the other
+  slot, and the mic test and live mix skip ids that are no longer listed.
 - **Live updates**: every PATCH/POST response is the full `/api/setup` payload, re-rendered in
   place (`applyPayload`); the host is notified through `onSetupChange` (§4.5 of
   `docs/host-screen-spec.md` still applies).
