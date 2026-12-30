@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## [0.7.1]
 
 - The phone's **Now singing** card carries the host's **Back**, **Play/Pause** and **Skip** buttons while a song plays: Back restarts the current song or, pressed again within the first 3 seconds, steps back to the previously played song; pause freezes the host, the phone and the TV display together. A song restored with Back keeps its controls on the phone that requested it, and **Settings → Guests → Queue control** lets every guest use those playback controls and remove any waiting song.
 - **Microsoft Edge as the Windows host browser** — when Google Chrome is not installed, the host window opens in Microsoft Edge; Chrome is still preferred, and the Cast display still needs Chrome.
