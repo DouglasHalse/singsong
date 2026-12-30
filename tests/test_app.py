@@ -1956,11 +1956,15 @@ def test_display_snapshot_carries_progress(tmp_path):
             json={"room": "ABCD", "song": song_json("origBBBBBBB", title="Other")},
         )
         now_id = added["now_playing"]["id"]
-        store.update_song(now_id, phase=Phase.SEPARATING_VOCALS, progress=42)
+        store.update_song(
+            now_id, phase=Phase.SEPARATING_VOCALS, progress=42, prep_stage="transcribe"
+        )
         snapshot = client.get("/api/display", params={"room": "ABCD"}).json()
     assert snapshot["now"]["progress"] == 42
     assert snapshot["now"]["phase"] == "separating_vocals"
+    assert snapshot["now"]["prep_stage"] == "transcribe"
     assert snapshot["queue"][0]["progress"] == 0
+    assert snapshot["queue"][0]["prep_stage"] is None
 
 
 def test_display_snapshot_carries_singers_queue_durations_and_last_sang(tmp_path):

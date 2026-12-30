@@ -45,6 +45,27 @@ export const PHASE_LABEL = {
   ready: "Ready",
 };
 
+// Sub-state inside a preparing phase (SongItem.prep_stage); the phase label is the fallback.
+export const STAGE_LABEL = {
+  fetch: "Downloading audio…",
+  upload: "Uploading audio…",
+  wait: "Waiting for the remote PC…",
+  decode: "Preparing audio…",
+  separate: "Removing vocals…",
+  transcribe: "Transcribing lyrics…",
+  web: "Searching lyrics online…",
+  qwen: "Transcribing lyrics…",
+  predict: "Refining lyrics…",
+  encode: "Encoding backing track…",
+  timing: "Checking lyric timing…",
+  sync: "Syncing lyrics…",
+};
+
+// What a preparing song is doing right now: its sub-state when known, else its phase.
+export function prepLabel(item) {
+  return STAGE_LABEL[item?.prep_stage] || PHASE_LABEL[item?.phase] || item?.phase || "Waiting";
+}
+
 export function initials(name) {
   return String(name || "?").trim().slice(0, 1).toUpperCase() || "?";
 }

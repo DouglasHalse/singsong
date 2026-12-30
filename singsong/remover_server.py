@@ -78,6 +78,7 @@ class _Job:
     spec: dict[str, Any]
     state: str = "awaiting_audio"
     progress: int = 0
+    stage: str = ""
     error: str | None = None
     created_at: float = field(default_factory=time.time)
     updated_at: float = field(default_factory=time.time)
@@ -90,6 +91,7 @@ class _Job:
             "id": self.id,
             "state": self.state,
             "progress": self.progress,
+            "stage": self.stage,
             "error": self.error,
             "video_id": self.spec.get("video_id"),
             "artist": self.spec.get("artist"),
@@ -172,12 +174,13 @@ def create_remover_server(
             jobs.pop(job.id, None)
             shutil.rmtree(jobs_dir / job.id, ignore_errors=True)
 
-    def _set_progress(job_id: str, pct: int) -> None:
+    def _set_progress(job_id: str, pct: int, stage: str = "") -> None:
         with lock:
             job = jobs.get(job_id)
             if job is None or job.state != "running":
                 return
             job.progress = max(0, min(100, int(pct)))
+            job.stage = stage if isinstance(stage, str) else ""
             job.updated_at = time.time()
 
     def _run_job(job_id: str, audio_path: Path) -> None:
@@ -197,6 +200,7 @@ def create_remover_server(
                     return
                 current.state = "error"
                 current.error = reason[:500]
+                current.stage = ""
                 current.updated_at = time.time()
             logger.warning("remover job %s failed: %s", job_id, reason)
 
@@ -234,7 +238,7 @@ def create_remover_server(
                     lyrics_known=bool(spec.get("lyrics_known")),
                     lyrics_source=str(spec.get("lyrics_source") or LYRICS_SOURCE_LLM_REFINE),
                     web_lyrics=bool(spec.get("web_lyrics")),
-                    on_progress=lambda pct: _set_progress(job_id, pct),
+                    on_progress=lambda pct, stage: _set_progress(job_id, pct, stage),
                     audio_path=audio_path,
                 )
             finally:
@@ -258,6 +262,7 @@ def create_remover_server(
                     return
                 job.state = "done"
                 job.progress = 100
+                job.stage = ""
                 job.result = result
                 job.result_audio = result_audio
                 job.updated_at = time.time()

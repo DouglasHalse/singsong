@@ -1322,7 +1322,7 @@ test("Get started vocal remover step markup carries the copy, pill, disclaimer a
   );
   assert.match(
     html,
-    /SingSong can create instrumental versions of any song\. Requires a one-time ~7 GB download\./,
+    /SingSong can create instrumental versions of any song\. Requires a one-time ~8 GB download\./,
   );
   assert.match(html, /might not find one for every song you play\. The vocal remover creates an instrumental for any song\./);
   assert.match(html, /id="remover-step-install"[^>]*>Install vocal remover<\/button>/);

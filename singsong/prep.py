@@ -229,6 +229,7 @@ class PrepManager:
                     await self._finish(song_id, lyrics, decide_quality(lyrics, item.duration_sec))
 
     async def _set_phase(self, song_id: str, phase: Phase, **changes) -> bool:
+        changes.setdefault("prep_stage", None)
         updated = self._store.update_song(song_id, phase=phase, **changes)
         if updated is None:
             return False
@@ -260,7 +261,7 @@ class PrepManager:
         if reason is not None:
             logger.info("lyric timing check skipped for %r: %s", item.title, reason)
             return doc
-        await self._set_progress(song_id, 5)
+        await self._set_progress(song_id, 5, stage="timing")
         try:
             audio_path = await asyncio.wait_for(
                 asyncio.to_thread(fetch_audio, item.video_id), timeout=self._timeout_sec
@@ -301,7 +302,7 @@ class PrepManager:
             return doc
         if len(plain_lyric_lines(doc.plain_text)) < MIN_SYNCED_LINES:
             return doc
-        await self._set_progress(song_id, 5)
+        await self._set_progress(song_id, 5, stage="sync")
         try:
             audio_path = await asyncio.wait_for(
                 asyncio.to_thread(fetch_audio, item.video_id), timeout=self._timeout_sec
@@ -325,14 +326,19 @@ class PrepManager:
         )
         return synced
 
-    async def _set_progress(self, song_id: str, progress: int) -> None:
+    async def _set_progress(
+        self, song_id: str, progress: int, stage: str | None = None
+    ) -> None:
         item = self._store.find_song(song_id)
         if item is None or item.phase is Phase.READY:
             return
-        clamped = max(0, min(100, int(progress)))
-        if item.progress == clamped:
+        # The bar never moves backwards: a stage that starts after the remover failed (neural
+        # sync, instrumental search) keeps the floor the remover reached instead of restarting
+        # from its low starting percent.
+        clamped = max(item.progress, max(0, min(100, int(progress))))
+        if item.progress == clamped and item.prep_stage == stage:
             return
-        updated = self._store.update_song(song_id, progress=clamped)
+        updated = self._store.update_song(song_id, progress=clamped, prep_stage=stage)
         if updated is not None:
             await self._publish(self._store.state)
 
@@ -356,12 +362,13 @@ class PrepManager:
             return None
 
         loop = asyncio.get_running_loop()
-        latest: dict[str, int | None] = {"pct": None}
+        latest: dict[str, object] = {"pct": None, "stage": None}
         wake = asyncio.Event()
 
-        def on_progress(pct: int) -> None:
-            # Pipeline 0-100 maps to song progress 5-97; ready finishes at 100.
+        def on_progress(pct: int, stage: str = "") -> None:
+            # Remover 0-100 maps to song progress 5-97; ready finishes at 100.
             latest["pct"] = 5 + int(round(max(0, min(100, pct)) * 0.92))
+            latest["stage"] = stage or None
             try:
                 loop.call_soon_threadsafe(wake.set)
             except RuntimeError:
@@ -373,7 +380,7 @@ class PrepManager:
                 wake.clear()
                 pct = latest["pct"]
                 if pct is not None:
-                    await self._set_progress(song_id, pct)
+                    await self._set_progress(song_id, int(pct), latest["stage"])
 
         lyrics_known = (
             doc is not None and doc.synced and not self._force_generated_lyrics()
@@ -647,11 +654,24 @@ class PrepManager:
             )
             return
 
-        if not await self._set_phase(song_id, Phase.FINDING_INSTRUMENTAL, lyrics=doc, progress=8):
+        current = self._store.find_song(song_id)
+        floor = current.progress if current is not None else 8
+        # The remover may have got far before failing: keep the bar monotonic and fit the
+        # search and alignment stages into the remaining band above it.
+        search_start = max(8, floor)
+        remaining = max(0, 97 - search_start)
+        search_end = search_start + int(round(remaining * 0.4))
+        align_start = search_end
+
+        if not await self._set_phase(
+            song_id, Phase.FINDING_INSTRUMENTAL, lyrics=doc, progress=search_start
+        ):
             return
 
         async def search_progress(fraction: float) -> None:
-            await self._set_progress(song_id, 8 + int(round(fraction * 30)))
+            await self._set_progress(
+                song_id, search_start + int(round(fraction * (search_end - search_start)))
+            )
 
         candidates = await self._find_candidates(item, progress=search_progress)
         if not candidates:
@@ -660,11 +680,13 @@ class PrepManager:
             )
             return
 
-        if not await self._set_phase(song_id, Phase.ALIGNING, progress=45):
+        if not await self._set_phase(song_id, Phase.ALIGNING, progress=align_start):
             return
 
         async def align_progress(fraction: float) -> None:
-            await self._set_progress(song_id, 45 + int(round(fraction * 45)))
+            await self._set_progress(
+                song_id, align_start + int(round(fraction * (97 - align_start)))
+            )
 
         best, detector_blocked = await self._best_alignment(
             item, candidates, doc, progress=align_progress
@@ -738,6 +760,7 @@ class PrepManager:
             alignment=outcome.alignment,
             note=None,
             progress=100,
+            prep_stage=None,
             prep_version=PREP_VERSION,
         )
         if updated is not None:

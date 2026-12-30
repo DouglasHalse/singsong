@@ -223,7 +223,7 @@ function renderNow() {
   const swipeable = mine || guestControl();
   const playing = state.playing !== false;
   syncNowLive(playing);
-  const key = [now.id, now.phase, now.tier, now.singer, now.title, now.artist, mine ? "1" : "0", swipeable ? "1" : "0", playing ? "1" : "0"].join("|");
+  const key = [now.id, now.phase, now.prep_stage || "", now.tier, now.singer, now.title, now.artist, mine ? "1" : "0", swipeable ? "1" : "0", playing ? "1" : "0"].join("|");
   if (key !== nowKey) {
     $("#now-card").innerHTML = nowCardMarkup(now, { mine, swipeable, playing });
     nowKey = key;
@@ -250,7 +250,7 @@ function renderQueue() {
     (control ? "ctrl|" : "own|") +
     queue
       .map((item) =>
-        [item.id, item.phase, item.tier, item.singer, item.title, item.artist, isMine(item.id) || control ? "1" : "0"].join("~"),
+        [item.id, item.phase, item.prep_stage || "", item.tier, item.singer, item.title, item.artist, isMine(item.id) || control ? "1" : "0"].join("~"),
       )
       .join("|");
   if (key !== queueKey) {

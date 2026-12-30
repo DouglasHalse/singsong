@@ -48,6 +48,22 @@ const PHASE_LABEL = {
   ready: "Ready",
 };
 
+// Sub-state labels, mirroring STAGE_LABEL in shared.js; the Cast receiver bundles this module standalone.
+const STAGE_LABEL = {
+  fetch: "Downloading audio…",
+  upload: "Uploading audio…",
+  wait: "Waiting for the remote PC…",
+  decode: "Preparing audio…",
+  separate: "Removing vocals…",
+  transcribe: "Transcribing lyrics…",
+  web: "Searching lyrics online…",
+  qwen: "Transcribing lyrics…",
+  predict: "Refining lyrics…",
+  encode: "Encoding backing track…",
+  timing: "Checking lyric timing…",
+  sync: "Syncing lyrics…",
+};
+
 function marqueeMetrics(textWidth, availableWidth) {
   if (
     !Number.isFinite(textWidth) ||
@@ -440,9 +456,12 @@ export function structureKey(snapshot) {
 export function progressStructureKey(snapshot) {
   const now = snapshot?.now;
   const queue = (snapshot?.queue || [])
-    .map((item) => `${item.id}:${item.phase}:${item.tier || ""}:${prepProgress(item)}`)
+    .map(
+      (item) =>
+        `${item.id}:${item.phase}:${item.prep_stage || ""}:${item.tier || ""}:${prepProgress(item)}`,
+    )
     .join(",");
-  return `${now?.id || ""}:${now?.phase || ""}:${prepProgress(now)}|${queue}`;
+  return `${now?.id || ""}:${now?.phase || ""}:${now?.prep_stage || ""}:${prepProgress(now)}|${queue}`;
 }
 
 export function prepProgress(item) {
@@ -450,9 +469,14 @@ export function prepProgress(item) {
   return Number.isFinite(value) ? Math.max(0, Math.min(100, Math.round(value))) : 0;
 }
 
+// What a preparing song is doing right now: its sub-state when known, else its phase.
+export function prepStageLabel(item) {
+  return STAGE_LABEL[item?.prep_stage] || PHASE_LABEL[item?.phase] || item?.phase || "";
+}
+
 export function prepPhaseLabel(item) {
   const pct = prepProgress(item);
-  const phase = PHASE_LABEL[item?.phase] || item?.phase || "";
+  const phase = prepStageLabel(item);
   return phase ? `${phase} · ${pct}%` : `${pct}%`;
 }
 
@@ -468,7 +492,7 @@ export function queueMarkup(snapshot) {
         ? `<span class="disp-q-singer">${singerChipMarkup(item.singer)}</span>`
         : "";
       const prog = preparingCard(item)
-        ? `<span class="disp-q-prog"><span class="disp-q-phase">${esc(PHASE_LABEL[item.phase] || item.phase)}</span><span class="disp-bar-mini"><span style="width:${prepProgress(item)}%"></span></span></span>`
+        ? `<span class="disp-q-prog"><span class="disp-q-phase">${esc(prepStageLabel(item))}</span><span class="disp-bar-mini"><span style="width:${prepProgress(item)}%"></span></span></span>`
         : "";
       return `<article class="disp-q-card ${meta.cls}" data-id="${esc(item.id)}">
         <span class="disp-q-index">${index + 1}</span>
@@ -719,6 +743,11 @@ export function updateQueueView(root, snapshot) {
     const meta = itemStatus(item);
     const cardClass = `disp-q-card ${meta.cls}`;
     if (card.className !== cardClass) card.className = cardClass;
+    const phase = card.querySelector(".disp-q-phase");
+    if (phase) {
+      const label = prepStageLabel(item);
+      if (phase.textContent !== label) phase.textContent = label;
+    }
     const badge = card.querySelector(".disp-q-badge");
     if (!badge) return;
     if (badge.textContent !== meta.short) badge.textContent = meta.short;

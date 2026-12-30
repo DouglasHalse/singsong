@@ -499,6 +499,7 @@ def create_app(
                 "skip_suggested": now.skip_suggested,
                 "shift_sec": now.shift_sec,
                 "progress": now.progress,
+                "prep_stage": now.prep_stage,
                 "lyrics": now.lyrics.model_dump(mode="json") if now.lyrics else None,
             }
 
@@ -512,6 +513,7 @@ def create_app(
                 "phase": item.phase.value,
                 "tier": item.tier.value if item.tier else None,
                 "progress": item.progress,
+                "prep_stage": item.prep_stage,
             }
             for item in store.state.queue
         ]

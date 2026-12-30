@@ -1,4 +1,4 @@
-import { esc, isStaleState, itemStatus, PHASE_LABEL, setupMarquees, setupPeekLines, writeClipboard } from "./shared.js";
+import { esc, isStaleState, itemStatus, prepLabel, setupMarquees, setupPeekLines, writeClipboard } from "./shared.js";
 import { joinCardMarkup, joinHintMarkup, nowCardMarkup, playerHeadMarkup, qualityBadgePopoverMarkup, queueRailMarkup, timelineMarkup, transportMarkup } from "./host-view.js";
 import { HostPlayer } from "./player.js";
 import { mountHostTimeline } from "./host-timeline.js";
@@ -580,7 +580,7 @@ function preparingHtml(now) {
     <h1 class="prep-title peek-line"><span class="peek-text">${esc(now.title)}</span></h1>
     <div class="prep-artist peek-line"><span class="peek-text">${esc(now.artist)}</span></div>
     <div class="prep-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><span id="prep-bar-fill" style="width:${pct}%"></span></div>
-    <div class="prep-phase" id="prep-phase">${esc(PHASE_LABEL[now.phase] || now.phase)} · ${pct}%</div>
+    <div class="prep-phase" id="prep-phase">${esc(prepLabel(now))} · ${pct}%</div>
     <button class="btn ghost" data-action="skip">Skip this song</button>
   </section>`;
 }
@@ -592,7 +592,7 @@ function updatePrepProgress(now) {
   if (fill) fill.style.width = `${pct}%`;
   if (bar) bar.setAttribute("aria-valuenow", String(pct));
   const phase = $("#prep-phase");
-  if (phase) phase.textContent = `${PHASE_LABEL[now.phase] || now.phase} · ${pct}%`;
+  if (phase) phase.textContent = `${prepLabel(now)} · ${pct}%`;
 }
 
 function promptHtml(now) {

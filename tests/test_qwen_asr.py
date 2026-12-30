@@ -378,26 +378,20 @@ def test_pipeline_qwen_asr_failure_falls_back_to_the_whisper_transcript(tmp_path
     assert "boom" in result.transcription.text_error
 
 
-def test_pipeline_qwen_heartbeat_reports_progress_while_waiting(tmp_path, monkeypatch):
+def test_pipeline_qwen_stage_is_reported_as_its_own_stage(tmp_path, monkeypatch):
     events = []
-
-    class SlowQwen(FakeQwen):
-        def transcribe_samples(self, samples, *, work_dir):
-            time.sleep(0.05)
-            return self.text, 0.5
-
-    monkeypatch.setattr(neural_karaoke, "QWEN_ASR_HEARTBEAT_SEC", 0.01)
-    qwen = SlowQwen(NINE_LINES_TEXT)
+    qwen = FakeQwen(NINE_LINES_TEXT)
     _run_pipeline(
         tmp_path,
         monkeypatch,
         qwen,
-        progress=lambda fraction, stage: events.append((fraction, stage)),
+        progress=lambda fraction, stage: events.append((stage, fraction)),
     )
 
-    beats = [fraction for fraction, stage in events if stage == "transcribe" and 0.90 <= fraction < 0.98]
-    assert beats and all(fraction <= 0.97 for fraction in beats)
-    assert events[-1] == (1.0, "transcribe")
+    stages = [stage for stage, _ in events]
+    ordered = [stage for index, stage in enumerate(stages) if index == 0 or stage != stages[index - 1]]
+    assert ordered == ["decode", "separate", "transcribe", "qwen"]
+    assert ("qwen", 0.0) in events and ("qwen", 1.0) in events
 
 
 def test_pipeline_qwen_client_timeout_is_longer_on_cpu(tmp_path, monkeypatch):

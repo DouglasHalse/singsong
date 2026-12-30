@@ -227,8 +227,19 @@ With `backing_mode = vocal_remover`, `PrepManager` looks up lyrics as before and
   configured OpenAI-compatible LLM to correct and segment the transcript into lyric lines,
   and falls back to the raw transcript when no LLM is configured or the request fails;
   `raw_whisper` keeps Whisper's word-timed transcript verbatim (no LLM request);
-- `--progress-stdout` makes the CLI print `@@progress {"fraction", "stage"}` lines; the app
-  maps them into `SongItem.progress` (5 → 97, ready 100) and broadcasts them over SSE;
+- `--progress-stdout` makes the CLI print `@@progress {"stage", "fraction"}` lines: `fraction`
+  is 0..1 *within* `stage` (decode, separate, transcribe, web, qwen, predict) and the first
+  `decode` line carries the resolved `"device"`. The CLI repeats its last line every 10 s while
+  a stage works silently (model loads, web lookup, LLM call), so the app's idle watchdog only
+  fires on a genuinely stuck process. `NeuralBackingRemover` turns the stage fractions into one
+  monotonic 0–100 for the song with `StageProgress` (`singsong/progress.py`), weighted by each
+  stage's measured wall seconds in `<data_dir>/prep_timings.json` (rolling average per run type,
+  device-tier defaults until the first run), creeps the current stage when no event arrived for
+  6 s (bounded by the stage's expected duration), and skips audio-separator's second MDX demix
+  (`is_match_mix=True`, an STFT-only pass whose result is unused when `invert_using_spec` is
+  false — it restarted the chunk progress from zero and cost ~13 s per CPU song);
+  `PrepManager` maps remover 0–100 into `SongItem.progress` (5 → 97, ready 100), carries the
+  stage key on `SongItem.prep_stage` and broadcasts both over SSE;
 - the **Generated lyrics** setting in Settings → Playback → Backing track (persisted as `lyrics_source` in
   `config.json`, shown only while Vocal remover is selected) chooses between `qwen_asr`
   (default), `llm_refine` and `raw_whisper`; choosing `qwen_asr` shows a read-only speech-model status line
@@ -334,16 +345,18 @@ relative-import closure and matches the PyInstaller spec.
 
 One-time cost: ~15 MB for uv plus ~4 GB of packages (5.2 GB venv), plus the Qwen3-ASR speech
 runtime (~30 MB llama.cpp Vulkan build + 2.5 GB GGUF model, sha256-checked, staged to
-`<data_dir>/tools/llama/` and `<data_dir>/models/qwen3-asr/`; an install that predates it
+`<data_dir>/tools/llama/` and `<data_dir>/models/qwen3-asr/`) and faster-whisper's
+`large-v3-turbo` word-clock model (~1.6 GB, downloaded into the Hugging Face cache under
+`<data_dir>/models` by the remover environment); an install that predates the speech runtime
 fetches it in the background on startup or when settings switch Qwen3-ASR on for Local
 processing; a failed download can be retried with **Retry download** in the Qwen3-ASR
-option). Measured end-to-end on the
+option. Measured end-to-end on the
 3080 Ti host (2026-12-27, fresh data dir, uv 0.14.0 downloaded by the installer): 450 s to
 `state: done` with a cold uv cache, including the uv download and `uv sync`; the installed tree
 imports torch 2.16.0+cu132, `run.py --help` runs from the staged copy, and `/api/setup` flips
-to `available: true` without a restart. Models download on first use into `<data_dir>/models`
-(~0.9 GB Mel-Band RoFormer + ~1.6 GB Whisper turbo on the CUDA tier); that download happens
-inside the separation stage, so the song progress holds at 5% while a model downloads. LLM text
+to `available: true` without a restart. The Mel-Band RoFormer checkpoint (~0.9 GB) still
+downloads on first use into `<data_dir>/models` — inside the separation stage, where the
+progress heartbeat keeps the bar creeping instead of freezing. LLM text
 prediction uses the **LLM URL** and **Model name** saved under Settings → Playback → Backing track → Generated
 lyrics → LLM refine (falling back to `SINGSONG_LLM_BASE_URL` / `SINGSONG_LLM_MODEL`, plus
 `SINGSONG_LLM_DISABLE_THINKING=1` for the local Qwen4 router). Without a saved or environment
@@ -358,11 +371,58 @@ While a song is preparing, the badge that would show the compatibility tier show
 **0–100% progress** instead: host queue rail, guest queue, `/display`, Cast receiver
 (`itemStatus` in `shared.js` / `cast/receiver/display-core.js` returns
 `{label: "Processing · NN%", short: "NN%", cls: "tier-wait"}` for non-ready, non-queued
-songs with a numeric `progress`). The host preparing screen has a determinate bar
-(`#prep-bar-fill`) and `Removing vocals… · NN%`; waiting songs keep "Waiting". Phase-based
-milestones for the search flow: lyrics 2, searching instrumentals 8–38 (per query), aligning
-45–90 (per candidate). Progress is persisted on `SongItem.progress` and included in
-`/api/state`, `/api/room` and the display snapshot.
+songs with a numeric `progress`), and every surface labels the **sub-state** that is
+actually running (`SongItem.prep_stage`, `STAGE_LABEL`/`prepLabel` in `shared.js`,
+`prepStageLabel`/`prepPhaseLabel` in `display-core.js`):
+
+| prep_stage | Label | When |
+| --- | --- | --- |
+| `fetch` | Downloading audio… | host prefetches the song audio (local, remote or host-shared) |
+| `upload` / `wait` | Uploading audio… / Waiting for the remote PC… | remote processing: upload to the worker, or its job queue |
+| `decode` | Preparing audio… | CLI start-up + WAV conversion + duration probe |
+| `separate` | Removing vocals… | separator model load + vocal separation |
+| `transcribe` | Transcribing lyrics… | Whisper word-timestamp transcription |
+| `web` | Searching lyrics online… | Genius lyric lookup matched against the transcript |
+| `qwen` | Transcribing lyrics… | Qwen3-ASR lyric text on the Vocal stem |
+| `predict` | Refining lyrics… | LLM refine of the transcript |
+| `encode` | Encoding backing track… | MP3 encode of the instrumental |
+| `timing` | Checking lyric timing… | Whisper timing check of a synced lookup doc |
+| `sync` | Syncing lyrics… | neural line-sync of plain lyrics |
+
+Without a `prep_stage` (older worker, lookup phase, search flow) the phase label is the
+fallback: lyrics 2, searching instrumentals 8–38 (per query), aligning 45–90 (per
+candidate). The host preparing screen has a determinate bar (`#prep-bar-fill`) and
+`<label> · NN%`; waiting songs keep "Waiting". Progress is persisted on
+`SongItem.progress` / `prep_stage` and included in `/api/state`, `/api/room` and the
+display snapshot.
+
+How the 0–100 is computed (`singsong/progress.py`): each stage has an expected duration
+from `PrepTimings` (`<data_dir>/prep_timings.json`, rolling average of the last 5 runs per
+run type — `instrumental_only` vs `full` — with device-tier defaults until the first run;
+the CLI's first line announces `cuda`/`cpu` so a fresh host picks the right defaults, and
+until that line arrives a fresh host has no weights: `StageProgress` names the stage and
+leaves the bar at its floor instead of guessing a CPU percentage).
+`StageProgress` maps each within-stage fraction onto its weighted band, only emits a
+non-decreasing total, ignores events for stages that already finished, and creeps the
+current stage (`max(stage fraction, elapsed / expected)`, capped at 92 % of the band) when
+no event arrived for 6 s. The remover measures every stage's wall seconds itself (fetch,
+the CLI stages from timestamped `@@progress` lines, encode) and records them after a
+successful run. `PrepManager` maps the remover total into 5 → 97 and sets `prep_stage`
+from the event; every later progress write is clamped to the percent already reached, so
+after a remover failure the neural sync, instrumental search and alignment bands start from
+the floor the remover got to instead of rewinding.
+Measured on the 3080 Ti host (2026-12-30, scratch host, fresh data dir without
+calibration): Espresso (synced lyrics found, instrumental-only) 2 → 5 → 16 → 37 → 40 … 91
+→ (encode) 91 → 100 in 13.2 s; Twenty Years (full pipeline, Qwen3-ASR runtime missing so
+Whisper lines kept): 2 → 5 → 11 → 23 → 25 … 54 → (transcribe) 54 → 57 … 69 → (qwen) 94 →
+(encode) 94 → 100 in 16.9 s — monotonic throughout (5 is the label-only step before the
+device line), and `prep_timings.json` recorded decode 1.9 s / separate 9.3 s / encode 1.3 s
+for the instrumental-only run and decode 1.8 s / separate 7.9 s / transcribe 3.9 s /
+encode 1.1 s for the full run. On the CPU tier the MDX
+separator's discarded second demix is gone: `--device cpu --instrumental-only` on Twenty
+Years streams 43 within-stage `separate` fractions 0.0 → 1.0 with no drop (the old
+cumulative mapping jumped back from 62 % to ~11 % there; on the laptop 2026-12-30 the
+second pass took 13 s), and `MDXSeparator.demix` is called once.
 
 ### Measured in the app (Windows, 3080 Ti, local Qwen4 router, 2026-12-26)
 
@@ -407,11 +467,10 @@ Overrides: `--separation-model`, `--whisper-model`, `--whisper-compute-type`, `-
 auto|cuda|cpu`. `--device cpu` sets `CUDA_VISIBLE_DEVICES=-1` before torch loads (on Windows an
 empty value unsets the variable instead of hiding the GPU). The app kills a remover run after
 `remover_timeout_sec` (default **1800 s**; it was 300 s when only GPUs were considered) — a
-CPU-only ultrabook needs minutes per song and the song badge shows progress meanwhile. A run
-that stops emitting progress for `IDLE_TIMEOUT_SEC` (240 s, above the 180 s LLM request
-timeout) while it is computing is stopped and reported as stalled; silence while a model loads
-or downloads (after `decode`, and after separation reaches 62 %) is only bounded by
-`remover_timeout_sec`. The CLI entry (`run.py`) ends with `os._exit`, so a sticky CUDA error
+CPU-only ultrabook needs minutes per song and the song badge shows progress meanwhile. The CLI
+repeats its last progress line every 10 s while a stage works silently, so a silence of
+`IDLE_TIMEOUT_SEC` (240 s) from the CLI process means it is wedged: the run is stopped and
+reported as stalled, whatever stage it was in. The CLI entry (`run.py`) ends with `os._exit`, so a sticky CUDA error
 cannot wedge interpreter teardown after `main()` logs the failure.
 
 Licences: `audio-separator` MIT; Mel-Band RoFormer weights MIT; the UVR MDX-Net ONNX weights

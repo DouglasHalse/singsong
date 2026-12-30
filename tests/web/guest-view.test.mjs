@@ -376,3 +376,16 @@ test("isYouTubeLink detects the link shapes the server parses", () => {
     assert.equal(isYouTubeLink(value), false, value);
   }
 });
+
+test("cardStatus prefers the prep sub-state while preparing", () => {
+  assert.equal(cardStatus({ ...PREPARING, prep_stage: "fetch" }).label, "Downloading audio…");
+  assert.equal(cardStatus({ ...PREPARING, prep_stage: "separate" }).label, "Removing vocals…");
+  assert.equal(cardStatus({ ...PREPARING, prep_stage: "transcribe" }).label, "Transcribing lyrics…");
+  assert.equal(cardStatus({ ...PREPARING, prep_stage: "web" }).label, "Searching lyrics online…");
+  assert.equal(cardStatus({ ...PREPARING, prep_stage: "encode" }).label, "Encoding backing track…");
+  assert.equal(cardStatus({ ...PREPARING }).label, "Removing vocals…"); // phase fallback
+  assert.equal(cardStatus({ ...PREPARING, prep_stage: "mystery" }).label, "Removing vocals…");
+  const html = nowCardMarkup({ ...PREPARING, prep_stage: "predict", progress: 88 }, { mine: false });
+  assert.ok(html.includes("Refining lyrics…"));
+  assert.ok(!html.includes("Removing vocals…"));
+});

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { TIER_META, esc, formatDuration, formatShift, initials, isStaleState, itemStatus, marqueeMetrics, parseSongMetadata, qualityBadgeView, queueSummary, setupPeekLines } from "../../singsong/web/static/js/shared.js";
+import { TIER_META, esc, formatDuration, formatShift, initials, isStaleState, itemStatus, marqueeMetrics, parseSongMetadata, prepLabel, qualityBadgeView, queueSummary, setupPeekLines } from "../../singsong/web/static/js/shared.js";
 
 test("esc escapes HTML metacharacters", () => {
   assert.equal(esc(`<a href="x">'&`), "&lt;a href=&quot;x&quot;&gt;&#39;&amp;");
@@ -344,4 +344,25 @@ test("qualityBadgeView reports web-found lyrics as Web with inferred sync", () =
   assert.equal(view.sync.value, "Synced · inferred");
   assert.equal(view.sync.sentence, "Line timings inferred from this song's audio.");
   assert.equal(view.backing.value, "Original");
+});
+
+
+test("prepLabel prefers the prep sub-state and falls back to the phase label", () => {
+  assert.equal(prepLabel({ phase: "separating_vocals", prep_stage: "fetch" }), "Downloading audio…");
+  assert.equal(prepLabel({ phase: "separating_vocals", prep_stage: "decode" }), "Preparing audio…");
+  assert.equal(prepLabel({ phase: "separating_vocals", prep_stage: "separate" }), "Removing vocals…");
+  assert.equal(prepLabel({ phase: "separating_vocals", prep_stage: "transcribe" }), "Transcribing lyrics…");
+  assert.equal(prepLabel({ phase: "separating_vocals", prep_stage: "web" }), "Searching lyrics online…");
+  assert.equal(prepLabel({ phase: "separating_vocals", prep_stage: "qwen" }), "Transcribing lyrics…");
+  assert.equal(prepLabel({ phase: "separating_vocals", prep_stage: "predict" }), "Refining lyrics…");
+  assert.equal(prepLabel({ phase: "separating_vocals", prep_stage: "encode" }), "Encoding backing track…");
+  assert.equal(prepLabel({ phase: "finding_lyrics", prep_stage: "timing" }), "Checking lyric timing…");
+  assert.equal(prepLabel({ phase: "finding_lyrics", prep_stage: "sync" }), "Syncing lyrics…");
+  assert.equal(prepLabel({ phase: "separating_vocals", prep_stage: "wait" }), "Waiting for the remote PC…");
+  assert.equal(prepLabel({ phase: "separating_vocals", prep_stage: "upload" }), "Uploading audio…");
+  // A missing or unknown sub-state falls back to the phase label.
+  assert.equal(prepLabel({ phase: "separating_vocals" }), "Removing vocals…");
+  assert.equal(prepLabel({ phase: "separating_vocals", prep_stage: "mystery" }), "Removing vocals…");
+  assert.equal(prepLabel({ phase: "queued" }), "Waiting");
+  assert.equal(prepLabel({}), "Waiting");
 });

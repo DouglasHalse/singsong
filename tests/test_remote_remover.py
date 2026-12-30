@@ -54,6 +54,7 @@ class FakeWorker:
             self.jobs[job_id] = {
                 "state": "awaiting_audio",
                 "progress": 0,
+                "stage": "",
                 "polls": 0,
                 "spec": body,
                 "error": None,
@@ -77,15 +78,18 @@ class FakeWorker:
                 if job["state"] == "running":
                     job["polls"] += 1
                     job["progress"] = min(90, job["polls"] * 40)
+                    job["stage"] = "separate"
                     if job["polls"] > self.polls_before_done:
                         job["state"] = "done"
                         job["progress"] = 100
+                        job["stage"] = ""
                 return httpx.Response(
                     200,
                     json={
                         "id": parts[3],
                         "state": job["state"],
                         "progress": job["progress"],
+                        "stage": job["stage"],
                         "error": job["error"],
                     },
                 )
@@ -155,7 +159,7 @@ def test_generate_uploads_runs_and_downloads_the_remote_result(tmp_path):
         make_item(),
         lyrics_known=True,
         lyrics_source="raw_whisper",
-        on_progress=progress.append,
+        on_progress=lambda pct, stage: progress.append((pct, stage)),
     )
 
     assert found["video_id"] == "wi1zMj-RXlU"
@@ -179,7 +183,14 @@ def test_generate_uploads_runs_and_downloads_the_remote_result(tmp_path):
         "/api/jobs/job1/result",
         "/api/jobs/job1/audio",
     ]
-    assert progress == [40, 80, 100]
+    assert progress == [
+        (0, "fetch"),
+        (0, "upload"),
+        (0, "wait"),
+        (40, "separate"),
+        (80, "separate"),
+        (100, ""),
+    ]
     assert removal.instrumental_audio == "/media/backing/wi1zMj-RXlU.mp3"
     assert removal.lyrics is None
     assert removal.model == "vocals_mel_band_roformer.ckpt"

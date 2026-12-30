@@ -49,6 +49,9 @@ logger = logging.getLogger(__name__)
 
 LYRICS_SOURCE = "neural-karaoke"
 PROGRESS_PREFIX = "@@progress "
+# The CLI repeats its last progress line this often while working silently (model loads,
+# web lookup, LLM request) so the app's idle watchdog only fires on a genuinely stuck CLI.
+CLI_PROGRESS_HEARTBEAT_SEC = 10.0
 
 # Mel-Band RoFormer (Kimberley Jensen, weights MIT) scores vocals SDR 12.6 in
 # audio-separator's model list. It is a PyTorch model and wants a real GPU; small
@@ -315,6 +318,47 @@ def _progress_tqdm(callback: Callable[[float], None]) -> Callable[..., Any]:
     return reporting_tqdm
 
 
+def _monotonic_progress(callback: Callable[[float], None]) -> Callable[[float], None]:
+    """Wrap a stage-progress callback so a stage fraction never moves backwards."""
+    reported = 0.0
+
+    def report(fraction: float) -> None:
+        nonlocal reported
+        value = min(1.0, max(0.0, float(fraction)))
+        if value <= reported:
+            return
+        reported = value
+        callback(value)
+
+    return report
+
+
+def _skip_unused_match_mix(module: Any) -> Callable[[], None] | None:
+    """Stop audio-separator's MDX separator from running its discarded second demix.
+
+    MDXSeparator.separate() demixes once for the primary stem, then calls demix() a second
+    time with `is_match_mix=True` (an STFT-only pass over every chunk). That raw mix is
+    only read when `invert_using_spec` is set, which SingSong never does: the pass is dead
+    work that also restarts the module tqdm loop and its chunk progress from zero.
+    """
+    separator_cls = getattr(module, "MDXSeparator", None)
+    original = getattr(separator_cls, "demix", None)
+    if separator_cls is None or not callable(original):
+        return None
+
+    def demix(self: Any, mix: Any, is_match_mix: bool = False) -> Any:
+        if is_match_mix and not getattr(self, "invert_using_spec", False):
+            return None
+        return original(self, mix, is_match_mix=is_match_mix)
+
+    separator_cls.demix = demix
+
+    def restore() -> None:
+        separator_cls.demix = original
+
+    return restore
+
+
 def _map_stem_outputs(paths: Sequence[Path]) -> dict[str, Path]:
     mapped: dict[str, Path] = {}
     for path in paths:
@@ -373,19 +417,30 @@ class AudioSeparatorBackend:
         separator.load_model(model_filename=model)
         # audio-separator has no progress API; its chunk loops iterate module-level
         # `tqdm(...)`, so swap those in for this call to stream chunk progress.
-        restore: list[tuple[Any, Any]] = []
+        restore_tqdm: list[tuple[Any, Any]] = []
+        restore_calls: list[Callable[[], None]] = []
         if on_progress is not None:
-            replacement = _progress_tqdm(on_progress)
+            replacement = _progress_tqdm(_monotonic_progress(on_progress))
             for module_name in (
                 "audio_separator.separator.architectures.mdxc_separator",
                 "audio_separator.separator.architectures.mdx_separator",
             ):
                 try:
                     module = importlib.import_module(module_name)
-                    restore.append((module, module.tqdm))
-                    module.tqdm = replacement
                 except Exception:
                     continue
+                restore_tqdm.append((module, module.tqdm))
+                module.tqdm = replacement
+        try:
+            mdx_module = importlib.import_module(
+                "audio_separator.separator.architectures.mdx_separator"
+            )
+        except Exception:
+            mdx_module = None
+        if mdx_module is not None:
+            restore = _skip_unused_match_mix(mdx_module)
+            if restore is not None:
+                restore_calls.append(restore)
         started = time.monotonic()
         try:
             outputs = separator.separate(
@@ -397,8 +452,10 @@ class AudioSeparatorBackend:
                 },
             )
         finally:
-            for module, original in restore:
+            for module, original in restore_tqdm:
                 module.tqdm = original
+            for restore in restore_calls:
+                restore()
         seconds = time.monotonic() - started
         # audio-separator returns file names relative to its output directory.
         mapped = _map_stem_outputs(
@@ -779,7 +836,6 @@ QWEN_ASR_CHUNK_MAX_TOKENS_MIN = 160
 QWEN_ASR_SERVER_START_TIMEOUT_SEC = 120.0
 QWEN_ASR_SERVER_CTX_CUDA = 16384
 QWEN_ASR_SERVER_CTX_CPU = 8192
-QWEN_ASR_HEARTBEAT_SEC = 10.0
 QWEN_ASR_CPU_TIMEOUT_SEC = 900.0
 QWEN_ASR_LINE_GAP_SEC = 0.3
 
@@ -1720,7 +1776,8 @@ class PipelineConfig:
     instrumental_only: bool = False
     # Search the web (Genius) for the song's lyric text before generating lyrics.
     web_lyrics: bool = False
-    # Called with a 0..1 fraction of the whole run and the stage name (decode, separate, transcribe, predict).
+    # Called as (fraction, stage): fraction is 0..1 *within* `stage` (decode, separate,
+    # transcribe, web, qwen, predict); the app weights stages into one song total.
     progress: Callable[[float, str], None] | None = None
 
 
@@ -1826,19 +1883,29 @@ class NeuralKaraokePipeline:
         self._to_wav = to_wav
         self._activity_from_file = activity_from_file
         self._duration_probe = duration_probe
+        self._devices: dict[str, DeviceInfo] = {}
 
-    def _resolve_device(self, requested: str) -> DeviceInfo:
+    def resolve_device(self, requested: str) -> DeviceInfo:
+        cached = self._devices.get(requested)
+        if cached is not None:
+            return cached
         if requested == "cpu":
-            return DeviceInfo(kind="cpu", name="cpu")
-        if requested != "cuda" and not self._cuda_supported():
+            resolved = DeviceInfo(kind="cpu", name="cpu")
+        elif requested != "cuda" and not self._cuda_supported():
             # audio-separator picks CUDA from torch alone; hide an unusable GPU before torch
             # initializes it so every stage takes the CPU path.
             os.environ["CUDA_VISIBLE_DEVICES"] = "-1"
-            return DeviceInfo(kind="cpu", name="cpu")
-        probed = self._device_probe()
-        if requested == "cuda" and probed.kind != "cuda":
-            raise RuntimeError("CUDA requested but PyTorch cannot see a CUDA device")
-        return probed
+            resolved = DeviceInfo(kind="cpu", name="cpu")
+        else:
+            probed = self._device_probe()
+            if requested == "cuda" and probed.kind != "cuda":
+                raise RuntimeError("CUDA requested but PyTorch cannot see a CUDA device")
+            resolved = probed
+        self._devices[requested] = resolved
+        return resolved
+
+    def _resolve_device(self, requested: str) -> DeviceInfo:
+        return self.resolve_device(requested)
 
     def _predictor_for(self, config: PipelineConfig) -> LyricPredictor | None:
         if config.lyrics_source in {"raw_whisper", "qwen_asr"}:
@@ -1862,23 +1929,12 @@ class NeuralKaraokePipeline:
         vocals_path: Path,
         transcription: Transcription,
         device: DeviceInfo,
-        report: Callable[[float, str], None],
         *,
         duration_sec: float | None = None,
     ) -> tuple[list[LyricLine] | None, str | None, float | None, str | None]:
         """Qwen3-ASR paragraph text on the vocal stem, aligned to the Whisper word clock."""
         server: QwenAsrServer | None = None
         started = time.monotonic()
-        heartbeat_stop = threading.Event()
-
-        def heartbeat() -> None:
-            fraction = 0.90
-            while not heartbeat_stop.wait(QWEN_ASR_HEARTBEAT_SEC):
-                fraction = min(0.97, fraction + 0.01)
-                report(fraction, "transcribe")
-
-        beater = threading.Thread(target=heartbeat, daemon=True)
-        beater.start()
         try:
             client = self._qwen_client
             if client is None:
@@ -1903,7 +1959,6 @@ class NeuralKaraokePipeline:
             lines = qwen_lyric_lines(
                 text, transcription.words, transcription.language, duration_sec=duration_sec
             )
-            report(0.98, "transcribe")
             if not lines:
                 raise QwenAsrError("speech model transcript had no usable words")
             return lines, QWEN_ASR_ALIAS, round(seconds, 2), None
@@ -1911,8 +1966,6 @@ class NeuralKaraokePipeline:
             logger.warning("qwen3-asr lyrics failed: %s", exc)
             return None, None, round(time.monotonic() - started, 2), str(exc)[:300]
         finally:
-            heartbeat_stop.set()
-            beater.join(timeout=1.0)
             if server is not None:
                 server.stop()
 
@@ -2007,22 +2060,23 @@ class NeuralKaraokePipeline:
             except Exception:
                 logger.debug("progress callback failed", exc_info=True)
 
+        report(0.0, "decode")
         wav_path = self._to_wav(audio_path, out_dir / "source.wav")
         duration = float(duration_sec) if duration_sec else float(self._duration_probe(wav_path))
-        report(0.02, "decode")
+        report(1.0, "decode")
 
+        report(0.0, "separate")
         separator = self._separator or AudioSeparatorBackend(config.models_dir)
         stems = separator.separate(
             wav_path,
             out_dir,
             model=plan.separation_model,
             device=device,
-            on_progress=lambda fraction: report(0.03 + 0.59 * fraction, "separate"),
+            on_progress=lambda fraction: report(fraction, "separate"),
         )
-        report(0.62, "separate")
+        report(1.0, "separate")
 
         if config.instrumental_only:
-            report(1.0, "separate")
             result = NeuralKaraokeResult(
                 video_id=video_id,
                 artist=artist,
@@ -2046,15 +2100,16 @@ class NeuralKaraokePipeline:
             return result
 
         transcriber = self._transcriber or WhisperTranscriber(config.models_dir)
+        report(0.0, "transcribe")
         transcription = transcriber.transcribe(
             stems.vocals,
             model=plan.whisper_model,
             compute_type=plan.whisper_compute_type,
             device=device,
             language=config.language,
-            on_progress=lambda fraction: report(0.62 + 0.26 * fraction, "transcribe"),
+            on_progress=lambda fraction: report(fraction, "transcribe"),
         )
-        report(0.88, "transcribe")
+        report(1.0, "transcribe")
 
         # The local LLM that corrects the transcript may need most of the GPU: drop
         # the separation/whisper models before calling it.
@@ -2073,14 +2128,13 @@ class NeuralKaraokePipeline:
         predictor = self._predictor_for(config)
         prediction = PredictionOutcome(lines=[], applied=False)
         lines = heuristic_lines
-        used_predictor = False
         text_model: str | None = None
         text_seconds: float | None = None
         text_error: str | None = None
         web_hit: WebLyricsHit | None = None
         web_lines: list[LyricLine] | None = None
         if config.web_lyrics and selected:
-            report(0.89, "web")
+            report(0.0, "web")
             web_started = time.monotonic()
             web_lines, web_hit = self._web_lyrics_lines(
                 artist,
@@ -2089,6 +2143,7 @@ class NeuralKaraokePipeline:
                 transcription.words,
                 float(duration),
             )
+            report(1.0, "web")
             if web_lines is not None:
                 text_seconds = round(time.monotonic() - web_started, 2)
         if web_lines is not None and web_hit is not None:
@@ -2096,16 +2151,16 @@ class NeuralKaraokePipeline:
             text_model = WEB_LYRICS_SOURCE
         else:
             if config.lyrics_source == "qwen_asr" and transcription.words:
-                report(0.88, "transcribe")
+                report(0.0, "qwen")
                 qwen_lines, text_model, text_seconds, text_error = self._qwen_lines(
                     config,
                     out_dir,
                     stems.vocals,
                     transcription,
                     device,
-                    report,
                     duration_sec=float(duration),
                 )
+                report(1.0, "qwen")
                 if qwen_lines:
                     lines = qwen_lines
                 else:
@@ -2113,11 +2168,11 @@ class NeuralKaraokePipeline:
                         "qwen3-asr produced no lyric lines; keeping the Whisper transcript"
                     )
             if predictor is not None and selected:
-                used_predictor = True
-                report(0.90, "predict")
+                report(0.0, "predict")
                 prediction = predictor.predict(
                     selected, artist=artist, title=title, language=transcription.language
                 )
+                report(1.0, "predict")
                 if prediction.applied and prediction.lines:
                     predicted_lines = lyric_lines_from_prediction(selected, prediction.lines)
                     if predicted_lines:
@@ -2127,7 +2182,6 @@ class NeuralKaraokePipeline:
                     "no LLM call (lyrics_source=%s); keeping the raw transcript",
                     config.lyrics_source,
                 )
-        report(1.0, "predict" if used_predictor else "transcribe")
 
         duration_int = max(1, int(round(duration)))
         doc = build_lyrics_doc(lines, duration)
@@ -2286,8 +2340,56 @@ def _env_truthy(name: str) -> bool:
     return os.environ.get(name, "").strip().lower() in {"1", "true", "yes", "on"}
 
 
-def _stdout_progress(fraction: float, stage: str) -> None:
-    print(PROGRESS_PREFIX + json.dumps({"fraction": round(float(fraction), 4), "stage": stage}), flush=True)
+def _stdout_progress(fraction: float, stage: str, *, device: str | None = None) -> None:
+    payload: dict[str, object] = {"fraction": round(float(fraction), 4), "stage": stage}
+    if device:
+        payload["device"] = device
+    print(PROGRESS_PREFIX + json.dumps(payload), flush=True)
+
+
+class ProgressPrinter:
+    """Prints `@@progress` lines and repeats the last one while the CLI works silently.
+
+    The app's idle watchdog treats a silent CLI as wedged; model downloads, web lookups and
+    LLM requests produce no stage callbacks for minutes.
+    """
+
+    def __init__(self, *, interval_sec: float | None = None) -> None:
+        self._interval = float(
+            CLI_PROGRESS_HEARTBEAT_SEC if interval_sec is None else interval_sec
+        )
+        self._lock = threading.Lock()
+        self._last: tuple[float, str] | None = None
+        self._stop = threading.Event()
+        self._thread: threading.Thread | None = None
+
+    def report(self, fraction: float, stage: str) -> None:
+        value = max(0.0, min(1.0, float(fraction)))
+        with self._lock:
+            self._last = (value, stage)
+        _stdout_progress(value, stage)
+
+    def start(self) -> None:
+        if self._thread is not None:
+            return
+        self._thread = threading.Thread(
+            target=self._beat, name="progress-heartbeat", daemon=True
+        )
+        self._thread.start()
+
+    def stop(self) -> None:
+        self._stop.set()
+        thread = self._thread
+        if thread is not None:
+            thread.join(timeout=1.0)
+        self._thread = None
+
+    def _beat(self) -> None:
+        while not self._stop.wait(self._interval):
+            with self._lock:
+                last = self._last
+            if last is not None:
+                _stdout_progress(*last)
 
 
 def config_from_args(args: argparse.Namespace) -> PipelineConfig:
@@ -2355,7 +2457,13 @@ def main(argv: Sequence[str] | None = None) -> int:
             )
 
     pipeline = NeuralKaraokePipeline()
+    printer = ProgressPrinter() if args.progress_stdout else None
     try:
+        if printer is not None:
+            kind = pipeline.resolve_device(config.device).kind
+            _stdout_progress(0.0, "decode", device=kind)
+            printer.start()
+            config.progress = printer.report
         if args.audio:
             result = pipeline.run(
                 Path(args.audio),
@@ -2375,6 +2483,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     except Exception as exc:
         logger.error("neural karaoke failed: %s", exc)
         return 1
+    finally:
+        if printer is not None:
+            printer.stop()
 
     summary = {
         "output_dir": result.output_dir,

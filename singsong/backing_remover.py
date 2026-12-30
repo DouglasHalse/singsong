@@ -11,8 +11,9 @@ queued song:
 - the app fetches the song audio into its cache first and passes it as `--audio`, so the
   CLI does not run its own yt-dlp download (the CLI still falls back to `--video-id`
   downloading when used standalone);
-- `--progress-stdout` streams `@@progress {"fraction": ..., "stage": ...}` lines
-  that become the 0-100% song progress shown while preparing;
+- `--progress-stdout` streams `@@progress {"stage": ..., "fraction": 0..1}` lines; the
+  fraction is the progress within that stage and `StageProgress` weights the stages into
+  the 0-100% song progress shown while preparing (`singsong/progress.py`);
 - the instrumental WAV is encoded to `<data_dir>/backing/<video_id>.mp3` and
   served at `/media/backing/<video_id>.mp3`; the WAV stems are deleted afterwards.
 """
@@ -33,6 +34,20 @@ from pathlib import Path
 from typing import Any, Callable, Mapping
 
 from .models import LyricsDoc, SongItem
+from .progress import (
+    RUN_FULL,
+    RUN_INSTRUMENTAL_ONLY,
+    STAGE_DECODE,
+    STAGE_ENCODE,
+    STAGE_FETCH,
+    STAGE_PREDICT,
+    STAGE_QWEN,
+    STAGE_SEPARATE,
+    STAGE_TRANSCRIBE,
+    STAGE_WEB,
+    PrepTimings,
+    StageProgress,
+)
 from .setup import REMOVER_LOCATION_REMOTE
 
 logger = logging.getLogger(__name__)
@@ -40,10 +55,9 @@ logger = logging.getLogger(__name__)
 BACKING_MEDIA_PREFIX = "/media/backing/"
 MEDIA_NAME_RE = re.compile(r"^[A-Za-z0-9_-]{11}\.mp3$")
 PROGRESS_PREFIX = "@@progress "
-# Longest legitimate silence from the CLI while it is computing: one LLM request
-# (`--llm-timeout`, default 180 s). Model loads and downloads happen between `decode` and the
-# first separator chunk, and between separation end and the first transcript chunk; those
-# windows are bounded by `timeout_sec` only so a cold download is never mistaken for a stall.
+# Longest silence from the CLI while it is computing. Its progress printer repeats the last
+# line every 10 s while stages work silently (model loads, web lookup, LLM request), so a
+# longer silence means the CLI process is stuck.
 IDLE_TIMEOUT_SEC = 240.0
 ENV_REMOVER_PYTHON = "SINGSONG_NEURAL_KARAOKE_PYTHON"
 ENV_REMOVER_DIR = "SINGSONG_NEURAL_KARAOKE_DIR"
@@ -179,27 +193,24 @@ def default_remover_paths(
     return python, script
 
 
-def parse_progress(payload: str) -> tuple[int | None, str]:
-    """`{"fraction": 0.42, "stage": "separate"}` -> `(42, "separate")`; `(None, "")` when malformed."""
+def parse_progress(payload: str) -> tuple[float | None, str, str | None]:
+    """`{"fraction": 0.42, "stage": "separate"}` -> `(0.42, "separate", None)`.
+
+    `fraction` is the fraction *within* `stage`; `device` is present on the CLI's first line.
+    Returns `(None, "", None)` when malformed.
+    """
     try:
         data = json.loads(payload)
         fraction = float(data["fraction"])
     except (ValueError, KeyError, TypeError):
-        return None, ""
+        return None, "", None
     stage = data.get("stage")
-    return max(0, min(100, int(round(fraction * 100)))), stage if isinstance(stage, str) else ""
-
-
-def parse_progress_percent(payload: str) -> int | None:
-    """`{"fraction": 0.42, "stage": "separate"}` -> 42 (None when malformed)."""
-    return parse_progress(payload)[0]
-
-
-def _in_model_load_window(percent: int | None, stage: str) -> bool:
-    """Progress position from which the CLI may be silent while a model loads or downloads."""
-    if stage in ("", "decode"):
-        return True
-    return stage == "separate" and percent is not None and percent >= 62
+    device = data.get("device")
+    return (
+        max(0.0, min(1.0, fraction)),
+        stage if isinstance(stage, str) else "",
+        device if isinstance(device, str) and device else None,
+    )
 
 
 def _encode_mp3(source: Path, destination: Path) -> None:
@@ -306,6 +317,7 @@ class NeuralBackingRemover:
         self._llm_base_url = llm_base_url
         self._llm_model = llm_model
         self._audio_fetcher = audio_fetcher
+        self._timings = PrepTimings(Path(data_dir) / "prep_timings.json")
         self._video_locks: dict[str, threading.Lock] = {}
         self._video_locks_guard = threading.Lock()
         self._active: dict[str, Any] = {}
@@ -470,13 +482,45 @@ class NeuralBackingRemover:
                 cmd.append("--web-lyrics")
         return cmd
 
+    def _plan_stages(
+        self,
+        *,
+        lyrics_known: bool,
+        lyrics_source: str,
+        web_lyrics: bool,
+        has_fetch: bool,
+    ) -> list[str]:
+        """Stages this run is expected to go through, in order."""
+        stages: list[str] = [STAGE_FETCH] if has_fetch else []
+        stages.extend([STAGE_DECODE, STAGE_SEPARATE])
+        if not lyrics_known:
+            stages.append(STAGE_TRANSCRIBE)
+            if web_lyrics:
+                stages.append(STAGE_WEB)
+            if lyrics_source == LYRICS_SOURCE_QWEN:
+                stages.append(STAGE_QWEN)
+            elif lyrics_source == LYRICS_SOURCE_LLM_REFINE:
+                base_url, model = self._llm_settings()
+                if base_url and model:
+                    stages.append(STAGE_PREDICT)
+        stages.append(STAGE_ENCODE)
+        return stages
+
+    def _stage_weights(
+        self, run_type: str, stages: list[str], device_kind: str | None
+    ) -> dict[str, float]:
+        expected = self._timings.expected_seconds(run_type, device_kind)
+        # A stage measured at ~0 s (e.g. a cached audio fetch) keeps a zero weight and takes
+        # no share of the bar instead of reserving the default for it.
+        return {stage: max(0.0, float(expected.get(stage, 0.0))) for stage in stages}
+
     def generate(
         self,
         item: SongItem,
         *,
         lyrics_known: bool,
         lyrics_source: str = LYRICS_SOURCE_LLM_REFINE,
-        on_progress: Callable[[int], None] | None = None,
+        on_progress: Callable[[int, str], None] | None = None,
         audio_path: Path | None = None,
         web_lyrics: bool = False,
     ) -> BackingRemoval:
@@ -500,147 +544,205 @@ class NeuralBackingRemover:
         *,
         lyrics_known: bool,
         lyrics_source: str = LYRICS_SOURCE_LLM_REFINE,
-        on_progress: Callable[[int], None] | None = None,
+        on_progress: Callable[[int, str], None] | None = None,
         audio_path: Path | None = None,
         web_lyrics: bool = False,
     ) -> BackingRemoval:
         work_dir = self.backing_dir / item.video_id
         work_dir.mkdir(parents=True, exist_ok=True)
         started = time.monotonic()
-        if audio_path is None and self._audio_fetcher is not None:
-            try:
-                audio_path = Path(self._audio_fetcher(item.video_id))
-            except Exception as exc:
-                raise BackingRemovalError(f"could not fetch audio for {item.video_id}: {exc}") from exc
-        if audio_path is not None and not audio_path.is_file():
-            raise BackingRemovalError(f"audio file is missing: {audio_path}")
-        stderr_path = work_dir / "remover.stderr.log"
-        cmd = self.command(
-            item,
-            work_dir,
+        run_type = RUN_INSTRUMENTAL_ONLY if lyrics_known else RUN_FULL
+        has_fetch = audio_path is None and self._audio_fetcher is not None
+        plan_stages = self._plan_stages(
             lyrics_known=lyrics_known,
             lyrics_source=lyrics_source,
-            audio_path=audio_path,
             web_lyrics=web_lyrics,
+            has_fetch=has_fetch,
         )
-        with open(stderr_path, "w", encoding="utf-8") as stderr_file:
-            popen_options: dict[str, Any] = {}
-            if os.name == "posix":
-                popen_options["start_new_session"] = True
-            process = self._popen(
-                cmd,
-                cwd=str(self._root),
-                stdout=subprocess.PIPE,
-                stderr=stderr_file,
-                stdin=subprocess.DEVNULL,
-                text=True,
-                encoding="utf-8",
-                errors="replace",
-                env=self._environment(),
-                **popen_options,
+        device_kind = self._timings.device_kind(run_type)
+        calibrated = self._timings.has_measurements(run_type)
+        # Without measurements the device tier is unknown: the CLI announces it on its first
+        # progress line, and so do the weights. Until then StageProgress is label-only.
+        weights = self._stage_weights(run_type, plan_stages, device_kind) if calibrated else {}
+        weighted = calibrated
+        progress = StageProgress(weights, on_progress)
+        progress.start()
+        measured: dict[str, float] = {}
+        try:
+            if has_fetch:
+                progress.begin(STAGE_FETCH)
+                fetch_started = time.monotonic()
+                try:
+                    audio_path = Path(self._audio_fetcher(item.video_id))
+                except Exception as exc:
+                    raise BackingRemovalError(
+                        f"could not fetch audio for {item.video_id}: {exc}"
+                    ) from exc
+                measured[STAGE_FETCH] = time.monotonic() - fetch_started
+                progress.update(STAGE_FETCH, 1.0)
+            if audio_path is not None and not audio_path.is_file():
+                raise BackingRemovalError(f"audio file is missing: {audio_path}")
+            stderr_path = work_dir / "remover.stderr.log"
+            cmd = self.command(
+                item,
+                work_dir,
+                lyrics_known=lyrics_known,
+                lyrics_source=lyrics_source,
+                audio_path=audio_path,
+                web_lyrics=web_lyrics,
             )
-            with self._active_guard:
-                self._active[item.video_id] = process
-            timed_out = threading.Event()
-            stalled = threading.Event()
-
-            def stop_process(flag: threading.Event) -> None:
-                flag.set()
-                _kill_process(process)
-
-            timer = threading.Timer(self.timeout_sec, stop_process, args=(timed_out,))
-            timer.daemon = True
-            timer.start()
-            last_activity = time.monotonic()
-            load_window = True
-            stop_watchdog = threading.Event()
-            poll = min(0.5, max(0.005, self.idle_timeout_sec / 4.0))
-
-            def watch_idle() -> None:
-                while not stop_watchdog.wait(poll):
-                    if not load_window and time.monotonic() - last_activity > self.idle_timeout_sec:
-                        stalled.set()
-                        _kill_process(process)
-                        return
-
-            watchdog = threading.Thread(target=watch_idle, daemon=True)
-            watchdog.start()
-            try:
-                stream = process.stdout
-                if stream is not None:
-                    for line in stream:
-                        last_activity = time.monotonic()
-                        if line.startswith(PROGRESS_PREFIX):
-                            percent, stage = parse_progress(line[len(PROGRESS_PREFIX):].strip())
-                            load_window = _in_model_load_window(percent, stage)
-                            if percent is not None and on_progress is not None:
-                                on_progress(percent)
-                returncode = process.wait()
-            finally:
-                timer.cancel()
-                stop_watchdog.set()
+            with open(stderr_path, "w", encoding="utf-8") as stderr_file:
+                popen_options: dict[str, Any] = {}
+                if os.name == "posix":
+                    popen_options["start_new_session"] = True
+                process = self._popen(
+                    cmd,
+                    cwd=str(self._root),
+                    stdout=subprocess.PIPE,
+                    stderr=stderr_file,
+                    stdin=subprocess.DEVNULL,
+                    text=True,
+                    encoding="utf-8",
+                    errors="replace",
+                    env=self._environment(),
+                    **popen_options,
+                )
                 with self._active_guard:
-                    if self._active.get(item.video_id) is process:
-                        del self._active[item.video_id]
-        if stalled.is_set():
-            raise BackingRemovalError(
-                _reason_with_tail(
-                    f"vocal remover made no progress for {self.idle_timeout_sec:.0f}s and was stopped",
-                    stderr_path,
+                    self._active[item.video_id] = process
+                timed_out = threading.Event()
+                stalled = threading.Event()
+
+                def stop_process(flag: threading.Event) -> None:
+                    flag.set()
+                    _kill_process(process)
+
+                timer = threading.Timer(self.timeout_sec, stop_process, args=(timed_out,))
+                timer.daemon = True
+                timer.start()
+                progress.begin(STAGE_DECODE)
+                stage_started = time.monotonic()
+                current_stage = STAGE_DECODE
+                stage_times: dict[str, float] = {}
+                last_activity = time.monotonic()
+                stop_watchdog = threading.Event()
+                poll = min(0.5, max(0.005, self.idle_timeout_sec / 4.0))
+
+                def watch_idle() -> None:
+                    while not stop_watchdog.wait(poll):
+                        if time.monotonic() - last_activity > self.idle_timeout_sec:
+                            stalled.set()
+                            _kill_process(process)
+                            return
+
+                watchdog = threading.Thread(target=watch_idle, daemon=True)
+                watchdog.start()
+                try:
+                    stream = process.stdout
+                    if stream is not None:
+                        for line in stream:
+                            now = time.monotonic()
+                            last_activity = now
+                            if not line.startswith(PROGRESS_PREFIX):
+                                continue
+                            fraction, stage, device = parse_progress(
+                                line[len(PROGRESS_PREFIX):].strip()
+                            )
+                            if device and device != device_kind:
+                                device_kind = device
+                            if fraction is None:
+                                continue
+                            if not weighted:
+                                progress.configure(
+                                    self._stage_weights(run_type, plan_stages, device_kind)
+                                )
+                                weighted = True
+                            reported = stage or current_stage
+                            if reported != current_stage:
+                                stage_times[current_stage] = max(0.0, now - stage_started)
+                                current_stage = reported
+                                stage_started = now
+                            progress.update(reported, fraction)
+                    returncode = process.wait()
+                    stage_times[current_stage] = max(0.0, time.monotonic() - stage_started)
+                finally:
+                    timer.cancel()
+                    stop_watchdog.set()
+                    with self._active_guard:
+                        if self._active.get(item.video_id) is process:
+                            del self._active[item.video_id]
+            measured.update(stage_times)
+            if stalled.is_set():
+                raise BackingRemovalError(
+                    _reason_with_tail(
+                        f"vocal remover made no progress for {self.idle_timeout_sec:.0f}s and was stopped",
+                        stderr_path,
+                    )
                 )
-            )
-        if timed_out.is_set():
-            raise BackingRemovalError(
-                _reason_with_tail(
-                    f"vocal remover did not finish within {self.timeout_sec:.0f}s and was stopped",
-                    stderr_path,
+            if timed_out.is_set():
+                raise BackingRemovalError(
+                    _reason_with_tail(
+                        f"vocal remover did not finish within {self.timeout_sec:.0f}s and was stopped",
+                        stderr_path,
+                    )
                 )
-            )
-        if returncode != 0:
-            raise BackingRemovalError(
-                f"vocal remover exited with code {returncode}: {_tail(stderr_path)}"
-            )
+            if returncode != 0:
+                raise BackingRemovalError(
+                    f"vocal remover exited with code {returncode}: {_tail(stderr_path)}"
+                )
 
-        report_path = work_dir / "report.json"
-        try:
-            report = json.loads(report_path.read_text(encoding="utf-8"))
-        except (OSError, ValueError) as exc:
-            raise BackingRemovalError(f"vocal remover wrote no readable report: {exc}") from exc
-
-        instrumental_wav = work_dir / "instrumental.wav"
-        if not instrumental_wav.is_file():
-            reported = Path(str(report.get("separation", {}).get("instrumental_path") or ""))
-            if reported.is_file():
-                instrumental_wav = reported
-            else:
-                raise BackingRemovalError("vocal remover produced no instrumental stem")
-
-        target = self.backing_dir / backing_audio_name(item.video_id)
-        tmp = target.with_name(target.name + ".tmp")
-        try:
-            self._encode(instrumental_wav, tmp)
-            os.replace(tmp, target)
-        finally:
-            tmp.unlink(missing_ok=True)
-
-        for name in _WAV_STEMS:
-            (work_dir / name).unlink(missing_ok=True)
-
-        lyrics: LyricsDoc | None = None
-        raw_lyrics = report.get("lyrics")
-        if isinstance(raw_lyrics, dict):
+            report_path = work_dir / "report.json"
             try:
-                lyrics = LyricsDoc.model_validate(raw_lyrics)
-            except Exception:
-                logger.warning("vocal remover returned an invalid lyrics doc for %s", item.video_id)
-                lyrics = None
-        return BackingRemoval(
-            instrumental_audio=backing_audio_url(item.video_id),
-            lyrics=lyrics,
-            seconds=round(time.monotonic() - started, 2),
-            model=report.get("separation", {}).get("model"),
-            device=report.get("device", {}).get("device"),
-        )
+                report = json.loads(report_path.read_text(encoding="utf-8"))
+            except (OSError, ValueError) as exc:
+                raise BackingRemovalError(f"vocal remover wrote no readable report: {exc}") from exc
+
+            instrumental_wav = work_dir / "instrumental.wav"
+            if not instrumental_wav.is_file():
+                reported = Path(str(report.get("separation", {}).get("instrumental_path") or ""))
+                if reported.is_file():
+                    instrumental_wav = reported
+                else:
+                    raise BackingRemovalError("vocal remover produced no instrumental stem")
+
+            target = self.backing_dir / backing_audio_name(item.video_id)
+            tmp = target.with_name(target.name + ".tmp")
+            progress.begin(STAGE_ENCODE)
+            encode_started = time.monotonic()
+            try:
+                self._encode(instrumental_wav, tmp)
+                os.replace(tmp, target)
+            finally:
+                tmp.unlink(missing_ok=True)
+            measured[STAGE_ENCODE] = time.monotonic() - encode_started
+            progress.update(STAGE_ENCODE, 1.0)
+            self._timings.record(
+                run_type,
+                device_kind or "cpu",
+                {stage: measured[stage] for stage in plan_stages if stage in measured},
+            )
+
+            for name in _WAV_STEMS:
+                (work_dir / name).unlink(missing_ok=True)
+
+            lyrics: LyricsDoc | None = None
+            raw_lyrics = report.get("lyrics")
+            if isinstance(raw_lyrics, dict):
+                try:
+                    lyrics = LyricsDoc.model_validate(raw_lyrics)
+                except Exception:
+                    logger.warning(
+                        "vocal remover returned an invalid lyrics doc for %s", item.video_id
+                    )
+                    lyrics = None
+            return BackingRemoval(
+                instrumental_audio=backing_audio_url(item.video_id),
+                lyrics=lyrics,
+                seconds=round(time.monotonic() - started, 2),
+                model=report.get("separation", {}).get("model"),
+                device=report.get("device", {}).get("device"),
+            )
+        finally:
+            progress.close()
 
 
 class BackingRemoverChoice:
@@ -679,7 +781,7 @@ class BackingRemoverChoice:
         *,
         lyrics_known: bool,
         lyrics_source: str = LYRICS_SOURCE_LLM_REFINE,
-        on_progress: Callable[[int], None] | None = None,
+        on_progress: Callable[[int, str], None] | None = None,
         web_lyrics: bool = False,
     ) -> BackingRemoval:
         target = self.active()
