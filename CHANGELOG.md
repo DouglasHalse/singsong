@@ -1,5 +1,9 @@
 # Changelog
 
+## [Unreleased]
+
+- Chrome/Chromium now passes Google's sign-in check again: the host window's remote debugging for sign-in verification made Chromium report `navigator.webdriver = true`, which Google refused with “This browser or app may not be secure”. The window and the sign-in window now run with `--disable-blink-features=AutomationControlled`.
+
 ## [0.7.0-rc.1]
 
 - On NVIDIA GPUs the vocal remover separates about twice as fast and uses about 40% less graphics memory, with the same audio quality.

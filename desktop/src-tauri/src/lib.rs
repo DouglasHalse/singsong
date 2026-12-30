@@ -672,6 +672,9 @@ fn open_in_chrome(app: &AppHandle, page: &str) -> Result<(), String> {
         // Lets the sidecar verify the YouTube sign-in over the browser's DevTools endpoint
         // (random loopback port written to <profile>/DevToolsActivePort).
         .arg("--remote-debugging-port=0")
+        // Remote debugging sets navigator.webdriver = true, and Google's sign-in refuses
+        // such a browser with "This browser or app may not be secure".
+        .arg("--disable-blink-features=AutomationControlled")
         .arg("--no-first-run")
         .arg("--no-default-browser-check")
         .stdin(Stdio::null())
