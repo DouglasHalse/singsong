@@ -152,6 +152,7 @@ body {
   max-width: 22ch;
   text-wrap: balance;
 }
+.disp-center h1.peek-line { max-width: 100%; text-wrap: wrap; }
 .disp-phase { font-size: clamp(1rem, 1.2vw, 1.375rem); font-weight: 500; color: var(--ss-text); }
 .disp-prep-main { display: flex; flex-direction: column; flex: 1 1 0; min-width: 0; }
 .disp-bar {
@@ -234,7 +235,7 @@ body {
 }
 .disp-join-room { color: var(--ss-muted); font-size: clamp(0.7rem, min(0.85vw, 1.55vh), 1rem); }
 .disp-meta { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; max-width: 100%; }
-.disp-meta-main { display: flex; align-items: center; justify-content: center; gap: 20px; flex-wrap: wrap; max-width: 100%; }
+.disp-meta-main { display: flex; align-items: center; justify-content: center; gap: 20px; flex-wrap: nowrap; max-width: 100%; }
 .disp-quality {
   display: flex;
   align-items: stretch;
@@ -325,10 +326,7 @@ body {
   font-weight: 500;
   font-size: clamp(1.05rem, 1.4vw, 1.7rem);
   letter-spacing: 0.02em;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  max-width: 100%;
+  flex: 0 1 auto;
 }
 .disp-lyrics {
   position: relative;
@@ -614,6 +612,31 @@ body {
   0%, 12% { transform: translateX(0); }
   88%, 100% { transform: translateX(calc(-1 * var(--marquee-distance, 0px))); }
 }
+/* One-line title/artist fields (processing screen, lyrics header): an overflowing line peeks to
+   its tail and back, using the queue marquee's distance/duration. */
+.peek-line {
+  position: relative;
+  display: block;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: clip;
+}
+.peek-line > .peek-text { display: inline-block; white-space: nowrap; }
+.peek-line.is-scrolling {
+  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 30px, #000 calc(100% - 30px), transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0, #000 30px, #000 calc(100% - 30px), transparent 100%);
+}
+.peek-line.is-scrolling > .peek-text {
+  animation: peek-scroll var(--peek-duration, 9s) ease-in-out infinite alternate;
+  animation-delay: 0.9s;
+  will-change: transform;
+}
+@keyframes peek-scroll {
+  0%, 12% { transform: translateX(0); }
+  88%, 100% { transform: translateX(calc(-1 * var(--peek-distance, 0px))); }
+}
 
 .badge {
   display: inline-flex;
@@ -667,8 +690,17 @@ body {
   *::after { transition-duration: 0.01ms !important; }
   .disp-lyrics .lyrics-line { animation: none !important; }
   .disp-eq i { animation: none !important; }
+  .marquee-text.is-scrolling,
+  .peek-line.is-scrolling > .peek-text { animation: none !important; }
   .marquee-text.is-scrolling {
-    animation: none !important;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    transform: none !important;
+  }
+  .peek-line.is-scrolling { -webkit-mask-image: none; mask-image: none; }
+  .peek-line.is-scrolling > .peek-text {
+    display: block;
     max-width: 100%;
     overflow: hidden;
     text-overflow: ellipsis;

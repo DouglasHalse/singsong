@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { TIER_META, esc, formatDuration, formatShift, initials, isStaleState, itemStatus, marqueeMetrics, parseSongMetadata, qualityBadgeView, queueSummary } from "../../singsong/web/static/js/shared.js";
+import { TIER_META, esc, formatDuration, formatShift, initials, isStaleState, itemStatus, marqueeMetrics, parseSongMetadata, qualityBadgeView, queueSummary, setupPeekLines } from "../../singsong/web/static/js/shared.js";
 
 test("esc escapes HTML metacharacters", () => {
   assert.equal(esc(`<a href="x">'&`), "&lt;a href=&quot;x&quot;&gt;&#39;&amp;");
@@ -32,6 +32,53 @@ test("marqueeMetrics scrolls only overflowing text and bounds the duration", () 
   assert.deepEqual(marqueeMetrics(300, 200), { distance: 100, durationSec: 4 });
   assert.deepEqual(marqueeMetrics(900, 200), { distance: 700, durationSec: 18 });
   assert.deepEqual(marqueeMetrics(520, 200), { distance: 320, durationSec: 10 });
+});
+
+function fakePeekLine(scrollWidth, clientWidth) {
+  const classes = new Set();
+  const props = new Map();
+  return {
+    scrollWidth,
+    clientWidth,
+    classList: {
+      add: (name) => classes.add(name),
+      remove: (name) => classes.delete(name),
+      contains: (name) => classes.has(name),
+    },
+    style: {
+      setProperty: (name, value) => props.set(name, value),
+      removeProperty: (name) => props.delete(name),
+      getPropertyValue: (name) => props.get(name) || "",
+    },
+  };
+}
+
+test("setupPeekLines scrolls only overflowing lines with the marquee maths", () => {
+  const overflowing = fakePeekLine(1293, 800);
+  const fitting = fakePeekLine(600, 800);
+  let asked = "";
+  const root = {
+    querySelectorAll: (selector) => {
+      asked = selector;
+      return [overflowing, fitting];
+    },
+  };
+  setupPeekLines(root);
+  assert.equal(asked, ".peek-line");
+  assert.equal(overflowing.classList.contains("is-scrolling"), true);
+  assert.equal(overflowing.style.getPropertyValue("--peek-distance"), "493px");
+  assert.equal(overflowing.style.getPropertyValue("--peek-duration"), "15.4s");
+  assert.equal(fitting.classList.contains("is-scrolling"), false);
+  assert.equal(fitting.style.getPropertyValue("--peek-distance"), "");
+
+  // A line that fits again (wider window) drops the scroll state and its custom properties.
+  overflowing.scrollWidth = 800;
+  setupPeekLines(root);
+  assert.equal(overflowing.classList.contains("is-scrolling"), false);
+  assert.equal(overflowing.style.getPropertyValue("--peek-distance"), "");
+  assert.equal(overflowing.style.getPropertyValue("--peek-duration"), "");
+
+  setupPeekLines(null);
 });
 
 test("parseSongMetadata splits artist and title from bracketed titles", () => {

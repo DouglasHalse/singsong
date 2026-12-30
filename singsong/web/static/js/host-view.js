@@ -28,7 +28,7 @@ export function qualityBadgePopoverMarkup(item) {
 }
 
 export function playerHeadMarkup(now) {
-  return `<span class="track">${esc(now.title)} · ${esc(now.artist)}</span>`;
+  return `<span class="track peek-line"><span class="peek-text">${esc(now.title)} · ${esc(now.artist)}</span></span>`;
 }
 
 // One tick per lyric line that has text, timed in the lyric document's own clock. The hover

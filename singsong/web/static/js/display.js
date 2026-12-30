@@ -3,6 +3,7 @@ import {
   estimateServerOffset,
   positionLyricsView,
   setupMarquees,
+  setupPeekLines,
 } from "../cast/display-core.js";
 
 const app = document.getElementById("app");
@@ -36,6 +37,7 @@ window.addEventListener("resize", () => {
   const box = document.getElementById("disp-lyrics");
   if (box) positionLyricsView(box, { animate: false });
   setupMarquees(app);
+  setupPeekLines(app);
 });
 
 // A display that slept or sat on another screen re-anchors its clock when it comes back.

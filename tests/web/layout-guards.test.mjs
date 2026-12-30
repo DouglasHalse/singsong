@@ -227,3 +227,41 @@ test("TV display carries the passive lyrics timeline under the lyrics", () => {
   assert.match(displayCoreJs, /bindTimeline\(\);/);
   assert.match(displayCoreJs, /paintTimeline\(snapshot, hostNowMs\)/);
 });
+
+test("long titles and artist lines keep one peek-scrolling line on the host and the display", () => {
+  for (const css of [appCss, displayCss]) {
+    const line = block(css, ".peek-line");
+    assert.match(line, /overflow: hidden/);
+    assert.match(line, /white-space: nowrap/);
+    assert.match(line, /text-overflow: clip/);
+    assert.match(line, /max-width: 100%/);
+    assert.match(
+      css,
+      /\.peek-line\.is-scrolling \{[\s\S]*?mask-image: linear-gradient\(to right, transparent 0, #000 30px, #000 calc\(100% - 30px\), transparent 100%\)/,
+    );
+    assert.match(css, /\.peek-line\.is-scrolling > \.peek-text \{[^}]*animation: peek-scroll var\(--peek-duration, 9s\)/);
+    assert.match(
+      css,
+      /@keyframes peek-scroll \{\s*0%, 12% \{ transform: translateX\(0\); \}\s*88%, 100% \{ transform: translateX\(calc\(-1 \* var\(--peek-distance, 0px\)\)\); \}/,
+    );
+    assert.match(
+      css,
+      /prefers-reduced-motion: reduce[\s\S]*\.peek-line\.is-scrolling > \.peek-text \{[\s\S]*?text-overflow: ellipsis/,
+    );
+  }
+  assert.doesNotMatch(block(appCss, ".prep-title"), /max-width: 20ch/);
+  assert.doesNotMatch(block(appCss, ".prep-title"), /text-wrap: balance/);
+  assert.doesNotMatch(block(appCss, ".track"), /text-overflow: ellipsis/);
+  assert.match(block(displayCss, ".disp-center h1.peek-line"), /max-width: 100%/);
+  assert.match(block(displayCss, ".disp-meta-main"), /flex-wrap: nowrap/);
+  assert.doesNotMatch(block(displayCss, ".disp-track"), /text-overflow: ellipsis/);
+  assert.match(hostJs, /class="prep-title peek-line"><span class="peek-text">/);
+  assert.match(hostJs, /class="prep-artist peek-line"><span class="peek-text">/);
+  assert.match(hostJs, /setupPeekLines\(\$\("#stage"\)\)/);
+  assert.match(hostJs, /setupPeekLines\(head\)/);
+  assert.match(displayCoreJs, /<h1 class="peek-line"><span class="peek-text">/);
+  assert.match(displayCoreJs, /class="disp-sub peek-line"><span class="peek-text">/);
+  assert.match(displayCoreJs, /class="disp-track peek-line"><span class="peek-text">/);
+  assert.match(displayCoreJs, /setupPeekLines\(root\)/);
+  assert.match(displayJs, /setupPeekLines\(app\)/);
+});

@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- Long titles and artist names no longer wrap the processing screen or cut the artist off the lyrics header: the title and artist lines stay on one line and scroll across to reveal the rest when they don't fit, on the host and the TV display alike.
 - Search-result lyrics pills read **Generated lyrics** when LRCLIB has no record and the vocal remover will transcribe the song after queueing — the quality badge shows **Web** when the web lookup finds the lyrics instead; hosts that don't generate lyrics keep **No lyrics**.
 - The TV display and Cast receiver show **Web** and **Synced · inferred** for lyrics found on the web, matching the host quality badge.
 

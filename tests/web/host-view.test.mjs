@@ -95,7 +95,7 @@ test("playerHeadMarkup renders only the escaped track", () => {
     title: "Rock <&> Roll",
     artist: "A\"B",
   });
-  assert.equal(html, '<span class="track">Rock &lt;&amp;&gt; Roll · A&quot;B</span>');
+  assert.equal(html, '<span class="track peek-line"><span class="peek-text">Rock &lt;&amp;&gt; Roll · A&quot;B</span></span>');
   assert.ok(!html.includes("qbadge"));
   assert.ok(!html.includes("badge"));
   assert.ok(!html.includes("backing"));

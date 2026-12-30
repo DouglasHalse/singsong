@@ -636,8 +636,6 @@ label { display: flex; flex-direction: column; gap: 6px; font-size: 0.8rem; colo
   font-size: clamp(2.8rem, 5.8vw, 6.2rem);
   line-height: 1.02;
   letter-spacing: -0.035em;
-  max-width: 20ch;
-  text-wrap: balance;
 }
 .prep-artist { color: var(--ss-muted); font-size: clamp(1rem, 1.56vw, 1.875rem); font-weight: 400; }
 .prep-bar {
@@ -729,10 +727,6 @@ label { display: flex; flex-direction: column; gap: 6px; font-size: 0.8rem; colo
   font-weight: 500;
   font-size: clamp(1.05rem, 1.1vw, 1.35rem);
   letter-spacing: 0.02em;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  max-width: 100%;
 }
 .lyrics {
   position: relative;
@@ -1436,6 +1430,31 @@ label { display: flex; flex-direction: column; gap: 6px; font-size: 0.8rem; colo
 @keyframes marquee-scroll {
   0%, 12% { transform: translateX(0); }
   88%, 100% { transform: translateX(calc(-1 * var(--marquee-distance, 0px))); }
+}
+/* One-line title/artist fields (processing screen, lyrics header): an overflowing line peeks to
+   its tail and back, using the queue marquee's distance/duration. */
+.peek-line {
+  position: relative;
+  display: block;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: clip;
+}
+.peek-line > .peek-text { display: inline-block; white-space: nowrap; }
+.peek-line.is-scrolling {
+  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 30px, #000 calc(100% - 30px), transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0, #000 30px, #000 calc(100% - 30px), transparent 100%);
+}
+.peek-line.is-scrolling > .peek-text {
+  animation: peek-scroll var(--peek-duration, 9s) ease-in-out infinite alternate;
+  animation-delay: 0.9s;
+  will-change: transform;
+}
+@keyframes peek-scroll {
+  0%, 12% { transform: translateX(0); }
+  88%, 100% { transform: translateX(calc(-1 * var(--peek-distance, 0px))); }
 }
 
 .popup-backdrop {
@@ -2496,6 +2515,7 @@ label { display: flex; flex-direction: column; gap: 6px; font-size: 0.8rem; colo
   .prep-bar span,
   .lyrics-line,
   .marquee-text.is-scrolling,
+  .peek-line.is-scrolling > .peek-text,
   .remote-pill[data-state="checking"] .remote-pill-icon,
   .res-lp-dot,
   .popup-backdrop,
@@ -2505,6 +2525,14 @@ label { display: flex; flex-direction: column; gap: 6px; font-size: 0.8rem; colo
   .guest-overlay,
   .eq i { animation: none !important; }
   .marquee-text.is-scrolling {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    transform: none !important;
+  }
+  .peek-line.is-scrolling { -webkit-mask-image: none; mask-image: none; }
+  .peek-line.is-scrolling > .peek-text {
+    display: block;
     max-width: 100%;
     overflow: hidden;
     text-overflow: ellipsis;
