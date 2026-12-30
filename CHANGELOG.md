@@ -1,33 +1,34 @@
 # Changelog
 
-## [0.7.0-rc.4]
+## [0.7.0]
 
-- Long titles and artist names no longer wrap the processing screen or cut the artist off the lyrics header: the title and artist lines stay on one line and scroll across to reveal the rest when they don't fit, on the host and the TV display alike.
-- Search-result lyrics pills read **Generated lyrics** when LRCLIB has no record and the vocal remover will transcribe the song after queueing — the quality badge shows **Web** when the web lookup finds the lyrics instead; hosts that don't generate lyrics keep **No lyrics**.
-- The TV display and Cast receiver show **Web** and **Synced · inferred** for lyrics found on the web, matching the host quality badge.
-- Processing progress now only moves forward and reflects how much of the work is done: the vocal separator no longer reports its CPU-tier chunk loop twice (the bar used to jump back from ~62% to ~11% mid-separation), stages are weighted by their measured share of the work on this computer (the instrumental-only and full pipelines, CPU and GPU, learn their own timings), and long silent stretches — downloads, model loads, the web lyrics lookup, the LLM call — creep forward instead of freezing. A failed vocal-removal run no longer rewinds the bar when processing falls back to instrumental search.
-- While a song is processing, the host processing screen, queue cards, phone page and TV display name the step that is actually running: Downloading audio…, Preparing audio…, Removing vocals…, Transcribing lyrics…, Searching lyrics online…, Refining lyrics…, Encoding backing track…, Checking lyric timing… and Syncing lyrics….
-- The Whisper transcript model (~1.6 GB) is downloaded with the speech model install instead of on the first song that needs generated lyrics.
-- The separation model (~0.9 GB Mel-Band RoFormer on CUDA, ~67 MB MDX-Net on CPU) downloads with the vocal remover install instead of on the first song that needs it.
-- The vocal remover install bar follows the real downloads instead of parking around 90–95%: Qwen3-ASR, Whisper large-v3-turbo and the separation model report byte progress (Hugging Face and audio-separator tqdm bars → `@@download` lines), uv sync advances on elapsed time while uv is silent, and the phases are weighted by expected minutes so the bar moves evenly through the long downloads.
-- The vocal detection model for instrumental search and lyric timing — faster-whisper `tiny` (~78 MB) — is prefetched in the background at app start instead of inside the first song's prep; the detector joins an in-flight prefetch and still falls back to its lazy download when offline.
+- **Sign in with Google** replaces the Open YouTube link in Get started and Playback: the branded button opens Google's YouTube sign-in page as an app-style SingSong Chrome window in the dedicated profile, then shows `Waiting for Google sign-in…` until the server verifies the session in the Chrome profile (DevTools cookie check + account lookup); the button turns into `Signed in as <email>` and the Google/YouTube window closes itself. The manual `I'm signed in` button only appears where the profile cannot be verified (source runs).
 
-## [0.7.0-rc.3]
-
-- Once the YouTube sign-in is verified, SingSong closes the Google/YouTube window it opened, so finishing sign-in returns straight to Settings with **Signed in as <email>**.
-- The host window no longer shows Chrome's “You are using an unsupported command line flag” bar: the browser launches with `--test-type`, which skips the bad-flags infobar.
-
-## [0.7.0-rc.2]
-
-- Chrome/Chromium now passes Google's sign-in check again: the host window's remote debugging for sign-in verification made Chromium report `navigator.webdriver = true`, which Google refused with “This browser or app may not be secure”. The window and the sign-in window now run with `--disable-blink-features=AutomationControlled`.
-
-## [0.7.0-rc.1]
+- The **Get started** checklist now includes the vocal remover as a **Recommended** step: the copy explains the one-time ~8 GB download, **Install vocal remover** downloads it in place with live progress, and **Use instrumental search instead** notes that SingSong may not find an instrumental version of every song. Setup stays open until the vocal remover is installed (with the Qwen3-ASR speech model when the engine needs it), remote processing is configured, or instrumental search is selected. The Get started pane drops its subtitle and “Setup steps remaining” banner — the numbered steps, checkmarks and rail badge already show progress.
 
 - On NVIDIA GPUs the vocal remover separates about twice as fast and uses about 40% less graphics memory, with the same audio quality.
-- When the lyric providers find nothing, the vocal remover now searches Genius for the song's lyric text, checks it against the Whisper transcript and times it from the word clock before falling back to generated lyrics (web_lyrics setting, on by default; --web-lyrics for the CLI)
+
+- When the lyric providers find nothing, the vocal remover now searches Genius for the song's lyric text, checks it against the Whisper transcript and times it from the word clock before falling back to generated lyrics (web_lyrics setting, on by default; --web-lyrics for the CLI).
+
 - The host's Up next rail lists waiting songs only — the playing song stays on the Now singing card above the lyrics — and queue cards show no badge; the Backing, Lyrics and Sync detail stays on the Now singing card's quality badge and popover.
-- The **Get started** checklist now includes the vocal remover as a **Recommended** step: the copy explains the one-time ~7 GB download, **Install vocal remover** downloads it in place with live progress, and **Use instrumental search instead** notes that SingSong may not find an instrumental version of every song. Setup stays open until the vocal remover is installed (with the Qwen3-ASR speech model when the engine needs it), remote processing is configured, or instrumental search is selected. The Get started pane drops its subtitle and “Setup steps remaining” banner — the numbered steps, checkmarks and rail badge already show progress.
-- **Sign in with Google** replaces the Open YouTube link in Get started and Playback: the branded button opens Google's YouTube sign-in page as an app-style SingSong Chrome window in the dedicated profile, then shows `Waiting for Google sign-in…` until the server verifies the session in the Chrome profile (DevTools cookie check + account lookup) and the button turns into `Signed in as <email>`. The manual `I'm signed in` button only appears where the profile cannot be verified (source runs).
+
+- Long titles and artist names no longer wrap the processing screen or cut the artist off the lyrics header: the title and artist lines stay on one line and scroll across to reveal the rest when they don't fit, on the host and the TV display alike.
+
+- Search-result lyrics pills read **Generated lyrics** when LRCLIB has no record and the vocal remover will transcribe the song after queueing — the quality badge shows **Web** when the web lookup finds the lyrics instead; hosts that don't generate lyrics keep **No lyrics**.
+
+- The TV display and Cast receiver show **Web** and **Synced · inferred** for lyrics found on the web, matching the host quality badge.
+
+- Processing progress now only moves forward and reflects how much of the work is done: the vocal separator no longer reports its CPU-tier chunk loop twice (the bar used to jump back from ~62% to ~11% mid-separation), stages are weighted by their measured share of the work on this computer (the instrumental-only and full pipelines, CPU and GPU, learn their own timings), and long silent stretches — downloads, model loads, the web lyrics lookup, the LLM call — creep forward instead of freezing. A failed vocal-removal run no longer rewinds the bar when processing falls back to instrumental search.
+
+- While a song is processing, the host processing screen, queue cards, phone page and TV display name the step that is actually running: Downloading audio…, Preparing audio…, Removing vocals…, Transcribing lyrics…, Searching lyrics online…, Refining lyrics…, Encoding backing track…, Checking lyric timing… and Syncing lyrics….
+
+- The Whisper transcript model (~1.6 GB) is downloaded with the speech model install instead of on the first song that needs generated lyrics.
+
+- The separation model (~0.9 GB Mel-Band RoFormer on CUDA, ~67 MB MDX-Net on CPU) downloads with the vocal remover install instead of on the first song that needs it.
+
+- The vocal remover install bar follows the real downloads instead of parking around 90–95%: Qwen3-ASR, Whisper large-v3-turbo and the separation model report byte progress (Hugging Face and audio-separator tqdm bars → `@@download` lines), uv sync advances on elapsed time while uv is silent, and the phases are weighted by expected minutes so the bar moves evenly through the long downloads.
+
+- The vocal detection model for instrumental search and lyric timing — faster-whisper `tiny` (~78 MB) — is prefetched in the background at app start instead of inside the first song's prep; the detector joins an in-flight prefetch and still falls back to its lazy download when offline.
 
 ## [0.6.1]
 
