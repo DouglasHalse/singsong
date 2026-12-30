@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## [0.7.0-rc.1]
 
 - On NVIDIA GPUs the vocal remover separates about twice as fast and uses about 40% less graphics memory, with the same audio quality.
 - When the lyric providers find nothing, the vocal remover now searches Genius for the song's lyric text, checks it against the Whisper transcript and times it from the word clock before falling back to generated lyrics (web_lyrics setting, on by default; --web-lyrics for the CLI)
