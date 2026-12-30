@@ -232,7 +232,12 @@ test("the phone page drops the Now singing header and covers itself with Reconne
   assert.match(guestJs, /source\.addEventListener\("error"/);
   assert.match(guestJs, /setLive\(false\);/);
   assert.match(guestJs, /setLive\(true\);/);
-  assert.match(guestViewJs, /if \(!status\.label\) return "";/);
+  assert.ok(!guestViewJs.includes("g-tier"));
+  assert.ok(!guestViewJs.includes("g-prog"));
+  assert.ok(!guestViewJs.includes("progressRowMarkup"));
+  assert.ok(!guestJs.includes("patchProgress"));
+  assert.ok(!appCss.includes(".g-tier"));
+  assert.ok(!appCss.includes(".g-prog"));
 });
 
 test("host lyrics timeline keeps its hairline rail, tick emphasis and hover preview", () => {

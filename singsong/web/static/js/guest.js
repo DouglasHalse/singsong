@@ -223,12 +223,11 @@ function renderNow() {
   const mine = isMine(now.id);
   const swipeable = mine || guestControl();
   const playing = state.playing !== false;
-  const key = [now.id, now.phase, now.prep_stage || "", now.tier, now.singer, now.title, now.artist, mine ? "1" : "0", swipeable ? "1" : "0", playing ? "1" : "0"].join("|");
+  const key = [now.id, now.phase, now.tier, now.singer, now.title, now.artist, mine ? "1" : "0", swipeable ? "1" : "0", playing ? "1" : "0"].join("|");
   if (key !== nowKey) {
     $("#now-card").innerHTML = nowCardMarkup(now, { mine, swipeable, playing });
     nowKey = key;
   }
-  patchProgress($("#now-card"), now);
   applySwipeState();
 }
 
@@ -241,7 +240,7 @@ function renderQueue() {
     (control ? "ctrl|" : "own|") +
     queue
       .map((item) =>
-        [item.id, item.phase, item.prep_stage || "", item.tier, item.singer, item.title, item.artist, isMine(item.id) || control ? "1" : "0"].join("~"),
+        [item.id, item.phase, item.tier, item.singer, item.title, item.artist, isMine(item.id) || control ? "1" : "0"].join("~"),
       )
       .join("|");
   if (key !== queueKey) {
@@ -257,7 +256,6 @@ function renderQueue() {
     queueKey = key;
     list.scrollTop = top;
   }
-  for (const item of queue) patchProgress(list, item);
   applySwipeState();
 }
 
@@ -276,17 +274,6 @@ function renderRecent() {
     $("#recent-list").innerHTML = history.map(historyChipMarkup).join("");
     recentKey = key;
   }
-}
-
-// Prepping songs push a state event per progress step; patch the bar instead of rebuilding the card.
-function patchProgress(root, item) {
-  const row = root.querySelector(`[data-progress="${item.id}"]`);
-  if (!row) return;
-  const pct = Math.max(0, Math.min(100, Math.round(Number(item.progress) || 0)));
-  const fill = row.querySelector(".g-bar > span");
-  const label = row.querySelector(".g-prog-label");
-  if (fill) fill.style.width = `${pct}%`;
-  if (label) label.textContent = `${pct}%`;
 }
 
 /* Swipe actions: reveal Remove on removable waiting songs and Skip on the playing song */

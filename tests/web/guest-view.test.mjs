@@ -2,7 +2,6 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   cardStatus,
-  clampPercent,
   historyChipMarkup,
   initials,
   isYouTubeLink,
@@ -10,8 +9,6 @@ import {
   lyricsPillMarkup,
   needsNamePrompt,
   nowCardMarkup,
-  progressRowMarkup,
-  progressVisible,
   queueCardMarkup,
   queueSummaryText,
   recentSearchesMarkup,
@@ -64,39 +61,13 @@ const STATE = {
   history: [],
 };
 
-test("cardStatus keeps the tier class but no text once ready, and the phase name while preparing", () => {
-  assert.deepEqual(cardStatus(READY), {
-    label: "",
-    cls: "tier-verified",
-    ready: true,
-  });
-  assert.deepEqual(cardStatus(PREPARING), {
-    label: "Removing vocals…",
-    cls: "tier-wait",
-    ready: false,
-  });
-  assert.deepEqual(cardStatus(WAITING), {
-    label: "Waiting",
-    cls: "tier-wait",
-    ready: false,
-  });
+test("cardStatus gives ready songs their tier class and everyone else the waiting class", () => {
+  assert.deepEqual(cardStatus(READY), { cls: "tier-verified", ready: true });
+  assert.deepEqual(cardStatus(PREPARING), { cls: "tier-wait", ready: false });
+  assert.deepEqual(cardStatus(WAITING), { cls: "tier-wait", ready: false });
 });
 
-test("progressVisible and progressRowMarkup cover only preparing phases", () => {
-  assert.equal(progressVisible(READY), false);
-  assert.equal(progressVisible(WAITING), false);
-  assert.equal(progressVisible(PREPARING), true);
-  assert.equal(progressRowMarkup(READY), "");
-  const row = progressRowMarkup(PREPARING);
-  assert.ok(row.includes('data-progress="s2"'));
-  assert.ok(row.includes("width:64%"));
-  assert.ok(row.includes(">64%<"));
-  assert.equal(progressRowMarkup({ ...PREPARING, progress: 140 }).includes("width:100%"), true);
-  assert.equal(clampPercent(-5), 0);
-  assert.equal(clampPercent("bad"), 0);
-});
-
-test("nowCardMarkup shows the song, singer and progress for the playing song, with no tier text", () => {
+test("nowCardMarkup shows the song and singer for the playing song, with no tier text or progress", () => {
   const html = nowCardMarkup(READY, { mine: true });
   assert.ok(html.includes('class="swipe-row now-swipe"'));
   assert.ok(html.includes('data-skip-now="s1"'));
@@ -126,9 +97,11 @@ test("nowCardMarkup shows the song, singer and progress for the playing song, wi
   assert.ok(!html.includes("data-remove"));
 
   const preparing = nowCardMarkup({ ...PREPARING, phase: "separating_vocals", progress: 64 }, { mine: false });
-  assert.ok(preparing.includes('class="g-tier tier-wait">Removing vocals…</div>'));
-  assert.ok(preparing.includes('data-progress="s2"'));
-  assert.ok(preparing.includes("width:64%"));
+  assert.ok(preparing.includes('class="g-card now tier-wait"'));
+  assert.ok(!preparing.includes("g-tier"));
+  assert.ok(!preparing.includes("g-prog"));
+  assert.ok(!preparing.includes("Removing vocals"));
+  assert.ok(!preparing.includes("data-progress"));
   assert.ok(!preparing.includes("you-chip"));
   assert.ok(!preparing.includes("data-skip-now"));
   assert.ok(!preparing.includes("data-transport"));
@@ -151,7 +124,8 @@ test("queueCardMarkup wraps your own songs in a swipe row with a Remove action",
   assert.ok(mine.includes('class="g-card tier-wait mine"'));
   assert.ok(mine.includes("you-chip"));
   assert.ok(mine.includes('data-remove="s3"'));
-  assert.ok(mine.includes("Waiting"));
+  assert.ok(!mine.includes("Waiting"));
+  assert.ok(!mine.includes("g-tier"));
 
   const other = queueCardMarkup(WAITING, 1, { mine: false });
   assert.ok(other.includes('class="g-card tier-wait"'));
@@ -169,7 +143,12 @@ test("queueCardMarkup wraps your own songs in a swipe row with a Remove action",
   assert.ok(!ready.includes("data-progress"));
 
   const preparing = queueCardMarkup(PREPARING, 3);
-  assert.ok(preparing.includes('data-progress="s2"'));
+  assert.ok(preparing.includes('class="g-card tier-wait"'));
+  assert.ok(preparing.includes('data-song-id="s2"'));
+  assert.ok(!preparing.includes("g-tier"));
+  assert.ok(!preparing.includes("g-prog"));
+  assert.ok(!preparing.includes("Removing vocals"));
+  assert.ok(!preparing.includes("data-progress"));
 });
 
 test("guest control makes every waiting song and the playing song swipeable", () => {
@@ -392,15 +371,23 @@ test("isYouTubeLink detects the link shapes the server parses", () => {
   }
 });
 
-test("cardStatus prefers the prep sub-state while preparing", () => {
-  assert.equal(cardStatus({ ...PREPARING, prep_stage: "fetch" }).label, "Downloading audio…");
-  assert.equal(cardStatus({ ...PREPARING, prep_stage: "separate" }).label, "Removing vocals…");
-  assert.equal(cardStatus({ ...PREPARING, prep_stage: "transcribe" }).label, "Transcribing lyrics…");
-  assert.equal(cardStatus({ ...PREPARING, prep_stage: "web" }).label, "Searching lyrics online…");
-  assert.equal(cardStatus({ ...PREPARING, prep_stage: "encode" }).label, "Encoding backing track…");
-  assert.equal(cardStatus({ ...PREPARING }).label, "Removing vocals…"); // phase fallback
-  assert.equal(cardStatus({ ...PREPARING, prep_stage: "mystery" }).label, "Removing vocals…");
-  const html = nowCardMarkup({ ...PREPARING, prep_stage: "predict", progress: 88 }, { mine: false });
-  assert.ok(html.includes("Refining lyrics…"));
-  assert.ok(!html.includes("Removing vocals…"));
+test("preparing and waiting cards carry no phase text or progress on the phone", () => {
+  for (const item of [
+    { ...PREPARING, prep_stage: "fetch", progress: 12 },
+    { ...PREPARING, prep_stage: "separate", progress: 64 },
+    { ...PREPARING, prep_stage: "web", progress: 80 },
+    { ...PREPARING, prep_stage: "encode", progress: 99 },
+  ]) {
+    for (const html of [nowCardMarkup(item, { mine: false }), queueCardMarkup(item, 0, { mine: false })]) {
+      assert.ok(!html.includes("g-tier"));
+      assert.ok(!html.includes("g-prog"));
+      assert.ok(!html.includes("data-progress"));
+      assert.ok(!html.includes("…"));
+      assert.ok(html.includes(item.title));
+      assert.ok(html.includes(item.artist));
+    }
+  }
+  const waiting = queueCardMarkup(WAITING, 0, { mine: false });
+  assert.ok(!waiting.includes("Waiting"));
+  assert.ok(waiting.includes("Sweet Caroline"));
 });

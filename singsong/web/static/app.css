@@ -1983,11 +1983,8 @@ label { display: flex; flex-direction: column; gap: 6px; font-size: 0.8rem; colo
   background: var(--ss-accent);
   border-radius: var(--ss-radius-pill);
 }
-.g-tier { display: flex; align-items: center; gap: 5px; margin-top: 4px; font-size: 0.7rem; font-weight: 600; color: var(--tier, var(--ss-muted)); }
-.g-prog { display: flex; align-items: center; gap: 8px; margin-top: 6px; font-size: 0.68rem; color: var(--ss-muted); }
 .g-bar { flex: 1; height: 3px; border-radius: var(--ss-radius-pill); background: rgb(var(--ss-tint-rgb) / 0.1); overflow: hidden; }
 .g-bar > span { display: block; height: 100%; border-radius: var(--ss-radius-pill); background: var(--ss-accent); }
-.g-prog-label { font-family: var(--ss-font-mono); white-space: nowrap; }
 .swipe-row { position: relative; overflow: hidden; flex: none; border-radius: var(--ss-radius-card); }
 .swipe-row > .g-card {
   position: relative;
