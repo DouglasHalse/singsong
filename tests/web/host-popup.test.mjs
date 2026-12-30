@@ -139,7 +139,7 @@ test("lyricsSourceView treats a missing backing_mode as the Vocal remover defaul
 
 test("lyricsSourceView shows LLM fields only for llm_refine and warns without an LLM", () => {
   const refine = { backing_mode: "vocal_remover", lyrics_source: "llm_refine" };
-  const quiet = { showAsr: false, asrNote: "", forceGenerated: false, asrError: false, asrRetryVisible: false };
+  const quiet = { showAsr: false, asrNote: "", forceGenerated: false, webLyrics: false, asrError: false, asrRetryVisible: false };
   assert.deepEqual(lyricsSourceView(refine, { llm: true }), {
     visible: true,
     source: "llm_refine",
@@ -420,4 +420,17 @@ test("cacheButtonLabels names both caches with their sizes", () => {
     audio: "Clear audio cache - 0 B",
     prep: "Clear processing cache - 0 B",
   });
+});
+
+
+test("lyricsSourceView reports the web lyrics setting and renders its checkbox", () => {
+  assert.equal(
+    lyricsSourceView({ backing_mode: "vocal_remover", web_lyrics: true }, { llm: true }).webLyrics,
+    true,
+  );
+  assert.equal(
+    lyricsSourceView({ backing_mode: "vocal_remover" }, { llm: true }).webLyrics,
+    false,
+  );
+  assert.match(lyricsSourceHtml(), /id="lyrics-web"/);
 });
