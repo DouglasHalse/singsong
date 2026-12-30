@@ -34,9 +34,11 @@ from singsong.neural_karaoke import (
     is_noise_line,
     lyric_lines_from_prediction,
     parse_predicted_lines,
+    prefetch_separation_model,
     probe_duration,
     render_lrc,
     select_plan,
+    separation_model_files,
     select_words,
 )
 from singsong.quality import decide_quality, sanitize_lyrics
@@ -89,6 +91,59 @@ def test_explicit_overrides_win():
     assert plan.separation_model == "custom.ckpt"
     assert plan.whisper_model == "large-v3"
     assert plan.whisper_compute_type == "float32"
+
+
+def test_separation_model_files_pairs_roformer_with_its_yaml():
+    assert separation_model_files(ROFORMER_MODEL) == (ROFORMER_MODEL, "vocals_mel_band_roformer.yaml")
+    assert separation_model_files(MDX_MODEL) == (MDX_MODEL,)
+
+
+def test_prefetch_separation_model_downloads_once_and_skips_when_cached(tmp_path):
+    models = tmp_path / "models"
+    stages = []
+    loads = []
+
+    def load_separator(models_dir, model, device):
+        loads.append((Path(models_dir), model, device.kind))
+        (Path(models_dir) / model).write_bytes(b"ckpt")
+        (Path(models_dir) / "vocals_mel_band_roformer.yaml").write_bytes(b"yaml")
+
+    device = DeviceInfo(kind="cuda", name="RTX", vram_mb=12287)
+    assert (
+        prefetch_separation_model(
+            models,
+            device=device,
+            separation_model=ROFORMER_MODEL,
+            report=stages.append,
+            load_separator=load_separator,
+        )
+        is True
+    )
+    assert stages == ["separation"]
+    assert loads == [(models, ROFORMER_MODEL, "cuda")]
+
+    assert (
+        prefetch_separation_model(
+            models,
+            device=device,
+            separation_model=ROFORMER_MODEL,
+            report=stages.append,
+            load_separator=load_separator,
+        )
+        is False
+    )
+    assert stages == ["separation"]
+    assert len(loads) == 1
+
+
+def test_prefetch_separation_model_requires_the_model_files(tmp_path):
+    with pytest.raises(RuntimeError, match="was not written"):
+        prefetch_separation_model(
+            tmp_path / "models",
+            device=DeviceInfo(kind="cpu", name="cpu"),
+            separation_model=MDX_MODEL,
+            load_separator=lambda *args: None,
+        )
 
 
 def test_arch_list_supports_compiled_kernels_and_ptx():
@@ -1210,6 +1265,50 @@ def test_cli_rejects_incomplete_song_arguments(capsys):
         neural_karaoke.main(["--video-id", "wi1zMj-RXlU", "--out", "out"])
     assert excinfo.value.code == 2
     assert "provide --video-id or --audio" in capsys.readouterr().err
+
+
+def test_cli_requires_out_for_song_runs(capsys):
+    with pytest.raises(SystemExit) as excinfo:
+        neural_karaoke.main(["--audio", "x.wav"])
+    assert excinfo.value.code == 2
+    assert "--out is required" in capsys.readouterr().err
+
+
+def test_cli_prefetch_separation_model_runs_without_out(tmp_path, capsys, monkeypatch):
+    models = tmp_path / "models"
+    calls = {}
+
+    monkeypatch.setattr(
+        NeuralKaraokePipeline,
+        "resolve_device",
+        lambda self, requested: DeviceInfo(kind="cuda", name="RTX", vram_mb=12287),
+    )
+
+    def fake_prefetch(models_dir, *, device, separation_model, report=None, **kwargs):
+        calls["models_dir"] = Path(models_dir)
+        calls["separation_model"] = separation_model
+        calls["device"] = device.kind
+        report("separation")
+        return True
+
+    monkeypatch.setattr(neural_karaoke, "prefetch_separation_model", fake_prefetch)
+    assert (
+        neural_karaoke.main(["--prefetch-separation-model", "--models-dir", str(models)]) == 0
+    )
+    out = capsys.readouterr().out
+    assert neural_karaoke.PREFETCH_PREFIX + "separation" in out
+    summary = json.loads(out[out.index("{"):])
+    assert summary["separation_model"] == ROFORMER_MODEL
+    assert summary["fetched"] is True
+    assert calls == {"models_dir": models, "separation_model": ROFORMER_MODEL, "device": "cuda"}
+
+
+def test_cli_separation_prefetch_failure_returns_one(monkeypatch):
+    def refuse(self, requested):
+        raise RuntimeError("CUDA requested but PyTorch cannot see a CUDA device")
+
+    monkeypatch.setattr(NeuralKaraokePipeline, "resolve_device", refuse)
+    assert neural_karaoke.main(["--prefetch-separation-model", "--device", "cuda"]) == 1
 
 
 def test_cli_cpu_device_hides_cuda_before_torch_loads(monkeypatch):
