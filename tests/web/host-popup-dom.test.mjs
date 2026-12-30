@@ -2358,3 +2358,71 @@ test("the host mix mic levels scale each microphone's monitor output and native 
     delete globalThis.fetch;
   }
 });
+
+test("the delay test card shows the native monitor delay from the server", async () => {
+  globalThis.fetch = async () => ({
+    ok: true,
+    json: async () => ({ mode: "wasapi", latency_ms: 64 }),
+  });
+  try {
+    const popup = resetDom();
+    popup.mixer = fakeMixer([{ label: "Mic A", source: "src-a" }]);
+    popup.mixer.ctx = {};
+    popup.setMicMode("test");
+    assert.equal(el("mic-delay-monitor").hidden, true);
+
+    await popup.syncNativeMonitor();
+    assert.equal(el("mic-delay-monitor").hidden, false);
+    assert.equal(el("mic-delay-monitor").textContent, "Monitor delay 64 ms (WASAPI)");
+    assert.equal(popup.monitorLatencyMs, 64);
+  } finally {
+    delete globalThis.fetch;
+  }
+});
+
+test("the monitor delay line names PipeWire and clears on the browser monitor", async () => {
+  let answer = { mode: "pipewire", latency_ms: 20.4 };
+  globalThis.fetch = async () => ({ ok: true, json: async () => answer });
+  try {
+    const popup = resetDom();
+    popup.mixer = fakeMixer([{ label: "Mic A", source: "src-a" }]);
+    popup.mixer.ctx = {};
+    popup.setMicMode("test");
+
+    await popup.syncNativeMonitor();
+    assert.equal(el("mic-delay-monitor").textContent, "Monitor delay 20 ms (PipeWire)");
+
+    answer = { mode: "browser" };
+    await popup.syncNativeMonitor();
+    assert.equal(el("mic-delay-monitor").hidden, true);
+    assert.equal(el("mic-delay-monitor").textContent, "");
+    assert.equal(popup.monitorLatencyMs, null);
+  } finally {
+    delete globalThis.fetch;
+  }
+});
+
+test("stopping the native monitor clears the delay line", async () => {
+  globalThis.fetch = async (path, options = {}) => ({
+    ok: true,
+    json: async () =>
+      options.method === "DELETE"
+        ? { mode: "browser", latency_ms: null }
+        : { mode: "wasapi", latency_ms: 64 },
+  });
+  try {
+    const popup = resetDom();
+    popup.mixer = fakeMixer([{ label: "Mic A", source: "src-a" }]);
+    popup.mixer.ctx = {};
+    popup.setMicMode("test");
+    await popup.syncNativeMonitor();
+    assert.equal(el("mic-delay-monitor").hidden, false);
+
+    await popup.stopNativeMonitor();
+    assert.equal(el("mic-delay-monitor").hidden, true);
+    assert.equal(el("mic-delay-monitor").textContent, "");
+    assert.equal(popup.monitorLatencyMs, null);
+  } finally {
+    delete globalThis.fetch;
+  }
+});

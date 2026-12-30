@@ -1,6 +1,7 @@
 import numpy as np
+import pytest
 
-from singsong.win_mic_monitor import WindowsMicMonitor, _Channel, _drain, _feed
+from singsong.win_mic_monitor import TARGET_FILL_SEC, WindowsMicMonitor, _Channel, _drain, _feed
 
 
 class FakeStream:
@@ -11,6 +12,7 @@ class FakeStream:
         self.active = False
         self.closed = False
         self.started = 0
+        self.latency = 0.022
 
     def start(self):
         self.started += 1
@@ -235,3 +237,15 @@ def test_stop_closes_streams_and_reports_browser():
     monitor.stop()
     assert all(stream.closed for stream in fake.streams)
     assert monitor.status() == {"active": False, "mode": "browser"}
+
+
+def test_latency_ms_adds_both_stream_latencies_and_the_ring_fill():
+    fake = FakeSD()
+    monitor = make_monitor(fake)
+    assert monitor.latency_ms() is None
+
+    assert monitor.apply(["Microphone (Webcam)"]) is True
+    assert monitor.latency_ms() == pytest.approx((0.022 + 0.022 + TARGET_FILL_SEC) * 1000)
+
+    monitor.stop()
+    assert monitor.latency_ms() is None

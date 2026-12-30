@@ -292,15 +292,19 @@ def test_health_endpoint_reports_app_and_setup_state(tmp_path):
 
 
 class FakeMicMonitor:
-    def __init__(self, active=True, mode="pipewire"):
+    def __init__(self, active=True, mode="pipewire", latency=20.0):
         self.active = active
         self.mode = mode
+        self.latency = latency
         self.calls = []
         self.stops = 0
 
     def apply(self, labels, gains=None, mutes=None):
         self.calls.append((list(labels), list(gains or []), list(mutes or [])))
         return self.active
+
+    def latency_ms(self):
+        return self.latency
 
     def stop(self):
         self.stops += 1
@@ -319,11 +323,11 @@ def test_mic_monitor_endpoint_reports_pipewire_mode_and_levels(tmp_path):
             },
         )
         assert response.status_code == 200
-        assert response.json() == {"mode": "pipewire"}
+        assert response.json() == {"mode": "pipewire", "latency_ms": 20.0}
         assert monitor.calls == [(["Logitech USB Microphone Mono"], [0.5], [True])]
 
         cleared = client.delete("/api/mics/monitor")
-        assert cleared.json() == {"mode": "browser"}
+        assert cleared.json() == {"mode": "browser", "latency_ms": None}
         assert monitor.stops == 1
     assert monitor.stops == 2
 
@@ -333,14 +337,14 @@ def test_mic_monitor_endpoint_falls_back_to_browser_mode(tmp_path):
     app, *rest = make_app(tmp_path, mic_monitor=monitor)
     with TestClient(app) as client:
         response = client.post("/api/mics/monitor", json={"mics": [{"label": "Unknown"}]})
-    assert response.json() == {"mode": "browser"}
+    assert response.json() == {"mode": "browser", "latency_ms": None}
 
 
 def test_mic_monitor_endpoint_reports_the_monitor_mode(tmp_path):
-    app, *rest = make_app(tmp_path, mic_monitor=FakeMicMonitor(mode="wasapi"))
+    app, *rest = make_app(tmp_path, mic_monitor=FakeMicMonitor(mode="wasapi", latency=64.0))
     with TestClient(app) as client:
         response = client.post("/api/mics/monitor", json={"mics": [{"label": "Mic"}]})
-    assert response.json() == {"mode": "wasapi"}
+    assert response.json() == {"mode": "wasapi", "latency_ms": 64.0}
 
 
 def test_mic_monitor_endpoint_rejects_more_than_two_mics(tmp_path):
