@@ -40,8 +40,10 @@ import httpx
 from pydantic import BaseModel
 
 from .models import LyricLine, LyricsDoc
+from .neural_sync import infer_line_timings
 from .quality import decide_quality, sanitize_lyrics
 from .vocal_detect import SAMPLE_RATE, _ensure_av_importable, decode_audio_16k
+from .web_lyrics import WEB_LYRICS_SOURCE, WebLyricsHit, WebLyricsResearcher
 
 logger = logging.getLogger(__name__)
 
@@ -1716,6 +1718,8 @@ class PipelineConfig:
     asr_mmproj: str | None = None
     asr_timeout_sec: float = 300.0
     instrumental_only: bool = False
+    # Search the web (Genius) for the song's lyric text before generating lyrics.
+    web_lyrics: bool = False
     # Called with a 0..1 fraction of the whole run and the stage name (decode, separate, transcribe, predict).
     progress: Callable[[float, str], None] | None = None
 
@@ -1734,6 +1738,15 @@ class SeparationReport(BaseModel):
     instrumental_path: str
 
 
+class WebLyricsReport(BaseModel):
+    url: str
+    title: str
+    matched_words: int
+    matched_bigrams: int
+    recall: float
+    precision: float
+
+
 class TranscriptionReport(BaseModel):
     model: str
     compute_type: str
@@ -1747,6 +1760,7 @@ class TranscriptionReport(BaseModel):
     text_model: str | None = None
     text_seconds: float | None = None
     text_error: str | None = None
+    web: WebLyricsReport | None = None
 
 
 class PredictionReport(BaseModel):
@@ -1791,6 +1805,7 @@ class NeuralKaraokePipeline:
         transcriber: VocalTranscriber | None = None,
         predictor: LyricPredictor | None = None,
         qwen_client: Any | None = None,
+        web_researcher: Any | None = None,
         device_probe: Callable[[], DeviceInfo] = probe_device,
         cuda_supported: Callable[[], bool] | None = None,
         to_wav: Callable[[Path, Path], Path] = _ffmpeg_to_wav,
@@ -1801,6 +1816,7 @@ class NeuralKaraokePipeline:
         self._transcriber = transcriber
         self._predictor = predictor
         self._qwen_client = qwen_client
+        self._web_researcher = web_researcher
         self._device_probe = device_probe
         self._cuda_supported = (
             cuda_supported
@@ -1899,6 +1915,34 @@ class NeuralKaraokePipeline:
             beater.join(timeout=1.0)
             if server is not None:
                 server.stop()
+
+    def _web_lyrics_lines(
+        self,
+        artist: str,
+        title: str,
+        transcript: str,
+        words: Sequence[TranscribedWord],
+        duration_sec: float,
+    ) -> tuple[list[LyricLine] | None, WebLyricsHit | None]:
+        """Find the song's lyric text online and anchor it to the Whisper word clock."""
+        researcher = self._web_researcher or WebLyricsResearcher()
+        owns = self._web_researcher is None
+        try:
+            hit = researcher.research(artist, title, transcript)
+            if hit is None:
+                return None, None
+            pairs = [(word.text, word.start_sec) for word in words]
+            doc = infer_line_timings(hit.text, pairs, duration_sec)
+            if doc is None:
+                logger.info("web lyrics for %r did not anchor to the transcript: %s", title, hit.url)
+                return None, None
+            return list(doc.lines), hit
+        except Exception as exc:
+            logger.warning("web lyrics research failed for %r: %s", title, exc)
+            return None, None
+        finally:
+            if owns:
+                researcher.close()
 
     def run_for_video(
         self,
@@ -2033,37 +2077,62 @@ class NeuralKaraokePipeline:
         text_model: str | None = None
         text_seconds: float | None = None
         text_error: str | None = None
-        if config.lyrics_source == "qwen_asr" and transcription.words:
-            report(0.88, "transcribe")
-            qwen_lines, text_model, text_seconds, text_error = self._qwen_lines(
-                config, out_dir, stems.vocals, transcription, device, report,
-                duration_sec=float(duration),
+        web_hit: WebLyricsHit | None = None
+        web_lines: list[LyricLine] | None = None
+        if config.web_lyrics and selected:
+            report(0.89, "web")
+            web_started = time.monotonic()
+            web_lines, web_hit = self._web_lyrics_lines(
+                artist,
+                title,
+                " ".join(word.text for word in selected),
+                transcription.words,
+                float(duration),
             )
-            if qwen_lines:
-                lines = qwen_lines
-            else:
-                logger.warning(
-                    "qwen3-asr produced no lyric lines; keeping the Whisper transcript"
+            if web_lines is not None:
+                text_seconds = round(time.monotonic() - web_started, 2)
+        if web_lines is not None and web_hit is not None:
+            lines = web_lines
+            text_model = WEB_LYRICS_SOURCE
+        else:
+            if config.lyrics_source == "qwen_asr" and transcription.words:
+                report(0.88, "transcribe")
+                qwen_lines, text_model, text_seconds, text_error = self._qwen_lines(
+                    config,
+                    out_dir,
+                    stems.vocals,
+                    transcription,
+                    device,
+                    report,
+                    duration_sec=float(duration),
                 )
-        if predictor is not None and selected:
-            used_predictor = True
-            report(0.90, "predict")
-            prediction = predictor.predict(
-                selected, artist=artist, title=title, language=transcription.language
-            )
-            if prediction.applied and prediction.lines:
-                predicted_lines = lyric_lines_from_prediction(selected, prediction.lines)
-                if predicted_lines:
-                    lines = predicted_lines
-        elif predictor is None:
-            logger.info(
-                "no LLM call (lyrics_source=%s); keeping the raw transcript",
-                config.lyrics_source,
-            )
+                if qwen_lines:
+                    lines = qwen_lines
+                else:
+                    logger.warning(
+                        "qwen3-asr produced no lyric lines; keeping the Whisper transcript"
+                    )
+            if predictor is not None and selected:
+                used_predictor = True
+                report(0.90, "predict")
+                prediction = predictor.predict(
+                    selected, artist=artist, title=title, language=transcription.language
+                )
+                if prediction.applied and prediction.lines:
+                    predicted_lines = lyric_lines_from_prediction(selected, prediction.lines)
+                    if predicted_lines:
+                        lines = predicted_lines
+            elif predictor is None:
+                logger.info(
+                    "no LLM call (lyrics_source=%s); keeping the raw transcript",
+                    config.lyrics_source,
+                )
         report(1.0, "predict" if used_predictor else "transcribe")
 
         duration_int = max(1, int(round(duration)))
         doc = build_lyrics_doc(lines, duration)
+        if doc is not None and web_lines is not None and web_hit is not None:
+            doc = doc.model_copy(update={"source": WEB_LYRICS_SOURCE})
         safe_doc = sanitize_lyrics(doc, duration_int)
         decision = decide_quality(safe_doc, duration_int)
         logger.info(
@@ -2109,6 +2178,18 @@ class NeuralKaraokePipeline:
                 text_model=text_model,
                 text_seconds=text_seconds,
                 text_error=text_error,
+                web=(
+                    WebLyricsReport(
+                        url=web_hit.url,
+                        title=web_hit.title,
+                        matched_words=web_hit.matched_words,
+                        matched_bigrams=web_hit.matched_bigrams,
+                        recall=round(web_hit.recall, 3),
+                        precision=round(web_hit.precision, 3),
+                    )
+                    if web_hit is not None
+                    else None
+                ),
             ),
             prediction=PredictionReport(
                 applied=prediction.applied,
@@ -2176,6 +2257,11 @@ def build_parser() -> argparse.ArgumentParser:
             "and breaks lines with the Whisper word clock (no LLM)"
         ),
     )
+    llm.add_argument(
+        "--web-lyrics",
+        action="store_true",
+        help="search the web for the song's lyric text before generating lyrics",
+    )
     llm.add_argument("--llm-base-url", help="e.g. http://127.0.0.1:8081/v1 (env SINGSONG_LLM_BASE_URL)")
     llm.add_argument("--llm-model", help="model id (env SINGSONG_LLM_MODEL)")
     llm.add_argument("--llm-api-key", help="bearer key (env SINGSONG_LLM_API_KEY)")
@@ -2240,6 +2326,7 @@ def config_from_args(args: argparse.Namespace) -> PipelineConfig:
         if lyrics_source == "qwen_asr"
         else None,
         instrumental_only=bool(args.instrumental_only),
+        web_lyrics=bool(args.web_lyrics),
         progress=_stdout_progress if args.progress_stdout else None,
     )
 
