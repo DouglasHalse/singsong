@@ -1,4 +1,4 @@
-import { backingMarkup, esc, initials, itemStatus, PHASE_LABEL, qualityBadgeView, queueSummary } from "./shared.js";
+import { backingMarkup, esc, initials, itemStatus, prepLabel, qualityBadgeView, queueSummary } from "./shared.js";
 
 const COPY_ICON =
   '<svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5.5" y="5.5" width="7.5" height="7.5" rx="1.6"/><path d="M3 10.5V4.6A1.6 1.6 0 0 1 4.6 3h5.9"/></svg>';
@@ -128,7 +128,7 @@ function preparingItem(item) {
 
 function progressRowHtml(item) {
   const pct = Math.max(0, Math.min(100, Math.round(Number(item.progress) || 0)));
-  return `<div class="q-prog"><span class="q-prog-label">${esc(PHASE_LABEL[item.phase] || item.phase)}</span><span class="g-bar"><span style="width:${pct}%"></span></span></div>`;
+  return `<div class="q-prog"><span class="q-prog-label">${esc(prepLabel(item))}</span><span class="g-bar"><span style="width:${pct}%"></span></span></div>`;
 }
 
 export function queueCardMarkup(item, index) {

@@ -58,6 +58,14 @@ QWEN_ASR_FILES: tuple[tuple[str, int, str], ...] = (
     (ASR_MMPROJ_FILENAME, 355709376, "24eaf9a96fa94fe36ed0c1de68d44cccdb3f2229ee614e5b1b5bab951bc37883"),
 )
 QWEN_ASR_DOWNLOAD_LABEL = "Downloading speech model (2.5 GB)…"
+# faster-whisper's large-v3-turbo (mobiuslabsgmbh/faster-whisper-large-v3-turbo): the word
+# clock for generated lyrics. Pre-downloaded with the speech runtime so the first song does
+# not stall on a ~1.6 GB download mid-transcription.
+WHISPER_MODEL_NAME = "large-v3-turbo"
+WHISPER_MODEL_REPO = "mobiuslabsgmbh/faster-whisper-large-v3-turbo"
+WHISPER_MODEL_BYTES = 1617884929
+WHISPER_DOWNLOAD_LABEL = "Downloading transcript model (1.6 GB)…"
+WHISPER_DOWNLOAD_TIMEOUT_SEC = 900.0
 
 DownloadFn = Callable[[str, Path, Callable[[int, int | None], None]], None]
 
@@ -473,7 +481,7 @@ class RemoverInstaller:
         return llama_runtime_dir(self.data_dir) / llama_server_name(self._platform)
 
     def speech_runtime_ready(self) -> bool:
-        """Qwen3-ASR runtime installed: llama-server binary + GGUF model and projector."""
+        """Speech runtime installed: llama-server, Qwen3-ASR weights and the Whisper model."""
         if not self.llama_server_binary().is_file():
             return False
         model_dir = asr_model_dir(self.data_dir / "models")
@@ -481,7 +489,22 @@ class RemoverInstaller:
             target = model_dir / name
             if not target.is_file() or target.stat().st_size != size:
                 return False
-        return True
+        return self.whisper_model_ready()
+
+    def whisper_model_ready(self) -> bool:
+        """faster-whisper's large-v3-turbo cache exists under `<data_dir>/models`."""
+        cache = self.data_dir / "models" / f"models--{WHISPER_MODEL_REPO.replace('/', '--')}"
+        try:
+            snapshots = list((cache / "snapshots").glob("*/model.bin"))
+        except OSError:
+            return False
+        for snapshot in snapshots:
+            try:
+                if snapshot.stat().st_size >= WHISPER_MODEL_BYTES:
+                    return True
+            except OSError:
+                continue
+        return False
 
     def _ensure_speech_runtime(self) -> None:
         if self.speech_runtime_ready():
@@ -490,8 +513,78 @@ class RemoverInstaller:
         self._ensure_llama_runtime()
         self._update(92, QWEN_ASR_DOWNLOAD_LABEL)
         self._ensure_qwen_asr_models()
+        self._ensure_whisper_model()
         if not self.speech_runtime_ready():
             raise RemoverInstallError("the speech model runtime is incomplete after download")
+
+    def _ensure_whisper_model(self) -> None:
+        if self.whisper_model_ready():
+            return
+        python = remover_venv_python(self.project_dir)
+        if python is None:
+            return
+        models_dir = self.data_dir / "models"
+        models_dir.mkdir(parents=True, exist_ok=True)
+        self._update(98, WHISPER_DOWNLOAD_LABEL)
+        code = (
+            "import os; from faster_whisper.utils import download_model; "
+            "download_model("
+            f"{WHISPER_MODEL_NAME!r}, cache_dir=os.environ['SINGSONG_WHISPER_CACHE'])"
+        )
+        env = dict(os.environ)
+        env.setdefault("PYTHONIOENCODING", "utf-8")
+        env["SINGSONG_WHISPER_CACHE"] = str(models_dir)
+        try:
+            process = self._popen(
+                [str(python), "-c", code],
+                cwd=str(self.project_dir),
+                stdout=subprocess.PIPE,
+                stderr=subprocess.STDOUT,
+                stdin=subprocess.DEVNULL,
+                text=True,
+                encoding="utf-8",
+                errors="replace",
+                env=env,
+            )
+        except OSError as exc:
+            raise RemoverInstallError(f"could not run the transcript model download: {exc}") from exc
+        lines: list[str] = []
+        timed_out = threading.Event()
+
+        def stop() -> None:
+            # `download_model` silences its progress bar, so the child can stay silent for the
+            # whole 1.6 GB fetch: the timeout has to be a timer, not a line-loop counter.
+            timed_out.set()
+            try:
+                process.kill()
+            except OSError:
+                pass
+
+        timer = threading.Timer(WHISPER_DOWNLOAD_TIMEOUT_SEC, stop)
+        timer.daemon = True
+        timer.start()
+        try:
+            stream = process.stdout
+            if stream is not None:
+                for raw in stream:
+                    text = raw.strip()
+                    if text:
+                        lines.append(text)
+            returncode = process.wait()
+        except Exception as exc:
+            raise RemoverInstallError(
+                f"the transcript model download did not finish: {exc}"
+            ) from exc
+        finally:
+            timer.cancel()
+        if timed_out.is_set():
+            raise RemoverInstallError("the transcript model download timed out")
+        if returncode != 0 or not self.whisper_model_ready():
+            tail = " | ".join(lines[-4:])[:300]
+            detail = f" ({returncode})" if returncode != 0 else ""
+            raise RemoverInstallError(
+                f"could not download the transcript model{detail}: {tail}".rstrip(": ")
+            )
 
     def _ensure_llama_runtime(self) -> None:
         binary = self.llama_server_binary()

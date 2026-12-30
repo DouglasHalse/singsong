@@ -36,6 +36,7 @@ from .backing_remover import (
     backing_audio_url,
 )
 from .models import LyricsDoc, SongItem
+from .progress import STAGE_FETCH, STAGE_UPLOAD, STAGE_WAIT
 from .setup import normalize_remote_url
 
 logger = logging.getLogger(__name__)
@@ -156,7 +157,7 @@ class RemoteBackingRemover:
         *,
         lyrics_known: bool,
         lyrics_source: str = LYRICS_SOURCE_LLM_REFINE,
-        on_progress: Callable[[int], None] | None = None,
+        on_progress: Callable[[int, str], None] | None = None,
         web_lyrics: bool = False,
     ) -> BackingRemoval:
         url = self.url()
@@ -164,12 +165,25 @@ class RemoteBackingRemover:
             raise BackingRemovalError("Remote vocal remover URL is not set.")
         if self._audio_fetcher is None:
             raise BackingRemovalError("no audio fetcher configured for remote processing")
+        last_event: list[tuple[int, str] | None] = [None]
+
+        def emit(percent: int, stage: str) -> None:
+            if on_progress is None:
+                return
+            event = (percent, stage)
+            if event == last_event[0]:
+                return
+            last_event[0] = event
+            on_progress(percent, stage)
+
+        emit(0, STAGE_FETCH)
         try:
             audio_path = Path(self._audio_fetcher(item.video_id))
         except Exception as exc:
             raise BackingRemovalError(f"could not fetch audio for {item.video_id}: {exc}") from exc
         if not audio_path.is_file():
             raise BackingRemovalError(f"audio file is missing: {audio_path}")
+        emit(0, STAGE_UPLOAD)
 
         started = time.monotonic()
         try:
@@ -197,9 +211,9 @@ class RemoteBackingRemover:
                         headers={"Content-Type": "application/octet-stream"},
                     )
                 self._raise_for_status(response, url)
+                emit(0, STAGE_WAIT)
 
                 deadline = started + self._overall_timeout_sec
-                last_progress: int | None = None
                 while True:
                     response = client.get(f"{url}/api/jobs/{job_id}")
                     self._raise_for_status(response, url)
@@ -209,10 +223,14 @@ class RemoteBackingRemover:
                     progress: int | None = None
                     if isinstance(raw_progress, (int, float)) and not isinstance(raw_progress, bool):
                         progress = max(0, min(100, int(round(float(raw_progress)))))
-                    if on_progress is not None and progress is not None and progress != last_progress:
-                        last_progress = progress
-                        on_progress(progress)
+                    stage = str(job.get("stage") or "")
+                    if state == "running":
+                        emit(progress if progress is not None else 0, stage)
+                    elif state in {"awaiting_audio", "queued"}:
+                        emit(0, STAGE_WAIT)
                     if state == "done":
+                        if progress is not None:
+                            emit(progress, stage)
                         break
                     if state == "error":
                         raise BackingRemovalError(

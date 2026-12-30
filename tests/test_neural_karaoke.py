@@ -1,6 +1,8 @@
 import json
 import os
 import sys
+import time
+import types
 from pathlib import Path
 
 import httpx
@@ -1296,7 +1298,7 @@ def test_progress_iterator_reports_cumulative_fraction():
     assert list(neural_karaoke.progress_iterator(seen.append, None)) == []
 
 
-def test_pipeline_reports_monotonic_progress_across_stages(tmp_path):
+def test_pipeline_reports_stage_progress(tmp_path):
     events = []
 
     class ProgressSeparator(FakeSeparator):
@@ -1322,11 +1324,13 @@ def test_pipeline_reports_monotonic_progress_across_stages(tmp_path):
         _write_source(tmp_path), artist="a", title="t", duration_sec=60, config=config
     )
     stages = [stage for stage, _ in events]
-    fractions = [fraction for _, fraction in events]
-    assert stages[0] == "decode" and stages[-1] == "predict"
-    assert "separate" in stages and "transcribe" in stages
-    assert fractions == sorted(fractions)
-    assert fractions[0] > 0 and fractions[-1] == 1.0
+    ordered = [stage for index, stage in enumerate(stages) if index == 0 or stage != stages[index - 1]]
+    assert ordered == ["decode", "separate", "transcribe", "predict"]
+    for stage in set(stages):
+        fractions = [fraction for name, fraction in events if name == stage]
+        assert fractions == sorted(fractions), stage
+        assert fractions[0] == 0.0 and fractions[-1] == 1.0, stage
+    assert ("separate", 0.5) in events
     assert result.tier == "vocal_synced"
 
 
@@ -1358,7 +1362,8 @@ def test_pipeline_instrumental_only_skips_transcription_and_prediction(tmp_path)
     assert result.tier is None and result.lyrics is None
     assert result.lyrics_path is None and result.lrc_path is None
     assert result.separation.instrumental_path.endswith("instrumental.wav")
-    assert [fraction for _, fraction in events] == sorted(f for _, f in events)
+    assert {stage for stage, _ in events} == {"decode", "separate"}
+    assert events[0] == ("decode", 0.0)
     assert events[-1] == ("separate", 1.0)
     report = json.loads((out_dir / "report.json").read_text(encoding="utf-8"))
     assert report["lyrics"] is None
@@ -1380,6 +1385,66 @@ def test_cli_config_enables_progress_and_instrumental_only(capsys):
     assert json.loads(line[len("@@progress "):]) == {"fraction": 0.5, "stage": "separate"}
     default = config_from_args(build_parser().parse_args(["--out", "o"]))
     assert default.progress is None and default.instrumental_only is False
+
+
+def test_stdout_progress_carries_the_device_hint(capsys):
+    neural_karaoke._stdout_progress(0.0, "decode", device="cuda")
+    line = capsys.readouterr().out.strip()
+    assert line.startswith(neural_karaoke.PROGRESS_PREFIX)
+    assert json.loads(line[len(neural_karaoke.PROGRESS_PREFIX):]) == {
+        "fraction": 0.0,
+        "stage": "decode",
+        "device": "cuda",
+    }
+
+
+def test_progress_printer_repeats_the_last_line_while_the_cli_is_silent(capsys):
+    printer = neural_karaoke.ProgressPrinter(interval_sec=0.01)
+    printer.report(0.5, "separate")
+    printer.start()
+    try:
+        deadline = time.monotonic() + 2
+        lines: list[str] = []
+        while time.monotonic() < deadline and len(lines) < 3:
+            lines.extend(line for line in capsys.readouterr().out.splitlines() if line)
+            time.sleep(0.01)
+    finally:
+        printer.stop()
+    parsed = [json.loads(line[len(neural_karaoke.PROGRESS_PREFIX):]) for line in lines]
+    assert parsed[0] == {"fraction": 0.5, "stage": "separate"}
+    assert {"fraction": 0.5, "stage": "separate"} in parsed[1:]
+
+
+def test_monotonic_progress_drops_rewinds_and_repeats():
+    seen = []
+    report = neural_karaoke._monotonic_progress(seen.append)
+    for value in (0.2, 0.5, 0.1, 0.5, 1.0, 0.9):
+        report(value)
+    assert seen == [0.2, 0.5, 1.0]
+
+
+def test_skip_unused_match_mix_removes_the_discarded_mdx_second_demix():
+    class FakeMdxSeparator:
+        def __init__(self, invert=False):
+            self.invert_using_spec = invert
+            self.calls = []
+
+        def demix(self, mix, is_match_mix=False):
+            self.calls.append(is_match_mix)
+            return "raw-mix" if is_match_mix else "primary"
+
+    module = types.SimpleNamespace(MDXSeparator=FakeMdxSeparator)
+    restore = neural_karaoke._skip_unused_match_mix(module)
+    assert restore is not None
+    plain = FakeMdxSeparator()
+    assert plain.demix("mix") == "primary"
+    assert plain.demix("mix", is_match_mix=True) is None
+    assert plain.calls == [False]
+    inverting = FakeMdxSeparator(invert=True)
+    assert inverting.demix("mix", is_match_mix=True) == "raw-mix"
+    restore()
+    assert plain.demix("mix", is_match_mix=True) == "raw-mix"
+    assert neural_karaoke._skip_unused_match_mix(types.SimpleNamespace()) is None
 
 
 def test_cli_entry_hard_exits_so_a_hung_teardown_cannot_block_the_worker(tmp_path):

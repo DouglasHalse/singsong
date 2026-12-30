@@ -70,8 +70,8 @@ class FakeServerRemover:
             }
         )
         if on_progress is not None:
-            on_progress(20)
-            on_progress(100)
+            on_progress(20, "separate")
+            on_progress(100, "encode")
         if self.wait is not None:
             self.wait.wait(timeout=5)
         if self.error is not None:
@@ -185,6 +185,7 @@ def test_job_flow_uploads_runs_and_returns_audio_and_result(tmp_path):
         job = wait_for_state(client, job_id)
         assert job["state"] == "done"
         assert job["progress"] == 100
+        assert job["stage"] == ""
         assert job["error"] is None
         assert job["video_id"] == "wi1zMj-RXlU"
         assert job["title"] == "Twenty Years"
@@ -221,6 +222,7 @@ def test_job_error_is_reported_and_results_stay_locked(tmp_path):
         job = wait_for_state(client, job_id)
         assert job["state"] == "error"
         assert "vocal remover failed: CUDA error" in job["error"]
+        assert job["stage"] == ""
         assert client.get(f"/api/jobs/{job_id}/result").status_code == 409
         assert client.get(f"/api/jobs/{job_id}/audio").status_code == 409
 

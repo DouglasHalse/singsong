@@ -283,6 +283,7 @@ class RoomStore:
                 "skip_suggested": False,
                 "note": None,
                 "progress": 0,
+                "prep_stage": None,
                 "prep_version": None,
             }
         )

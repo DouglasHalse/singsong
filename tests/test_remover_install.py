@@ -1,6 +1,7 @@
 import hashlib
 import io
 import os
+import time
 import zipfile
 from pathlib import Path
 
@@ -51,6 +52,17 @@ class Recorder:
             python = self.installer.project_dir / ".venv" / "Scripts" / "python.exe"
             python.parent.mkdir(parents=True, exist_ok=True)
             python.write_bytes(b"")
+        if len(cmd) >= 3 and cmd[1] == "-c" and "download_model" in cmd[2]:
+            cache_dir = Path((kwargs.get("env") or {}).get("SINGSONG_WHISPER_CACHE", ""))
+            snapshot = (
+                cache_dir
+                / "models--mobiuslabsgmbh--faster-whisper-large-v3-turbo"
+                / "snapshots"
+                / "test"
+                / "model.bin"
+            )
+            snapshot.parent.mkdir(parents=True, exist_ok=True)
+            snapshot.write_bytes(b"whisper-weights")
         return FakeProcess(self.lines, self.returncode)
 
 
@@ -372,6 +384,8 @@ def _patch_speech_constants(monkeypatch, *, asset, binary_name, archive_sha, mod
     for name, data in models.items():
         entries.append((name, len(data), hashlib.sha256(data).hexdigest()))
     monkeypatch.setattr(module, "QWEN_ASR_FILES", tuple(entries))
+    # The fake popen writes a tiny model.bin into the Whisper cache.
+    monkeypatch.setattr(module, "WHISPER_MODEL_BYTES", 4)
 
 
 def test_llama_asset_names_per_platform():
@@ -526,6 +540,57 @@ def test_speech_runtime_install_rejects_a_bad_model_checksum(tmp_path, monkeypat
     assert not (model_dir / (name + ".part")).exists()
 
 
+def test_transcript_model_download_times_out_without_output(tmp_path, monkeypatch):
+    from singsong import remover_install as module
+
+    _patch_speech_constants(
+        monkeypatch,
+        asset="unused.zip",
+        binary_name="llama-server.exe",
+        archive_sha="0" * 64,
+        models={},
+    )
+
+    class StallingProcess:
+        """download_model silences its progress bar: no line ever arrives."""
+
+        def __init__(self):
+            self.killed = False
+            self.stdout = self
+
+        def __iter__(self):
+            return self
+
+        def __next__(self):
+            while not self.killed:
+                time.sleep(0.005)
+            raise StopIteration
+
+        def wait(self):
+            return 0
+
+        def kill(self):
+            self.killed = True
+
+    process = StallingProcess()
+
+    class Popen:
+        installer = None
+
+        def __call__(self, cmd, **kwargs):
+            return process
+
+    monkeypatch.setattr(module, "WHISPER_DOWNLOAD_TIMEOUT_SEC", 0.08)
+    installer = make_installer(tmp_path, Popen(), speech_runtime=True)
+    python = installer.project_dir / ".venv" / "Scripts" / "python.exe"
+    python.parent.mkdir(parents=True)
+    python.write_bytes(b"")
+
+    with pytest.raises(RemoverInstallError, match="timed out"):
+        installer._ensure_whisper_model()
+    assert process.killed is True
+
+
 def test_speech_only_install_skips_the_venv_and_fetches_the_runtime(tmp_path, monkeypatch):
     archive = _llama_zip()
     models = {"Qwen3-ASR-1.7B-Q8_0.gguf": b"model-bytes", "mmproj-Qwen3-ASR-1.7B-Q8_0.gguf": b"mm-bytes"}
@@ -536,6 +601,9 @@ def test_speech_only_install_skips_the_venv_and_fetches_the_runtime(tmp_path, mo
         archive_sha=hashlib.sha256(archive).hexdigest(),
         models=models,
     )
+    venv_python = tmp_path / "data" / "neural_karaoke" / ".venv" / "Scripts" / "python.exe"
+    venv_python.parent.mkdir(parents=True)
+    venv_python.write_bytes(b"")
     download, urls = _speech_download([], llama_bytes=archive, models=models)
     recorder = Recorder()
     installer = make_installer(
@@ -543,7 +611,8 @@ def test_speech_only_install_skips_the_venv_and_fetches_the_runtime(tmp_path, mo
     )
     installer.install(speech_only=True)
 
-    assert recorder.calls == []
+    assert [cmd for cmd, _ in recorder.calls if "--project" in cmd] == []
+    assert any("download_model" in " ".join(cmd) for cmd, _ in recorder.calls)
     assert installer.status()["percent"] == 99
     assert installer.speech_runtime_ready() is True
     assert urls
@@ -559,6 +628,9 @@ def test_start_speech_only_runs_in_background_and_calls_back(tmp_path, monkeypat
         archive_sha=hashlib.sha256(archive).hexdigest(),
         models=models,
     )
+    venv_python = tmp_path / "data" / "neural_karaoke" / ".venv" / "Scripts" / "python.exe"
+    venv_python.parent.mkdir(parents=True)
+    venv_python.write_bytes(b"")
     download, _urls = _speech_download([], llama_bytes=archive, models=models)
     recorder = Recorder()
     installer = make_installer(
@@ -570,5 +642,5 @@ def test_start_speech_only_runs_in_background_and_calls_back(tmp_path, monkeypat
 
     assert done == [True]
     assert installer.status()["state"] == "done"
-    assert recorder.calls == []
+    assert [cmd for cmd, _ in recorder.calls if "--project" in cmd] == []
     assert installer.speech_runtime_ready() is True

@@ -1,4 +1,4 @@
-import { esc, formatDuration, initials, PHASE_LABEL, queueSummary, TIER_META } from "./shared.js";
+import { esc, formatDuration, initials, PHASE_LABEL, prepLabel, queueSummary, TIER_META } from "./shared.js";
 
 export { initials };
 
@@ -33,14 +33,14 @@ export function clampPercent(value) {
   return Math.max(0, Math.min(100, Math.round(number)));
 }
 
-// Plain-language status for a card: the full tier label once prepared, the phase name while preparing.
+// Plain-language status for a card: the full tier label once prepared, the sub-state while preparing.
 export function cardStatus(item) {
   if (item?.phase === "ready" && item.tier && TIER_META[item.tier]) {
     const meta = TIER_META[item.tier];
     return { label: meta.label, cls: meta.cls, ready: true };
   }
   if (item?.phase && item.phase !== "ready" && item.phase !== "queued") {
-    return { label: PHASE_LABEL[item.phase] || "Preparing…", cls: "tier-wait", ready: false };
+    return { label: prepLabel(item) || "Preparing…", cls: "tier-wait", ready: false };
   }
   return { label: PHASE_LABEL[item?.phase] || "Waiting", cls: "tier-wait", ready: false };
 }

@@ -21,7 +21,6 @@ from singsong.backing_remover import (
     default_remover_paths,
     llama_server_name,
     parse_progress,
-    parse_progress_percent,
     runtime_remover_dir,
 )
 from singsong.models import LyricLine, LyricsDoc, SongInput, SongItem
@@ -167,7 +166,9 @@ def test_status_available_with_llm_env_and_command_flags(tmp_path):
 
     seen_progress = []
     item = make_item()
-    removal = remover.generate(item, lyrics_known=True, on_progress=seen_progress.append)
+    removal = remover.generate(
+        item, lyrics_known=True, on_progress=lambda pct, stage: seen_progress.append((pct, stage))
+    )
 
     cmd = calls["cmd"]
     assert cmd[0].endswith("python.exe") and cmd[1].endswith("run.py")
@@ -181,7 +182,13 @@ def test_status_available_with_llm_env_and_command_flags(tmp_path):
     assert calls["kwargs"]["cwd"] == str(tmp_path)
     if os.name == "posix":
         assert calls["kwargs"]["start_new_session"] is True
-    assert seen_progress == [25, 100]
+    # Default instrumental-only (cpu) weights: decode 10 s, separate 690 s, encode 5 s.
+    assert seen_progress == [
+        (0, "decode"),
+        (26, "separate"),
+        (99, "encode"),
+        (100, "encode"),
+    ]
 
     assert removal.instrumental_audio == "/media/backing/wi1zMj-RXlU.mp3"
     assert removal.lyrics is not None and removal.lyrics.source == "neural-karaoke"
@@ -381,16 +388,18 @@ def test_stalled_remover_is_stopped_and_reported(tmp_path):
     assert process.killed is True
 
 
-@pytest.mark.parametrize(
-    "line",
-    [
-        '@@progress {"fraction": 0.02, "stage": "decode"}',
-        '@@progress {"fraction": 0.62, "stage": "separate"}',
-    ],
-)
-def test_model_load_window_is_not_mistaken_for_a_stall(tmp_path, line):
-    process = BlockingProcess([line])
-    remover = make_process_remover(tmp_path, process, idle_timeout_sec=0.05, timeout_sec=0.4)
+class HeartbeatProcess(BlockingProcess):
+    """Fake CLI that repeats its last progress line while it works (the real CLI heartbeat)."""
+
+    def __next__(self):
+        if self._release.wait(0.02):
+            raise StopIteration
+        return '@@progress {"fraction": 0.0, "stage": "separate"}'
+
+
+def test_heartbeat_lines_keep_the_idle_watchdog_quiet(tmp_path):
+    process = HeartbeatProcess(['@@progress {"fraction": 0.0, "stage": "separate"}'])
+    remover = make_process_remover(tmp_path, process, idle_timeout_sec=0.08, timeout_sec=0.4)
     with pytest.raises(BackingRemovalError, match="did not finish within"):
         remover.generate(make_item(), lyrics_known=False)
     assert process.killed is True
@@ -431,10 +440,17 @@ def test_cancel_stops_the_running_cli(tmp_path):
     assert remover.cancel("wi1zMj-RXlU") is False
 
 
-def test_parse_progress_reads_stage_and_rejects_malformed():
-    assert parse_progress('{"fraction": 0.42, "stage": "separate"}') == (42, "separate")
-    assert parse_progress('{"fraction": 2}') == (100, "")
-    assert parse_progress("not json") == (None, "")
+def test_parse_progress_reads_stage_fraction_and_device():
+    assert parse_progress('{"fraction": 0.42, "stage": "separate"}') == (0.42, "separate", None)
+    assert parse_progress('{"fraction": 0.0, "stage": "decode", "device": "cuda"}') == (
+        0.0,
+        "decode",
+        "cuda",
+    )
+    assert parse_progress('{"fraction": 2}') == (1.0, "", None)
+    assert parse_progress('{"fraction": -1}') == (0.0, "", None)
+    assert parse_progress('{"stage": "x"}') == (None, "", None)
+    assert parse_progress("not json") == (None, "", None)
 
 
 def test_missing_report_or_instrumental_is_an_error(tmp_path):
@@ -491,14 +507,6 @@ def test_status_requires_the_cli_script(tmp_path):
     status = remover.status()
     assert status.available is False
     assert "CLI missing" in (status.reason or "")
-
-
-def test_parse_progress_percent_clamps_and_rejects_malformed():
-    assert parse_progress_percent('{"fraction": 0.42, "stage": "separate"}') == 42
-    assert parse_progress_percent('{"fraction": 1.7}') == 100
-    assert parse_progress_percent('{"fraction": -0.2}') == 0
-    assert parse_progress_percent("not json") is None
-    assert parse_progress_percent('{"stage": "x"}') is None
 
 
 def test_default_remover_paths_uses_env_override_and_repo_venv(tmp_path, monkeypatch):
@@ -630,6 +638,88 @@ def test_backing_audio_url_shape():
 
 def _plain_report():
     return {"lyrics": None, "separation": {"model": "m", "instrumental_path": ""}, "device": {"device": "cpu"}}
+
+
+def test_generate_weights_stages_from_measured_timings_and_records_new_ones(tmp_path):
+    data = tmp_path / "data"
+    data.mkdir(parents=True)
+    (data / "prep_timings.json").write_text(
+        json.dumps(
+            {
+                "instrumental_only": {
+                    "device": "cuda",
+                    "runs": 3,
+                    "seconds": {"decode": 1.0, "separate": 8.0, "encode": 1.0},
+                }
+            }
+        ),
+        encoding="utf-8",
+    )
+    lines = [
+        '@@progress {"fraction": 0.5, "stage": "separate"}',
+        '@@progress {"fraction": 1.0, "stage": "separate"}',
+    ]
+    remover, _ = make_remover(tmp_path, lines=lines, report=_plain_report())
+    seen = []
+    remover.generate(
+        make_item(),
+        lyrics_known=True,
+        on_progress=lambda pct, stage: seen.append((pct, stage)),
+    )
+    # decode 1 / separate 8 / encode 1 of 10 seconds: 0-10-90-100.
+    assert seen == [
+        (0, "decode"),
+        (50, "separate"),
+        (90, "separate"),
+        (90, "encode"),
+        (100, "encode"),
+    ]
+    stored = json.loads((data / "prep_timings.json").read_text(encoding="utf-8"))
+    entry = stored["instrumental_only"]
+    assert entry["runs"] == 4
+    assert entry["device"] == "cuda"
+    assert set(entry["seconds"]) == {"decode", "separate", "encode"}
+    assert entry["seconds"]["decode"] > 0 and entry["seconds"]["separate"] > 0
+
+
+def test_generate_switches_to_the_announced_device_profile_without_measurements(tmp_path):
+    lines = [
+        '@@progress {"fraction": 0.0, "stage": "decode", "device": "cuda"}',
+        '@@progress {"fraction": 0.5, "stage": "separate"}',
+    ]
+    remover, _ = make_remover(tmp_path, lines=lines, report=_plain_report())
+    seen = []
+    remover.generate(
+        make_item(),
+        lyrics_known=True,
+        on_progress=lambda pct, stage: seen.append((pct, stage)),
+    )
+    # The cuda profile weighs decode 4 / separate 10 / encode 1 of 15 s, so half the
+    # separation is at 26.67% + 33.33% = 60%; the cpu profile (10 / 690 / 5) would say 50%.
+    assert seen == [(0, "decode"), (60, "separate"), (93, "encode"), (100, "encode")]
+
+
+def test_generate_uses_cpu_defaults_when_the_cli_sends_no_device_hint(tmp_path):
+    lines = ['@@progress {"fraction": 0.5, "stage": "separate"}']
+    remover, _ = make_remover(tmp_path, lines=lines, report=_plain_report())
+    seen = []
+    remover.generate(
+        make_item(),
+        lyrics_known=True,
+        on_progress=lambda pct, stage: seen.append((pct, stage)),
+    )
+    # No measurement and no hint: the first progress line takes the cpu profile
+    # (decode 10 / separate 690 / encode 5) rather than leaving the bar label-only.
+    assert seen == [(0, "decode"), (50, "separate"), (99, "encode"), (100, "encode")]
+
+
+def test_prep_timings_written_after_a_successful_run(tmp_path):
+    remover, _ = make_remover(tmp_path, report=_plain_report())
+    remover.generate(make_item(), lyrics_known=True)
+    stored = json.loads((tmp_path / "data" / "prep_timings.json").read_text(encoding="utf-8"))
+    assert stored["instrumental_only"]["runs"] == 1
+    # The fake CLI sends no progress lines, so only the host-measured stages are timed.
+    assert {"decode", "encode"} <= set(stored["instrumental_only"]["seconds"])
 
 
 def test_generate_passes_prefetched_audio_to_the_cli(tmp_path):

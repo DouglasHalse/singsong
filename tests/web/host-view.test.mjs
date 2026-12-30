@@ -293,6 +293,13 @@ test("queueCardMarkup shows singer, prep progress and the remove button, with no
   assert.ok(!preparing.includes("q-singer"));
   assert.ok(!preparing.includes("q-badge"));
   assert.ok(!preparing.includes(">64%</div>"));
+
+  const transcribing = queueCardMarkup(
+    { ...READY_SONG, id: "q3", phase: "separating_vocals", tier: null, progress: 71, prep_stage: "transcribe", singer: "" },
+    3,
+  );
+  assert.ok(transcribing.includes("Transcribing lyrics…"));
+  assert.ok(!transcribing.includes("Removing vocals…"));
 });
 
 test("queueRailMarkup lists waiting songs only, with the header, cards and Recently sang chips", () => {

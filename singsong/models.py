@@ -111,6 +111,8 @@ class SongItem(SongInput):
     skip_suggested: bool = False
     note: str | None = None
     progress: int = Field(default=0, ge=0, le=100)
+    # Sub-state inside the preparing phase (e.g. "separate", "transcribe"); labels live in the UI.
+    prep_stage: str | None = None
     prep_version: int | None = None
 
 

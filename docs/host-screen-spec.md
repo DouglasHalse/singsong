@@ -291,7 +291,7 @@ buttons per `.btn` (`min-height: 44px`).
      then `#youtube-step-signed` (`✓ Signed in as <email>` / `Signed in to YouTube`); ghost
      `#youtube-confirm-step` `I'm signed in` only when `youtube_verify` is false; `#youtube-step-error`.
    - Vocal remover — `RECOMMENDED` pill (`#remover-step-pill`), `#remover-step-copy` "SingSong can
-     create instrumental versions of any song. Requires a one-time ~7 GB download.", the
+     create instrumental versions of any song. Requires a one-time ~8 GB download.", the
      instrumental-search disclaimer `#remover-step-warning` (shown when `backing_mode` is
      `instrumental_search`), `#remover-step-status` / `#remover-step-error`, `#remover-step-install`,
      `#remover-step-search` (`Use instrumental search instead` → `backing_mode: instrumental_search`),

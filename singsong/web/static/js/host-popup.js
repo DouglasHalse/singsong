@@ -54,7 +54,7 @@ export function removerInstallView(remover) {
 }
 
 export const REMOVER_STEP_COPY =
-  "SingSong can create instrumental versions of any song. Requires a one-time ~7 GB download.";
+  "SingSong can create instrumental versions of any song. Requires a one-time ~8 GB download.";
 
 export const REMOVER_SEARCH_WARNING =
   "Using instrumental search: SingSong looks for existing instrumental videos on YouTube and might not find one for every song you play. The vocal remover creates an instrumental for any song.";
@@ -561,7 +561,7 @@ function playbackPaneHtml() {
   <div class="remover-install" id="backing-install" hidden>
     <div class="step-actions">
       <button class="btn primary" id="backing-install-btn" type="button">Install vocal remover</button>
-      <span class="small muted" id="backing-install-hint">One-time download (~7 GB) into the SingSong data folder.</span>
+      <span class="small muted" id="backing-install-hint">One-time download (~8 GB) into the SingSong data folder.</span>
     </div>
     <div id="backing-install-progress" hidden>
       <div class="prep-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="backing-install-bar"><span id="backing-install-fill"></span></div>

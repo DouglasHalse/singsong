@@ -16,6 +16,7 @@ import {
   playbackTimeSec,
   prepPhaseLabel,
   prepProgress,
+  prepStageLabel,
   progressStructureKey,
   qualityBadgeView,
   qualityBarMarkup,
@@ -474,6 +475,69 @@ test("preparing screen renders a determinate progress bar and the phase label", 
   assert.equal(prepProgress(null), 0);
   assert.equal(prepPhaseLabel({ phase: "queued", progress: 0 }), "Waiting · 0%");
   assert.equal(prepPhaseLabel({ phase: "aligning", progress: 45 }), "Checking sync… · 45%");
+});
+
+test("prep sub-states label the preparing screen and queue cards", () => {
+  assert.equal(
+    prepPhaseLabel({ phase: "separating_vocals", prep_stage: "transcribe", progress: 68 }),
+    "Transcribing lyrics… · 68%",
+  );
+  assert.equal(
+    prepPhaseLabel({ phase: "separating_vocals", prep_stage: "wait", progress: 5 }),
+    "Waiting for the remote PC… · 5%",
+  );
+  assert.equal(prepPhaseLabel({ phase: "separating_vocals", prep_stage: "mystery", progress: 10 }), "Removing vocals… · 10%");
+  assert.equal(prepStageLabel({ phase: "separating_vocals", prep_stage: "qwen" }), "Transcribing lyrics…");
+  const now = { ...preparingSnapshot().now, prep_stage: "transcribe", progress: 68 };
+  const withStage = preparingSnapshot({ now });
+  const html = displayMarkup(withStage, -1);
+  assert.ok(html.includes('<div class="disp-phase">Transcribing lyrics… · 68%</div>'));
+
+  const queued = preparingSnapshot({
+    queue: [
+      { id: "q1", title: "Next", artist: "X", phase: "separating_vocals", prep_stage: "qwen", tier: null, progress: 55 },
+    ],
+  });
+  assert.ok(queueMarkup(queued).includes('<span class="disp-q-phase">Transcribing lyrics…</span>'));
+  // A sub-state change patches the phase text in place: the stage does not rebuild.
+  assert.equal(stageStructureKey(withStage), stageStructureKey(preparingSnapshot()));
+  assert.notEqual(progressStructureKey(withStage), progressStructureKey(preparingSnapshot()));
+});
+
+test("updateQueueView patches the queue card's prep sub-state label", () => {
+  const phase = { textContent: "Removing vocals…" };
+  const badge = { textContent: "55%", className: "disp-q-badge badge tier-wait" };
+  const bar = { style: {} };
+  const card = {
+    className: "disp-q-card tier-wait",
+    dataset: { id: "q1" },
+    querySelector: (selector) =>
+      ({
+        ".disp-q-phase": phase,
+        ".disp-q-badge": badge,
+        ".disp-q-prog .disp-bar-mini > span": bar,
+      })[selector] ?? null,
+  };
+  const root = { querySelectorAll: (selector) => (selector === ".disp-q-card" ? [card] : []) };
+  updateQueueView(root, preparingSnapshot({
+    queue: [{ id: "q1", title: "Next", artist: "X", phase: "separating_vocals", tier: null, progress: 71 }],
+  }));
+  assert.equal(phase.textContent, "Removing vocals…");
+  updateQueueView(root, preparingSnapshot({
+    queue: [
+      {
+        id: "q1",
+        title: "Next",
+        artist: "X",
+        phase: "separating_vocals",
+        prep_stage: "web",
+        tier: null,
+        progress: 80,
+      },
+    ],
+  }));
+  assert.equal(phase.textContent, "Searching lyrics online…");
+  assert.equal(bar.style.width, "80%");
 });
 
 test("progress-only changes keep the stage key but move the progress key", () => {

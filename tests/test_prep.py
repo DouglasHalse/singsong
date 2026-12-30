@@ -989,7 +989,7 @@ async def test_candidate_search_timeout_skips_query_and_continues(tmp_path, monk
 
 
 class FakeRemover:
-    def __init__(self, removal=None, *, available=True, reason=None, error=None, progress=(25, 75), llm_signature="", asr_signature=""):
+    def __init__(self, removal=None, *, available=True, reason=None, error=None, progress=((25, "separate"), (75, "separate")), llm_signature="", asr_signature=""):
         self.removal = removal
         self.available = available
         self.reason = reason
@@ -1015,8 +1015,8 @@ class FakeRemover:
         self.lyrics_sources.append(lyrics_source)
         self.web_lyrics.append(web_lyrics)
         if on_progress is not None:
-            for pct in self.progress:
-                on_progress(pct)
+            for pct, stage in self.progress:
+                on_progress(pct, stage)
                 time.sleep(0.05)
         if self.error is not None:
             raise self.error
@@ -1166,6 +1166,54 @@ async def test_vocal_remover_reports_progress_while_separating(tmp_path):
     assert 2 in progresses  # finding lyrics
     assert 28 in progresses and 74 in progresses  # remover 25%/75% mapped into 5..97
     assert 100 in progresses
+    stages = {(state.now_playing.progress, state.now_playing.prep_stage) for state in events}
+    assert (28, "separate") in stages and (74, "separate") in stages
+    got = store.find_song(item.id)
+    assert got is not None and got.prep_stage is None  # cleared on ready
+
+
+async def test_vocal_remover_fallback_keeps_the_progress_bar_monotonic(tmp_path):
+    alignment = Alignment(offset_sec=4.2, standard_score=12.5, duration_delta_sec=2.0)
+    remover = FakeRemover(error=RuntimeError("remover exploded"))
+    manager, store, lyrics, youtube, aligner, events = build(
+        tmp_path,
+        candidates=[candidate()],
+        alignments={"instBBBBBBB": alignment},
+        remover=remover,
+        backing_mode=lambda: "vocal_remover",
+    )
+    item = store.add_song(make_song())
+    await manager.drain()
+    progresses = [state.now_playing.progress for state in events]
+    assert progresses == sorted(progresses), "fallback must never rewind the bar"
+    assert max(progresses[:-1]) >= 74  # the remover got to 75% before failing
+    assert progresses[-1] == 100
+
+
+async def test_vocal_remover_fallback_with_plain_lyrics_never_rewinds_for_neural_sync(tmp_path):
+    plain, words = plain_doc_and_words()
+    alignment = Alignment(offset_sec=4.2, standard_score=12.5, duration_delta_sec=2.0)
+    remover = FakeRemover(error=RuntimeError("remover exploded"))
+    manager, store, lyrics, youtube, aligner, events = build(
+        tmp_path,
+        docs={"Creep": plain},
+        candidates=[candidate()],
+        alignments={"instBBBBBBB": alignment},
+        remover=remover,
+        backing_mode=lambda: "vocal_remover",
+        timing_detector=FakeTimingDetector(words),
+    )
+    item = store.add_song(make_song())
+    await manager.drain()
+    progresses = [state.now_playing.progress for state in events]
+    assert progresses == sorted(progresses), "neural sync must not restart from its low band"
+    assert max(progresses[:-1]) >= 74
+    stages = {(state.now_playing.progress, state.now_playing.prep_stage) for state in events}
+    assert (74, "sync") in stages or any(
+        progress >= 74 and stage == "sync" for progress, stage in stages
+    )
+    got = store.find_song(item.id)
+    assert got is not None and got.phase is Phase.READY
 
 
 def test_prep_cache_key_depends_on_backing_mode():
