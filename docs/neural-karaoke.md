@@ -137,6 +137,31 @@ Runtime and settings:
   `transcription.text_error` in `report.json`, and the Whisper transcript lines are kept (the
   same heuristic lines as `raw_whisper`).
 
+## Web lyrics research (`web_lyrics`)
+
+Before the text engines generate lyrics for a song without synced lyrics, the pipeline
+tries to find the real text online (`--web-lyrics`; the app's **web_lyrics** setting,
+default on, passed to the remover job as `web_lyrics`):
+
+1. **Search** — Genius' public search API with the metadata, then with up to two quoted
+   5-word windows picked from the Whisper transcript (`distinctive_phrases` in
+   `singsong/web_lyrics.py`). Translation pages and artist pages are filtered out.
+2. **Read** — up to 6 candidate pages (`max_fetches`); the text comes from the page's
+   `data-lyrics-container` blocks (`extract_genius_lyrics`).
+3. **Verify** — the candidate must agree with the Whisper transcript: matched content
+   words >= 8, matched bigrams >= 4, recall >= 0.5 (matched / candidate content words)
+   and precision >= 0.5 (matched / transcript content words). Measured on the Jam-ALT
+   fixture (`scripts/web_lyrics_probe.py --sweep`): 74/79 same-song pairs pass,
+   0/6,162 wrong-song pairs pass.
+4. **Anchor** — `neural_sync.infer_line_timings` times the accepted lines from the
+   Whisper word clock; a text that cannot be anchored is discarded.
+5. **Accept** — the doc is emitted with `source = "web-lyrics"`,
+   `transcription.text_model = "web-lyrics"` and `report.json` carries
+   `transcription.web` (url, title, match scores). Qwen3-ASR / the LLM are skipped for
+   that song. Any miss or error falls through to the configured `lyrics_source`.
+   Live probe on the 79 Jam-ALT songs: 8 accepted (all agreeing with the reference
+   lyrics, recall 0.79-1.00), 0 false accepts.
+
 ## Pipeline
 
 `singsong/neural_karaoke.py`:
