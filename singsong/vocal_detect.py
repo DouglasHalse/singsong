@@ -217,6 +217,74 @@ def _ensure_av_importable() -> None:
         sys.modules["av"] = types.ModuleType("av")
 
 
+_prefetch_lock = threading.Lock()
+_prefetch_state: dict[str, Any] = {"key": None, "thread": None}
+
+
+def vocal_detector_model_cached(models_dir: Path, model: str = WHISPER_MODEL) -> bool:
+    """True when faster-whisper can open `model` under `models_dir` without the network."""
+    try:
+        from faster_whisper.utils import download_model
+
+        download_model(model, local_files_only=True, cache_dir=str(models_dir))
+    except Exception:
+        return False
+    return True
+
+
+def prefetch_vocal_detector_model(
+    models_dir: Path, model: str = WHISPER_MODEL
+) -> threading.Thread | None:
+    """Fetch the vocal-detector Whisper model in the background; None when already cached.
+
+    The detector runs in the sidecar's own faster-whisper (not the remover environment) for
+    instrumental-search candidate checks and lyric timing, so a fresh host otherwise waits on
+    the ~78 MB download inside the first song's prep.
+    """
+    models_dir = Path(models_dir)
+    key = (str(models_dir), model)
+    with _prefetch_lock:
+        thread = _prefetch_state.get("thread")
+        if _prefetch_state.get("key") == key and thread is not None and thread.is_alive():
+            return thread
+        if vocal_detector_model_cached(models_dir, model):
+            return None
+
+        def run() -> None:
+            started = time.monotonic()
+            try:
+                models_dir.mkdir(parents=True, exist_ok=True)
+                from faster_whisper.utils import download_model
+
+                download_model(model, cache_dir=str(models_dir))
+            except Exception:
+                logger.warning(
+                    "could not prefetch the vocal detector model %s", model, exc_info=True
+                )
+                return
+            logger.info(
+                "vocal detector model %s prefetched in %.1fs",
+                model,
+                time.monotonic() - started,
+            )
+
+        thread = threading.Thread(target=run, name="vocal-detector-prefetch", daemon=True)
+        _prefetch_state.update({"key": key, "thread": thread})
+        thread.start()
+        return thread
+
+
+def _join_prefetch(models_dir: Path, model: str) -> None:
+    """Wait for an in-flight prefetch instead of starting a second download of the same model."""
+    thread = _prefetch_state.get("thread")
+    if (
+        _prefetch_state.get("key") == (str(models_dir), model)
+        and thread is not None
+        and thread.is_alive()
+    ):
+        thread.join(timeout=300.0)
+
+
 class WhisperVocalDetector:
     """Local CPU-only vocal-presence check: Whisper tiny transcript vs the song's lyrics."""
 
@@ -246,6 +314,7 @@ class WhisperVocalDetector:
             _ensure_av_importable()
             from faster_whisper import WhisperModel
 
+            _join_prefetch(self.models_dir, self.model_name)
             self.models_dir.mkdir(parents=True, exist_ok=True)
             started = time.monotonic()
             kwargs = {

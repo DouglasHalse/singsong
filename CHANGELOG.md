@@ -10,6 +10,7 @@
 - The Whisper transcript model (~1.6 GB) is downloaded with the speech model install instead of on the first song that needs generated lyrics.
 - The separation model (~0.9 GB Mel-Band RoFormer on CUDA, ~67 MB MDX-Net on CPU) downloads with the vocal remover install instead of on the first song that needs it.
 - The vocal remover install bar follows the real downloads instead of parking around 90–95%: Qwen3-ASR, Whisper large-v3-turbo and the separation model report byte progress (Hugging Face and audio-separator tqdm bars → `@@download` lines), uv sync advances on elapsed time while uv is silent, and the phases are weighted by expected minutes so the bar moves evenly through the long downloads.
+- The vocal detection model for instrumental search and lyric timing — faster-whisper `tiny` (~78 MB) — is prefetched in the background at app start instead of inside the first song's prep; the detector joins an in-flight prefetch and still falls back to its lazy download when offline.
 
 ## [0.7.0-rc.3]
 

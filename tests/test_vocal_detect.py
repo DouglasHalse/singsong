@@ -1,6 +1,8 @@
 import json
 import shutil
 import subprocess
+import threading
+import time
 import wave
 from pathlib import Path
 
@@ -245,6 +247,98 @@ def test_recorded_detector_results_match_expected_verdicts():
     assert min(row["matched_words"] for row in vocal_uploads) >= MIN_MATCHED_LYRIC_WORDS
     assert max(row["matched_words"] for row in clean) <= MIN_MATCHED_LYRIC_WORDS // 2
     assert max(row["matched_bigrams"] for row in clean) <= MIN_MATCHED_LYRIC_BIGRAMS // 2
+
+
+def test_prefetch_vocal_detector_model_downloads_in_background_and_caches(tmp_path, monkeypatch):
+    import faster_whisper.utils as fw
+
+    state = {"downloaded": False, "calls": []}
+    done = threading.Event()
+
+    def fake_download_model(size_or_id, local_files_only=False, cache_dir=None, **kwargs):
+        state["calls"].append((size_or_id, local_files_only, cache_dir))
+        if local_files_only and not state["downloaded"]:
+            raise FileNotFoundError("not cached")
+        state["downloaded"] = True
+        done.set()
+        return str(tmp_path / "model")
+
+    monkeypatch.setattr(fw, "download_model", fake_download_model)
+    thread = vocal_detect.prefetch_vocal_detector_model(tmp_path)
+    assert thread is not None
+    assert done.wait(5)
+    thread.join(5)
+    assert state["calls"][0] == ("tiny", True, str(tmp_path))  # cache probe first
+    assert ("tiny", False, str(tmp_path)) in state["calls"]
+    assert vocal_detect.vocal_detector_model_cached(tmp_path) is True
+    assert vocal_detect.prefetch_vocal_detector_model(tmp_path) is None
+
+
+def test_prefetch_vocal_detector_model_reuses_the_in_flight_download(tmp_path, monkeypatch):
+    import faster_whisper.utils as fw
+
+    started = threading.Event()
+    release = threading.Event()
+    calls = []
+
+    def fake_download_model(size_or_id, local_files_only=False, cache_dir=None, **kwargs):
+        calls.append(local_files_only)
+        if local_files_only:
+            raise FileNotFoundError("not cached")
+        started.set()
+        release.wait(5)
+        return str(tmp_path / "model")
+
+    monkeypatch.setattr(fw, "download_model", fake_download_model)
+    first = vocal_detect.prefetch_vocal_detector_model(tmp_path)
+    assert started.wait(5)
+    assert vocal_detect.prefetch_vocal_detector_model(tmp_path) is first
+    assert calls.count(False) == 1
+    release.set()
+    first.join(5)
+
+
+def test_vocal_detector_load_waits_for_the_in_flight_prefetch(tmp_path, monkeypatch):
+    import faster_whisper
+    import faster_whisper.utils as fw
+
+    started = threading.Event()
+    release = threading.Event()
+    state = {"downloaded": False}
+
+    def fake_download_model(size_or_id, local_files_only=False, cache_dir=None, **kwargs):
+        if local_files_only:
+            if not state["downloaded"]:
+                raise FileNotFoundError("not cached")
+            return str(tmp_path / "model")
+        started.set()
+        release.wait(5)
+        state["downloaded"] = True
+        return str(tmp_path / "model")
+
+    monkeypatch.setattr(fw, "download_model", fake_download_model)
+    monkeypatch.setattr(vocal_detect, "_ensure_av_importable", lambda: None)
+    loads = []
+
+    class FakeWhisperModel:
+        def __init__(self, name, **kwargs):
+            loads.append((name, kwargs.get("local_files_only")))
+            self.kwargs = kwargs
+
+    monkeypatch.setattr(faster_whisper, "WhisperModel", FakeWhisperModel)
+    thread = vocal_detect.prefetch_vocal_detector_model(tmp_path)
+    assert started.wait(5)
+    detector = vocal_detect.WhisperVocalDetector(tmp_path)
+    result = {}
+    loader = threading.Thread(target=lambda: result.update(model=detector._load_model()))
+    loader.start()
+    time.sleep(0.2)
+    assert loads == []  # waiting for the prefetch instead of downloading the same model again
+    release.set()
+    loader.join(5)
+    thread.join(5)
+    assert loads == [("tiny", True)]
+    assert isinstance(result["model"], FakeWhisperModel)
 
 
 def test_recorded_vocal_upload_without_captions_is_rejected_by_audio_alone():
