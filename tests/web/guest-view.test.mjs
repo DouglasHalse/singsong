@@ -266,6 +266,8 @@ test("resultRowMarkup renders the lyrics level pill between the kind tag and the
   assert.ok(resultRowMarkup(fresh, STATE, "line").includes("tier-vocal") && resultRowMarkup(fresh, STATE, "line").includes(">Synced<"));
   assert.ok(resultRowMarkup(fresh, STATE, "plain").includes("tier-plain") && resultRowMarkup(fresh, STATE, "plain").includes(">Text only<"));
   assert.ok(resultRowMarkup(fresh, STATE, "none").includes("tier-none") && resultRowMarkup(fresh, STATE, "none").includes(">No lyrics<"));
+  const generated = resultRowMarkup(fresh, STATE, "generated");
+  assert.ok(generated.includes('<span class="res-lp tier-generated" title="No LRCLIB record — lyrics generated from the audio after queueing">Generated lyrics</span>'));
 
   const checking = resultRowMarkup(fresh, STATE, "checking");
   assert.ok(checking.includes('class="res-lp tier-wait"'));

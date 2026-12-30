@@ -2857,8 +2857,10 @@ def test_search_levels_endpoint_resolves_rows_through_the_probe_service(tmp_path
             },
         )
     assert response.status_code == 200
+    # The default test remover is available and backing mode is vocal_remover, so the LRCLIB
+    # miss reads as generated lyrics; the matched row keeps its provider level.
     assert response.json() == {
-        "levels": {"origAAAAAAA": "line", "instBBBBBBB": "none"},
+        "levels": {"origAAAAAAA": "line", "instBBBBBBB": "generated"},
         "pending": [],
         "rate_limited": False,
         "retry_after": None,
@@ -2866,6 +2868,56 @@ def test_search_levels_endpoint_resolves_rows_through_the_probe_service(tmp_path
     assert len(levels.calls) == 1
     assert [row.artist for row in levels.calls[0]] == ["Queen", ""]
     assert levels.calls[0][0].duration_sec == 355
+
+
+def test_search_levels_keeps_no_lyrics_when_the_remover_will_not_run(tmp_path):
+    class FakeLevels:
+        def resolve(self, rows):
+            return {
+                "levels": {row.video_id: "none" for row in rows},
+                "pending": [],
+                "rate_limited": False,
+                "retry_after": None,
+            }
+
+    def ask(app):
+        with TestClient(app) as client:
+            response = client.post(
+                "/api/search/levels",
+                json={
+                    "room": "ABCD",
+                    "rows": [
+                        {
+                            "video_id": "instBBBBBBB",
+                            "artist": "Band",
+                            "title": "Song",
+                            "duration_sec": 200,
+                        }
+                    ],
+                },
+            )
+        assert response.status_code == 200
+        return response.json()["levels"]
+
+    instrumental_dir = tmp_path / "instrumental"
+    instrumental_dir.mkdir()
+    app, *rest = make_app(instrumental_dir, lyrics_levels=FakeLevels())
+    rest[3].update(backing_mode="instrumental_search")
+    assert ask(app) == {"instBBBBBBB": "none"}
+
+    missing_dir = tmp_path / "missing"
+    missing_dir.mkdir()
+    app, *rest = make_app(
+        missing_dir,
+        remover=FakeRemover(available=False, reason="Vocal remover is not installed yet."),
+        lyrics_levels=FakeLevels(),
+    )
+    assert ask(app) == {"instBBBBBBB": "none"}
+
+    ready_dir = tmp_path / "ready"
+    ready_dir.mkdir()
+    app, *rest = make_app(ready_dir, lyrics_levels=FakeLevels())
+    assert ask(app) == {"instBBBBBBB": "generated"}
 
 
 def test_search_levels_rejects_unknown_rooms_and_oversized_batches(tmp_path):

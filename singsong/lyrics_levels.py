@@ -38,6 +38,9 @@ logger = logging.getLogger(__name__)
 LEVEL_VALUES = frozenset(
     {LYRICS_LEVEL_WORD, LYRICS_LEVEL_LINE, LYRICS_LEVEL_PLAIN, LYRICS_LEVEL_NONE}
 )
+# Search-pill-only level: an LRCLIB miss on a host whose vocal remover will transcribe the
+# song after queueing. Never stored — the cache keeps the provider fact (``none``).
+LYRICS_LEVEL_GENERATED = "generated"
 # Positive levels rarely change; a "no match" can appear in LRCLIB any day.
 LEVEL_TTL_SEC = 30 * 24 * 3600.0
 NO_LEVEL_TTL_SEC = 24 * 3600.0
@@ -54,6 +57,16 @@ def level_key(artist: str, title: str, duration_sec) -> str:
     except (TypeError, ValueError):
         duration = 0
     return f"{normalize_artist(artist).casefold()}|{normalize_title(title).casefold()}|{duration}"
+
+
+def presentation_levels(levels: dict, *, generation_available: bool) -> dict:
+    """Map resolved levels to search-pill states: misses read generated when prep will transcribe."""
+    if not generation_available:
+        return dict(levels)
+    return {
+        video_id: LYRICS_LEVEL_GENERATED if level == LYRICS_LEVEL_NONE else level
+        for video_id, level in levels.items()
+    }
 
 
 @dataclass(frozen=True)

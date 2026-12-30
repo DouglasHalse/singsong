@@ -1,5 +1,9 @@
 # Changelog
 
+## [Unreleased]
+
+- Search-result lyrics pills read **Generated lyrics** when LRCLIB has no record and the vocal remover will transcribe the song after queueing — the quality badge shows **Web** when the web lookup finds the lyrics instead; hosts that don't generate lyrics keep **No lyrics**.
+
 ## [0.7.0-rc.3]
 
 - Once the YouTube sign-in is verified, SingSong closes the Google/YouTube window it opened, so finishing sign-in returns straight to Settings with **Signed in as <email>**.
