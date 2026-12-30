@@ -61,6 +61,31 @@ export const STAGE_LABEL = {
   sync: "Syncing lyrics…",
 };
 
+// Colour themes. Midnight is the palette in app.css :root; every other id has a
+// :root[data-theme="<id>"] block in app.css and cast/receiver/display.css, and the colours
+// here mirror that block's --ss-bg / --ss-surface / --ss-accent / --ss-text for the swatches.
+export const THEMES = [
+  { id: "midnight", label: "Midnight", bg: "#090B0F", surface: "#12151B", accent: "#E8EBEF", text: "#F2F4F7" },
+  { id: "stage-lights", label: "Stage Lights", bg: "#120906", surface: "#1D0F09", accent: "#FFB347", text: "#FFF4E6" },
+  { id: "neon-arcade", label: "Neon Arcade", bg: "#06081A", surface: "#10153A", accent: "#22E1FF", text: "#F2F6FF" },
+  { id: "vinyl-lounge", label: "Vinyl Lounge", bg: "#F4EADB", surface: "#FBF4E8", accent: "#7B1E2B", text: "#2B1B14" },
+];
+export const DEFAULT_THEME = "midnight";
+
+export function themeFor(value) {
+  return THEMES.find((theme) => theme.id === value) || THEMES[0];
+}
+
+// Switches the palette on <html>; the stylesheets key their token overrides on :root[data-theme].
+export function applyTheme(value) {
+  const theme = themeFor(value);
+  const root = globalThis.document?.documentElement;
+  if (root?.dataset && root.dataset.theme !== theme.id) root.dataset.theme = theme.id;
+  const meta = globalThis.document?.querySelector?.('meta[name="theme-color"]');
+  if (meta?.setAttribute) meta.setAttribute("content", theme.bg);
+  return theme.id;
+}
+
 // What a preparing song is doing right now: its sub-state when known, else its phase.
 export function prepLabel(item) {
   return STAGE_LABEL[item?.prep_stage] || PHASE_LABEL[item?.phase] || item?.phase || "Waiting";

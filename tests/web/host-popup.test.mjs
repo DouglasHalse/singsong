@@ -13,7 +13,18 @@ import {
   removerLocationView,
   removerShareView,
   removerStepView,
+  themeOptionsHtml,
 } from "../../singsong/web/static/js/host-popup.js";
+
+test("themeOptionsHtml renders one radio per theme with its swatch palette", () => {
+  const html = themeOptionsHtml("stage-lights");
+  assert.equal((html.match(/name="theme"/g) || []).length, 4);
+  assert.match(html, /value="stage-lights" checked/);
+  assert.match(html, /class="theme-option is-selected" data-theme-id="stage-lights"/);
+  assert.match(html, /--sw-bg:#120906;--sw-surface:#1D0F09;--sw-accent:#FFB347;--sw-text:#FFF4E6/);
+  assert.match(html, />Stage Lights</);
+  assert.match(themeOptionsHtml("bogus"), /value="midnight" checked/);
+});
 
 test("removerInstallView hides the install panel once the remover is available or not installable", () => {
   assert.equal(removerInstallView({ available: true, installable: true }).visible, false);

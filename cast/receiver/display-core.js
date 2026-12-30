@@ -1,5 +1,15 @@
 export const DISPLAY_NAMESPACE = "urn:x-cast:com.douglashalse.singsong";
 export const DISPLAY_STALE_MS = 5000;
+// Mirrors THEMES in shared.js; this bundle stays standalone for the Cast receiver.
+export const THEME_IDS = ["midnight", "stage-lights", "neon-arcade", "vinyl-lounge"];
+
+// The host theme rides in the snapshot; display.css carries the matching :root[data-theme]
+// blocks.
+function applyTheme(value) {
+  const id = THEME_IDS.includes(value) ? value : THEME_IDS[0];
+  const root = globalThis.document?.documentElement;
+  if (root?.dataset && root.dataset.theme !== id) root.dataset.theme = id;
+}
 
 const TIER_META = {
   instrumental_verified: {
@@ -805,6 +815,7 @@ export function createDisplaySurface(root) {
 
   function draw(snapshot, hostNowMs) {
     if (!snapshot || !root) return;
+    applyTheme(snapshot.theme);
     const stale = isPlaybackStale(snapshot, hostNowMs);
     const paused = songIsPaused(snapshot);
     const eqPlaying = !stale && Boolean(snapshot?.playback?.playing);

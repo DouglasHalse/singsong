@@ -132,6 +132,7 @@ class SetupUpdate(BaseModel):
     mic_device_ids: list[str] | None = Field(default=None, max_length=2)
     advertise_host: str | None = None
     guest_control: bool | None = None
+    theme: str | None = None
     cast_app_id: str | None = None
     backing_mode: str | None = None
     lyrics_source: str | None = None
@@ -554,6 +555,7 @@ def create_app(
         )
         return {
             "v": 1,
+            "theme": setup_store.config.theme,
             "room_code": store.state.room_code,
             "guest_url": url,
             "qr_svg": qr,
@@ -578,6 +580,7 @@ def create_app(
         # Played snapshots are host-only (the Back button's replay stack): never broadcast them.
         payload.pop("played", None)
         payload["guest_control"] = bool(setup_store.config.guest_control)
+        payload["theme"] = setup_store.config.theme
         # Lets the guest page freeze its now-playing equalizer while the host has the song paused.
         payload["playing"] = guest_playing()
         if transport_request is not None:
@@ -730,6 +733,7 @@ def create_app(
             "server_version": __version__,
             "mic_device_ids": config.mic_device_ids,
             "cast_app_id": config.cast_app_id,
+            "theme": config.theme,
         }
 
     @app.get("/api/setup")
@@ -770,6 +774,7 @@ def create_app(
                 raise HTTPException(status_code=422, detail=f"{key} cannot be null")
         previous_host = setup_store.config.advertise_host
         previous_guest_control = setup_store.config.guest_control
+        previous_theme = setup_store.config.theme
         previous_mode = setup_store.config.backing_mode
         previous_source = setup_store.config.lyrics_source
         previous_force = setup_store.config.force_generated_lyrics
@@ -801,6 +806,9 @@ def create_app(
             raise HTTPException(
                 status_code=422, detail=f"{field}: {message}" if field else message
             ) from exc
+        if setup_store.config.theme != previous_theme:
+            # The phone page and TV display carry the theme in their state payloads.
+            await broadcast(store.state)
         if setup_store.config.guest_control != previous_guest_control:
             await broadcast(store.state)
         if (
