@@ -358,7 +358,13 @@ option. Measured end-to-end on the
 imports torch 2.16.0+cu132, `run.py --help` runs from the staged copy, and `/api/setup` flips
 to `available: true` without a restart. Installs that predate the separation prefetch still
 download the RoFormer checkpoint (~0.9 GB) on first use into `<data_dir>/models` — inside the
-separation stage, where the progress heartbeat keeps the bar creeping instead of freezing. LLM text
+separation stage, where the progress heartbeat keeps the bar creeping instead of freezing. The
+install bar itself is a weighted phase meter (`PHASE_ENV_SECONDS` 420 s, Qwen3-ASR 252 s,
+Whisper 162 s, separation 91 s; a cached phase jumps ahead): the model downloads report real
+bytes (`@@download {"done", "total"}` lines from audio-separator's and Hugging Face's tqdm
+bars, bars under 1 MB skipped) and `uv sync` advances on elapsed time from a 1 s heartbeat
+while uv is silent, so a cold install's percent moves evenly from 0 to 99 through the ~5 GB of
+model downloads. LLM text
 prediction uses the **LLM URL** and **Model name** saved under Settings → Playback → Backing track → Generated
 lyrics → LLM refine (falling back to `SINGSONG_LLM_BASE_URL` / `SINGSONG_LLM_MODEL`, plus
 `SINGSONG_LLM_DISABLE_THINKING=1` for the local Qwen4 router). Without a saved or environment

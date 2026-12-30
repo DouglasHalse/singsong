@@ -146,6 +146,85 @@ def test_prefetch_separation_model_requires_the_model_files(tmp_path):
         )
 
 
+def test_download_progress_tqdm_prints_byte_progress_lines(capsys):
+    cls = neural_karaoke.download_progress_tqdm()
+    bar = cls(total=2_000_000_000, unit="iB", unit_scale=True)
+    bar.update(200_000_000)
+    bar.update(400_000_000)
+    bar.close()
+    lines = capsys.readouterr().out.splitlines()
+    prefix = neural_karaoke.DOWNLOAD_PROGRESS_PREFIX
+    assert lines
+    assert all(line.startswith(prefix) for line in lines)
+    first = json.loads(lines[0][len(prefix) :])
+    last = json.loads(lines[-1][len(prefix) :])
+    assert first == {"done": 200_000_000, "total": 2_000_000_000}
+    assert last == {"done": 600_000_000, "total": 2_000_000_000}
+
+
+def test_download_progress_tqdm_ignores_small_files_and_waits_for_a_total(capsys):
+    cls = neural_karaoke.download_progress_tqdm()
+    bar = cls(total=0, unit="B")
+    bar.update(50)  # no total yet: no line
+    bar.total = 2_000_000_000  # Hugging Face's aggregated bars learn their total from the file
+    bar.update(500_000_000)
+    bar.close()
+    lines = capsys.readouterr().out.splitlines()
+    prefix = neural_karaoke.DOWNLOAD_PROGRESS_PREFIX
+    payloads = [json.loads(line[len(prefix) :]) for line in lines]
+    assert payloads == [{"done": 500_000_050, "total": 2_000_000_000}]
+
+    small = cls(total=28486, unit="B")  # a metadata json; wrong content-length stays out
+    small.update(8192)
+    small.update(16384)
+    small.close()
+    assert capsys.readouterr().out == ""
+
+
+def test_download_separation_model_routes_audio_separator_progress(tmp_path, capsys, monkeypatch):
+    import types
+
+    state = {}
+    pkg = types.ModuleType("audio_separator")
+    sub = types.ModuleType("audio_separator.separator")
+    sep = types.ModuleType("audio_separator.separator.separator")
+
+    class FakeSeparator:
+        def __init__(self, **kwargs):
+            state["kwargs"] = kwargs
+
+        def load_model(self, model_filename):
+            state["model"] = model_filename
+            bar = sep.tqdm(total=8_000_000, unit="iB", unit_scale=True)
+            bar.update(3_000_000)
+            bar.update(5_000_000)
+            bar.close()
+
+    sep.Separator = FakeSeparator
+    sep.tqdm = None
+    sub.Separator = FakeSeparator
+    sub.separator = sep
+    pkg.separator = sub
+    monkeypatch.setitem(sys.modules, "audio_separator", pkg)
+    monkeypatch.setitem(sys.modules, "audio_separator.separator", sub)
+    monkeypatch.setitem(sys.modules, "audio_separator.separator.separator", sep)
+
+    neural_karaoke._download_separation_model(
+        tmp_path,
+        ROFORMER_MODEL,
+        DeviceInfo(kind="cuda", name="RTX", vram_mb=12287),
+    )
+
+    out = capsys.readouterr().out
+    prefix = neural_karaoke.DOWNLOAD_PROGRESS_PREFIX
+    assert out.startswith(prefix)
+    payloads = [json.loads(line[len(prefix) :]) for line in out.splitlines() if line.startswith(prefix)]
+    assert {"done": 8_000_000, "total": 8_000_000} in payloads
+    assert state["model"] == ROFORMER_MODEL
+    assert state["kwargs"]["model_file_dir"] == str(tmp_path)
+    assert state["kwargs"]["use_native_fp16"] is True
+
+
 def test_arch_list_supports_compiled_kernels_and_ptx():
     archs = ("sm_75", "sm_80", "sm_86", "sm_90", "sm_100", "sm_120")
     assert neural_karaoke.arch_list_supports(archs, (8, 6)) is True
