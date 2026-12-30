@@ -76,6 +76,7 @@ export function lyricsSourceView(config, remover) {
   const llmUrl = (config?.llm_base_url || "").trim();
   const llmModel = (config?.llm_model || "").trim();
   const forceGenerated = Boolean(config?.force_generated_lyrics);
+  const webLyrics = Boolean(config?.web_lyrics);
   const warning = showLlmFields && !remover?.llm ? LLM_REFINE_WARNING : "";
   const showAsr = visible && source === "qwen_asr";
   const asr = remover?.asr || {};
@@ -99,6 +100,7 @@ export function lyricsSourceView(config, remover) {
     llmUrl,
     llmModel,
     forceGenerated,
+    webLyrics,
     warning,
     showAsr,
     asrNote,
@@ -124,6 +126,7 @@ export function lyricsSourceHtml() {
     </label>
   </div>
   <label class="check-row" id="lyrics-force-row"><input type="checkbox" id="lyrics-force"> Force generated lyrics for every song, even when synced lyrics are found</label>
+  <label class="check-row" id="lyrics-web-row"><input type="checkbox" id="lyrics-web"> Search the web for the lyrics when no synced lyrics are found</label>
   <div class="lyrics-llm" id="lyrics-source-llm-fields" hidden>
     <div class="lyrics-llm-fields">
       <label>LLM URL<input id="llm-base-url" type="text" maxlength="512" placeholder="http://127.0.0.1:8081/v1" autocomplete="off" spellcheck="false"></label>
@@ -651,6 +654,13 @@ export class HostPopup {
       });
     });
     this.root.querySelector("#lyrics-source").addEventListener("change", (event) => {
+      if (event.target.closest?.("#lyrics-web")) {
+        void this.patchSetup(
+          { web_lyrics: Boolean(event.target.checked) },
+          "#backing-status",
+        );
+        return;
+      }
       if (event.target.closest?.("#lyrics-force")) {
         void this.patchSetup(
           { force_generated_lyrics: Boolean(event.target.checked) },
@@ -1258,6 +1268,8 @@ export class HostPopup {
     }
     const force = $("#lyrics-force");
     if (force) force.checked = Boolean(view.forceGenerated);
+    const web = $("#lyrics-web");
+    if (web) web.checked = Boolean(view.webLyrics);
     const fields = $("#lyrics-source-llm-fields");
     if (fields) fields.hidden = !view.showLlmFields;
     const asrNote = $("#lyrics-source-asr-note");

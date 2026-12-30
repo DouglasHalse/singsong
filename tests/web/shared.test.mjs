@@ -282,3 +282,19 @@ test("qualityBadgeView keeps an unverified candidate on Original and ignores pre
   assert.equal(qualityBadgeView({ phase: "separating_vocals", tier: null }), null);
   assert.equal(qualityBadgeView(null), null);
 });
+
+
+test("qualityBadgeView reports web-found lyrics as Web with inferred sync", () => {
+  const view = qualityBadgeView({
+    phase: "ready",
+    tier: "vocal_synced",
+    playback: "original",
+    lyrics: { source: "web-lyrics", synced: true, timing: "line" },
+  });
+  assert.equal(view.lyrics.dot, "lg-found");
+  assert.equal(view.lyrics.value, "Web");
+  assert.equal(view.lyrics.sentence, "Lyrics found on the web and matched to this song's audio.");
+  assert.equal(view.sync.value, "Synced · inferred");
+  assert.equal(view.sync.sentence, "Line timings inferred from this song's audio.");
+  assert.equal(view.backing.value, "Original");
+});
