@@ -137,6 +137,7 @@ def open_chrome_window(
                 chrome_path,
                 f"--app={url}",
                 f"--user-data-dir={chrome_profile}",
+                "--disable-blink-features=AutomationControlled",
                 "--no-first-run",
                 "--no-default-browser-check",
             ],
