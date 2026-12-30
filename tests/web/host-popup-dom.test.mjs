@@ -1593,7 +1593,7 @@ test("the Appearance pane switches the theme and PATCHes /api/setup", async () =
 
   popup.applyPayload(setupPayload({ theme: "midnight" }));
   const radios = () => popup.root.querySelectorAll('input[name="theme"]');
-  assert.equal(radios().length, 4);
+  assert.equal(radios().length, 5);
   assert.equal(radios().find((input) => input.value === "midnight").checked, true);
   assert.equal(radios().find((input) => input.value === "stage-lights").checked, false);
 

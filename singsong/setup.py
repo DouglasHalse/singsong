@@ -15,7 +15,7 @@ REMOVER_LOCATION_LOCAL = "local"
 REMOVER_LOCATION_REMOTE = "remote"
 # Colour themes: Midnight is the default palette in app.css / display.css; the others
 # override its colour tokens.
-Theme = Literal["midnight", "stage-lights", "neon-arcade", "vinyl-lounge"]
+Theme = Literal["midnight", "stage-lights", "neon-arcade", "green-room", "vinyl-lounge"]
 
 
 def normalize_remote_url(value: object) -> str | None:

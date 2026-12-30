@@ -1,7 +1,7 @@
 export const DISPLAY_NAMESPACE = "urn:x-cast:com.douglashalse.singsong";
 export const DISPLAY_STALE_MS = 5000;
 // Mirrors THEMES in shared.js; this bundle stays standalone for the Cast receiver.
-export const THEME_IDS = ["midnight", "stage-lights", "neon-arcade", "vinyl-lounge"];
+export const THEME_IDS = ["midnight", "stage-lights", "neon-arcade", "green-room", "vinyl-lounge"];
 
 // The host theme rides in the snapshot; display.css carries the matching :root[data-theme]
 // blocks.

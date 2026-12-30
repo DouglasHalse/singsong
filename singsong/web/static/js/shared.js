@@ -68,6 +68,7 @@ export const THEMES = [
   { id: "midnight", label: "Midnight", bg: "#090B0F", surface: "#12151B", accent: "#E8EBEF", text: "#F2F4F7" },
   { id: "stage-lights", label: "Stage Lights", bg: "#120906", surface: "#1D0F09", accent: "#FFB347", text: "#FFF4E6" },
   { id: "neon-arcade", label: "Neon Arcade", bg: "#06081A", surface: "#10153A", accent: "#22E1FF", text: "#F2F6FF" },
+  { id: "green-room", label: "Green Room", bg: "#07130E", surface: "#0D2118", accent: "#45D68A", text: "#F1F8F2" },
   { id: "vinyl-lounge", label: "Vinyl Lounge", bg: "#F4EADB", surface: "#FBF4E8", accent: "#7B1E2B", text: "#2B1B14" },
 ];
 export const DEFAULT_THEME = "midnight";

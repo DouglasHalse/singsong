@@ -49,7 +49,7 @@ LAN-only: no accounts, no TLS, no authentication, no telemetry. Do not expose it
 
 ### Settings and updates
 - **Settings dialog** — **Get started** (only while setup is incomplete), **Playback**, **Microphones**, **Guests**, **Display**, **Appearance**, **App**. **App** holds status, data and log folders, cache clearing with sizes, diagnostics, start at login, the repository link and **Quit SingSong**.
-- **Themes** — **Settings → Appearance** switches the colour theme: **Midnight** (the default), **Stage Lights**, **Neon Arcade** or **Vinyl Lounge** (a light theme). The theme applies to the host window, the phone page and the TV display / Cast receiver.
+- **Themes** — **Settings → Appearance** switches the colour theme: **Midnight** (the default), **Stage Lights**, **Neon Arcade**, **Green Room** or **Vinyl Lounge** (a light theme). The theme applies to the host window, the phone page and the TV display / Cast receiver.
 - **In-app updates** — The header version widget checks GitHub Releases; when a newer version exists the update card shows release notes and **Install** downloads, installs and restarts the app (signed updater; NSIS installer on Windows, AppImage replaced in place on Linux). `.deb` installs get a link to the release page. User data is preserved.
 
 ## Song quality badges
