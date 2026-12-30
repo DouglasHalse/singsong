@@ -669,6 +669,9 @@ fn open_in_chrome(app: &AppHandle, page: &str) -> Result<(), String> {
     sanitized_command(&chrome)
         .arg(format!("--app=http://localhost:8765{page}{separator}v={version}"))
         .arg(format!("--user-data-dir={}", profile.display()))
+        // Lets the sidecar verify the YouTube sign-in over the browser's DevTools endpoint
+        // (random loopback port written to <profile>/DevToolsActivePort).
+        .arg("--remote-debugging-port=0")
         .arg("--no-first-run")
         .arg("--no-default-browser-check")
         .stdin(Stdio::null())

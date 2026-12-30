@@ -83,7 +83,7 @@ Guest phones and the TV display's **Up next** cards keep the tier badges below. 
 1. Download `SingSong_<version>_x64-setup.exe` from the [latest release](https://github.com/DouglasHalse/singsong/releases/latest) and run it (per-user installer, no admin rights).
 2. Launch **SingSong** from the Start Menu. The tray icon starts the bundled local server and the host screen opens in a dedicated Chrome app window (`%LOCALAPPDATA%\SingSongData\chrome-profile`).
 3. Complete the **Get started** checklist in **Settings**:
-   - **YouTube Premium** — open YouTube, sign in inside the SingSong Chrome window, then confirm.
+   - **YouTube Premium** — press **Sign in with Google** and sign in inside the window SingSong opens; the button then shows **Signed in as <email>**.
    - **Vocal remover (recommended)** — install it in one click (one-time ~7 GB download, including the Qwen3-ASR speech model), or choose **Use instrumental search instead**: SingSong then looks for existing instrumental videos on YouTube and may not find one for every song.
    - **Microphones** — allow the Chrome permission, choose Mic 1 and optional Mic 2, test the meters, save.
    - **Phones and network** — choose the guest address, check the QR preview, open the firewall for guests (Windows UAC prompt), and verify the guest URL opens on a phone.

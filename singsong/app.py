@@ -52,14 +52,17 @@ from .setup import (
     setup_needed,
 )
 from .support import (
+    YOUTUBE_SIGNIN_URL,
     AutostartManager,
     ShellContext,
     diagnostics_text,
     directory_size,
+    open_chrome_window,
     open_folder,
     os_name,
     platform_label,
     sidecar_label,
+    youtube_account_from_profile,
 )
 from .vocal_detect import VocalCache, WhisperVocalDetector
 from .youtube import YouTubeError, YouTubeGateway, extract_video_id
@@ -248,6 +251,8 @@ def create_app(
     shell: ShellContext | None = None,
     autostart: AutostartManager | None = None,
     folder_opener=None,
+    youtube_signin_opener=None,
+    youtube_verify=None,
     mic_monitor: MicMonitor | None = None,
 ) -> FastAPI:
     store = store or RoomStore(settings.state_path)
@@ -332,6 +337,12 @@ def create_app(
         data["current"] = __version__
         return data
     folder_opener = folder_opener or open_folder
+    youtube_signin_opener = youtube_signin_opener or (
+        lambda url: open_chrome_window(shell.chrome_path, shell.chrome_profile, url)
+    )
+    youtube_verify = youtube_verify or (
+        lambda: youtube_account_from_profile(shell.chrome_profile)
+    )
 
     def autostart_speech_runtime_if_needed() -> bool:
         if installer is None:
@@ -404,6 +415,8 @@ def create_app(
             "room_code": store.state.room_code,
             "missing": setup_missing(config),
             "setup_needed": setup_is_needed(config),
+            # Whether /api/youtube/status can check the Chrome profile in this run.
+            "youtube_verify": bool(shell.chrome_profile),
             "firewall": firewall_info(settings.port),
             "vocal_remover": {
                 "available": remover_status.available,
@@ -966,6 +979,25 @@ def create_app(
         except OSError as exc:
             raise HTTPException(status_code=500, detail=str(exc)) from exc
         return {"ok": True}
+
+    @app.post("/api/youtube/signin")
+    def youtube_signin(request: Request):
+        require_local(request)
+        started = bool(youtube_signin_opener(YOUTUBE_SIGNIN_URL))
+        return {"started": started, "url": YOUTUBE_SIGNIN_URL}
+
+    @app.get("/api/youtube/status")
+    def youtube_status(request: Request):
+        require_local(request)
+        if not setup_store.config.youtube_confirmed:
+            account = youtube_verify()
+            if account is not None:
+                setup_store.update(
+                    youtube_confirmed=True,
+                    youtube_account_email=account.get("email") or "",
+                    youtube_account_name=account.get("name") or "",
+                )
+        return setup_payload()
 
     @app.post("/api/support/clear-cache")
     def support_clear_cache(payload: CacheRequest, request: Request):

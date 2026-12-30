@@ -59,6 +59,73 @@ export const REMOVER_STEP_COPY =
 export const REMOVER_SEARCH_WARNING =
   "Using instrumental search: SingSong looks for existing instrumental videos on YouTube and might not find one for every song you play. The vocal remover creates an instrumental for any song.";
 
+const YOUTUBE_PREMIUM_COPY =
+  "SingSong plays songs through YouTube's embedded player. Sign in with the Google account that has YouTube Premium so playback is not interrupted by ads.";
+
+export const YOUTUBE_SIGNIN_LABEL = "Sign in with Google";
+export const YOUTUBE_WAITING_LABEL = "Waiting for Google sign-in…";
+export const YOUTUBE_SIGNED_NONE = "Signed in to YouTube";
+
+const GOOGLE_G_SVG =
+  '<svg class="google-g" viewBox="0 0 48 48" width="18" height="18" aria-hidden="true" focusable="false">' +
+  '<path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>' +
+  '<path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>' +
+  '<path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>' +
+  '<path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>' +
+  "</svg>";
+
+// The two Google sign-in controls: the Get started step and the Playback card.
+export const YOUTUBE_CONTROLS = {
+  step: {
+    signin: "#youtube-signin-step",
+    confirm: "#youtube-confirm-step",
+    signed: "#youtube-step-signed",
+    prefix: "#youtube-step-signed-prefix",
+    email: "#youtube-step-signed-email",
+    error: "#youtube-step-error",
+  },
+  card: {
+    signin: "#youtube-signin",
+    confirm: "#youtube-confirm",
+    signed: "#youtube-signed",
+    prefix: "#youtube-signed-prefix",
+    email: "#youtube-signed-email",
+    error: "#youtube-error",
+  },
+};
+
+// idle -> waiting -> done ("Signed in as <email>"). The manual confirm button only exists
+// where the server cannot verify the Chrome profile.
+export function youtubeSignInView(config, verifyAvailable, waiting) {
+  if (config?.youtube_confirmed) {
+    const email = String(config.youtube_account_email || "");
+    return {
+      state: "done",
+      prefix: email ? "Signed in as " : YOUTUBE_SIGNED_NONE,
+      email,
+      fallback: false,
+    };
+  }
+  return {
+    state: waiting ? "waiting" : "idle",
+    label: waiting ? YOUTUBE_WAITING_LABEL : YOUTUBE_SIGNIN_LABEL,
+    fallback: !verifyAvailable,
+  };
+}
+
+function youtubeSignInHtml(ids) {
+  const id = (selector) => selector.slice(1);
+  return `<div class="step-actions">
+    <button class="btn google" id="${id(ids.signin)}" type="button">${GOOGLE_G_SVG}<span class="btn-label">${YOUTUBE_SIGNIN_LABEL}</span></button>
+    <button class="btn ghost" id="${id(ids.confirm)}" type="button">I'm signed in</button>
+  </div>
+  <span class="signin-status" id="${id(ids.signed)}" hidden>
+    <span class="signin-tick" aria-hidden="true">✓</span>
+    <span><span id="${id(ids.prefix)}"></span><span class="signin-email" id="${id(ids.email)}"></span></span>
+  </span>
+  <p class="small warning" id="${id(ids.error)}" hidden></p>`;
+}
+
 // Get started vocal remover step. Done when the remover is usable for the selected backing mode:
 // instrumental search chosen, remote processing configured, or the local install is ready
 // (including the Qwen3-ASR speech runtime when the configured pipeline needs it).
@@ -416,11 +483,8 @@ function getStartedPaneHtml() {
       <span class="check-index" aria-hidden="true"><span class="check-num">1</span></span>
       <div class="check-body">
         <h3>YouTube Premium</h3>
-        <p class="muted small" id="youtube-step-copy">SingSong plays songs through YouTube's embedded player. Sign into Premium in this browser so playback is not interrupted by ads.</p>
-        <div class="step-actions">
-          <a class="btn ghost" href="https://www.youtube.com" target="_blank" rel="noopener">Open YouTube</a>
-          <button class="btn primary" id="youtube-confirm-step" type="button">I'm signed in</button>
-        </div>
+        <p class="muted small" id="youtube-step-copy">${YOUTUBE_PREMIUM_COPY}</p>
+        ${youtubeSignInHtml(YOUTUBE_CONTROLS.step)}
       </div>
     </li>
     <li class="check-item" id="step-remover">
@@ -511,12 +575,8 @@ function playbackPaneHtml() {
     <h3>YouTube Premium</h3>
     <span class="step-state" id="state-youtube">Pending</span>
   </div>
-  <p class="muted small" id="youtube-copy">SingSong plays songs through YouTube's embedded player. Sign into Premium in this browser so playback is not interrupted by ads.</p>
-  <div class="step-actions">
-    <a class="btn ghost" href="https://www.youtube.com" target="_blank" rel="noopener">Open YouTube</a>
-    <button class="btn primary" id="youtube-confirm" type="button">I'm signed in</button>
-  </div>
-  <p class="small muted" id="youtube-status"></p>
+  <p class="muted small" id="youtube-copy">${YOUTUBE_PREMIUM_COPY}</p>
+  ${youtubeSignInHtml(YOUTUBE_CONTROLS.card)}
 </section>`;
 }
 
@@ -724,6 +784,8 @@ export class HostPopup {
     this.returnFocus = null;
     this.installPoll = null;
     this.installWasRunning = false;
+    this.youtubePoll = null;
+    this.youtubeWaiting = false;
     this.currentTab = "playback";
     this.explicitTab = null;
     this.pendingAuto = false;
@@ -761,8 +823,14 @@ export class HostPopup {
     });
 
     $("#popup-close").addEventListener("click", () => this.close());
+    $("#youtube-signin").addEventListener("click", () =>
+      this.startYouTubeSignin("card"),
+    );
+    $("#youtube-signin-step").addEventListener("click", () =>
+      this.startYouTubeSignin("step"),
+    );
     $("#youtube-confirm").addEventListener("click", () =>
-      this.patchSetup({ youtube_confirmed: true }, "#youtube-status"),
+      this.patchSetup({ youtube_confirmed: true }, null),
     );
     $("#youtube-confirm-step").addEventListener("click", () =>
       this.patchSetup({ youtube_confirmed: true }, "#finish-status"),
@@ -907,6 +975,7 @@ export class HostPopup {
     } finally {
       if (reveal) this.reveal(reveal);
     }
+    this.syncYouTubePoll();
   }
 
   // Scrolls a rendered settings section into view and focuses its selected control, e.g. the
@@ -925,6 +994,8 @@ export class HostPopup {
       clearInterval(this.installPoll);
       this.installPoll = null;
     }
+    this.stopYouTubePoll();
+    this.youtubeWaiting = false;
     this.root.hidden = true;
     if (this.returnFocus?.focus) this.returnFocus.focus();
     this.returnFocus = null;
@@ -997,19 +1068,7 @@ export class HostPopup {
     $("#popup-guest-url").textContent = info.guest_url || "";
     $("#popup-qr").innerHTML = info.qr_svg || "";
 
-    const youtubeDone = Boolean(config.youtube_confirmed);
-    this.setStepState("#state-youtube", youtubeDone);
-    for (const selector of ["#youtube-confirm", "#youtube-confirm-step"]) {
-      const button = $(selector);
-      if (!button) continue;
-      button.disabled = youtubeDone;
-      button.textContent = youtubeDone ? "Confirmed" : "I'm signed in";
-    }
-    for (const selector of ["#youtube-copy", "#youtube-step-copy"]) {
-      const copy = $(selector);
-      if (copy) copy.hidden = youtubeDone;
-    }
-    this.setCheckItem("#step-youtube", youtubeDone);
+    this.renderYouTube();
 
     const micCount = this.savedIds.length;
     this.setCheckItem("#step-mics", micCount > 0);
@@ -1642,6 +1701,108 @@ export class HostPopup {
     $("#guest-control-status").textContent = input.checked
       ? "Guests can now skip the playing song and remove any waiting song."
       : "Guests can skip and remove only their own songs again.";
+  }
+
+  async startYouTubeSignin(key) {
+    const ids = YOUTUBE_CONTROLS[key] || YOUTUBE_CONTROLS.card;
+    const error = $(ids.error);
+    if (error) {
+      error.textContent = "";
+      error.hidden = true;
+    }
+    this.youtubeWaiting = true;
+    this.renderYouTube();
+    try {
+      const data = await api("/api/youtube/signin", { method: "POST" });
+      if (!data.started && data.url) window.open(data.url, "_blank", "noopener");
+      if (!this.info?.youtube_verify) {
+        this.youtubeWaiting = false;
+        this.renderYouTube();
+      }
+      this.syncYouTubePoll();
+    } catch (failure) {
+      this.youtubeWaiting = false;
+      this.renderYouTube();
+      if (error) {
+        error.textContent = failure.message || "Could not open the Google sign-in window.";
+        error.hidden = false;
+      }
+    }
+  }
+
+  renderYouTube() {
+    const config = this.info?.config || {};
+    const view = youtubeSignInView(
+      config,
+      Boolean(this.info?.youtube_verify),
+      this.youtubeWaiting,
+    );
+    const done = view.state === "done";
+    if (done) this.stopYouTubePoll();
+    this.setStepState("#state-youtube", done);
+    this.setCheckItem("#step-youtube", done);
+    for (const selector of ["#youtube-copy", "#youtube-step-copy"]) {
+      const copy = $(selector);
+      if (copy) copy.hidden = done;
+    }
+    for (const ids of Object.values(YOUTUBE_CONTROLS)) {
+      const signin = $(ids.signin);
+      if (signin) {
+        signin.hidden = done;
+        signin.disabled = view.state === "waiting";
+        const shown = done ? "hidden" : view.state;
+        if (signin.dataset.state !== shown) {
+          signin.dataset.state = shown;
+          signin.innerHTML =
+            view.state === "waiting"
+              ? `<span class="spinner" aria-hidden="true"></span><span class="btn-label">${YOUTUBE_WAITING_LABEL}</span>`
+              : `${GOOGLE_G_SVG}<span class="btn-label">${YOUTUBE_SIGNIN_LABEL}</span>`;
+        }
+      }
+      const confirm = $(ids.confirm);
+      if (confirm) confirm.hidden = done || !view.fallback;
+      const signed = $(ids.signed);
+      if (signed) signed.hidden = !done;
+      const prefix = $(ids.prefix);
+      if (prefix) prefix.textContent = done ? view.prefix : "";
+      const email = $(ids.email);
+      if (email) {
+        email.textContent = done ? view.email : "";
+        email.hidden = !done || !view.email;
+      }
+    }
+  }
+
+  // The sign-in lives in the SingSong Chrome profile; the server verifies it over the browser's
+  // DevTools endpoint and confirms `youtube_confirmed`, so the button resolves without a press.
+  syncYouTubePoll() {
+    const verifiable = Boolean(this.info?.youtube_verify);
+    const confirmed = Boolean(this.info?.config?.youtube_confirmed);
+    if (!this.isOpen || confirmed || !verifiable) {
+      this.stopYouTubePoll();
+      return;
+    }
+    if (!this.youtubePoll) {
+      this.youtubePoll = setInterval(() => void this.refreshYouTubeStatus(), 2500);
+    }
+  }
+
+  stopYouTubePoll() {
+    if (!this.youtubePoll) return;
+    clearInterval(this.youtubePoll);
+    this.youtubePoll = null;
+  }
+
+  async refreshYouTubeStatus() {
+    if (!this.isOpen) return this.stopYouTubePoll();
+    try {
+      const payload = await api("/api/youtube/status");
+      if (!payload?.config?.youtube_confirmed) return;
+      this.youtubeWaiting = false;
+      this.applyPayload(payload);
+    } catch {
+      /* transient fetch error: keep polling */
+    }
   }
 
   async patchSetup(changes, statusSelector) {

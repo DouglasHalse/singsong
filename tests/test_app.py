@@ -23,7 +23,7 @@ from singsong.models import (
 )
 from singsong.room import RoomStore
 from singsong.setup import SetupStore
-from singsong.support import ShellContext
+from singsong.support import ShellContext, YOUTUBE_SIGNIN_URL
 from singsong.youtube import YouTubeError
 from singsong.ytmusic import YouTubeMusicError
 
@@ -230,6 +230,8 @@ def make_app(
     shell=None,
     autostart=None,
     folder_opener=None,
+    youtube_signin_opener=None,
+    youtube_verify=None,
     ytmusic=None,
     lyrics_levels=None,
     mic_monitor=None,
@@ -266,6 +268,8 @@ def make_app(
         shell=shell,
         autostart=autostart,
         folder_opener=folder_opener,
+        youtube_signin_opener=youtube_signin_opener,
+        youtube_verify=youtube_verify,
         lyrics_levels=lyrics_levels,
         mic_monitor=mic_monitor,
     )
@@ -1016,6 +1020,87 @@ def test_support_open_folder_maps_os_errors_to_500(tmp_path):
         response = client.post("/api/support/open-folder", json={"kind": "data"})
     assert response.status_code == 500
     assert "no file manager" in response.json()["detail"]
+
+
+def test_youtube_signin_opens_the_google_signin_window_in_the_singsong_profile(tmp_path):
+    opened = []
+
+    def opener(url):
+        opened.append(url)
+        return True
+
+    app, *rest = make_app(tmp_path, youtube_signin_opener=opener)
+    with TestClient(app) as client:
+        response = client.post("/api/youtube/signin")
+    assert response.status_code == 200
+    assert response.json() == {"started": True, "url": YOUTUBE_SIGNIN_URL}
+    assert opened == [YOUTUBE_SIGNIN_URL]
+    assert YOUTUBE_SIGNIN_URL.startswith("https://accounts.google.com/ServiceLogin?service=youtube")
+
+
+def test_youtube_signin_reports_when_the_page_must_open_the_window_itself(tmp_path):
+    app, *rest = make_app(tmp_path, youtube_signin_opener=lambda url: False)
+    with TestClient(app) as client:
+        response = client.post("/api/youtube/signin")
+    assert response.status_code == 200
+    assert response.json() == {"started": False, "url": YOUTUBE_SIGNIN_URL}
+
+
+def test_youtube_status_confirms_sign_in_and_stores_the_account(tmp_path):
+    calls = []
+    app, *rest = make_app(
+        tmp_path,
+        youtube_verify=lambda: calls.append(1) or {"email": "singer@gmail.com", "name": "Douglas"},
+    )
+    with TestClient(app) as client:
+        before = client.get("/api/setup").json()
+        assert before["config"]["youtube_confirmed"] is False
+        assert before["config"]["youtube_account_email"] == ""
+        assert "youtube" in before["missing"]
+
+        response = client.get("/api/youtube/status")
+        assert response.status_code == 200
+        body = response.json()
+        assert body["config"]["youtube_confirmed"] is True
+        assert body["config"]["youtube_account_email"] == "singer@gmail.com"
+        assert body["config"]["youtube_account_name"] == "Douglas"
+        assert "youtube" not in body["missing"]
+        assert calls == [1]
+
+        # Once confirmed, the verifier is not consulted again.
+        assert client.get("/api/youtube/status").status_code == 200
+        assert calls == [1]
+
+
+def test_youtube_status_confirms_when_the_profile_session_has_no_account_details(tmp_path):
+    app, *rest = make_app(tmp_path, youtube_verify=lambda: {})
+    with TestClient(app) as client:
+        response = client.get("/api/youtube/status")
+    assert response.status_code == 200
+    body = response.json()
+    assert body["config"]["youtube_confirmed"] is True
+    assert body["config"]["youtube_account_email"] == ""
+
+
+def test_youtube_status_leaves_setup_pending_when_not_signed_in(tmp_path):
+    app, *rest = make_app(tmp_path, youtube_verify=lambda: None)
+    with TestClient(app) as client:
+        response = client.get("/api/youtube/status")
+    assert response.status_code == 200
+    body = response.json()
+    assert body["config"]["youtube_confirmed"] is False
+    assert "youtube" in body["missing"]
+
+
+def test_setup_payload_reports_whether_sign_in_can_be_verified(tmp_path):
+    app, *rest = make_app(tmp_path)
+    with TestClient(app) as client:
+        assert client.get("/api/setup").json()["youtube_verify"] is False
+
+    shell = ShellContext(chrome_path="C:/Chrome/chrome.exe", chrome_profile=f"{tmp_path}/chrome")
+    app, *rest = make_app(tmp_path / "with-shell", shell=shell)
+    with TestClient(app) as client:
+        assert client.get("/api/setup").json()["youtube_verify"] is True
 
 
 def test_support_clear_cache_removes_requested_cache_and_keeps_vocal_cache(tmp_path):

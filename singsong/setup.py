@@ -34,6 +34,9 @@ def normalize_remote_url(value: object) -> str | None:
 class SetupConfig(BaseModel):
     setup_complete: bool = False
     youtube_confirmed: bool = False
+    # Account reported by YouTube once the sign-in was verified; shown as "Signed in as <email>".
+    youtube_account_email: str = ""
+    youtube_account_name: str = ""
     network_confirmed: bool = False
     mic_device_ids: list[str] = Field(default_factory=list, max_length=2)
     advertise_host: str | None = None
