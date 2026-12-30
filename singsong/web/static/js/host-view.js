@@ -19,15 +19,6 @@ export function qualityStackMarkup(item) {
   return `<button class="qbadge qbadge-stack" type="button" data-action="quality-badge" data-qbadge="${esc(item.id)}" aria-haspopup="dialog" aria-expanded="false" title="Quality summary">${row("Backing", view.backing)}${row("Lyrics", view.lyrics)}${row("Sync", view.sync)}</button>`;
 }
 
-// Player header and queue cards: one-line dot strip of the same three values.
-export function qualityCompactMarkup(item, { queue = false } = {}) {
-  const view = qualityBadgeView(item);
-  if (!view) return "";
-  const part = (axis) => `<span class="qbadge-cpart">${qualityDot(axis.dot)}<span>${esc(axis.value)}</span></span>`;
-  const cls = queue ? " qbadge-queue" : "";
-  return `<button class="qbadge qbadge-compact${cls}" type="button" data-action="quality-badge" data-qbadge="${esc(item.id)}" aria-haspopup="dialog" aria-expanded="false" title="Quality summary">${part(view.backing)}<span class="qbadge-csep">·</span>${part(view.lyrics)}<span class="qbadge-csep">·</span>${part(view.sync)}</button>`;
-}
-
 export function qualityBadgePopoverMarkup(item) {
   const view = qualityBadgeView(item);
   if (!view) return "";
@@ -140,17 +131,13 @@ function progressRowHtml(item) {
   return `<div class="q-prog"><span class="q-prog-label">${esc(PHASE_LABEL[item.phase] || item.phase)}</span><span class="g-bar"><span style="width:${pct}%"></span></span></div>`;
 }
 
-export function queueCardMarkup(item, index, { active = false } = {}) {
+export function queueCardMarkup(item, index) {
   const meta = itemStatus(item);
   const singer = String(item.singer || "").trim();
-  const remove = active
-    ? ""
-    : `<button class="q-remove" type="button" data-remove="${esc(item.id)}" title="Remove from queue" aria-label="Remove ${esc(item.title)} from the queue">×</button>`;
-  return `<article class="q-card ${meta.cls}${active ? " active" : ""}" data-id="${esc(item.id)}">
-        ${remove}
+  return `<article class="q-card ${meta.cls}" data-id="${esc(item.id)}">
+        <button class="q-remove" type="button" data-remove="${esc(item.id)}" title="Remove from queue" aria-label="Remove ${esc(item.title)} from the queue">×</button>
         <div class="q-index">${index + 1}</div>
         <div class="q-main"><div class="q-title"><span class="marquee-text">${esc(item.title)}</span></div><div class="q-artist"><span class="marquee-text">${esc(item.artist)}</span></div>${singer ? `<div class="q-singer"><span class="avatar sm">${esc(initials(singer))}</span>${esc(singer)}</div>` : ""}${preparingItem(item) ? progressRowHtml(item) : ""}</div>
-        <div class="q-tags">${active ? `<span class="q-now">Now</span>` : ""}${qualityCompactMarkup(item, { queue: true }) || `<div class="q-badge badge ${meta.cls}">${esc(meta.short)}</div>`}</div>
       </article>`;
 }
 
@@ -166,12 +153,9 @@ export function recentChipsMarkup(history = []) {
   return `<div class="recent-row"><span class="recent-title">Recently sang</span>${chips}</div>`;
 }
 
-export function queueRailMarkup({ now = null, queue = [], history = [] } = {}) {
-  const items = now ? [now, ...queue] : queue;
-  const cards = items.length
-    ? items
-        .map((item, index) => queueCardMarkup(item, index, { active: Boolean(now) && item.id === now.id }))
-        .join("")
+export function queueRailMarkup({ queue = [], history = [] } = {}) {
+  const cards = queue.length
+    ? queue.map((item, index) => queueCardMarkup(item, index)).join("")
     : `<div class="q-empty">Queue is empty — search for a song or scan the QR code.</div>`;
   return `<div class="rail-head"><h2>Up next</h2><span class="rail-meta" id="rail-meta">${esc(queueSummary(queue))}</span><button class="rail-search" type="button" data-open-search>${SEARCH_ICON}<span>Search a song</span></button></div>
       <div class="rail-cards">${cards}</div>

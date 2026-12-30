@@ -9,7 +9,6 @@ import {
   nowCardMarkup,
   playerHeadMarkup,
   qualityBadgePopoverMarkup,
-  qualityCompactMarkup,
   qualityStackMarkup,
   queueCardMarkup,
   queueRailMarkup,
@@ -160,7 +159,7 @@ test("qualityStackMarkup renders the three quality rows and the popover explains
   assert.equal((pop.match(/class="qbadge-prow"/g) || []).length, 3);
 });
 
-test("qualityCompactMarkup signs the shift and the queue card uses the compact badge", () => {
+test("qualityBadgePopoverMarkup signs the shift and names the provider", () => {
   const item = {
     ...READY_SONG,
     id: "q9",
@@ -170,18 +169,6 @@ test("qualityCompactMarkup signs the shift and the queue card uses the compact b
     shift_sec: -3.2,
     lyrics: { source: "betterlyrics", synced: true, timing: "word" },
   };
-  const compact = qualityCompactMarkup(item);
-  assert.ok(compact.includes('class="qbadge qbadge-compact"'));
-  assert.ok(compact.includes("Instrumental -3.2s"));
-  assert.ok(compact.includes("Found"));
-  assert.ok(compact.includes("Synced · word"));
-
-  const queued = queueCardMarkup(item, 2);
-  assert.ok(queued.includes('class="qbadge qbadge-compact qbadge-queue"'));
-  assert.ok(queued.includes('data-qbadge="q9"'));
-  assert.ok(queued.includes("Instrumental -3.2s"));
-  assert.ok(!queued.includes(">Verified</div>"));
-
   const pop = qualityBadgePopoverMarkup(item);
   assert.ok(pop.includes("aligned 3.2 s earlier"));
   assert.ok(pop.includes('<span class="qbadge-kind">Lyrics</span><span>Found</span>'));
@@ -283,18 +270,18 @@ test("nowCardMarkup adds the live equalizer row and the singer line", () => {
   assert.ok(!noSinger.includes("now-who"));
 });
 
-test("queueCardMarkup shows singer, prep progress and the remove button per card state", () => {
+test("queueCardMarkup shows singer, prep progress and the remove button, with no badge", () => {
   const waiting = queueCardMarkup(READY_SONG, 1);
   assert.ok(waiting.includes('data-remove="q1"'));
   assert.ok(waiting.includes('class="q-singer"'));
   assert.ok(waiting.includes(">J</span>Jordan"));
   assert.ok(!waiting.includes("q-prog"));
+  assert.ok(!waiting.includes("q-tags"));
   assert.ok(!waiting.includes("q-now"));
-
-  const active = queueCardMarkup({ ...READY_SONG, id: "now1", title: "Wonderwall" }, 0, { active: true });
-  assert.ok(active.includes('class="q-card tier-verified active"'));
-  assert.ok(active.includes('class="q-now"'));
-  assert.ok(!active.includes("data-remove"));
+  assert.ok(!waiting.includes("qbadge"));
+  assert.ok(!waiting.includes("q-badge"));
+  assert.ok(!waiting.includes("data-qbadge"));
+  assert.ok(!waiting.includes(">Verified<"));
 
   const preparing = queueCardMarkup(
     { ...READY_SONG, id: "q2", phase: "separating_vocals", tier: null, progress: 64, singer: "" },
@@ -303,11 +290,12 @@ test("queueCardMarkup shows singer, prep progress and the remove button per card
   assert.ok(preparing.includes('class="q-prog"'));
   assert.ok(preparing.includes("Removing vocals…"));
   assert.ok(preparing.includes("width:64%"));
-  assert.ok(preparing.includes(">64%</div>"));
   assert.ok(!preparing.includes("q-singer"));
+  assert.ok(!preparing.includes("q-badge"));
+  assert.ok(!preparing.includes(">64%</div>"));
 });
 
-test("queueRailMarkup builds the Up next header, cards and Recently sang chips", () => {
+test("queueRailMarkup lists waiting songs only, with the header, cards and Recently sang chips", () => {
   const html = queueRailMarkup({
     now: { ...READY_SONG, id: "now1", title: "Wonderwall" },
     queue: [READY_SONG, { ...READY_SONG, id: "q2", title: "Take <On> Me" }],
@@ -316,7 +304,12 @@ test("queueRailMarkup builds the Up next header, cards and Recently sang chips",
   assert.match(html, /<h2>Up next<\/h2>/);
   assert.ok(html.includes("2 songs · ~7 min"));
   assert.ok(html.includes(">1</div>"));
+  assert.ok(html.includes(">2</div>"));
   assert.ok(html.includes("Take &lt;On&gt; Me"));
+  assert.ok(!html.includes("Wonderwall"));
+  assert.ok(!html.includes("q-now"));
+  assert.ok(!html.includes("qbadge"));
+  assert.ok(!html.includes("q-tags"));
   assert.ok(html.includes('class="recent-row"'));
   assert.ok(html.includes("Recently sang"));
   assert.ok(html.includes('data-sing-again="origCCCCCCC"'));

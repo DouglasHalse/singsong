@@ -135,11 +135,6 @@ $("#now-card").addEventListener("click", (event) => {
   if (button) setBacking(button.dataset.source);
 });
 $("#queue-rail").addEventListener("click", (event) => {
-  const badge = event.target.closest(".qbadge[data-qbadge]");
-  if (badge) {
-    toggleQualityPop(badge);
-    return;
-  }
   if (event.target.closest("[data-open-search]")) {
     hostSearch.open();
     return;
@@ -467,7 +462,6 @@ function syncCast(castAppId) {
 function renderQueue() {
   const rail = $("#queue-rail");
   rail.innerHTML = queueRailMarkup({
-    now: state?.now_playing || null,
     queue: state?.queue || [],
     history: state?.history || [],
   });
