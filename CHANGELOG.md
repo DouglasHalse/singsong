@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## [0.7.0-rc.2]
 
 - Chrome/Chromium now passes Google's sign-in check again: the host window's remote debugging for sign-in verification made Chromium report `navigator.webdriver = true`, which Google refused with “This browser or app may not be secure”. The window and the sign-in window now run with `--disable-blink-features=AutomationControlled`.
 
