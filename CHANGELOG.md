@@ -2,7 +2,8 @@
 
 ## [Unreleased]
 
-- Settings → Microphones **Delay test** also shows the native monitor's own delay — the voice-to-speaker delay you hear while singing: 10 ms with PipeWire, 64 ms with WASAPI — next to the measured speaker-to-mic round trip.
+- Settings → Microphones **Delay test** also shows the native monitor's own delay — the voice-to-speaker delay you hear while singing: 10 ms with PipeWire, about 50 ms with WASAPI — next to the measured speaker-to-mic round trip.
+- Windows microphone monitoring runs each microphone as one WASAPI duplex stream (its capture endpoint straight into the default output; WASAPI's own converter joins mismatched mix rates) instead of two streams bridged by a ring buffer: the monitor delay drops from 64 ms to about 49 ms.
 
 ## [0.7.1]
 

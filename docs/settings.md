@@ -102,11 +102,12 @@ and `HostPopup`), `singsong/web/static/app.css` (`.popup`, `.settings-nav`, `.se
   the monitor's own delay — the voice-to-speaker delay you hear while singing, separate from the
   measured speaker-to-mic round trip (which runs through Chrome's audio pipeline on both platforms
   and is roughly platform-independent). `POST /api/mics/monitor` returns `{mode, latency_ms}`:
-  `WindowsMicMonitor.latency_ms()` is `in_stream.latency + out_stream.latency + TARGET_FILL_SEC`
-  (64 ms on the dev PC: 22 + 22 + 20), `NativeMicMonitor.latency_ms()` is the configured loopback
-  latency (`LOOPBACK_LATENCY_MS`, 10 ms) while a loopback runs. The popup keeps
+  `WindowsMicMonitor.latency_ms()` is the sum of the duplex stream's `(input, output)` latencies
+  (22 + 27 ms at the 5 ms block = 49 ms on the dev PC), or `in_stream.latency + out_stream.latency
+  + TARGET_FILL_SEC` (64 ms) on the two-stream ring fallback; `NativeMicMonitor.latency_ms()` is the
+  configured loopback latency (`LOOPBACK_LATENCY_MS`, 10 ms) while a loopback runs. The popup keeps
   `monitorLatencyMs` / `monitorMode` from `syncNativeMonitor` and renders
-  `Monitor delay 64 ms (WASAPI)` / `Monitor delay 10 ms (PipeWire)`; a browser-monitor answer or
+  `Monitor delay 49 ms (WASAPI)` / `Monitor delay 10 ms (PipeWire)`; a browser-monitor answer or
   `stopNativeMonitor` clears the line (there the browser monitor IS the measured path).
 
 ## Layout
