@@ -68,7 +68,7 @@ The dialog is opened from the header **Settings** button (and from the mic pill 
 category). `docs/settings.md` describes the categorized dialog.
 
 **D4 — The sidecar exposes the few capabilities the web page needs beyond its existing API** (localhost
-only, §6): `/api/app`, `/api/support/open-folder`, `/api/support/clear-cache`, `/api/support/autostart`,
+only, §6): `/api/app`, `/api/youtube/signin`, `/api/youtube/status`, `/api/support/open-folder`, `/api/support/clear-cache`, `/api/support/autostart`,
 `/api/support/diagnostics`, `/api/app/quit`, plus derived `setup_needed` on existing payloads. The page is
 plain static JS (no Rust IPC); everything works identically in the packaged app (Windows NSIS, Linux
 AppImage/.deb) and in a source run (`python -m singsong`).
@@ -141,8 +141,8 @@ Every existing control/indicator in the Control Center and Setup is listed with 
 | S3 | Banner `#setup-banner` (`start.html:19`, `setup.js:71-75`) | Dropped — the Get started checklist shows progress itself (numbered markers turn into checks, rail badge counts missing steps) |
 | S4 | `#step-youtube` header + `#state-youtube` Done/Pending (`start.html:23-26`, `setup.js:32-36,77`) | Get started `#step-youtube` row; YouTube Premium controls live in Settings → Playback (`#youtube-card`, `#state-youtube`, `#youtube-confirm`), with an inline `#youtube-confirm-step` in the guide |
 | S5 | YouTube copy (`start.html:28`) | Same card |
-| S6 | `Open YouTube` link → https://www.youtube.com, new tab (`start.html:30`) | Same card, unchanged |
-| S7 | `#youtube-confirm` "I'm signed in" / "Confirmed" (`start.html:31`, `setup.js:80-81,180-182`) | Same card `#youtube-confirm` → `PATCH /api/setup {youtube_confirmed:true}` |
+| S6 | `Open YouTube` link → https://www.youtube.com, new tab (`start.html:30`) | Reactive **Sign in with Google** button (`#youtube-signin`, `#youtube-signin-step`) → `POST /api/youtube/signin`: the sidecar opens Google's YouTube sign-in page (`accounts.google.com/ServiceLogin?service=youtube…`) as an app-style Chrome window of the SingSong profile (`--app`, `--user-data-dir`); when no Chrome path/profile is known (source run) `started: false` and the page opens the URL with `window.open`. Pressing it sets `youtubeWaiting`: the button stays in place, disabled, with a spinner and `Waiting for Google sign-in…`; the `GET /api/youtube/status` poll flips it to S7 once the profile reports a signed-in session. Errors show in `#youtube-error` / `#youtube-step-error` and release the button. |
+| S7 | `#youtube-confirm` "I'm signed in" / "Confirmed" (`start.html:31`, `setup.js:80-81,180-182`) | Confirmed state: the controls and copy are replaced by `#youtube-signed` / `#youtube-step-signed` — `✓ Signed in as <email>` (`#youtube-signed-email`, from `config.youtube_account_email`), or `Signed in to YouTube` when the account lookup came back empty. `#youtube-confirm` / `#youtube-confirm-step` (`I'm signed in` → `PATCH /api/setup {youtube_confirmed:true}`) are hidden unless the payload has `youtube_verify: false` (source runs; see D1) |
 | S8 | `#step-mics` header + `#state-mics` Done/Pending (`start.html:35-38`, `setup.js:78`) | Get started `#step-mics` row: `#mic-step-status` ("N microphones saved." / "No microphones saved yet.") + `#mic-jump` button "Set up microphones" → switches to Microphones; the step's done state is the row's check marker (`#state-mics` is the chip on the Microphones card) |
 | S9 | Microphone copy (`start.html:40`) | Microphones `#mic-intro` copy (merged with the old drawer copy; hidden once microphones are saved) |
 | S10 | `#mic-permission` "Enable microphone access" + errors/status (`start.html:41`, `setup.js:184-196`) | Settings → Microphones `#mic-permission` + `#mic-select-status` / `#mic-select-error` (same messages) |
@@ -286,8 +286,10 @@ buttons per `.btn` (`min-height: 44px`).
    rows and the rail badge show progress.
 2. `.check-list` of `.check-item` rows (`#step-youtube`, `#step-remover`, `#step-mics`, `#step-network`) with a
    numbered `.check-index` that becomes a ✓ in `--ss-ok` when the step is done:
-   - YouTube Premium — copy (`#youtube-step-copy`, hidden once confirmed), `Open YouTube` link,
-     `#youtube-confirm-step` `I'm signed in` (confirms inline, same PATCH as `#youtube-confirm`).
+   - YouTube Premium — copy (`#youtube-step-copy`, hidden once confirmed), reactive
+     `#youtube-signin-step` (`Sign in with Google` → disabled spinner `Waiting for Google sign-in…`),
+     then `#youtube-step-signed` (`✓ Signed in as <email>` / `Signed in to YouTube`); ghost
+     `#youtube-confirm-step` `I'm signed in` only when `youtube_verify` is false; `#youtube-step-error`.
    - Vocal remover — `RECOMMENDED` pill (`#remover-step-pill`), `#remover-step-copy` "SingSong can
      create instrumental versions of any song. Requires a one-time ~7 GB download.", the
      instrumental-search disclaimer `#remover-step-warning` (shown when `backing_mode` is
@@ -314,7 +316,9 @@ buttons per `.btn` (`min-height: 44px`).
    block); `#lyrics-source` (Generated lyrics + LLM fields, Save/Test, warning); `#backing-install`
    (`#backing-install-btn`, progress).
 3. `#youtube-card.settings-card` — `#state-youtube` chip, `#youtube-copy` (hidden once confirmed),
-   `Open YouTube` + `#youtube-confirm` (`I'm signed in` / `Confirmed`, disabled), `#youtube-status`.
+   same reactive control as the Get started step (`#youtube-signin`, `#youtube-signed` with
+   `#youtube-signed-email`, `#youtube-error`) and the ghost `#youtube-confirm` when `youtube_verify`
+   is false.
 
 **Microphones** (one shared `MicMixer` for test and live, §5.3):
 
@@ -623,6 +627,8 @@ All new endpoints call `require_local(request)` (403 for non-local). JSON bodies
 | Endpoint | Request | Response | Behaviour |
 |---|---|---|---|
 | `GET /api/app` | — | `{app_version, platform, os_name, desktop_shell, data_dir, logs_dir, chrome_path, chrome_note, chrome_profile, autostart: {supported, enabled}}` | `app_version` = `__version__`; `platform` is `Windows`, `Linux` or `macOS`; `os_name` = Linux `PRETTY_NAME` (else null); `desktop_shell` = true when spawned by the Tauri shell; `data_dir`/`logs_dir` from `Settings`; `chrome_*` from shell context (null when absent); `autostart` from the autostart manager |
+| `POST /api/youtube/signin` | — | `{started: bool, url}` | Opens Google's YouTube sign-in page (`YOUTUBE_SIGNIN_URL`: `accounts.google.com/ServiceLogin?service=youtube&continue=https://www.youtube.com/`) in an app-style Chrome window of the SingSong profile (`open_chrome_window`: `--app=<url> --user-data-dir=<profile> --no-first-run --no-default-browser-check`, detached). `started: false` when the sidecar has no Chrome path/profile (source run) or Chrome failed to start — the page then opens `url` itself (`window.open`) |
+| `GET /api/youtube/status` | — | `/api/setup` payload (includes `config.youtube_account_email` / `youtube_account_name` and `youtube_verify`) | Verifies the YouTube sign-in against the running SingSong Chrome profile: `devtools_cookies` (`DevToolsActivePort` → browser DevTools WebSocket → `Storage.getCookies`), `youtube_cookies_signed_in` (`.youtube.com` `LOGIN_INFO` + a SAPISID cookie), then `innertube_account` (`account/accounts_list` with SAPISIDHASH authorization; `accountByline` is the email). When signed in and not yet confirmed, sets `youtube_confirmed`, `youtube_account_email`, `youtube_account_name` on the setup store first (account fields empty when the lookup fails). Without remote debugging / Chrome not running it leaves the config untouched |
 | `POST /api/support/open-folder` | `{"kind":"data"}` or `{"kind":"logs"}` | `{"ok": true}`; 400 unknown kind | Creates the folder if missing, then opens it with the OS opener (`os.startfile` on Windows, `open` on macOS, `xdg-open` on Linux), detached, errors → 500 with message |
 | `POST /api/support/clear-cache` | `{"kind":"audio"}` or `{"kind":"prep"}` | `{"ok": true}`; 400 unknown kind | Removes `settings.audio_cache_dir` / `settings.prep_cache_dir` if present (same semantics as `lib.rs::clear_cache`); leaves `vocal_cache/` and `models/` |
 | `POST /api/support/autostart` | `{"enabled": bool}` | `{"supported": bool, "enabled": bool}`; 400 when unsupported | Enable/disable the OS login entry (§6.3); returns the resulting state |
@@ -631,8 +637,10 @@ All new endpoints call `require_local(request)` (403 for non-local). JSON bodies
 
 New module `singsong/support.py` holds: `ShellContext` dataclass (`app_exe`, `chrome_path`,
 `chrome_profile`, `chrome_note`), `platform_label()`, `os_name()`, `open_folder(path)`,
+`open_chrome_window(chrome_path, chrome_profile, url)`, `YOUTUBE_SIGNIN_URL`,
+`devtools_websocket_url(profile)`, `youtube_cookies_signed_in(cookies)`, `youtube_signed_in(profile)`,
 `AutostartManager`, and diagnostics text assembly. `create_app(...)` gains injectable keyword parameters
-`shell: ShellContext | None = None`, `autostart=None`, `folder_opener=None` (defaults wire the real
+`shell: ShellContext | None = None`, `autostart=None`, `folder_opener=None`, `youtube_signin_opener=None`, `youtube_verify=None` (defaults wire the real
 implementations) so tests can substitute fakes, matching the existing `firewall_requester`/`remover`
 pattern. `singsong/__main__.py` adds CLI flags `--app-exe`, `--chrome-path`, `--chrome-profile`,
 `--chrome-note`, builds `ShellContext`, passes it to `create_app`, and runs uvicorn via
@@ -873,8 +881,23 @@ description.
   a window instead of silently dying.
 - **Host screen stays in Chrome** (D1): moving `/host` into the Tauri webview was rejected — YouTube
   Premium sign-in is blocked/unsupported in embedded webviews, and Cast + microphone permission belong
-  to the dedicated Chrome profile. `open_in_chrome`'s argv (`--app=http://localhost:8765/host?v=<version>`
-  + `--user-data-dir=<profile>`) is unchanged.
+  to the dedicated Chrome profile. `open_in_chrome`'s argv is `--app=http://localhost:8765/host?v=<version>`
+  + `--user-data-dir=<profile>` + `--remote-debugging-port=0`.
+- **YouTube sign-in is verified over the DevTools endpoint** (`--remote-debugging-port=0`): Chrome
+  writes the random loopback port it picked to `<profile>/DevToolsActivePort`; the sidecar connects
+  to `ws://127.0.0.1:<port>/devtools/browser/<id>` and calls `Storage.getCookies`. A session counts
+  as signed in with `.youtube.com` `LOGIN_INFO` plus `SAPISID` / `__Secure-3PAPISID` /
+  `__Secure-1PAPISID` (yt-dlp's rule, `youtube_cookies_signed_in`). `innertube_account` then posts
+  `account/accounts_list` to YouTube with SAPISIDHASH auth and the profile's cookie jar to read the
+  selected account (`accountByline` = email, `accountName` = name); `GET /api/youtube/status`
+  confirms `youtube_confirmed` and stores `youtube_account_email` / `youtube_account_name`
+  server-side. Cookie values are never logged or stored. Trade-off: a local process running as the
+  same user can connect to that loopback port and read the profile's cookies; web pages cannot (the
+  DevTools endpoint rejects non-local Host headers and cross-origin WebSockets). The seeded profile's
+  cookie DB cannot be read from disk while Chrome runs (exclusive lock), so this is the only way to
+  see the live session. The setup payload reports `youtube_verify` (`shell.chrome_profile` present);
+  when it is false (source runs, older shells) the popup does not poll and the **I'm signed in**
+  buttons remain as the manual path.
 - **The host window closing does not quit SingSong**: the tray shell and server keep running (a party
   with Cast keeps going); reopen with tray `Open SingSong`. `Quit SingSong` is in Settings → App and the
   tray.

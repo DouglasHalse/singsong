@@ -113,7 +113,7 @@ globalThis.document = {
 globalThis.window = { confirm: () => true };
 globalThis.requestAnimationFrame = () => 0;
 
-const { HostPopup, LLM_REFINE_WARNING } = await import(
+const { HostPopup, LLM_REFINE_WARNING, YOUTUBE_SIGNIN_LABEL, YOUTUBE_WAITING_LABEL, YOUTUBE_SIGNED_NONE, youtubeSignInView } = await import(
   "../../singsong/web/static/js/host-popup.js"
 );
 
@@ -134,6 +134,9 @@ function setupPayload({
   llm_model = null,
   setup_complete = true,
   youtube_confirmed = true,
+  youtube_account_email = "",
+  youtube_account_name = "",
+  youtube_verify = true,
   network_confirmed = true,
   guest_control = false,
   mic_device_ids = [],
@@ -143,6 +146,8 @@ function setupPayload({
     config: {
       setup_complete,
       youtube_confirmed,
+      youtube_account_email,
+      youtube_account_name,
       network_confirmed,
       guest_control,
       mic_device_ids,
@@ -155,6 +160,7 @@ function setupPayload({
       llm_model,
     },
     missing,
+    youtube_verify,
     room_code: "ABCD",
     guest_url: "http://192.168.1.50:8765/guest",
     display_url: "http://192.168.1.50:8765/display?room=ABCD",
@@ -943,6 +949,11 @@ test("Settings shell is organized into categories with a Get started guide", () 
   assert.match(html, />Display</);
   assert.match(html, />App</);
   assert.match(html, /class="check-list"/);
+  assert.equal((html.match(/Sign in with Google/g) || []).length, 2);
+  assert.match(html, /class="btn google" id="youtube-signin-step"/);
+  assert.match(html, /class="btn google" id="youtube-signin"/);
+  assert.doesNotMatch(html, /Open YouTube/);
+  assert.doesNotMatch(html, /Sign into Premium in this browser/);
 });
 
 test("Get started shows only while setup is needed and disappears after finishing", () => {
@@ -1018,30 +1029,237 @@ test("opening Settings lands on Get started while setup is needed and Playback a
   }
 });
 
-test("YouTube Premium copy and confirm buttons collapse once signed in", () => {
+test("youtubeSignInView maps the reactive button states", () => {
+  assert.deepEqual(youtubeSignInView({ youtube_confirmed: false }, true, false), {
+    state: "idle",
+    label: YOUTUBE_SIGNIN_LABEL,
+    fallback: false,
+  });
+  assert.deepEqual(youtubeSignInView({ youtube_confirmed: false }, true, true), {
+    state: "waiting",
+    label: YOUTUBE_WAITING_LABEL,
+    fallback: false,
+  });
+  assert.deepEqual(youtubeSignInView({ youtube_confirmed: false }, false, false), {
+    state: "idle",
+    label: YOUTUBE_SIGNIN_LABEL,
+    fallback: true,
+  });
+  assert.deepEqual(
+    youtubeSignInView({ youtube_confirmed: true, youtube_account_email: "singer@gmail.com" }, true, true),
+    { state: "done", prefix: "Signed in as ", email: "singer@gmail.com", fallback: false },
+  );
+  assert.deepEqual(youtubeSignInView({ youtube_confirmed: true }, true, false), {
+    state: "done",
+    prefix: YOUTUBE_SIGNED_NONE,
+    email: "",
+    fallback: false,
+  });
+});
+
+test("YouTube step and card show Signed in as <email> once signed in", () => {
   const popup = resetDom();
   popup.applyPayload(
     setupPayload({ setup_complete: false, youtube_confirmed: false, missing: ["youtube"] }),
   );
-  assert.equal(el("youtube-confirm").disabled, false);
-  assert.equal(el("youtube-confirm").textContent, "I'm signed in");
-  assert.equal(el("youtube-confirm-step").disabled, false);
+  assert.equal(el("youtube-signin").hidden, false);
+  assert.equal(el("youtube-signin-step").hidden, false);
+  assert.equal(el("youtube-signin").disabled, false);
+  assert.equal(el("youtube-signed").hidden, true);
+  assert.equal(el("youtube-step-signed").hidden, true);
   assert.equal(el("youtube-copy").hidden, false);
   assert.equal(el("youtube-step-copy").hidden, false);
   assert.equal(el("state-youtube").textContent, "Pending");
   assert.equal(el("step-youtube").classList.contains("done"), false);
 
   popup.applyPayload(
-    setupPayload({ setup_complete: false, youtube_confirmed: true, missing: ["microphones"] }),
+    setupPayload({
+      setup_complete: false,
+      youtube_confirmed: true,
+      youtube_account_email: "singer@gmail.com",
+      missing: ["microphones"],
+    }),
   );
-  assert.equal(el("youtube-confirm").disabled, true);
-  assert.equal(el("youtube-confirm").textContent, "Confirmed");
-  assert.equal(el("youtube-confirm-step").disabled, true);
-  assert.equal(el("youtube-confirm-step").textContent, "Confirmed");
+  assert.equal(el("youtube-signin").hidden, true);
+  assert.equal(el("youtube-signin-step").hidden, true);
   assert.equal(el("youtube-copy").hidden, true);
   assert.equal(el("youtube-step-copy").hidden, true);
   assert.equal(el("state-youtube").textContent, "Done");
   assert.equal(el("step-youtube").classList.contains("done"), true);
+  assert.equal(el("youtube-signed").hidden, false);
+  assert.equal(el("youtube-signed-prefix").textContent, "Signed in as ");
+  assert.equal(el("youtube-signed-email").textContent, "singer@gmail.com");
+  assert.equal(el("youtube-signed-email").hidden, false);
+  assert.equal(el("youtube-step-signed").hidden, false);
+  assert.equal(el("youtube-step-signed-prefix").textContent, "Signed in as ");
+  assert.equal(el("youtube-step-signed-email").textContent, "singer@gmail.com");
+
+  popup.applyPayload(
+    setupPayload({ setup_complete: false, youtube_confirmed: true, missing: ["microphones"] }),
+  );
+  assert.equal(el("youtube-signed-prefix").textContent, YOUTUBE_SIGNED_NONE);
+  assert.equal(el("youtube-signed-email").textContent, "");
+  assert.equal(el("youtube-signed-email").hidden, true);
+});
+
+test("the manual I'm signed in button only exists where the server cannot verify the profile", () => {
+  const popup = resetDom();
+  popup.applyPayload(
+    setupPayload({ setup_complete: false, youtube_confirmed: false, missing: ["youtube"] }),
+  );
+  assert.equal(el("youtube-confirm").hidden, true);
+  assert.equal(el("youtube-confirm-step").hidden, true);
+
+  popup.applyPayload(
+    setupPayload({
+      setup_complete: false,
+      youtube_confirmed: false,
+      youtube_verify: false,
+      missing: ["youtube"],
+    }),
+  );
+  assert.equal(el("youtube-confirm").hidden, false);
+  assert.equal(el("youtube-confirm-step").hidden, false);
+  assert.match(popup.root.innerHTML, /id="youtube-confirm"[^>]*>I'm signed in</);
+  assert.match(popup.root.innerHTML, /id="youtube-confirm-step"[^>]*>I'm signed in</);
+  assert.equal(el("youtube-confirm").disabled, false);
+});
+
+test("Sign in with Google enters the waiting state; window.open covers source runs", async () => {
+  const popup = resetDom();
+  popup.root.hidden = false;
+  popup.applyPayload(
+    setupPayload({ setup_complete: false, youtube_confirmed: false, missing: ["youtube"] }),
+  );
+  const calls = [];
+  globalThis.fetch = async (path, options = {}) => {
+    calls.push([path, options.method || "GET"]);
+    return { ok: true, json: async () => ({ started: true, url: "https://accounts.google.com/x" }) };
+  };
+  const opened = [];
+  globalThis.window.open = (...args) => {
+    opened.push(args);
+    return {};
+  };
+  try {
+    el("youtube-signin-step").emit("click");
+    assert.equal(el("youtube-signin-step").disabled, true, "disabled as soon as it is pressed");
+    await nextTick();
+    await nextTick();
+    assert.deepEqual(calls, [["/api/youtube/signin", "POST"]]);
+    assert.deepEqual(opened, [], "the server opened the sign-in window itself");
+    assert.equal(el("youtube-signin-step").disabled, true);
+    assert.equal(el("youtube-signin").disabled, true);
+    assert.match(el("youtube-signin-step").innerHTML, /class="spinner"/);
+    assert.match(el("youtube-signin-step").innerHTML, /Waiting for Google sign-in…/);
+    assert.ok(popup.youtubePoll, "waiting starts the verification poll");
+    popup.close();
+    assert.equal(popup.youtubePoll, null);
+    assert.equal(popup.youtubeWaiting, false);
+
+    popup.root.hidden = false;
+    popup.applyPayload(
+      setupPayload({
+        setup_complete: false,
+        youtube_confirmed: false,
+        youtube_verify: false,
+        missing: ["youtube"],
+      }),
+    );
+    globalThis.fetch = async () => ({
+      ok: true,
+      json: async () => ({ started: false, url: "https://accounts.google.com/x" }),
+    });
+    el("youtube-signin").emit("click");
+    await nextTick();
+    await nextTick();
+    assert.deepEqual(opened, [["https://accounts.google.com/x", "_blank", "noopener"]]);
+    assert.equal(el("youtube-signin").disabled, false, "no waiting state without verification");
+    assert.equal(el("youtube-signin").hidden, false);
+    assert.equal(el("youtube-confirm").hidden, false);
+    assert.equal(popup.youtubePoll, null);
+  } finally {
+    popup.close();
+    delete globalThis.fetch;
+    delete globalThis.window.open;
+  }
+});
+
+test("a failed sign-in request shows the error and releases the button", async () => {
+  const popup = resetDom();
+  popup.applyPayload(
+    setupPayload({ setup_complete: false, youtube_confirmed: false, missing: ["youtube"] }),
+  );
+  globalThis.fetch = async () => ({ ok: false, status: 500, json: async () => ({ detail: "Chrome failed to start" }) });
+  try {
+    el("youtube-signin-step").emit("click");
+    await nextTick();
+    await nextTick();
+    assert.equal(el("youtube-signin-step").disabled, false);
+    assert.equal(el("youtube-step-error").hidden, false);
+    assert.equal(el("youtube-step-error").textContent, "Chrome failed to start");
+  } finally {
+    popup.close();
+    delete globalThis.fetch;
+  }
+});
+
+test("the background poll resolves the button to Signed in as <email>", async () => {
+  const notReady = setupPayload({
+    setup_complete: false,
+    youtube_confirmed: false,
+    missing: ["youtube"],
+  });
+  const verified = setupPayload({
+    setup_complete: false,
+    youtube_confirmed: true,
+    youtube_account_email: "singer@gmail.com",
+    missing: ["microphones"],
+  });
+  globalThis.fetch = async (path) => ({
+    ok: true,
+    json: async () => (path === "/api/youtube/status" ? verified : notReady),
+  });
+  try {
+    const popup = resetDom();
+    popup.root.hidden = false;
+    popup.applyPayload(notReady);
+    popup.syncYouTubePoll();
+    assert.ok(popup.youtubePoll, "the dialog polls /api/youtube/status while unconfirmed");
+    await popup.refreshYouTubeStatus();
+    assert.equal(popup.youtubePoll, null, "confirming stops the poll");
+    assert.equal(el("step-youtube").classList.contains("done"), true);
+    assert.equal(el("youtube-signin").hidden, true);
+    assert.equal(el("youtube-step-signed").hidden, false);
+    assert.equal(el("youtube-step-signed-prefix").textContent, "Signed in as ");
+    assert.equal(el("youtube-step-signed-email").textContent, "singer@gmail.com");
+
+    const pending = resetDom();
+    pending.root.hidden = false;
+    globalThis.fetch = async () => ({ ok: true, json: async () => notReady });
+    pending.applyPayload(notReady);
+    await pending.refreshYouTubeStatus();
+    assert.equal(el("step-youtube").classList.contains("done"), false);
+    pending.syncYouTubePoll();
+    assert.ok(pending.youtubePoll);
+    pending.close();
+    assert.equal(pending.youtubePoll, null, "closing the dialog stops the poll");
+
+    const unverifiable = resetDom();
+    unverifiable.applyPayload(
+      setupPayload({
+        setup_complete: false,
+        youtube_confirmed: false,
+        youtube_verify: false,
+        missing: ["youtube"],
+      }),
+    );
+    unverifiable.root.hidden = false;
+    unverifiable.syncYouTubePoll();
+    assert.equal(unverifiable.youtubePoll, null, "no polling without verification");
+  } finally {
+    delete globalThis.fetch;
+  }
 });
 
 test("Microphone instructions collapse once microphones are saved", () => {

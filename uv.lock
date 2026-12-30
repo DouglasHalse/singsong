@@ -1152,6 +1152,7 @@ dependencies = [
     { name = "segno" },
     { name = "sounddevice", marker = "sys_platform == 'win32'" },
     { name = "uvicorn", extra = ["standard"] },
+    { name = "websockets" },
     { name = "yt-dlp" },
 ]
 
@@ -1175,6 +1176,7 @@ requires-dist = [
     { name = "segno", specifier = ">=1.6" },
     { name = "sounddevice", marker = "sys_platform == 'win32'", specifier = ">=0.5.1" },
     { name = "uvicorn", extras = ["standard"], specifier = ">=0.30" },
+    { name = "websockets", specifier = ">=13" },
     { name = "yt-dlp", specifier = ">=2025.1.1" },
 ]
 
