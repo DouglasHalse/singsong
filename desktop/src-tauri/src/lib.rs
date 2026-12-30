@@ -675,6 +675,9 @@ fn open_in_chrome(app: &AppHandle, page: &str) -> Result<(), String> {
         // Remote debugging sets navigator.webdriver = true, and Google's sign-in refuses
         // such a browser with "This browser or app may not be secure".
         .arg("--disable-blink-features=AutomationControlled")
+        // Chrome lists --disable-blink-features under its bad-flag infobar ("unsupported
+        // command-line flag"); --test-type is the documented way to switch that bar off.
+        .arg("--test-type")
         .arg("--no-first-run")
         .arg("--no-default-browser-check")
         .stdin(Stdio::null())

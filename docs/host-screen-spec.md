@@ -627,7 +627,7 @@ All new endpoints call `require_local(request)` (403 for non-local). JSON bodies
 | Endpoint | Request | Response | Behaviour |
 |---|---|---|---|
 | `GET /api/app` | — | `{app_version, platform, os_name, desktop_shell, data_dir, logs_dir, chrome_path, chrome_note, chrome_profile, autostart: {supported, enabled}}` | `app_version` = `__version__`; `platform` is `Windows`, `Linux` or `macOS`; `os_name` = Linux `PRETTY_NAME` (else null); `desktop_shell` = true when spawned by the Tauri shell; `data_dir`/`logs_dir` from `Settings`; `chrome_*` from shell context (null when absent); `autostart` from the autostart manager |
-| `POST /api/youtube/signin` | — | `{started: bool, url}` | Opens Google's YouTube sign-in page (`YOUTUBE_SIGNIN_URL`: `accounts.google.com/ServiceLogin?service=youtube&continue=https://www.youtube.com/`) in an app-style Chrome window of the SingSong profile (`open_chrome_window`: `--app=<url> --user-data-dir=<profile> --disable-blink-features=AutomationControlled --no-first-run --no-default-browser-check`, detached). `started: false` when the sidecar has no Chrome path/profile (source run) or Chrome failed to start — the page then opens `url` itself (`window.open`) |
+| `POST /api/youtube/signin` | — | `{started: bool, url}` | Opens Google's YouTube sign-in page (`YOUTUBE_SIGNIN_URL`: `accounts.google.com/ServiceLogin?service=youtube&continue=https://www.youtube.com/`) in an app-style Chrome window of the SingSong profile (`open_chrome_window`: `--app=<url> --user-data-dir=<profile> --disable-blink-features=AutomationControlled --test-type --no-first-run --no-default-browser-check`, detached). `started: false` when the sidecar has no Chrome path/profile (source run) or Chrome failed to start — the page then opens `url` itself (`window.open`) |
 | `GET /api/youtube/status` | — | `/api/setup` payload (includes `config.youtube_account_email` / `youtube_account_name` and `youtube_verify`) | Verifies the YouTube sign-in against the running SingSong Chrome profile: `devtools_cookies` (`DevToolsActivePort` → browser DevTools WebSocket → `Storage.getCookies`), `youtube_cookies_signed_in` (`.youtube.com` `LOGIN_INFO` + a SAPISID cookie), then `innertube_account` (`account/accounts_list` with SAPISIDHASH authorization; `accountByline` is the email). When signed in and not yet confirmed, sets `youtube_confirmed`, `youtube_account_email`, `youtube_account_name` on the setup store first (account fields empty when the lookup fails) and calls the window closer (`close_youtube_signin_window`: DevTools HTTP `/json/list` → `/json/close/<id>` for page targets on Google/YouTube origins) so the sign-in window closes itself. Without remote debugging / Chrome not running it leaves the config untouched |
 | `POST /api/support/open-folder` | `{"kind":"data"}` or `{"kind":"logs"}` | `{"ok": true}`; 400 unknown kind | Creates the folder if missing, then opens it with the OS opener (`os.startfile` on Windows, `open` on macOS, `xdg-open` on Linux), detached, errors → 500 with message |
 | `POST /api/support/clear-cache` | `{"kind":"audio"}` or `{"kind":"prep"}` | `{"ok": true}`; 400 unknown kind | Removes `settings.audio_cache_dir` / `settings.prep_cache_dir` if present (same semantics as `lib.rs::clear_cache`); leaves `vocal_cache/` and `models/` |
@@ -638,7 +638,8 @@ All new endpoints call `require_local(request)` (403 for non-local). JSON bodies
 New module `singsong/support.py` holds: `ShellContext` dataclass (`app_exe`, `chrome_path`,
 `chrome_profile`, `chrome_note`), `platform_label()`, `os_name()`, `open_folder(path)`,
 `open_chrome_window(chrome_path, chrome_profile, url)`, `YOUTUBE_SIGNIN_URL`,
-`devtools_websocket_url(profile)`, `youtube_cookies_signed_in(cookies)`, `youtube_signed_in(profile)`,
+`devtools_active_port(profile)`, `devtools_websocket_url(profile)`, `youtube_cookies_signed_in(cookies)`,
+`youtube_account_from_profile(profile)`, `close_youtube_signin_window(profile)`,
 `AutostartManager`, and diagnostics text assembly. `create_app(...)` gains injectable keyword parameters
 `shell: ShellContext | None = None`, `autostart=None`, `folder_opener=None`, `youtube_signin_opener=None`, `youtube_verify=None`, `youtube_window_closer=None` (defaults wire the real
 implementations) so tests can substitute fakes, matching the existing `firewall_requester`/`remover`
@@ -882,7 +883,8 @@ description.
 - **Host screen stays in Chrome** (D1): moving `/host` into the Tauri webview was rejected — YouTube
   Premium sign-in is blocked/unsupported in embedded webviews, and Cast + microphone permission belong
   to the dedicated Chrome profile. `open_in_chrome`'s argv is `--app=http://localhost:8765/host?v=<version>`
-  + `--user-data-dir=<profile>` + `--remote-debugging-port=0` + `--disable-blink-features=AutomationControlled`.
+  + `--user-data-dir=<profile>` + `--remote-debugging-port=0` + `--disable-blink-features=AutomationControlled`
+  + `--test-type`.
 - **`--disable-blink-features=AutomationControlled` keeps Google sign-in working**: Chromium sets
   `navigator.webdriver = true` whenever remote debugging is enabled, and Google's sign-in gate
   answers such a browser with `/v3/signin/rejected` — "This browser or app may not be secure. Try
@@ -890,6 +892,11 @@ description.
   false (verified on Ubuntu snap Chromium 159: plain `--remote-debugging-port=0` → rejected;
   with the flag → identifier page answers normally). `open_chrome_window` carries it too for
   when the sign-in window starts the browser itself.
+- **`--test-type` keeps the host window free of Chrome's bad-flag infobar**:
+  `--disable-blink-features` is on Chrome's `kBadFlags` list (`bad_flags_prompt.cc`), so without
+  it the window shows "You are using an unsupported command-line flag … Stability and security
+  will suffer." `AddInfoBarsIfNecessary` returns before `ShowBadFlagsPrompt` when `--test-type`
+  is on the startup command line (same switch Selenium adds for this reason), so no bar is shown.
 - **The sign-in window closes itself once the session is verified**:
   `close_youtube_signin_window` lists the host browser's page targets over the DevTools HTTP
   endpoint (`/json/list`) and closes the Google/YouTube ones (`/json/close/<id>`) right after
