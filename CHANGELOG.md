@@ -1,10 +1,10 @@
 # Changelog
 
-## [Unreleased]
+## [0.7.2]
 
 - Settings → Microphones **Delay test** also shows the native monitor's own delay — the voice-to-speaker delay you hear while singing: 10 ms with PipeWire, about 50 ms with WASAPI — next to the measured speaker-to-mic round trip.
 - Windows microphone monitoring runs each microphone as one WASAPI duplex stream (its capture endpoint straight into the default output; WASAPI's own converter joins mismatched mix rates) instead of two streams bridged by a ring buffer: the monitor delay drops from 64 ms to about 49 ms.
-- Song cards on guest phones and the TV display's **Up next** queue no longer show the tier badge (`Neural instrumental · synced lyrics`, `Neural`, …); a song still being prepared keeps its phase and progress.
+- Song cards on guest phones and the TV display's **Up next** queue no longer show the tier badge (`Neural instrumental · synced lyrics`, `Neural`, …); on the TV display a song still being prepared keeps its phase row and progress badge.
 - The phone page drops the **Now singing** header and **Live** indicator, leaving the queue more room, and covers itself with a **Reconnecting…** overlay whenever its live connection is down.
 - The phone page no longer shows song preparation status or progress on its cards: a song being prepared or waiting shows only its title, artist and singer, giving the queue more room; preparation progress stays on the host and TV display.
 
