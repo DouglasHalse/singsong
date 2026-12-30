@@ -205,6 +205,7 @@ def test_open_chrome_window_launches_an_app_window_of_the_singsong_profile(tmp_p
     assert argv[1] == f"--app={YOUTUBE_SIGNIN_URL}"
     assert argv[2] == f"--user-data-dir={profile}"
     assert "--disable-blink-features=AutomationControlled" in argv
+    assert "--test-type" in argv
     assert "--no-first-run" in argv
     assert "--no-default-browser-check" in argv
     assert kwargs["stdout"] is subprocess.DEVNULL
