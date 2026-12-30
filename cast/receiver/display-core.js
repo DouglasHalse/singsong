@@ -78,6 +78,21 @@ export function setupMarquees(root) {
   });
 }
 
+// Mirrors setupPeekLines in shared.js; the Cast receiver bundles this module standalone.
+export function setupPeekLines(root) {
+  if (!root?.querySelectorAll) return;
+  root.querySelectorAll(".peek-line").forEach((el) => {
+    el.classList.remove("is-scrolling");
+    el.style.removeProperty("--peek-distance");
+    el.style.removeProperty("--peek-duration");
+    const plan = marqueeMetrics(el.scrollWidth, el.clientWidth);
+    if (!plan) return;
+    el.style.setProperty("--peek-distance", `${plan.distance}px`);
+    el.style.setProperty("--peek-duration", `${plan.durationSec}s`);
+    el.classList.add("is-scrolling");
+  });
+}
+
 function esc(value) {
   return String(value ?? "").replace(/[&<>"']/g, (ch) => ({
     "&": "&amp;",
@@ -630,8 +645,8 @@ export function displayMarkup(snapshot, lineIdx = -1, { stale = false, paused = 
       <div class="disp-player-body">
         <div class="disp-center disp-prep-main">
           <div class="disp-eyebrow">Preparing song</div>
-          <h1>${esc(now?.title || "")}</h1>
-          <div class="disp-sub">${esc(now?.artist || "")}</div>
+          <h1 class="peek-line"><span class="peek-text">${esc(now?.title || "")}</span></h1>
+          <div class="disp-sub peek-line"><span class="peek-text">${esc(now?.artist || "")}</span></div>
           <div class="disp-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><span class="disp-bar-fill" style="width:${pct}%"></span></div>
           <div class="disp-phase">${esc(prepPhaseLabel(now))}</div>
         </div>
@@ -660,7 +675,7 @@ export function displayMarkup(snapshot, lineIdx = -1, { stale = false, paused = 
       (Number.isFinite(Number(timeSec)) ? Number(timeSec) : 0) + (Number(now?.shift_sec) || 0);
     stage = `<section class="disp-stage disp-player">
       <div class="disp-meta">
-        <div class="disp-meta-main">${eq}<span class="disp-track">${esc(now?.title || "")} · ${esc(now?.artist || "")}</span>${singer}</div>
+        <div class="disp-meta-main">${eq}<span class="disp-track peek-line"><span class="peek-text">${esc(now?.title || "")} · ${esc(now?.artist || "")}</span></span>${singer}</div>
         ${qualityBarMarkup(now)}
       </div>
       <div class="disp-player-body">
@@ -781,7 +796,11 @@ export function createDisplaySurface(root) {
       const box = root.querySelector("#disp-lyrics");
       if (box) positionLyricsView(box, { animate: false });
       setupMarquees(root);
-      globalThis.document?.fonts?.ready?.then(() => setupMarquees(root));
+      setupPeekLines(root);
+      globalThis.document?.fonts?.ready?.then(() => {
+        setupMarquees(root);
+        setupPeekLines(root);
+      });
       bindTimeline();
       paintTimeline(snapshot, hostNowMs);
       return;

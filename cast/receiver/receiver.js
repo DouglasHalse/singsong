@@ -3,6 +3,7 @@ import {
   createDisplaySurface,
   positionLyricsView,
   setupMarquees,
+  setupPeekLines,
 } from "./display-core.js";
 
 const app = document.getElementById("app");
@@ -24,6 +25,7 @@ window.addEventListener("resize", () => {
   const box = document.getElementById("disp-lyrics");
   if (box) positionLyricsView(box, { animate: false });
   setupMarquees(app);
+  setupPeekLines(app);
 });
 
 const context = window.cast.framework.CastReceiverContext.getInstance();

@@ -106,6 +106,22 @@ export function setupMarquees(root) {
   });
 }
 
+// Single-line title/artist fields (processing screen, lyrics header): the line itself clips and
+// scrolls its tail into view when the text overflows, with the queue marquee's distance/duration.
+export function setupPeekLines(root) {
+  if (!root?.querySelectorAll) return;
+  root.querySelectorAll(".peek-line").forEach((el) => {
+    el.classList.remove("is-scrolling");
+    el.style.removeProperty("--peek-distance");
+    el.style.removeProperty("--peek-duration");
+    const plan = marqueeMetrics(el.scrollWidth, el.clientWidth);
+    if (!plan) return;
+    el.style.setProperty("--peek-distance", `${plan.distance}px`);
+    el.style.setProperty("--peek-duration", `${plan.durationSec}s`);
+    el.classList.add("is-scrolling");
+  });
+}
+
 export function esc(value) {
   return String(value ?? "").replace(/[&<>"']/g, (ch) => ({
     "&": "&amp;",

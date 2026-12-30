@@ -23,6 +23,7 @@ import {
   queueMarkup,
   queueStructureKey,
   queueSummaryText,
+  setupPeekLines,
   stageStructureKey,
   stripWordTiming,
   structureKey,
@@ -118,6 +119,49 @@ test("estimateServerOffset picks the lowest-RTT sample", () => {
   ]);
   assert.equal(offset, 5055);
   assert.equal(estimateServerOffset([]), 0);
+});
+
+test("preparing title/artist and the player header are single peek lines", () => {
+  const preparing = snapshot({
+    mode: "preparing",
+    now: { ...snapshot().now, phase: "separating_vocals", progress: 42, tier: null, lyrics: null },
+  });
+  const prepHtml = displayMarkup(preparing, -1);
+  assert.ok(prepHtml.includes('<h1 class="peek-line"><span class="peek-text">Creep</span></h1>'));
+  assert.ok(prepHtml.includes('<div class="disp-sub peek-line"><span class="peek-text">Radiohead</span></div>'));
+
+  const playing = displayMarkup(snapshot(), 0, { timeSec: 0 });
+  assert.ok(
+    playing.includes('<span class="disp-track peek-line"><span class="peek-text">Creep · Radiohead</span></span>'),
+  );
+});
+
+test("display setupPeekLines scrolls only the overflowing lines", () => {
+  const make = (scrollWidth, clientWidth) => {
+    const classes = new Set();
+    const props = new Map();
+    return {
+      scrollWidth,
+      clientWidth,
+      classList: {
+        add: (name) => classes.add(name),
+        remove: (name) => classes.delete(name),
+        contains: (name) => classes.has(name),
+      },
+      style: {
+        setProperty: (name, value) => props.set(name, value),
+        removeProperty: (name) => props.delete(name),
+        getPropertyValue: (name) => props.get(name) || "",
+      },
+    };
+  };
+  const overflowing = make(1500, 900);
+  const fitting = make(300, 900);
+  setupPeekLines({ querySelectorAll: () => [overflowing, fitting] });
+  assert.equal(overflowing.classList.contains("is-scrolling"), true);
+  assert.equal(overflowing.style.getPropertyValue("--peek-distance"), "600px");
+  assert.equal(overflowing.style.getPropertyValue("--peek-duration"), "18s");
+  assert.equal(fitting.classList.contains("is-scrolling"), false);
 });
 
 test("structureKey changes on queue/mode but not playback-only changes", () => {

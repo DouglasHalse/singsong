@@ -1,4 +1,4 @@
-import { esc, isStaleState, itemStatus, PHASE_LABEL, setupMarquees, writeClipboard } from "./shared.js";
+import { esc, isStaleState, itemStatus, PHASE_LABEL, setupMarquees, setupPeekLines, writeClipboard } from "./shared.js";
 import { joinCardMarkup, joinHintMarkup, nowCardMarkup, playerHeadMarkup, qualityBadgePopoverMarkup, queueRailMarkup, timelineMarkup, transportMarkup } from "./host-view.js";
 import { HostPlayer } from "./player.js";
 import { mountHostTimeline } from "./host-timeline.js";
@@ -551,6 +551,8 @@ async function copyJoinLink() {
 window.addEventListener("resize", () => {
   const rail = $("#queue-rail");
   if (rail) setupMarquees(rail);
+  const stage = $("#stage");
+  if (stage) setupPeekLines(stage);
 });
 
 function lobbyHtml() {
@@ -575,8 +577,8 @@ function preparingHtml(now) {
   const pct = prepProgress(now);
   return `<section class="screen prep-screen">
     <div class="eyebrow">Preparing song</div>
-    <h1 class="prep-title">${esc(now.title)}</h1>
-    <div class="prep-artist">${esc(now.artist)}</div>
+    <h1 class="prep-title peek-line"><span class="peek-text">${esc(now.title)}</span></h1>
+    <div class="prep-artist peek-line"><span class="peek-text">${esc(now.artist)}</span></div>
     <div class="prep-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><span id="prep-bar-fill" style="width:${pct}%"></span></div>
     <div class="prep-phase" id="prep-phase">${esc(PHASE_LABEL[now.phase] || now.phase)} · ${pct}%</div>
     <button class="btn ghost" data-action="skip">Skip this song</button>
@@ -702,6 +704,8 @@ function render() {
     renderedHeadKey = mode === "player" ? playerStateKey(now) : "";
     renderStage(mode, now);
     timeline.refresh();
+    setupPeekLines($("#stage"));
+    document.fonts?.ready?.then(() => setupPeekLines($("#stage")));
   } else if (mode === "preparing") {
     updatePrepProgress(now);
   } else if (mode === "player") {
@@ -710,7 +714,10 @@ function render() {
     if (headKey !== renderedHeadKey) {
       renderedHeadKey = headKey;
       const head = $("#stage .player-head");
-      if (head) head.innerHTML = playerHeadMarkup(now);
+      if (head) {
+        head.innerHTML = playerHeadMarkup(now);
+        setupPeekLines(head);
+      }
     }
   }
   if (mode === "player" && sessionStarted) {
