@@ -345,18 +345,20 @@ relative-import closure and matches the PyInstaller spec.
 
 One-time cost: ~15 MB for uv plus ~4 GB of packages (5.2 GB venv), plus the Qwen3-ASR speech
 runtime (~30 MB llama.cpp Vulkan build + 2.5 GB GGUF model, sha256-checked, staged to
-`<data_dir>/tools/llama/` and `<data_dir>/models/qwen3-asr/`) and faster-whisper's
+`<data_dir>/tools/llama/` and `<data_dir>/models/qwen3-asr/`), faster-whisper's
 `large-v3-turbo` word-clock model (~1.6 GB, downloaded into the Hugging Face cache under
-`<data_dir>/models` by the remover environment); an install that predates the speech runtime
+`<data_dir>/models` by the remover environment) and the separation model — Mel-Band RoFormer
+(~0.9 GB) on CUDA, MDX-Net ONNX (~67 MB) on CPU, fetched through the remover CLI's
+`--prefetch-separation-model` for the device tier. An install that predates the speech runtime
 fetches it in the background on startup or when settings switch Qwen3-ASR on for Local
 processing; a failed download can be retried with **Retry download** in the Qwen3-ASR
 option. Measured end-to-end on the
 3080 Ti host (2026-12-27, fresh data dir, uv 0.14.0 downloaded by the installer): 450 s to
 `state: done` with a cold uv cache, including the uv download and `uv sync`; the installed tree
 imports torch 2.16.0+cu132, `run.py --help` runs from the staged copy, and `/api/setup` flips
-to `available: true` without a restart. The Mel-Band RoFormer checkpoint (~0.9 GB) still
-downloads on first use into `<data_dir>/models` — inside the separation stage, where the
-progress heartbeat keeps the bar creeping instead of freezing. LLM text
+to `available: true` without a restart. Installs that predate the separation prefetch still
+download the RoFormer checkpoint (~0.9 GB) on first use into `<data_dir>/models` — inside the
+separation stage, where the progress heartbeat keeps the bar creeping instead of freezing. LLM text
 prediction uses the **LLM URL** and **Model name** saved under Settings → Playback → Backing track → Generated
 lyrics → LLM refine (falling back to `SINGSONG_LLM_BASE_URL` / `SINGSONG_LLM_MODEL`, plus
 `SINGSONG_LLM_DISABLE_THINKING=1` for the local Qwen4 router). Without a saved or environment

@@ -8,6 +8,7 @@
 - Processing progress now only moves forward and reflects how much of the work is done: the vocal separator no longer reports its CPU-tier chunk loop twice (the bar used to jump back from ~62% to ~11% mid-separation), stages are weighted by their measured share of the work on this computer (the instrumental-only and full pipelines, CPU and GPU, learn their own timings), and long silent stretches — downloads, model loads, the web lyrics lookup, the LLM call — creep forward instead of freezing. A failed vocal-removal run no longer rewinds the bar when processing falls back to instrumental search.
 - While a song is processing, the host processing screen, queue cards, phone page and TV display name the step that is actually running: Downloading audio…, Preparing audio…, Removing vocals…, Transcribing lyrics…, Searching lyrics online…, Refining lyrics…, Encoding backing track…, Checking lyric timing… and Syncing lyrics….
 - The Whisper transcript model (~1.6 GB) is downloaded with the speech model install instead of on the first song that needs generated lyrics.
+- The separation model (~0.9 GB Mel-Band RoFormer on CUDA, ~67 MB MDX-Net on CPU) downloads with the vocal remover install instead of on the first song that needs it.
 
 ## [0.7.0-rc.3]
 

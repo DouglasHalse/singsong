@@ -66,6 +66,15 @@ WHISPER_MODEL_REPO = "mobiuslabsgmbh/faster-whisper-large-v3-turbo"
 WHISPER_MODEL_BYTES = 1617884929
 WHISPER_DOWNLOAD_LABEL = "Downloading transcript model (1.6 GB)…"
 WHISPER_DOWNLOAD_TIMEOUT_SEC = 900.0
+# Separation model files the pipeline loads (names mirror `neural_karaoke.ROFORMER_MODEL` and
+# `MDX_MODEL`): Mel-Band RoFormer on CUDA, MDX-Net ONNX on CPU. Pre-downloaded with the speech
+# runtime so the first song does not stall on the fetch inside audio-separator.
+SEPARATION_MODEL_FILES: tuple[tuple[str, ...], ...] = (
+    ("vocals_mel_band_roformer.ckpt", "vocals_mel_band_roformer.yaml"),
+    ("UVR-MDX-NET-Voc_FT.onnx",),
+)
+SEPARATION_DOWNLOAD_LABEL = "Downloading separation model…"
+SEPARATION_DOWNLOAD_TIMEOUT_SEC = 900.0
 
 DownloadFn = Callable[[str, Path, Callable[[int, int | None], None]], None]
 
@@ -506,6 +515,20 @@ class RemoverInstaller:
                 continue
         return False
 
+    def separation_model_ready(self) -> bool:
+        """A separation model exists under `<data_dir>/models` (RoFormer pair or MDX ONNX)."""
+        models = self.data_dir / "models"
+        for files in SEPARATION_MODEL_FILES:
+            try:
+                if all(
+                    (models / name).is_file() and (models / name).stat().st_size > 0
+                    for name in files
+                ):
+                    return True
+            except OSError:
+                continue
+        return False
+
     def _ensure_speech_runtime(self) -> None:
         if self.speech_runtime_ready():
             return
@@ -514,6 +537,7 @@ class RemoverInstaller:
         self._update(92, QWEN_ASR_DOWNLOAD_LABEL)
         self._ensure_qwen_asr_models()
         self._ensure_whisper_model()
+        self._ensure_separation_model()
         if not self.speech_runtime_ready():
             raise RemoverInstallError("the speech model runtime is incomplete after download")
 
@@ -523,20 +547,68 @@ class RemoverInstaller:
         python = remover_venv_python(self.project_dir)
         if python is None:
             return
-        models_dir = self.data_dir / "models"
-        models_dir.mkdir(parents=True, exist_ok=True)
-        self._update(98, WHISPER_DOWNLOAD_LABEL)
         code = (
             "import os; from faster_whisper.utils import download_model; "
             "download_model("
             f"{WHISPER_MODEL_NAME!r}, cache_dir=os.environ['SINGSONG_WHISPER_CACHE'])"
         )
+        self._download_via_venv(
+            [str(python), "-c", code],
+            label=WHISPER_DOWNLOAD_LABEL,
+            timeout_sec=WHISPER_DOWNLOAD_TIMEOUT_SEC,
+            ready=self.whisper_model_ready,
+            what="transcript model",
+            extra_env={"SINGSONG_WHISPER_CACHE": str(self.data_dir / "models")},
+        )
+
+    def _ensure_separation_model(self) -> None:
+        if self.separation_model_ready():
+            return
+        python = remover_venv_python(self.project_dir)
+        if python is None:
+            return
+        self._download_via_venv(
+            [
+                str(python),
+                str(self.project_dir / "run.py"),
+                "--prefetch-separation-model",
+                "--models-dir",
+                str(self.data_dir / "models"),
+            ],
+            label=SEPARATION_DOWNLOAD_LABEL,
+            timeout_sec=SEPARATION_DOWNLOAD_TIMEOUT_SEC,
+            ready=self.separation_model_ready,
+            what="separation model",
+        )
+
+    def _download_via_venv(
+        self,
+        cmd: list[str],
+        *,
+        label: str,
+        timeout_sec: float,
+        ready: Callable[[], bool],
+        what: str,
+        extra_env: dict[str, str] | None = None,
+    ) -> None:
+        """Run a venv child that fetches model files and may stay silent for minutes.
+
+        A timer kills the child on timeout (line-loop counters never see a silent download);
+        the install is failed when the child exits non-zero or `ready()` still says missing.
+        """
+        models_dir = self.data_dir / "models"
+        models_dir.mkdir(parents=True, exist_ok=True)
+        self._update(98, label)
         env = dict(os.environ)
+        # Inherited python variables would shadow the remover venv's own packages.
+        for name in ("PYTHONPATH", "PYTHONHOME", "VIRTUAL_ENV"):
+            env.pop(name, None)
         env.setdefault("PYTHONIOENCODING", "utf-8")
-        env["SINGSONG_WHISPER_CACHE"] = str(models_dir)
+        if extra_env:
+            env.update(extra_env)
         try:
             process = self._popen(
-                [str(python), "-c", code],
+                cmd,
                 cwd=str(self.project_dir),
                 stdout=subprocess.PIPE,
                 stderr=subprocess.STDOUT,
@@ -547,20 +619,18 @@ class RemoverInstaller:
                 env=env,
             )
         except OSError as exc:
-            raise RemoverInstallError(f"could not run the transcript model download: {exc}") from exc
+            raise RemoverInstallError(f"could not run the {what} download: {exc}") from exc
         lines: list[str] = []
         timed_out = threading.Event()
 
         def stop() -> None:
-            # `download_model` silences its progress bar, so the child can stay silent for the
-            # whole 1.6 GB fetch: the timeout has to be a timer, not a line-loop counter.
             timed_out.set()
             try:
                 process.kill()
             except OSError:
                 pass
 
-        timer = threading.Timer(WHISPER_DOWNLOAD_TIMEOUT_SEC, stop)
+        timer = threading.Timer(timeout_sec, stop)
         timer.daemon = True
         timer.start()
         try:
@@ -572,19 +642,15 @@ class RemoverInstaller:
                         lines.append(text)
             returncode = process.wait()
         except Exception as exc:
-            raise RemoverInstallError(
-                f"the transcript model download did not finish: {exc}"
-            ) from exc
+            raise RemoverInstallError(f"the {what} download did not finish: {exc}") from exc
         finally:
             timer.cancel()
         if timed_out.is_set():
-            raise RemoverInstallError("the transcript model download timed out")
-        if returncode != 0 or not self.whisper_model_ready():
+            raise RemoverInstallError(f"the {what} download timed out")
+        if returncode != 0 or not ready():
             tail = " | ".join(lines[-4:])[:300]
             detail = f" ({returncode})" if returncode != 0 else ""
-            raise RemoverInstallError(
-                f"could not download the transcript model{detail}: {tail}".rstrip(": ")
-            )
+            raise RemoverInstallError(f"could not download the {what}{detail}: {tail}".rstrip(": "))
 
     def _ensure_llama_runtime(self) -> None:
         binary = self.llama_server_binary()

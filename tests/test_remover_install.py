@@ -63,6 +63,11 @@ class Recorder:
             )
             snapshot.parent.mkdir(parents=True, exist_ok=True)
             snapshot.write_bytes(b"whisper-weights")
+        if "--prefetch-separation-model" in cmd:
+            models = Path(cmd[cmd.index("--models-dir") + 1])
+            models.mkdir(parents=True, exist_ok=True)
+            (models / "vocals_mel_band_roformer.ckpt").write_bytes(b"roformer-ckpt")
+            (models / "vocals_mel_band_roformer.yaml").write_bytes(b"yaml")
         return FakeProcess(self.lines, self.returncode)
 
 
@@ -431,6 +436,9 @@ def test_speech_runtime_install_downloads_llama_and_models(tmp_path, monkeypatch
     for name, data in models.items():
         assert (model_dir / name).read_bytes() == data
     assert installer.speech_runtime_ready() is True
+    assert installer.separation_model_ready() is True
+    separation_calls = [cmd for cmd, _ in recorder.calls if "--prefetch-separation-model" in cmd]
+    assert len(separation_calls) == 1
     assert urls[0] == "https://llama.test/llama-test.zip"
     assert urls[1].startswith("https://huggingface.co/ggml-org/Qwen3-ASR-1.7B-GGUF/resolve/")
     assert sorted(urls[1:]) == sorted(
@@ -616,6 +624,78 @@ def test_speech_only_install_skips_the_venv_and_fetches_the_runtime(tmp_path, mo
     assert installer.status()["percent"] == 99
     assert installer.speech_runtime_ready() is True
     assert urls
+
+
+def test_separation_model_download_runs_through_the_remover_cli(tmp_path, monkeypatch):
+    recorder = Recorder()
+    installer = make_installer(tmp_path, recorder, speech_runtime=True)
+    python = installer.project_dir / ".venv" / "Scripts" / "python.exe"
+    python.parent.mkdir(parents=True)
+    python.write_bytes(b"")
+    monkeypatch.setenv("PYTHONPATH", "/elsewhere")
+
+    assert installer.separation_model_ready() is False
+    installer._ensure_separation_model()
+
+    assert len(recorder.calls) == 1
+    cmd, kwargs = recorder.calls[0]
+    assert cmd == [
+        str(python),
+        str(installer.project_dir / "run.py"),
+        "--prefetch-separation-model",
+        "--models-dir",
+        str(tmp_path / "data" / "models"),
+    ]
+    assert kwargs["cwd"] == str(installer.project_dir)
+    assert "PYTHONPATH" not in kwargs["env"]
+    assert kwargs["env"]["PYTHONIOENCODING"] == "utf-8"
+    assert installer.separation_model_ready() is True
+    assert installer.status()["stage"] == "Downloading separation model…"
+
+    # A cached separation model spawns nothing.
+    installer._ensure_separation_model()
+    assert len(recorder.calls) == 1
+
+
+def test_separation_model_download_failure_is_reported(tmp_path):
+    recorder = Recorder(lines=["error: no space left"], returncode=1)
+    installer = make_installer(tmp_path, recorder, speech_runtime=True)
+    python = installer.project_dir / ".venv" / "Scripts" / "python.exe"
+    python.parent.mkdir(parents=True)
+    python.write_bytes(b"")
+
+    with pytest.raises(
+        RemoverInstallError,
+        match=r"could not download the separation model \(1\): error: no space left",
+    ):
+        installer._ensure_separation_model()
+
+
+def test_speech_runtime_install_skips_the_separation_download_when_cached(tmp_path, monkeypatch):
+    archive = _llama_zip()
+    models = {"Qwen3-ASR-1.7B-Q8_0.gguf": b"model-bytes", "mmproj-Qwen3-ASR-1.7B-Q8_0.gguf": b"mm-bytes"}
+    _patch_speech_constants(
+        monkeypatch,
+        asset="llama-test.zip",
+        binary_name="llama-server.exe",
+        archive_sha=hashlib.sha256(archive).hexdigest(),
+        models=models,
+    )
+    download, _urls = _speech_download([], llama_bytes=archive, models=models)
+    uv_path = tmp_path / "uv"
+    uv_path.write_bytes(b"uv")
+    recorder = Recorder(lines=["Installed 3 packages"], create_venv=True)
+    installer = make_installer(
+        tmp_path, recorder, uv_path=uv_path, download=download, speech_runtime=True
+    )
+    model_dir = tmp_path / "data" / "models"
+    model_dir.mkdir(parents=True)
+    (model_dir / "UVR-MDX-NET-Voc_FT.onnx").write_bytes(b"onnx-weights")
+
+    installer.install()
+
+    assert installer.separation_model_ready() is True
+    assert not [cmd for cmd, _ in recorder.calls if "--prefetch-separation-model" in cmd]
 
 
 def test_start_speech_only_runs_in_background_and_calls_back(tmp_path, monkeypatch):

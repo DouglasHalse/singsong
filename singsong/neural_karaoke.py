@@ -30,6 +30,7 @@ import re
 import site
 import subprocess
 import sys
+import tempfile
 import threading
 import time
 from dataclasses import dataclass
@@ -49,6 +50,7 @@ logger = logging.getLogger(__name__)
 
 LYRICS_SOURCE = "neural-karaoke"
 PROGRESS_PREFIX = "@@progress "
+PREFETCH_PREFIX = "@@prefetch "
 # The CLI repeats its last progress line this often while working silently (model loads,
 # web lookup, LLM request) so the app's idle watchdog only fires on a genuinely stuck CLI.
 CLI_PROGRESS_HEARTBEAT_SEC = 10.0
@@ -261,6 +263,55 @@ def select_plan(
         whisper_model=chosen_whisper,
         whisper_compute_type=chosen_compute,
     )
+
+
+def separation_model_files(model: str) -> tuple[str, ...]:
+    """Files audio-separator needs under the model directory for `model`."""
+    name = Path(model).name
+    if name.lower().endswith(".ckpt"):
+        return name, Path(name).stem + ".yaml"
+    return (name,)
+
+
+def prefetch_separation_model(
+    models_dir: Path,
+    *,
+    device: DeviceInfo,
+    separation_model: str,
+    report: Callable[[str], None] | None = None,
+    load_separator: Callable[[Path, str, DeviceInfo], None] | None = None,
+) -> bool:
+    """Download the separation model so the first song does not stall on it.
+
+    Returns True when files were fetched and False when the model was already cached.
+    """
+    models_dir = Path(models_dir)
+    models_dir.mkdir(parents=True, exist_ok=True)
+    files = separation_model_files(separation_model)
+    if all((models_dir / name).is_file() and (models_dir / name).stat().st_size > 0 for name in files):
+        return False
+    if report is not None:
+        report("separation")
+    (load_separator or _download_separation_model)(models_dir, separation_model, device)
+    if not all((models_dir / name).is_file() for name in files):
+        raise RuntimeError(f"the separation model {separation_model} was not written to {models_dir}")
+    return True
+
+
+def _download_separation_model(models_dir: Path, model: str, device: DeviceInfo) -> None:
+    """audio-separator loads the model, downloading it into `models_dir` when missing."""
+    os.environ.setdefault("TQDM_DISABLE", "1")
+    from audio_separator.separator import Separator
+
+    with tempfile.TemporaryDirectory(prefix="singsong-prefetch-") as tmp:
+        separator = Separator(
+            log_level=logging.WARNING,
+            model_file_dir=str(models_dir),
+            output_dir=tmp,
+            output_format="WAV",
+            use_native_fp16=device.kind == "cuda" and "roformer" in model.lower(),
+        )
+        separator.load_model(model_filename=model)
 
 
 # ---------------------------------------------------------------------------
@@ -2283,8 +2334,13 @@ def build_parser() -> argparse.ArgumentParser:
     source.add_argument("--title", help="song title (used for the LLM prompt)")
     source.add_argument("--duration", type=float, help="song duration in seconds (probed when omitted)")
     source.add_argument("--audio", help="local audio file instead of downloading --video-id")
-    parser.add_argument("--out", required=True, help="output directory for stems, lyrics and report")
+    parser.add_argument("--out", help="output directory for stems, lyrics and report")
     parser.add_argument("--models-dir", default="data/models", help="model cache directory")
+    parser.add_argument(
+        "--prefetch-separation-model",
+        action="store_true",
+        help="download the separation model this device plan picks into --models-dir and exit",
+    )
     parser.add_argument("--audio-cache", default="data/audio_cache", help="downloaded audio cache")
     parser.add_argument("--device", choices=("auto", "cuda", "cpu"), default="auto")
     parser.add_argument("--separation-model", help="audio-separator model filename override")
@@ -2433,6 +2489,34 @@ def config_from_args(args: argparse.Namespace) -> PipelineConfig:
     )
 
 
+def _run_separation_prefetch(args: argparse.Namespace) -> int:
+    pipeline = NeuralKaraokePipeline()
+    try:
+        device = pipeline.resolve_device(args.device)
+        plan = select_plan(device, separation_model=args.separation_model)
+        fetched = prefetch_separation_model(
+            Path(args.models_dir),
+            device=device,
+            separation_model=plan.separation_model,
+            report=lambda stage: print(PREFETCH_PREFIX + stage, flush=True),
+        )
+    except Exception as exc:
+        logger.error("neural karaoke model prefetch failed: %s", exc)
+        return 1
+    print(
+        json.dumps(
+            {
+                "device": {"device": device.kind, "name": device.name, "vram_mb": device.vram_mb},
+                "separation_model": plan.separation_model,
+                "fetched": fetched,
+            },
+            indent=2,
+            ensure_ascii=False,
+        )
+    )
+    return 0
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
@@ -2441,6 +2525,10 @@ def main(argv: Sequence[str] | None = None) -> int:
     if args.device == "cpu":
         # audio-separator picks CUDA whenever torch sees a GPU; hide it before torch loads.
         os.environ["CUDA_VISIBLE_DEVICES"] = "-1"
+    if args.prefetch_separation_model:
+        return _run_separation_prefetch(args)
+    if not args.out:
+        parser.error("--out is required")
     if not args.video_id and not args.audio:
         parser.error("provide --video-id or --audio")
     if args.video_id and not args.audio:
