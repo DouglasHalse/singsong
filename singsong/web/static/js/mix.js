@@ -1,8 +1,10 @@
-// Three-fader output mix: Master scales both the song and the microphone monitor, Song sets the
-// playback level and Mic sets the microphone level. The song (YouTube iframe or the local audio
-// element) and the mics (Web Audio / server-side monitor) are separate paths, so the master is a
-// multiplier applied to each path rather than one shared gain node.
-export const MIX_KEYS = ["master", "song", "mic"];
+// Output mix: Master scales the song and the microphone monitor, Song sets the playback level
+// and each configured microphone has its own level fader. The song (YouTube iframe or the local
+// audio element) and the mics (Web Audio / server-side monitor) are separate paths, so the
+// master is a multiplier applied to each path rather than one shared gain node.
+export const SONG_KEYS = ["master", "song"];
+export const MIC_KEYS = ["mic1", "mic2"];
+export const MIX_KEYS = [...SONG_KEYS, ...MIC_KEYS];
 export const MIX_STORAGE_KEY = "singsong:mix";
 
 export function clampMixLevel(value, fallback = 1) {
@@ -51,13 +53,14 @@ export class AudioMix {
     this.levels = loadMixLevels(this.storage);
   }
 
-  // Gains handed to the song player and the microphone monitor.
+  // Gain handed to the song player.
   songGain() {
     return this.levels.master * this.levels.song;
   }
 
-  micGain() {
-    return this.levels.master * this.levels.mic;
+  // Monitor gain per microphone slot (master × that microphone's level), index 0 = Mic 1.
+  micGains() {
+    return MIC_KEYS.map((key) => this.levels.master * this.levels[key]);
   }
 
   set(key, value) {

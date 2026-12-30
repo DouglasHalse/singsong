@@ -1852,12 +1852,12 @@ function fakeMixer(channels = [{ label: "Logitech USB Microphone Mono" }]) {
   return {
     channels,
     monitorOutput: true,
-    outputGain: 1,
+    outputLevels: [1, 1],
     async start() {},
     setGain() {},
     setMuted() {},
-    setOutputGain(value) {
-      this.outputGain = value;
+    setOutputLevel(index, value) {
+      this.outputLevels[index] = value;
     },
     setMonitorOutput(value) {
       this.monitorOutput = value;
@@ -2318,7 +2318,7 @@ test("restarting the microphones clears a previous delay result", async () => {
   }
 });
 
-test("the host mix mic level scales the browser monitor output and the native monitor gains", async () => {
+test("the host mix mic levels scale each microphone's monitor output and native monitor gain", async () => {
   const requests = [];
   globalThis.fetch = async (path, options = {}) => {
     requests.push({
@@ -2332,24 +2332,27 @@ test("the host mix mic level scales the browser monitor output and the native mo
     const popup = resetDom();
     popup.mixer = fakeMixer([{ label: "Mic A" }, { label: "Mic B" }]);
     popup.gains = [0.8, 1.5];
-    popup.setMicLevel(0.5);
-    assert.equal(popup.mixer.outputGain, 0.5);
+    popup.setMicLevels([0.5, 0.25]);
+    assert.deepEqual(popup.micLevels, [0.5, 0.25]);
+    assert.deepEqual(popup.mixer.outputLevels, [0.5, 0.25]);
 
     assert.equal(await popup.startMixer(["mic-1", "mic-2"]), true);
-    assert.equal(popup.mixer.outputGain, 0.5);
-    assert.deepEqual(requests.at(-1).body.gains, [0.4, 0.75]);
+    assert.deepEqual(popup.mixer.outputLevels, [0.5, 0.25]);
+    assert.deepEqual(requests.at(-1).body.gains, [0.4, 0.375]);
 
     requests.length = 0;
-    popup.setMicLevel(0.25);
-    assert.equal(popup.mixer.outputGain, 0.25);
+    popup.setMicLevels([0.25, 1]);
+    assert.deepEqual(popup.mixer.outputLevels, [0.25, 1]);
     await new Promise((resolve) => setTimeout(resolve, 150));
-    assert.deepEqual(requests.at(-1).body.gains, [0.2, 0.375]);
+    assert.deepEqual(requests.at(-1).body.gains, [0.2, 1.5]);
 
-    // Out-of-range levels clamp into 0..1.
-    popup.setMicLevel(3);
-    assert.equal(popup.mixer.outputGain, 1);
-    popup.setMicLevel("nope");
-    assert.equal(popup.mixer.outputGain, 1);
+    // Out-of-range levels clamp into 0..1; a missing second level reads full volume.
+    popup.setMicLevels([3]);
+    assert.deepEqual(popup.micLevels, [1, 1]);
+    assert.deepEqual(popup.mixer.outputLevels, [1, 1]);
+    popup.setMicLevels(["nope", -2]);
+    assert.deepEqual(popup.micLevels, [1, 0]);
+    assert.deepEqual(popup.mixer.outputLevels, [1, 0]);
     await new Promise((resolve) => setTimeout(resolve, 150));
   } finally {
     delete globalThis.fetch;

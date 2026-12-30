@@ -472,36 +472,53 @@ test("timelineMarkup renders the seek rail with a tick per lyric line", () => {
   assert.ok(!plain.includes('class="tl-tick"'));
 });
 
-test("mixPanelMarkup renders Master, Song and Mic sliders with their percent readings", () => {
-  const html = mixPanelMarkup({ master: 1, song: 0.6, mic: 0 });
-  assert.ok(html.includes('<span class="eyebrow">Audio mix</span>'));
+test("mixPanelMarkup renders Master and Song plus one fader per connected microphone", () => {
+  const two = mixPanelMarkup({ master: 1, song: 0.6, mic1: 0.8, mic2: 0 }, 2);
+  assert.ok(two.includes('<span class="eyebrow">Audio mix</span>'));
   assert.ok(
-    html.includes(
+    two.includes(
       '<input type="range" min="0" max="100" step="1" value="100" data-mix="master" aria-label="Master level">',
     ),
   );
   assert.ok(
-    html.includes(
+    two.includes(
       '<input type="range" min="0" max="100" step="1" value="60" data-mix="song" aria-label="Song level">',
     ),
   );
   assert.ok(
-    html.includes(
-      '<input type="range" min="0" max="100" step="1" value="0" data-mix="mic" aria-label="Mic level">',
+    two.includes(
+      '<input type="range" min="0" max="100" step="1" value="80" data-mix="mic1" aria-label="Mic 1 level">',
     ),
   );
-  assert.ok(html.includes('<span class="mix-label">Master</span>'));
-  assert.ok(html.includes('<span class="mix-label">Song</span>'));
-  assert.ok(html.includes('<span class="mix-label">Mic</span>'));
-  assert.ok(html.includes('data-mix-value="master">100%</span>'));
-  assert.ok(html.includes('data-mix-value="song">60%</span>'));
-  assert.ok(html.includes('data-mix-value="mic">0%</span>'));
-  assert.equal((html.match(/class="mix-row"/g) || []).length, 3);
+  assert.ok(
+    two.includes(
+      '<input type="range" min="0" max="100" step="1" value="0" data-mix="mic2" aria-label="Mic 2 level">',
+    ),
+  );
+  assert.ok(two.includes('<span class="mix-label">Master</span>'));
+  assert.ok(two.includes('<span class="mix-label">Song</span>'));
+  assert.ok(two.includes('<span class="mix-label">Mic 1</span>'));
+  assert.ok(two.includes('<span class="mix-label">Mic 2</span>'));
+  assert.ok(two.includes('data-mix-value="master">100%</span>'));
+  assert.ok(two.includes('data-mix-value="song">60%</span>'));
+  assert.ok(two.includes('data-mix-value="mic1">80%</span>'));
+  assert.ok(two.includes('data-mix-value="mic2">0%</span>'));
+  assert.equal((two.match(/class="mix-row"/g) || []).length, 4);
+
+  // One microphone, two microphones, none: only the connected microphones get a fader.
+  const one = mixPanelMarkup({ master: 1, song: 1, mic1: 0.5, mic2: 0.5 }, 1);
+  assert.equal((one.match(/class="mix-row"/g) || []).length, 3);
+  assert.ok(one.includes('data-mix="mic1"'));
+  assert.ok(!one.includes('data-mix="mic2"'));
+  const none = mixPanelMarkup({}, 0);
+  assert.equal((none.match(/class="mix-row"/g) || []).length, 2);
+  assert.ok(!none.includes('data-mix="mic1"'));
+  assert.equal((mixPanelMarkup({}, 5).match(/class="mix-row"/g) || []).length, 4);
 
   // Missing levels read full volume; out-of-range values clamp and round.
-  const defaults = mixPanelMarkup();
-  assert.equal((defaults.match(/value="100"/g) || []).length, 3);
-  const clamped = mixRowMarkup({ song: 0.678 }, "song");
+  const defaults = mixPanelMarkup({}, 2);
+  assert.equal((defaults.match(/value="100"/g) || []).length, 4);
+  const clamped = mixRowMarkup({ mic1: 0.678 }, "mic1");
   assert.ok(clamped.includes('value="68"'));
   assert.ok(clamped.includes(">68%</span>"));
 });

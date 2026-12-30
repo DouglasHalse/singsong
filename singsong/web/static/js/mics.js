@@ -24,8 +24,6 @@ export class MicMixer {
     // but keeps running: the Web Audio graph only renders what reaches the destination, so
     // the microphone chain still feeds its analyser for the level meters.
     this.monitorOutput = true;
-    // Fader for the whole mic monitor (Master × Mic from the host mix).
-    this.outputGain = 1;
   }
 
   async enumerateInputs() {
@@ -63,7 +61,7 @@ export class MicMixer {
         compressor.release.value = 0.25;
         const gain = this.ctx.createGain();
         const out = this.ctx.createGain();
-        out.gain.value = this.monitorOutput ? this.outputGain : 0;
+        out.gain.value = this.monitorOutput ? 1 : 0;
         out.connect(this.ctx.destination);
         const analyser = this.ctx.createAnalyser();
         analyser.fftSize = 256;
@@ -80,6 +78,7 @@ export class MicMixer {
           label: track?.label || "",
           userGain: 1,
           muted: false,
+          outputLevel: 1,
         });
       }
     } catch (error) {
@@ -106,19 +105,22 @@ export class MicMixer {
     this._applyGain(channel);
   }
 
-  setOutputGain(value) {
+  // Per-channel monitor level from the host mix (0..1), applied after the meter tap.
+  setOutputLevel(index, value) {
+    const channel = this.channels[index];
+    if (!channel) return;
     const number = Number(value);
-    this.outputGain = Number.isFinite(number) ? Math.max(0, Math.min(1, number)) : 1;
-    for (const channel of this.channels) {
-      if (channel.out) channel.out.gain.value = this.monitorOutput ? this.outputGain : 0;
-    }
+    channel.outputLevel = Number.isFinite(number) ? Math.max(0, Math.min(1, number)) : 1;
+    this._applyOutput(channel);
+  }
+
+  _applyOutput(channel) {
+    if (channel.out) channel.out.gain.value = this.monitorOutput ? channel.outputLevel : 0;
   }
 
   setMonitorOutput(enabled) {
     this.monitorOutput = Boolean(enabled);
-    for (const channel of this.channels) {
-      if (channel.out) channel.out.gain.value = this.monitorOutput ? this.outputGain : 0;
-    }
+    for (const channel of this.channels) this._applyOutput(channel);
   }
 
   level(index) {

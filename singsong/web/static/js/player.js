@@ -87,7 +87,9 @@ export class HostPlayer {
   setVolume(fraction) {
     const value = Number(fraction);
     if (!Number.isFinite(value)) return;
-    this.volume = Math.max(0, Math.min(1, value));
+    const next = Math.max(0, Math.min(1, value));
+    if (next === this.volume) return;
+    this.volume = next;
     this._applyVolume();
   }
 

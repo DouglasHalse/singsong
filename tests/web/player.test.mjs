@@ -397,9 +397,13 @@ test("setVolume applies the song level to the local audio element and the YouTub
     player.setVolume(0.5);
     player.setVolume(0);
     assert.deepEqual(volumes, [75, 50, 0]);
+    // An unchanged level (e.g. a mic fader move) does not touch the player.
+    player.setVolume(0);
+    assert.deepEqual(volumes, [75, 50, 0]);
 
     player.setVolume(2);
     assert.equal(player.volume, 1);
+    assert.deepEqual(volumes, [75, 50, 0, 100]);
     player.setVolume("nope");
     assert.equal(player.volume, 1);
     player.stop();

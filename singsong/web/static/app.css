@@ -1225,7 +1225,8 @@ label { display: flex; flex-direction: column; gap: 6px; font-size: 0.8rem; colo
 .mix-head .eyebrow { font-size: 0.68rem; }
 .mix-row {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) 40px;
+  /* Fixed label and value columns: every fader bar is the same length whatever its label. */
+  grid-template-columns: 56px minmax(0, 1fr) 40px;
   align-items: center;
   gap: 10px;
   font-size: 0.86rem;
