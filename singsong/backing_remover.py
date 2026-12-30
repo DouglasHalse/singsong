@@ -62,6 +62,8 @@ REMOVER_SOURCE_MODULES = (
     "quality.py",
     "vocal_detect.py",
     "neural_karaoke.py",
+    "neural_sync.py",
+    "web_lyrics.py",
     "youtube.py",
 )
 _WAV_STEMS = ("source.wav", "vocals.wav", "instrumental.wav")
@@ -421,6 +423,7 @@ class NeuralBackingRemover:
         lyrics_known: bool,
         lyrics_source: str = LYRICS_SOURCE_LLM_REFINE,
         audio_path: Path | None = None,
+        web_lyrics: bool = False,
     ) -> list[str]:
         assert self.python is not None
         cmd = [
@@ -463,6 +466,8 @@ class NeuralBackingRemover:
                             "--asr-mmproj", str(mmproj),
                         ]
                     )
+            if web_lyrics:
+                cmd.append("--web-lyrics")
         return cmd
 
     def generate(
@@ -473,6 +478,7 @@ class NeuralBackingRemover:
         lyrics_source: str = LYRICS_SOURCE_LLM_REFINE,
         on_progress: Callable[[int], None] | None = None,
         audio_path: Path | None = None,
+        web_lyrics: bool = False,
     ) -> BackingRemoval:
         if self.python is None or not self.python.is_file():
             raise BackingRemovalError("vocal remover environment is not available")
@@ -485,6 +491,7 @@ class NeuralBackingRemover:
                 lyrics_source=lyrics_source,
                 on_progress=on_progress,
                 audio_path=audio_path,
+                web_lyrics=web_lyrics,
             )
 
     def _generate(
@@ -495,6 +502,7 @@ class NeuralBackingRemover:
         lyrics_source: str = LYRICS_SOURCE_LLM_REFINE,
         on_progress: Callable[[int], None] | None = None,
         audio_path: Path | None = None,
+        web_lyrics: bool = False,
     ) -> BackingRemoval:
         work_dir = self.backing_dir / item.video_id
         work_dir.mkdir(parents=True, exist_ok=True)
@@ -513,6 +521,7 @@ class NeuralBackingRemover:
             lyrics_known=lyrics_known,
             lyrics_source=lyrics_source,
             audio_path=audio_path,
+            web_lyrics=web_lyrics,
         )
         with open(stderr_path, "w", encoding="utf-8") as stderr_file:
             popen_options: dict[str, Any] = {}
@@ -671,6 +680,7 @@ class BackingRemoverChoice:
         lyrics_known: bool,
         lyrics_source: str = LYRICS_SOURCE_LLM_REFINE,
         on_progress: Callable[[int], None] | None = None,
+        web_lyrics: bool = False,
     ) -> BackingRemoval:
         target = self.active()
         if target is None:
@@ -680,6 +690,7 @@ class BackingRemoverChoice:
             lyrics_known=lyrics_known,
             lyrics_source=lyrics_source,
             on_progress=on_progress,
+            web_lyrics=web_lyrics,
         )
 
     def llm_signature(self) -> str:
