@@ -148,12 +148,8 @@ def open_chrome_window(
     return True
 
 
-def devtools_websocket_url(chrome_profile: str | Path | None) -> str | None:
-    """Browser-level DevTools WebSocket of the Chrome running the SingSong profile.
-
-    Chrome writes `<profile>/DevToolsActivePort` (port, then the browser path) when it starts
-    with `--remote-debugging-port=0`; a stale file from a closed browser fails to connect.
-    """
+def devtools_active_port(chrome_profile: str | Path | None) -> tuple[int, str] | None:
+    """(port, browser path) Chrome wrote to `<profile>/DevToolsActivePort`; None when absent or stale."""
     if not chrome_profile:
         return None
     try:
@@ -169,6 +165,19 @@ def devtools_websocket_url(chrome_profile: str | Path | None) -> str | None:
     path = lines[1].strip()
     if not 0 < port < 65536 or not path.startswith("/devtools/browser/"):
         return None
+    return port, path
+
+
+def devtools_websocket_url(chrome_profile: str | Path | None) -> str | None:
+    """Browser-level DevTools WebSocket of the Chrome running the SingSong profile.
+
+    Chrome writes `<profile>/DevToolsActivePort` (port, then the browser path) when it starts
+    with `--remote-debugging-port=0`; a stale file from a closed browser fails to connect.
+    """
+    active = devtools_active_port(chrome_profile)
+    if active is None:
+        return None
+    port, path = active
     return f"ws://127.0.0.1:{port}{path}"
 
 
@@ -338,6 +347,53 @@ def youtube_account_from_profile(
     if cookies is None or not youtube_cookies_signed_in(cookies):
         return None
     return innertube_account(cookies, post=post)
+
+
+# Sign-in pages the SingSong Chrome window can be sitting on once the Google sign-in completes.
+YOUTUBE_SIGNIN_WINDOW_PREFIXES = (
+    "https://accounts.google.com/",
+    "https://accounts.youtube.com/",
+    "https://www.youtube.com/",
+    "https://youtube.com/",
+    "https://m.youtube.com/",
+)
+
+
+def close_youtube_signin_window(
+    chrome_profile: str | Path | None,
+    *,
+    get=None,
+) -> bool:
+    """Close the Google/YouTube window SingSong opened in the host browser, once the sign-in is verified.
+
+    The sign-in window is a page target of the host browser process (same profile), so the
+    browser's DevTools HTTP endpoint lists it and closes it. False when the host browser is not
+    reachable or holds no such window.
+    """
+    active = devtools_active_port(chrome_profile)
+    if active is None:
+        return False
+    port = active[0]
+    sender = get or (lambda url: httpx.get(url, timeout=1.5))
+    try:
+        targets = sender(f"http://127.0.0.1:{port}/json/list").json()
+    except Exception:
+        return False
+    closed = False
+    for target in targets if isinstance(targets, list) else []:
+        if not isinstance(target, dict) or target.get("type") != "page":
+            continue
+        if not str(target.get("url") or "").startswith(YOUTUBE_SIGNIN_WINDOW_PREFIXES):
+            continue
+        target_id = str(target.get("id") or "")
+        if not target_id:
+            continue
+        try:
+            sender(f"http://127.0.0.1:{port}/json/close/{target_id}")
+            closed = True
+        except Exception:
+            continue
+    return closed
 
 
 def windows_autostart_command(app_exe: str) -> str:

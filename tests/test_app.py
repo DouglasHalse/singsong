@@ -232,6 +232,7 @@ def make_app(
     folder_opener=None,
     youtube_signin_opener=None,
     youtube_verify=None,
+    youtube_window_closer=None,
     ytmusic=None,
     lyrics_levels=None,
     mic_monitor=None,
@@ -270,6 +271,7 @@ def make_app(
         folder_opener=folder_opener,
         youtube_signin_opener=youtube_signin_opener,
         youtube_verify=youtube_verify,
+        youtube_window_closer=youtube_window_closer,
         lyrics_levels=lyrics_levels,
         mic_monitor=mic_monitor,
     )
@@ -1080,6 +1082,34 @@ def test_youtube_status_confirms_when_the_profile_session_has_no_account_details
     body = response.json()
     assert body["config"]["youtube_confirmed"] is True
     assert body["config"]["youtube_account_email"] == ""
+
+
+def test_youtube_status_closes_the_signin_window_once_confirmed(tmp_path):
+    closed = []
+    app, *rest = make_app(
+        tmp_path,
+        youtube_verify=lambda: {"email": "singer@gmail.com"},
+        youtube_window_closer=lambda: closed.append(1),
+    )
+    with TestClient(app) as client:
+        assert client.get("/api/setup").status_code == 200
+        assert closed == []
+        assert client.get("/api/youtube/status").status_code == 200
+        assert closed == [1]
+        assert client.get("/api/youtube/status").status_code == 200
+        assert closed == [1]
+
+
+def test_youtube_status_leaves_the_signin_window_open_while_signed_out(tmp_path):
+    closed = []
+    app, *rest = make_app(
+        tmp_path,
+        youtube_verify=lambda: None,
+        youtube_window_closer=lambda: closed.append(1),
+    )
+    with TestClient(app) as client:
+        assert client.get("/api/youtube/status").status_code == 200
+    assert closed == []
 
 
 def test_youtube_status_leaves_setup_pending_when_not_signed_in(tmp_path):

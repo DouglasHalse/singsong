@@ -57,7 +57,10 @@ and `HostPopup`), `singsong/web/static/app.css` (`.popup`, `.settings-nav`, `.se
   cookies (`Storage.getCookies`); a `.youtube.com` `LOGIN_INFO` plus `SAPISID` (or a
   `__Secure-1PAPISID` / `__Secure-3PAPISID`) means signed in, then the account is read from
   YouTube's `account/accounts_list` (`accountByline` is the email) and stored as
-  `youtube_account_email` / `youtube_account_name` alongside `youtube_confirmed`.
+  `youtube_account_email` / `youtube_account_name` alongside `youtube_confirmed`. Confirming also
+  closes the Google/YouTube sign-in window SingSong opened (`close_youtube_signin_window`: the
+  host browser's DevTools HTTP endpoint `/json/list` → `/json/close/<id>` for page targets on
+  Google/YouTube origins), so the dialog is what's left on screen.
 - **Reactive Google button** (`youtubeSignInView`): idle shows **Sign in with Google**; pressing it
   sets `youtubeWaiting` — disabled spinner button `Waiting for Google sign-in…` until the payload
   says confirmed; done hides the controls and copy and shows `#youtube-signed` /

@@ -628,7 +628,7 @@ All new endpoints call `require_local(request)` (403 for non-local). JSON bodies
 |---|---|---|---|
 | `GET /api/app` | — | `{app_version, platform, os_name, desktop_shell, data_dir, logs_dir, chrome_path, chrome_note, chrome_profile, autostart: {supported, enabled}}` | `app_version` = `__version__`; `platform` is `Windows`, `Linux` or `macOS`; `os_name` = Linux `PRETTY_NAME` (else null); `desktop_shell` = true when spawned by the Tauri shell; `data_dir`/`logs_dir` from `Settings`; `chrome_*` from shell context (null when absent); `autostart` from the autostart manager |
 | `POST /api/youtube/signin` | — | `{started: bool, url}` | Opens Google's YouTube sign-in page (`YOUTUBE_SIGNIN_URL`: `accounts.google.com/ServiceLogin?service=youtube&continue=https://www.youtube.com/`) in an app-style Chrome window of the SingSong profile (`open_chrome_window`: `--app=<url> --user-data-dir=<profile> --disable-blink-features=AutomationControlled --no-first-run --no-default-browser-check`, detached). `started: false` when the sidecar has no Chrome path/profile (source run) or Chrome failed to start — the page then opens `url` itself (`window.open`) |
-| `GET /api/youtube/status` | — | `/api/setup` payload (includes `config.youtube_account_email` / `youtube_account_name` and `youtube_verify`) | Verifies the YouTube sign-in against the running SingSong Chrome profile: `devtools_cookies` (`DevToolsActivePort` → browser DevTools WebSocket → `Storage.getCookies`), `youtube_cookies_signed_in` (`.youtube.com` `LOGIN_INFO` + a SAPISID cookie), then `innertube_account` (`account/accounts_list` with SAPISIDHASH authorization; `accountByline` is the email). When signed in and not yet confirmed, sets `youtube_confirmed`, `youtube_account_email`, `youtube_account_name` on the setup store first (account fields empty when the lookup fails). Without remote debugging / Chrome not running it leaves the config untouched |
+| `GET /api/youtube/status` | — | `/api/setup` payload (includes `config.youtube_account_email` / `youtube_account_name` and `youtube_verify`) | Verifies the YouTube sign-in against the running SingSong Chrome profile: `devtools_cookies` (`DevToolsActivePort` → browser DevTools WebSocket → `Storage.getCookies`), `youtube_cookies_signed_in` (`.youtube.com` `LOGIN_INFO` + a SAPISID cookie), then `innertube_account` (`account/accounts_list` with SAPISIDHASH authorization; `accountByline` is the email). When signed in and not yet confirmed, sets `youtube_confirmed`, `youtube_account_email`, `youtube_account_name` on the setup store first (account fields empty when the lookup fails) and calls the window closer (`close_youtube_signin_window`: DevTools HTTP `/json/list` → `/json/close/<id>` for page targets on Google/YouTube origins) so the sign-in window closes itself. Without remote debugging / Chrome not running it leaves the config untouched |
 | `POST /api/support/open-folder` | `{"kind":"data"}` or `{"kind":"logs"}` | `{"ok": true}`; 400 unknown kind | Creates the folder if missing, then opens it with the OS opener (`os.startfile` on Windows, `open` on macOS, `xdg-open` on Linux), detached, errors → 500 with message |
 | `POST /api/support/clear-cache` | `{"kind":"audio"}` or `{"kind":"prep"}` | `{"ok": true}`; 400 unknown kind | Removes `settings.audio_cache_dir` / `settings.prep_cache_dir` if present (same semantics as `lib.rs::clear_cache`); leaves `vocal_cache/` and `models/` |
 | `POST /api/support/autostart` | `{"enabled": bool}` | `{"supported": bool, "enabled": bool}`; 400 when unsupported | Enable/disable the OS login entry (§6.3); returns the resulting state |
@@ -640,7 +640,7 @@ New module `singsong/support.py` holds: `ShellContext` dataclass (`app_exe`, `ch
 `open_chrome_window(chrome_path, chrome_profile, url)`, `YOUTUBE_SIGNIN_URL`,
 `devtools_websocket_url(profile)`, `youtube_cookies_signed_in(cookies)`, `youtube_signed_in(profile)`,
 `AutostartManager`, and diagnostics text assembly. `create_app(...)` gains injectable keyword parameters
-`shell: ShellContext | None = None`, `autostart=None`, `folder_opener=None`, `youtube_signin_opener=None`, `youtube_verify=None` (defaults wire the real
+`shell: ShellContext | None = None`, `autostart=None`, `folder_opener=None`, `youtube_signin_opener=None`, `youtube_verify=None`, `youtube_window_closer=None` (defaults wire the real
 implementations) so tests can substitute fakes, matching the existing `firewall_requester`/`remover`
 pattern. `singsong/__main__.py` adds CLI flags `--app-exe`, `--chrome-path`, `--chrome-profile`,
 `--chrome-note`, builds `ShellContext`, passes it to `create_app`, and runs uvicorn via
@@ -890,6 +890,13 @@ description.
   false (verified on Ubuntu snap Chromium 159: plain `--remote-debugging-port=0` → rejected;
   with the flag → identifier page answers normally). `open_chrome_window` carries it too for
   when the sign-in window starts the browser itself.
+- **The sign-in window closes itself once the session is verified**:
+  `close_youtube_signin_window` lists the host browser's page targets over the DevTools HTTP
+  endpoint (`/json/list`) and closes the Google/YouTube ones (`/json/close/<id>`) right after
+  `youtube_status` confirms, so a finished sign-in lands back on the Settings dialog showing
+  `Signed in as <email>` instead of leaving the YouTube front page open. The host page
+  (`localhost:8765/host`) and non-page targets are left alone; a browser that is unreachable or
+  holds no such window is a no-op.
 - **YouTube sign-in is verified over the DevTools endpoint** (`--remote-debugging-port=0`): Chrome
   writes the random loopback port it picked to `<profile>/DevToolsActivePort`; the sidecar connects
   to `ws://127.0.0.1:<port>/devtools/browser/<id>` and calls `Storage.getCookies`. A session counts
