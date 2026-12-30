@@ -16,7 +16,7 @@ eyebrow.textContent = "SingSong";
 
 const heading = document.createElement("h1");
 heading.textContent =
-  boot.kind === "chrome" ? "Google Chrome is required" : "SingSong could not start";
+  boot.kind === "chrome" ? "A browser is required" : "SingSong could not start";
 
 const message = document.createElement("p");
 message.className = "message";

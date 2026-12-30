@@ -1,6 +1,6 @@
 # SingSong
 
-A private karaoke host for one TV, one PC, and two USB microphones. Install the **SingSong desktop app**, complete setup in Chrome, and the TV shows a QR code for guests. Guests search and queue songs from their phones, and the host window can search and queue songs too; the host window (or a remote display) shows the lobby QR, the queue and synced lyrics while YouTube backing tracks play through the official embedded player and the microphones mix on the PC.
+A private karaoke host for one TV, one PC, and two USB microphones. Install the **SingSong desktop app**, complete setup in the host window, and the TV shows a QR code for guests. Guests search and queue songs from their phones, and the host window can search and queue songs too; the host window (or a remote display) shows the lobby QR, the queue and synced lyrics while YouTube backing tracks play through the official embedded player and the microphones mix on the PC.
 
 LAN-only: no accounts, no TLS, no authentication, no telemetry. Do not expose it to the public internet.
 
@@ -75,19 +75,19 @@ Guest phones and the TV display's **Up next** cards keep the tier badges below. 
 
 ### Requirements
 - A Windows 11 PC or a Linux x86_64 PC (Ubuntu 22.04+ / Debian 12+) connected to the TV.
-- Google Chrome (on Linux, Chromium works too, but a snap-confined Chromium may not be able to use the SingSong profile — Google Chrome is recommended).
+- Google Chrome (Microsoft Edge works on Windows; on Linux, Chromium works too, but a snap-confined Chromium may not be able to use the SingSong profile — Google Chrome is recommended).
 - Two USB microphones on that PC (separate audio input devices; one mic also works).
-- A YouTube Premium account, signed in once in the Chrome window SingSong opens.
+- A YouTube Premium account, signed in once in the host window SingSong opens.
 - Guest phones on the same Wi-Fi network as the host PC.
 - The installed app bundles Python, FFmpeg and all dependencies — no Python, `uv` or FFmpeg needed.
 
 ### Windows
 1. Download `SingSong_<version>_x64-setup.exe` from the [latest release](https://github.com/DouglasHalse/singsong/releases/latest) and run it (per-user installer, no admin rights).
-2. Launch **SingSong** from the Start Menu. The tray icon starts the bundled local server and the host screen opens in a dedicated Chrome app window (`%LOCALAPPDATA%\SingSongData\chrome-profile`).
+2. Launch **SingSong** from the Start Menu. The tray icon starts the bundled local server and the host screen opens in a dedicated Chrome or Edge app window (`%LOCALAPPDATA%\SingSongData\chrome-profile`).
 3. Complete the **Get started** checklist in **Settings**:
    - **YouTube Premium** — press **Sign in with Google** and sign in inside the window SingSong opens; the button then shows **Signed in as <email>**.
    - **Vocal remover (recommended)** — install it in one click (one-time ~8 GB download, including the Qwen3-ASR speech model and the Whisper transcript model), or choose **Use instrumental search instead**: SingSong then looks for existing instrumental videos on YouTube and may not find one for every song.
-   - **Microphones** — allow the Chrome permission, choose Mic 1 and optional Mic 2, test the meters, save.
+   - **Microphones** — allow the microphone permission, choose Mic 1 and optional Mic 2, test the meters, save.
    - **Phones and network** — choose the guest address, check the QR preview, open the firewall for guests (Windows UAC prompt), and verify the guest URL opens on a phone.
 4. Back on the host screen, click **Enable sound & microphones** once per page load to unlock playback and start the saved microphones.
 
@@ -149,7 +149,7 @@ Live network checks: `uv run pytest -o addopts="" -m live -q`.
 - **Lyrics** come from LRCLIB and the Better Lyrics API; no API keys are involved. Word-timed records are only used when they match the song within 3 seconds of the video's duration. Requests identify as `SingSong/<version>` with the project link and SingSong's registered client-side app id (`Lrclib-App-Id`), lifting LRCLIB's per-IP allowance from about 90 to about 180 requests per minute; set `SINGSONG_LRCLIB_APP_ID` to use your own registration.
 - **Local analysis only.** Instrumental vocal verification and the lyrics timing check transcribe audio on this PC with `faster-whisper` (CPU); nothing is uploaded. The Whisper `tiny` model is downloaded once from Hugging Face into the data folder.
 - **Microphones** are captured with Web Audio (echo cancellation, noise suppression and AGC off for singing). On Linux with PipeWire (`pw-loopback`, about 10 ms) and on Windows with WASAPI streams in the sidecar (about 50 ms) the monitor is routed natively instead of through Web Audio. Speaker feedback is still possible: keep TV volume sensible, point mics away from the TV and mute unused mics. Two mics must be separate input devices; a single stereo USB receiver is not supported in v1.
-- **Use the Chrome window SingSong opens** — microphone permission and the YouTube sign-in belong to that dedicated profile.
+- **Use the host window SingSong opens** — microphone permission and the YouTube sign-in belong to that dedicated profile.
 - **Storage** lives in the SingSong data folder; clear the audio and processing caches from **Settings → App** (they leave `vocal_cache/` and `models/` in place).
 - **Installers** are signed with the Tauri updater key and published with a combined `latest.json`; the Windows installer is not Authenticode-signed (SmartScreen may warn on first download). Third-party notices and licenses: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
@@ -169,6 +169,6 @@ The application code in this repository was written with Hermes Agent (Nous Rese
 - [PiKaraoke](https://github.com/vicwomg/pikaraoke) and [OpenHomeKaraoke](https://github.com/xuancong84/OpenHomeKaraoke) — product-flow references (no code copied; PiKaraoke had no detected license, OpenHomeKaraoke is GPL-3.0).
 - [open-karaoke](https://github.com/osmanahmadxai/open-karaoke) — MIT; reference for LRCLIB timing and lyric auto-sync ideas (no code copied).
 - [FastAPI](https://fastapi.tiangolo.com/), [uvicorn](https://www.uvicorn.org/), [pydantic](https://docs.pydantic.dev/), [httpx](https://www.python-httpx.org/), [Segno](https://github.com/heuer/segno), [FFmpeg](https://ffmpeg.org/), and YouTube's IFrame Player API.
-- [Tauri](https://tauri.app/) (desktop shell), [PyInstaller](https://pyinstaller.org/) (bundled sidecar), [Google Cast Web Sender/Receiver SDKs](https://developers.google.com/cast), [Chrome](https://www.google.com/chrome/) for the karaoke windows, and [Superdesign](https://superdesign.dev/) for the design exploration (approved direction: Midnight Minimal; see [docs/design/README.md](docs/design/README.md)).
+- [Tauri](https://tauri.app/) (desktop shell), [PyInstaller](https://pyinstaller.org/) (bundled sidecar), [Google Cast Web Sender/Receiver SDKs](https://developers.google.com/cast), [Chrome](https://www.google.com/chrome/) or Microsoft Edge for the host window, and [Superdesign](https://superdesign.dev/) for the design exploration (approved direction: Midnight Minimal; see [docs/design/README.md](docs/design/README.md)).
 
 Releases: https://github.com/DouglasHalse/singsong/releases — see [docs/release.md](docs/release.md).
