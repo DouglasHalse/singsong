@@ -2712,3 +2712,32 @@ def test_search_levels_rejects_unknown_rooms_and_oversized_batches(tmp_path):
         )
     assert bad_room.status_code == 403
     assert too_many.status_code == 422
+
+
+def test_patch_web_lyrics_requeues_waiting_songs(tmp_path):
+    app, prep, youtube, store, setup, firewall = make_app(tmp_path)
+    with TestClient(app) as client:
+        payload = client.get("/api/setup").json()
+        assert payload["config"]["web_lyrics"] is True
+        first = client.post("/api/queue", json={"room": "ABCD", "song": song_json("origAAAAAAA")}).json()
+        second = client.post(
+            "/api/queue", json={"room": "ABCD", "song": song_json("origBBBBBBB", title="Other")}
+        ).json()
+        now_id = first["now_playing"]["id"]
+        queued_id = second["queue"][0]["id"]
+        store.update_song(
+            now_id, phase=Phase.READY, tier=Tier.INSTRUMENTAL_GENERATED, playback=Playback.GENERATED, progress=100
+        )
+        store.update_song(
+            queued_id, phase=Phase.READY, tier=Tier.INSTRUMENTAL_GENERATED, playback=Playback.GENERATED, progress=100
+        )
+        before = prep.kicks
+        patched = client.patch("/api/setup", json={"web_lyrics": False})
+        assert patched.status_code == 200
+        assert patched.json()["config"]["web_lyrics"] is False
+        assert prep.kicks == before + 1
+        requeued = store.find_song(queued_id)
+        assert requeued is not None and requeued.phase is Phase.QUEUED
+        again = client.patch("/api/setup", json={"web_lyrics": False})
+        assert again.status_code == 200
+        assert prep.kicks == before + 1

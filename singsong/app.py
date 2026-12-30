@@ -110,6 +110,7 @@ class SetupUpdate(BaseModel):
     backing_mode: str | None = None
     lyrics_source: str | None = None
     force_generated_lyrics: bool | None = None
+    web_lyrics: bool | None = None
     llm_base_url: str | None = None
     llm_model: str | None = None
     remover_location: str | None = None
@@ -533,6 +534,7 @@ def create_app(
             backing_mode=lambda: setup_store.config.backing_mode,
             lyrics_source=lambda: setup_store.config.lyrics_source,
             force_generated_lyrics=lambda: setup_store.config.force_generated_lyrics,
+            web_lyrics=lambda: setup_store.config.web_lyrics,
             remover=remover,
             remover_timeout_sec=settings.remover_timeout_sec,
             timing_detector=detector if hasattr(detector, "transcribe_words") else None,
@@ -684,6 +686,7 @@ def create_app(
         previous_mode = setup_store.config.backing_mode
         previous_source = setup_store.config.lyrics_source
         previous_force = setup_store.config.force_generated_lyrics
+        previous_web = setup_store.config.web_lyrics
         previous_llm = (setup_store.config.llm_base_url, setup_store.config.llm_model)
         previous_remover = (
             setup_store.config.remover_location,
@@ -723,6 +726,7 @@ def create_app(
                 "force_generated_lyrics" in changes
                 and setup_store.config.force_generated_lyrics != previous_force
             )
+            or ("web_lyrics" in changes and setup_store.config.web_lyrics != previous_web)
             or (
                 (setup_store.config.llm_base_url, setup_store.config.llm_model)
                 != previous_llm

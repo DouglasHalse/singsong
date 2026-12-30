@@ -192,6 +192,7 @@ def build(
     backing_mode=None,
     lyrics_source=None,
     force_generated_lyrics=None,
+    web_lyrics=None,
     remover=None,
     timing_detector=None,
     lyrics=None,
@@ -219,6 +220,8 @@ def build(
         extra["lyrics_source"] = lyrics_source
     if force_generated_lyrics is not None:
         extra["force_generated_lyrics"] = force_generated_lyrics
+    if web_lyrics is not None:
+        extra["web_lyrics"] = web_lyrics
     if remover is not None:
         extra["remover"] = remover
     if timing_detector is not None:
@@ -994,6 +997,7 @@ class FakeRemover:
         self.progress = progress
         self.calls = []
         self.lyrics_sources = []
+        self.web_lyrics = []
         self._llm_signature = llm_signature
         self._asr_signature = asr_signature
 
@@ -1006,9 +1010,10 @@ class FakeRemover:
     def asr_signature(self):
         return self._asr_signature
 
-    def generate(self, item, *, lyrics_known, lyrics_source="llm_refine", on_progress=None):
+    def generate(self, item, *, lyrics_known, lyrics_source="llm_refine", on_progress=None, web_lyrics=False):
         self.calls.append((item.video_id, lyrics_known))
         self.lyrics_sources.append(lyrics_source)
+        self.web_lyrics.append(web_lyrics)
         if on_progress is not None:
             for pct in self.progress:
                 on_progress(pct)
@@ -1526,3 +1531,24 @@ async def test_throttled_lyrics_in_vocal_remover_mode_uses_generated_lyrics_unca
     assert got.lyrics is not None and got.lyrics.source == "neural-karaoke"
     assert remover.calls == [("origAAAAAAA", False)]
     assert list((tmp_path / "cache").glob("*.json")) == []
+
+
+async def test_web_lyrics_setting_is_passed_to_the_remover(tmp_path):
+    remover = FakeRemover(removal(lyrics=generated()))
+    manager, store, lyrics, youtube, aligner, events = build(
+        tmp_path,
+        docs={"Creep": None},
+        remover=remover,
+        backing_mode=lambda: "vocal_remover",
+        web_lyrics=lambda: True,
+    )
+    store.add_song(make_song())
+    await manager.drain()
+    assert remover.web_lyrics == [True]
+
+
+def test_prep_cache_key_appends_web_lyrics_segment():
+    item = SongItem(**make_song().model_dump(), id="seed")
+    base = prep_cache_key(item, "vocal_remover")
+    assert prep_cache_key(item, "vocal_remover", web_lyrics=False) == base
+    assert prep_cache_key(item, "vocal_remover", web_lyrics=True) != base

@@ -49,6 +49,9 @@ class SetupConfig(BaseModel):
     config_version: int = 2
     # Generate lyrics even when synced lyrics were found, for checking accuracy on any song.
     force_generated_lyrics: bool = False
+    # Search the web (Genius) for the lyric text when the providers miss, before
+    # falling back to generated lyrics.
+    web_lyrics: bool = True
     # OpenAI-compatible endpoint used for LLM-refined lyrics; the SINGSONG_LLM_* env vars remain a fallback.
     llm_base_url: str | None = None
     llm_model: str | None = None
