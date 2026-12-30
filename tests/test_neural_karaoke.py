@@ -38,6 +38,7 @@ from singsong.neural_karaoke import (
     select_words,
 )
 from singsong.quality import decide_quality, sanitize_lyrics
+from singsong.web_lyrics import WebLyricsHit
 
 
 def words(*items):
@@ -1407,3 +1408,141 @@ def test_cli_entry_hard_exits_so_a_hung_teardown_cannot_block_the_worker(tmp_pat
     )
     assert completed.returncode == 3
     assert time.monotonic() - started < 10
+
+
+# --- web lyrics research ----------------------------------------------------
+
+
+def test_cli_web_lyrics_flag_defaults_off_and_parses():
+    base = [
+        "--video-id", "wi1zMj-RXlU", "--artist", "Bad Suns", "--title", "Twenty Years",
+        "--duration", "162", "--out", "out",
+    ]
+    assert config_from_args(build_parser().parse_args(base)).web_lyrics is False
+    assert config_from_args(build_parser().parse_args([*base, "--web-lyrics"])).web_lyrics is True
+
+
+class FakeResearcher:
+    def __init__(self, hit=None, error=None):
+        self.hit = hit
+        self.error = error
+        self.calls = []
+
+    def research(self, artist, title, transcript):
+        self.calls.append((artist, title, transcript))
+        if self.error is not None:
+            raise self.error
+        return self.hit
+
+
+WEB_TEXT = "\n".join(f"Line{line}word0 Line{line}word1 Line{line}word2" for line in range(9))
+
+
+def _web_words():
+    return words(
+        *[
+            (f"Line{line}word{token}", 1.0 + line * 10.0 + token * 2.0, 1.4 + line * 10.0 + token * 2.0)
+            for line in range(9)
+            for token in range(3)
+        ]
+    )
+
+
+def _web_hit(text=WEB_TEXT):
+    return WebLyricsHit(
+        text=text,
+        url="https://genius.com/demo-artist-web-lyrics",
+        title="Web by Artist",
+        matched_words=18,
+        matched_bigrams=18,
+        recall=0.9,
+        precision=0.9,
+    )
+
+
+def _web_pipeline(researcher, predictor=None):
+    return NeuralKaraokePipeline(
+        separator=FakeSeparator(),
+        transcriber=FakeTranscriber(_web_words()),
+        predictor=predictor or FakePredictor(),
+        web_researcher=researcher,
+        device_probe=lambda: DeviceInfo("cuda", "RTX 3080 Ti", 12288),
+        to_wav=_fake_to_wav,
+        activity_from_file=lambda path: VocalActivity([], 0.05, -50.0),
+        duration_probe=_fake_duration,
+    )
+
+
+def test_pipeline_web_lyrics_anchors_found_text_and_skips_text_engines(tmp_path):
+    researcher = FakeResearcher(hit=_web_hit())
+    predictor = FakePredictor()
+    pipeline = _web_pipeline(researcher, predictor)
+    config = _pipeline_config(tmp_path, web_lyrics=True, lyrics_source="llm_refine")
+    result = pipeline.run(
+        _write_source(tmp_path), artist="Artist", title="Web", duration_sec=120, config=config
+    )
+    assert result.lyrics is not None
+    assert result.lyrics.source == "web-lyrics"
+    assert [line.text for line in result.lyrics.lines] == WEB_TEXT.splitlines()
+    assert result.lyrics.lines[0].start_sec == 1.0
+    assert result.lyrics.lines[8].start_sec == 81.0
+    assert result.tier == "vocal_synced"
+    assert predictor.calls == []
+    assert researcher.calls == [("Artist", "Web", " ".join(word.text for word in _web_words()))]
+    assert result.transcription.text_model == "web-lyrics"
+    assert result.transcription.web is not None
+    assert result.transcription.web.url == "https://genius.com/demo-artist-web-lyrics"
+    report = json.loads((tmp_path / "out" / "report.json").read_text(encoding="utf-8"))
+    assert report["transcription"]["web"]["url"] == "https://genius.com/demo-artist-web-lyrics"
+
+
+def test_pipeline_web_lyrics_miss_keeps_the_generation_path(tmp_path):
+    researcher = FakeResearcher(hit=None)
+    predictor = FakePredictor()
+    pipeline = _web_pipeline(researcher, predictor)
+    config = _pipeline_config(tmp_path, web_lyrics=True)
+    result = pipeline.run(
+        _write_source(tmp_path), artist="Artist", title="Web", duration_sec=120, config=config
+    )
+    assert result.lyrics.source == "neural-karaoke"
+    assert result.lyrics.lines[0].text == "LINE0WORD0"
+    assert len(predictor.calls) == 1
+    assert result.transcription.web is None
+    assert result.transcription.text_model is None
+
+
+def test_pipeline_web_lyrics_anchor_failure_falls_back_to_generation(tmp_path):
+    unmatched = "\n".join(f"unmatched chorus line {index}" for index in range(9))
+    researcher = FakeResearcher(hit=_web_hit(text=unmatched))
+    predictor = FakePredictor()
+    pipeline = _web_pipeline(researcher, predictor)
+    config = _pipeline_config(tmp_path, web_lyrics=True)
+    result = pipeline.run(
+        _write_source(tmp_path), artist="Artist", title="Web", duration_sec=120, config=config
+    )
+    assert result.lyrics.source == "neural-karaoke"
+    assert len(predictor.calls) == 1
+    assert result.transcription.web is None
+
+
+def test_pipeline_web_lyrics_research_error_is_tolerated(tmp_path):
+    researcher = FakeResearcher(error=RuntimeError("genius down"))
+    predictor = FakePredictor()
+    pipeline = _web_pipeline(researcher, predictor)
+    config = _pipeline_config(tmp_path, web_lyrics=True)
+    result = pipeline.run(
+        _write_source(tmp_path), artist="Artist", title="Web", duration_sec=120, config=config
+    )
+    assert result.lyrics.source == "neural-karaoke"
+    assert len(predictor.calls) == 1
+
+
+def test_pipeline_web_lyrics_disabled_skips_research(tmp_path):
+    researcher = FakeResearcher(hit=_web_hit())
+    pipeline = _web_pipeline(researcher)
+    config = _pipeline_config(tmp_path)
+    result = pipeline.run(
+        _write_source(tmp_path), artist="Artist", title="Web", duration_sec=120, config=config
+    )
+    assert researcher.calls == []
+    assert result.lyrics.source == "neural-karaoke"
