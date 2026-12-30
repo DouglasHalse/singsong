@@ -741,7 +741,28 @@ test("queueMarkup shows singers and a progress row for a preparing card", () => 
     ),
   );
   assert.ok(html.includes('<span class="disp-q-badge badge tier-wait">64%</span>'));
+  assert.ok(!html.includes("Verified"));
+  assert.equal((html.match(/disp-q-badge/g) || []).length, 1);
   assert.equal((html.match(/disp-q-prog/g) || []).length, 1);
+});
+
+test("queueMarkup leaves ready cards without a tier badge", () => {
+  const html = queueMarkup(
+    snapshot({
+      queue: [
+        { id: "q1", title: "Take On Me", artist: "a-ha", phase: "ready", tier: "instrumental_generated", progress: 100 },
+        { id: "q2", title: "Sweet Caroline", artist: "Neil Diamond", phase: "ready", tier: "plain_lyrics", progress: 100 },
+        { id: "q3", title: "Wonderwall", artist: "Oasis", phase: "queued", progress: 0 },
+      ],
+    }),
+  );
+  assert.ok(html.includes('<article class="disp-q-card tier-generated" data-id="q1">'));
+  assert.ok(html.includes('<article class="disp-q-card tier-plain" data-id="q2">'));
+  assert.ok(!html.includes("Neural"));
+  assert.ok(!html.includes("Text only"));
+  assert.ok(!html.includes("disp-q-badge badge tier-generated"));
+  assert.ok(html.includes('<span class="disp-q-badge badge tier-wait">Waiting</span>'));
+  assert.equal((html.match(/disp-q-badge/g) || []).length, 1);
 });
 
 test("display markup puts the equalizer and singer in the meta and the head in the footer", () => {

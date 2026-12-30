@@ -377,14 +377,14 @@ raw Whisper transcript with heuristic line breaks, and Settings → Playback sho
 refine is selected without an LLM. A failure records `state: "error"` with the message and leaves the
 button as "Retry install".
 
-### Progress instead of the compatibility badge
+### Progress on preparing songs
 
-While a song is preparing, the badge that would show the compatibility tier shows the
-**0–100% progress** instead: host queue rail, guest queue, `/display`, Cast receiver
-(`itemStatus` in `shared.js` / `cast/receiver/display-core.js` returns
-`{label: "Processing · NN%", short: "NN%", cls: "tier-wait"}` for non-ready, non-queued
-songs with a numeric `progress`), and every surface labels the **sub-state** that is
-actually running (`SongItem.prep_stage`, `STAGE_LABEL`/`prepLabel` in `shared.js`,
+While a song is preparing, the phone and TV cards show the **0–100% progress** instead of a
+compatibility tier: guest queue, `/display`, Cast receiver (`itemStatus` in `shared.js` /
+`cast/receiver/display-core.js` returns `{label: "Processing · NN%", short: "NN%", cls:
+"tier-wait"}` for non-ready, non-queued songs with a numeric `progress`). Ready songs show no
+compatibility tier text on phones or the display queue. Every surface labels the **sub-state**
+that is actually running (`SongItem.prep_stage`, `STAGE_LABEL`/`prepLabel` in `shared.js`,
 `prepStageLabel`/`prepPhaseLabel` in `display-core.js`):
 
 | prep_stage | Label | When |

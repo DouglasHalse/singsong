@@ -26,10 +26,6 @@
 
     <main class="guest-main">
       <section class="now-section" id="now-section" hidden>
-        <div class="sec-head">
-          <h2>Now singing</h2>
-          <span class="sec-meta live-meta"><i class="live-dot"></i><span class="live-label">Live</span></span>
-        </div>
         <div id="now-card"></div>
       </section>
 
@@ -141,6 +137,11 @@
       <button class="btn primary" id="name-save" type="submit" disabled>Continue</button>
     </div>
   </form>
+
+  <div class="reconnect-overlay" id="reconnect-overlay" role="status" aria-live="polite" hidden>
+    <span class="reconnect-ring" aria-hidden="true"></span>
+    <span>Reconnecting…</span>
+  </div>
 
   <div class="toast" id="guest-toast" role="status" hidden></div>
   <script type="module" src="/static/js/guest.js"></script>

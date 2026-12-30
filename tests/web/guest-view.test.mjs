@@ -64,9 +64,9 @@ const STATE = {
   history: [],
 };
 
-test("cardStatus uses the full tier label once ready and the phase name while preparing", () => {
+test("cardStatus keeps the tier class but no text once ready, and the phase name while preparing", () => {
   assert.deepEqual(cardStatus(READY), {
-    label: "Instrumental · verified sync",
+    label: "",
     cls: "tier-verified",
     ready: true,
   });
@@ -96,7 +96,7 @@ test("progressVisible and progressRowMarkup cover only preparing phases", () => 
   assert.equal(clampPercent("bad"), 0);
 });
 
-test("nowCardMarkup shows the song, singer, tier and progress for the playing song", () => {
+test("nowCardMarkup shows the song, singer and progress for the playing song, with no tier text", () => {
   const html = nowCardMarkup(READY, { mine: true });
   assert.ok(html.includes('class="swipe-row now-swipe"'));
   assert.ok(html.includes('data-skip-now="s1"'));
@@ -120,13 +120,13 @@ test("nowCardMarkup shows the song, singer, tier and progress for the playing so
   assert.ok(html.includes("Oasis"));
   assert.ok(html.includes("Alex"));
   assert.ok(html.includes("you-chip"));
-  assert.ok(html.includes("Instrumental · verified sync"));
-  assert.ok(html.includes("<svg"));
+  assert.ok(!html.includes("g-tier"));
+  assert.ok(!html.includes("Instrumental · verified sync"));
   assert.ok(!html.includes("data-progress"));
   assert.ok(!html.includes("data-remove"));
 
   const preparing = nowCardMarkup({ ...PREPARING, phase: "separating_vocals", progress: 64 }, { mine: false });
-  assert.ok(preparing.includes("Removing vocals…"));
+  assert.ok(preparing.includes('class="g-tier tier-wait">Removing vocals…</div>'));
   assert.ok(preparing.includes('data-progress="s2"'));
   assert.ok(preparing.includes("width:64%"));
   assert.ok(!preparing.includes("you-chip"));
@@ -163,7 +163,9 @@ test("queueCardMarkup wraps your own songs in a swipe row with a Remove action",
 
   const ready = queueCardMarkup({ ...READY, id: "s4" }, 2, { mine: false });
   assert.ok(ready.includes(">3<"));
-  assert.ok(ready.includes("Instrumental · verified sync"));
+  assert.ok(ready.includes('class="g-card tier-verified"'));
+  assert.ok(!ready.includes("g-tier"));
+  assert.ok(!ready.includes("Instrumental · verified sync"));
   assert.ok(!ready.includes("data-progress"));
 
   const preparing = queueCardMarkup(PREPARING, 3);
