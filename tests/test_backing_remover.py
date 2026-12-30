@@ -41,6 +41,15 @@ def make_item(
     )
 
 
+def option(cmd, name):
+    prefix = f"{name}="
+    return next(arg[len(prefix):] for arg in cmd if arg.startswith(prefix))
+
+
+def has_option(cmd, name):
+    return any(arg == name or arg.startswith(f"{name}=") for arg in cmd)
+
+
 def generated_lyrics():
     return LyricsDoc(
         source="neural-karaoke",
@@ -72,7 +81,7 @@ def make_remover(tmp_path, *, lines=(), returncode=0, report=None, write_instrum
     calls = {}
 
     def popen(cmd, **kwargs):
-        out_dir = Path(cmd[cmd.index("--out") + 1])
+        out_dir = Path(option(cmd, "--out"))
         out_dir.mkdir(parents=True, exist_ok=True)
         if report is not None:
             (out_dir / "report.json").write_text(json.dumps(report), encoding="utf-8")
@@ -172,13 +181,13 @@ def test_status_available_with_llm_env_and_command_flags(tmp_path):
 
     cmd = calls["cmd"]
     assert cmd[0].endswith("python.exe") and cmd[1].endswith("run.py")
-    assert cmd[cmd.index("--video-id") + 1] == "wi1zMj-RXlU"
-    assert cmd[cmd.index("--artist") + 1] == "Bad Suns"
-    assert cmd[cmd.index("--title") + 1] == "Twenty Years"
-    assert cmd[cmd.index("--duration") + 1] == "161"
+    assert option(cmd, "--video-id") == "wi1zMj-RXlU"
+    assert option(cmd, "--artist") == "Bad Suns"
+    assert option(cmd, "--title") == "Twenty Years"
+    assert option(cmd, "--duration") == "161"
     assert "--instrumental-only" in cmd
     assert "--progress-stdout" in cmd
-    assert cmd[cmd.index("--out") + 1].endswith(str(Path("data") / "backing" / "wi1zMj-RXlU"))
+    assert option(cmd, "--out").endswith(str(Path("data") / "backing" / "wi1zMj-RXlU"))
     assert calls["kwargs"]["cwd"] == str(tmp_path)
     if os.name == "posix":
         assert calls["kwargs"]["start_new_session"] is True
@@ -207,7 +216,7 @@ def test_full_pipeline_without_known_lyrics_omits_instrumental_only_and_parses_l
     report = {"lyrics": None, "separation": {"model": "m", "instrumental_path": ""}, "device": {"device": "cpu"}}
     remover, calls = make_remover(tmp_path, report=report)
     removal = remover.generate(make_item(), lyrics_known=False)
-    assert "--instrumental-only" not in calls["cmd"]
+    assert not has_option(calls["cmd"], "--instrumental-only")
     assert removal.lyrics is None
     assert removal.instrumental_audio == "/media/backing/wi1zMj-RXlU.mp3"
 
@@ -217,14 +226,14 @@ def test_full_pipeline_passes_lyrics_source_to_the_cli(tmp_path):
     remover, calls = make_remover(tmp_path, report=report)
     remover.generate(make_item(), lyrics_known=False, lyrics_source="raw_whisper")
     cmd = calls["cmd"]
-    assert cmd[cmd.index("--lyrics-source") + 1] == "raw_whisper"
+    assert option(cmd, "--lyrics-source") == "raw_whisper"
 
     other = tmp_path / "other"
     other.mkdir()
     remover2, calls2 = make_remover(other, report=report)
     remover2.generate(make_item(), lyrics_known=False)
     cmd2 = calls2["cmd"]
-    assert cmd2[cmd2.index("--lyrics-source") + 1] == "llm_refine"
+    assert option(cmd2, "--lyrics-source") == "llm_refine"
 
 
 def test_instrumental_only_runs_never_pass_a_lyrics_source(tmp_path):
@@ -232,7 +241,7 @@ def test_instrumental_only_runs_never_pass_a_lyrics_source(tmp_path):
     remover.generate(make_item(), lyrics_known=True, lyrics_source="raw_whisper")
     cmd = calls["cmd"]
     assert "--instrumental-only" in cmd
-    assert "--lyrics-source" not in cmd
+    assert not has_option(cmd, "--lyrics-source")
 
 
 def test_full_pipeline_passes_saved_llm_settings_over_the_env(tmp_path):
@@ -251,8 +260,8 @@ def test_full_pipeline_passes_saved_llm_settings_over_the_env(tmp_path):
     assert remover.llm_signature() == "http://app/v1|app-model"
     remover.generate(make_item(), lyrics_known=False, lyrics_source="llm_refine")
     cmd = calls["cmd"]
-    assert cmd[cmd.index("--llm-base-url") + 1] == "http://app/v1"
-    assert cmd[cmd.index("--llm-model") + 1] == "app-model"
+    assert option(cmd, "--llm-base-url") == "http://app/v1"
+    assert option(cmd, "--llm-model") == "app-model"
 
 
 def test_llm_settings_fall_back_to_env_and_skip_incomplete_pairs(tmp_path):
@@ -266,7 +275,7 @@ def test_llm_settings_fall_back_to_env_and_skip_incomplete_pairs(tmp_path):
     )
     assert env_only.status().llm is True
     env_only.generate(make_item(), lyrics_known=False)
-    assert calls["cmd"][calls["cmd"].index("--llm-model") + 1] == "env-model"
+    assert option(calls["cmd"], "--llm-model") == "env-model"
 
     partial, calls2 = make_remover(
         tmp_path / "partial",
@@ -278,8 +287,8 @@ def test_llm_settings_fall_back_to_env_and_skip_incomplete_pairs(tmp_path):
     assert partial.status().llm is False
     assert partial.llm_signature() == ""
     partial.generate(make_item(), lyrics_known=False)
-    assert "--llm-base-url" not in calls2["cmd"]
-    assert "--llm-model" not in calls2["cmd"]
+    assert not has_option(calls2["cmd"], "--llm-base-url")
+    assert not has_option(calls2["cmd"], "--llm-model")
 
 
 def test_raw_whisper_and_instrumental_only_runs_never_pass_llm_settings(tmp_path):
@@ -289,14 +298,14 @@ def test_raw_whisper_and_instrumental_only_runs_never_pass_llm_settings(tmp_path
     )
     remover, calls = make_remover(tmp_path / "raw", report=report, **configured)
     remover.generate(make_item(), lyrics_known=False, lyrics_source="raw_whisper")
-    assert "--llm-base-url" not in calls["cmd"]
-    assert "--llm-model" not in calls["cmd"]
+    assert not has_option(calls["cmd"], "--llm-base-url")
+    assert not has_option(calls["cmd"], "--llm-model")
 
     remover2, calls2 = make_remover(tmp_path / "inst", report=report, **configured)
     remover2.generate(make_item(), lyrics_known=True, lyrics_source="llm_refine")
     assert "--instrumental-only" in calls2["cmd"]
-    assert "--llm-base-url" not in calls2["cmd"]
-    assert "--llm-model" not in calls2["cmd"]
+    assert not has_option(calls2["cmd"], "--llm-base-url")
+    assert not has_option(calls2["cmd"], "--llm-model")
 
 
 def test_status_llm_flag_requires_both_llm_env_vars(tmp_path):
@@ -736,15 +745,15 @@ def test_generate_passes_prefetched_audio_to_the_cli(tmp_path):
     remover.generate(make_item(), lyrics_known=True)
     assert seen["video_id"] == "wi1zMj-RXlU"
     cmd = calls["cmd"]
-    assert cmd[cmd.index("--audio") + 1] == str(audio)
-    assert cmd[cmd.index("--video-id") + 1] == "wi1zMj-RXlU"
+    assert option(cmd, "--audio") == str(audio)
+    assert option(cmd, "--video-id") == "wi1zMj-RXlU"
     assert "--instrumental-only" in cmd
 
 
 def test_generate_without_a_fetcher_lets_the_cli_download(tmp_path):
     remover, calls = make_remover(tmp_path, report=_plain_report())
     remover.generate(make_item(), lyrics_known=True)
-    assert "--audio" not in calls["cmd"]
+    assert not has_option(calls["cmd"], "--audio")
 
 
 def test_generate_fails_when_the_audio_prefetch_fails(tmp_path):
@@ -774,7 +783,7 @@ def test_generate_uses_an_explicit_audio_path_before_the_fetcher(tmp_path):
     remover, calls = make_remover(tmp_path, report=_plain_report(), audio_fetcher=fetcher)
     remover.generate(make_item(), lyrics_known=True, audio_path=audio)
     cmd = calls["cmd"]
-    assert cmd[cmd.index("--audio") + 1] == str(audio)
+    assert option(cmd, "--audio") == str(audio)
 
 
 class ChoiceStub:
@@ -891,11 +900,11 @@ def test_qwen_asr_status_signature_and_cli_flags_when_runtime_installed(tmp_path
 
     remover.generate(make_item(), lyrics_known=False, lyrics_source="qwen_asr")
     cmd = calls["cmd"]
-    assert cmd[cmd.index("--lyrics-source") + 1] == "qwen_asr"
-    assert cmd[cmd.index("--asr-bin") + 1] == str(binary)
-    assert cmd[cmd.index("--asr-model") + 1] == str(model)
-    assert cmd[cmd.index("--asr-mmproj") + 1] == str(mmproj)
-    assert "--llm-base-url" not in cmd
+    assert option(cmd, "--lyrics-source") == "qwen_asr"
+    assert option(cmd, "--asr-bin") == str(binary)
+    assert option(cmd, "--asr-model") == str(model)
+    assert option(cmd, "--asr-mmproj") == str(mmproj)
+    assert not has_option(cmd, "--llm-base-url")
 
 
 def test_qwen_asr_without_runtime_still_passes_the_source(tmp_path):
@@ -903,8 +912,8 @@ def test_qwen_asr_without_runtime_still_passes_the_source(tmp_path):
     remover, calls = make_remover(tmp_path, report=report, env={})
     remover.generate(make_item(), lyrics_known=False, lyrics_source="qwen_asr")
     cmd = calls["cmd"]
-    assert cmd[cmd.index("--lyrics-source") + 1] == "qwen_asr"
-    assert "--asr-bin" not in cmd and "--asr-model" not in cmd and "--asr-mmproj" not in cmd
+    assert option(cmd, "--lyrics-source") == "qwen_asr"
+    assert not has_option(cmd, "--asr-bin") and not has_option(cmd, "--asr-model") and not has_option(cmd, "--asr-mmproj")
 
     env_remover, _ = make_remover(
         tmp_path / "env", report=report, env={"SINGSONG_ASR_BASE_URL": "http://127.0.0.1:8099/v1"}
@@ -925,8 +934,8 @@ def test_llm_refine_command_no_longer_attaches_asr_paths(tmp_path):
     stage_asr_runtime(tmp_path)
     remover.generate(make_item(), lyrics_known=False, lyrics_source="llm_refine")
     cmd = calls["cmd"]
-    assert cmd[cmd.index("--llm-base-url") + 1] == "http://127.0.0.1:8081/v1"
-    assert "--asr-bin" not in cmd
+    assert option(cmd, "--llm-base-url") == "http://127.0.0.1:8081/v1"
+    assert not has_option(cmd, "--asr-bin")
 
 
 def test_full_pipeline_passes_web_lyrics_flag_only_on_full_pipeline_runs(tmp_path):
@@ -939,10 +948,27 @@ def test_full_pipeline_passes_web_lyrics_flag_only_on_full_pipeline_runs(tmp_pat
     other.mkdir()
     remover2, calls2 = make_remover(other, report=report)
     remover2.generate(make_item(), lyrics_known=False)
-    assert "--web-lyrics" not in calls2["cmd"]
+    assert not has_option(calls2["cmd"], "--web-lyrics")
 
     instrumental = tmp_path / "instrumental"
     instrumental.mkdir()
     remover3, calls3 = make_remover(instrumental, report=report)
     remover3.generate(make_item(), lyrics_known=True, web_lyrics=True)
-    assert "--web-lyrics" not in calls3["cmd"]
+    assert not has_option(calls3["cmd"], "--web-lyrics")
+
+
+def test_command_keeps_hyphen_leading_values_parseable(tmp_path):
+    from singsong.neural_karaoke import build_parser
+
+    remover, calls = make_remover(tmp_path / "sue", report=_plain_report())
+    item = make_item(video_id="-Z1Ple-qYuU", title="A Boy Named Sue", artist="Johnny Cash", duration=224)
+    remover.generate(item, lyrics_known=True)
+    cmd = calls["cmd"]
+    assert option(cmd, "--video-id") == "-Z1Ple-qYuU"
+    args = build_parser().parse_args(cmd[2:])
+    assert args.video_id == "-Z1Ple-qYuU" and args.title == "A Boy Named Sue" and args.duration == 224.0
+
+    other, calls2 = make_remover(tmp_path / "dash", report=_plain_report())
+    other.generate(make_item(title="-1", artist="-M-"), lyrics_known=True)
+    args2 = build_parser().parse_args(calls2["cmd"][2:])
+    assert args2.title == "-1" and args2.artist == "-M-"

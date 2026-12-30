@@ -438,44 +438,39 @@ class NeuralBackingRemover:
         web_lyrics: bool = False,
     ) -> list[str]:
         assert self.python is not None
+        # Options are glued with "=" because argparse reads a separate value that starts with
+        # "-" (some YouTube ids do) as another option and exits with code 2.
         cmd = [
             str(self.python),
             str(self.script),
-            "--video-id",
-            item.video_id,
-            "--artist",
-            item.artist,
-            "--title",
-            item.title,
-            "--duration",
-            str(item.duration_sec),
-            "--out",
-            str(work_dir),
-            "--models-dir",
-            str(self.models_dir),
-            "--audio-cache",
-            str(self.audio_cache_dir),
+            f"--video-id={item.video_id}",
+            f"--artist={item.artist}",
+            f"--title={item.title}",
+            f"--duration={item.duration_sec}",
+            f"--out={work_dir}",
+            f"--models-dir={self.models_dir}",
+            f"--audio-cache={self.audio_cache_dir}",
             "--progress-stdout",
         ]
         if audio_path is not None:
-            cmd.extend(["--audio", str(audio_path)])
+            cmd.append(f"--audio={audio_path}")
         if lyrics_known:
             cmd.append("--instrumental-only")
         else:
-            cmd.extend(["--lyrics-source", lyrics_source])
+            cmd.append(f"--lyrics-source={lyrics_source}")
             if lyrics_source == LYRICS_SOURCE_LLM_REFINE:
                 base_url, model = self._llm_settings()
                 if base_url and model:
-                    cmd.extend(["--llm-base-url", base_url, "--llm-model", model])
+                    cmd.extend([f"--llm-base-url={base_url}", f"--llm-model={model}"])
             elif lyrics_source == LYRICS_SOURCE_QWEN:
                 paths = asr_runtime_paths(self.data_dir, self.models_dir)
                 if paths is not None:
                     binary, model_path, mmproj = paths
                     cmd.extend(
                         [
-                            "--asr-bin", str(binary),
-                            "--asr-model", str(model_path),
-                            "--asr-mmproj", str(mmproj),
+                            f"--asr-bin={binary}",
+                            f"--asr-model={model_path}",
+                            f"--asr-mmproj={mmproj}",
                         ]
                     )
             if web_lyrics:
