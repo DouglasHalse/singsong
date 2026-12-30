@@ -1,4 +1,4 @@
-import { esc, formatDuration, isStaleState, parseSongMetadata, writeClipboard } from "./shared.js";
+import { applyTheme, esc, formatDuration, isStaleState, parseSongMetadata, writeClipboard } from "./shared.js";
 import {
   historyChipMarkup,
   isYouTubeLink,
@@ -198,6 +198,7 @@ function skipNamePrompt() {
 function applyState(next) {
   if (isStaleState(state, next)) return;
   state = next;
+  applyTheme(state.theme);
   render();
 }
 

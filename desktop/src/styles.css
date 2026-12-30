@@ -65,6 +65,15 @@
   --ss-radius-control: 12px;
   --ss-radius-input: 10px;
   --ss-ease: cubic-bezier(0.2, 0, 0, 1);
+  --ss-bg-glow: #1B2028;
+  --ss-pop: #141821;
+  --ss-panel: rgba(9, 11, 15, 0.88);
+  --ss-scrim: rgb(var(--ss-ink-rgb) / 0.65);
+  --ss-curtain: rgb(var(--ss-ink-rgb) / 0.78);
+  --ss-scrim-soft: rgb(var(--ss-ink-rgb) / 0.58);
+  --ss-tint-rgb: 255 255 255;
+  --ss-ink-rgb: 9 11 15;
+  --ss-accent-hover: #FFFFFF;
 }
 
 *,
@@ -76,7 +85,7 @@ html,
 body { margin: 0; min-height: 100%; }
 body {
   background:
-    radial-gradient(620px 360px at 50% -18%, #1B2028 0%, rgba(9, 11, 15, 0) 68%),
+    radial-gradient(620px 360px at 50% -18%, var(--ss-bg-glow) 0%, transparent 68%),
     var(--ss-bg);
   color: var(--ss-text);
   font-family: var(--ss-font-body);
@@ -97,7 +106,7 @@ button:focus-visible { outline: 2px solid var(--ss-accent); outline-offset: 2px;
   backdrop-filter: blur(18px);
   border: 1px solid var(--ss-line);
   border-radius: var(--ss-radius-card);
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.06) inset, 0 18px 40px rgba(0, 0, 0, 0.35);
+  box-shadow: 0 1px 0 rgb(var(--ss-tint-rgb) / 0.06) inset, 0 18px 40px rgba(0, 0, 0, 0.35);
 }
 .eyebrow {
   color: var(--ss-muted);
@@ -138,9 +147,9 @@ button.primary {
   background: var(--ss-accent);
   color: var(--ss-accent-contrast);
   border-color: transparent;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6), 0 6px 20px rgba(232, 235, 239, 0.16);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6), 0 6px 20px color-mix(in srgb, var(--ss-accent) 16%, transparent);
 }
-button.primary:hover:not(:disabled) { background: #FFFFFF; }
+button.primary:hover:not(:disabled) { background: var(--ss-accent-hover); }
 
 @supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
   .fallback-card,
@@ -150,5 +159,5 @@ button.primary:hover:not(:disabled) { background: #FFFFFF; }
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
-  *::after { transition-duration: 0.01ms !important; }
+  *::after { transition: none !important; }
 }

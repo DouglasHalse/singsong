@@ -140,7 +140,7 @@ test("Settings popup uses a sidebar category rail that collapses to a top bar on
   assert.match(block(appCss, ".settings-nav"), /border-right: 1px solid var\(--ss-line\)/);
   assert.match(block(appCss, ".nav-item"), /text-align: left/);
   assert.match(appCss, /@media \(max-width: 760px\)[\s\S]*?\.settings-nav \{[\s\S]*?flex-direction: row/);
-  for (const tab of ["get-started", "playback", "microphones", "guests", "display", "app"]) {
+  for (const tab of ["get-started", "playback", "microphones", "guests", "display", "appearance", "app"]) {
     assert.match(popupJs, new RegExp(`navItem\\("${tab}"`));
   }
 });
@@ -152,12 +152,13 @@ test("the update popup and the Settings dialog sit on solid dark panels", () => 
     /linear-gradient\(var\(--ss-glass-strong\), var\(--ss-glass-strong\)\),\s+var\(--ss-bg\)/,
   );
   assert.doesNotMatch(updateCard, /backdrop-filter:/);
-  assert.match(block(appCss, ".popup"), /rgba\(9, 11, 15, 0\.88\)/);
+  assert.match(block(appCss, ".popup"), /var\(--ss-panel\)/);
+  assert.match(appCss, /--ss-panel: rgba\(9, 11, 15, 0\.88\);/);
 });
 
 test("the host search dialogs sit on opaque panels above the host surfaces", () => {
   const dialog = block(appCss, ".search-dialog");
-  assert.match(dialog, /rgba\(9, 11, 15, 0\.88\)/);
+  assert.match(dialog, /var\(--ss-panel\)/);
   assert.doesNotMatch(dialog, /backdrop-filter:/);
   assert.match(block(appCss, ".search-backdrop"), /z-index: 41/);
   assert.match(block(appCss, ".add-backdrop"), /z-index: 42/);
@@ -238,7 +239,10 @@ test("TV display carries the passive lyrics timeline under the lyrics", () => {
   const rail = block(displayCss, ".disp-timeline");
   assert.match(rail, /flex: none/);
   assert.match(rail, /height: clamp\(22px, 2\.8vh, 34px\)/);
-  assert.match(displayCss, /\.disp-timeline \.tl-tick\.on \{ background: rgba\(232, 235, 239, 0\.5\); \}/);
+  assert.match(
+    displayCss,
+    /\.disp-timeline \.tl-tick\.on \{ background: color-mix\(in srgb, var\(--ss-accent\) 50%, transparent\); \}/,
+  );
   assert.match(displayCss, /\.disp-timeline \.tl-tick\.cur \{ background: var\(--ss-accent\);/);
   assert.match(displayCoreJs, /export function timelineMarkup\(snapshot, positionSec = 0\)/);
   assert.match(displayCoreJs, /export function timelineTicks\(snapshot\)/);

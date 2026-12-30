@@ -2766,6 +2766,69 @@ def test_guest_controls_follow_the_restored_song_after_back(tmp_path):
         assert removed.status_code == 200
 
 
+def test_theme_reaches_room_guest_state_and_display_without_touching_prep(tmp_path):
+    ids = iter([f"s{i}" for i in range(1, 10)])
+    store = RoomStore(
+        tmp_path / "state.json", room_code="ABCD", id_factory=lambda: next(ids)
+    )
+    setup = SetupStore(tmp_path / "config.json")
+    hub = EventHub()
+    prep = FakePrep()
+    app = create_app(
+        Settings(data_dir=tmp_path, port=8765),
+        store=store,
+        hub=hub,
+        prep=prep,
+        youtube=FakeYouTube(),
+        setup_store=setup,
+        firewall_requester=FakeFirewall(),
+        firewall_info=FakeFirewallInfo(),
+    )
+    queue = hub.subscribe()
+
+    def drain():
+        messages = []
+        while True:
+            try:
+                messages.append(json.loads(queue.get_nowait()))
+            except asyncio.QueueEmpty:
+                return messages
+
+    with TestClient(app) as client:
+        assert client.get("/api/room").json()["theme"] == "midnight"
+        added = client.post(
+            "/api/queue", json={"room": "ABCD", "song": song_json("origAAAAAAA")}
+        ).json()
+        assert added["theme"] == "midnight"
+        snapshot = client.get("/api/display", params={"room": "ABCD"}).json()
+        assert snapshot["theme"] == "midnight"
+        drain()
+        kicks = prep.kicks
+
+        patched = client.patch("/api/setup", json={"theme": "stage-lights"})
+        assert patched.status_code == 200
+        assert patched.json()["config"]["theme"] == "stage-lights"
+        assert setup.config.theme == "stage-lights"
+        assert [message["theme"] for message in drain()] == ["stage-lights"]
+        assert prep.kicks == kicks
+        assert client.get("/api/room").json()["theme"] == "stage-lights"
+        assert (
+            client.get("/api/display", params={"room": "ABCD"}).json()["theme"]
+            == "stage-lights"
+        )
+        later = client.post(
+            "/api/queue",
+            json={"room": "ABCD", "song": song_json("origBBBBBBB", title="Other")},
+        ).json()
+        assert later["theme"] == "stage-lights"
+
+        bad = client.patch("/api/setup", json={"theme": "synthwave"})
+        assert bad.status_code == 422
+        assert setup.config.theme == "stage-lights"
+        null_theme = client.patch("/api/setup", json={"theme": None})
+        assert null_theme.status_code == 422
+
+
 def test_remover_install_endpoint_fetches_only_the_speech_runtime(tmp_path):
     class SpeechInstaller(FakeInstaller):
         def __init__(self):

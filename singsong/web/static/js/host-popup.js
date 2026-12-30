@@ -1,10 +1,10 @@
 import { MicMixer } from "./mics.js";
 import { describeFirewall, firewallResultMessage } from "./setup-helpers.js";
-import { esc } from "./shared.js";
+import { DEFAULT_THEME, THEMES, applyTheme, esc, themeFor } from "./shared.js";
 
 const $ = (selector) => document.querySelector(selector);
 
-export const SETTINGS_TABS = ["get-started", "playback", "microphones", "guests", "display", "app"];
+export const SETTINGS_TABS = ["get-started", "playback", "microphones", "guests", "display", "appearance", "app"];
 const TABS = SETTINGS_TABS;
 const MIC_LIVE_ERROR =
   "Could not start microphones. Check browser permission or reconnect the USB mics.";
@@ -440,6 +440,15 @@ function jsonOptions(method, body) {
   };
 }
 
+export function themeOptionsHtml(current) {
+  const active = themeFor(current).id;
+  return THEMES.map((theme) => {
+    const selected = theme.id === active;
+    const swatch = `--sw-bg:${theme.bg};--sw-surface:${theme.surface};--sw-accent:${theme.accent};--sw-text:${theme.text}`;
+    return `<label class="theme-option${selected ? " is-selected" : ""}" data-theme-id="${theme.id}"><span class="theme-swatch" style="${swatch}" aria-hidden="true"><span class="theme-swatch-card"><span class="theme-swatch-bar"></span><span class="theme-swatch-text"></span></span></span><span class="theme-option-name"><input type="radio" name="theme" value="${theme.id}"${selected ? " checked" : ""}>${esc(theme.label)}</span></label>`;
+  }).join("");
+}
+
 function navItem(tab, label, { selected = false, hidden = false, badge = false } = {}) {
   const count = badge ? `<span class="nav-count" id="nav-get-started-count" hidden></span>` : "";
   return `<button class="nav-item tab" role="tab" type="button" id="tab-${tab}" data-tab="${tab}" aria-controls="pane-${tab}" aria-selected="${selected}"${hidden ? " hidden" : ""}><span class="nav-label">${label}</span>${count}</button>`;
@@ -458,6 +467,7 @@ function popupShellHtml() {
         ${navItem("microphones", "Microphones")}
         ${navItem("guests", "Guests")}
         ${navItem("display", "Display")}
+        ${navItem("appearance", "Appearance")}
         ${navItem("app", "App")}
       </nav>
       <button class="btn ghost tiny settings-close" id="popup-close" type="button">Close</button>
@@ -468,6 +478,7 @@ function popupShellHtml() {
       <section class="tab-pane" id="pane-microphones" data-pane="microphones" hidden>${microphonesPaneHtml()}</section>
       <section class="tab-pane" id="pane-guests" data-pane="guests" hidden>${guestsPaneHtml()}</section>
       <section class="tab-pane" id="pane-display" data-pane="display" hidden>${displayPaneHtml()}</section>
+      <section class="tab-pane" id="pane-appearance" data-pane="appearance" hidden>${appearancePaneHtml()}</section>
       <section class="tab-pane" id="pane-app" data-pane="app" hidden>${appPaneHtml()}</section>
     </div>
   </section>`;
@@ -699,6 +710,20 @@ function displayPaneHtml() {
   </section>`;
 }
 
+function appearancePaneHtml() {
+  return `<div class="pane-head">
+    <div class="eyebrow">Look</div>
+    <h2>Appearance</h2>
+  </div>
+  <section class="settings-card" id="theme-card">
+    <div class="card-head">
+      <h3>Theme</h3>
+    </div>
+    <div class="theme-options" id="theme-options" role="radiogroup" aria-label="Theme">${themeOptionsHtml(DEFAULT_THEME)}</div>
+    <p class="small error" id="theme-status"></p>
+  </section>`;
+}
+
 function appPaneHtml() {
   return `<div class="pane-head">
     <div class="eyebrow">SingSong</div>
@@ -845,6 +870,9 @@ export class HostPopup {
     $("#guest-control-toggle").addEventListener("change", (event) =>
       this.setGuestControl(event.target),
     );
+    this.root.querySelector("#theme-options").addEventListener("change", (event) => {
+      if (event.target?.checked) void this.setTheme(event.target);
+    });
     this.root.querySelectorAll('input[name="backing-mode"]').forEach((input) => {
       input.addEventListener("change", () => {
         if (!input.checked) return;
@@ -1100,6 +1128,7 @@ export class HostPopup {
     const displayUrl = $("#display-url");
     if (displayUrl) displayUrl.textContent = info.display_url || "";
     this.renderBacking(config);
+    this.renderTheme(config);
 
     $(
       "#finish-setup",
@@ -1701,6 +1730,28 @@ export class HostPopup {
     $("#guest-control-status").textContent = input.checked
       ? "Guests can now skip the playing song and remove any waiting song."
       : "Guests can skip and remove only their own songs again.";
+  }
+
+  renderTheme(config) {
+    const active = themeFor(config?.theme).id;
+    for (const input of this.root.querySelectorAll('input[name="theme"]')) {
+      const selected = input.value === active;
+      if (input.checked !== selected) input.checked = selected;
+      input.closest?.(".theme-option")?.classList.toggle("is-selected", selected);
+    }
+  }
+
+  async setTheme(input) {
+    const value = themeFor(input?.value).id;
+    const previous = themeFor(this.info?.config?.theme).id;
+    if (value === previous) return;
+    // Paint the choice while the PATCH is in flight; fall back to the saved theme if it fails.
+    applyTheme(value);
+    const saved = await this.patchSetup({ theme: value }, "#theme-status");
+    if (!saved) {
+      applyTheme(previous);
+      this.renderTheme(this.info?.config);
+    }
   }
 
   async startYouTubeSignin(key) {

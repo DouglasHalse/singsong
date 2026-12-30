@@ -1,6 +1,40 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { TIER_META, esc, formatDuration, formatShift, initials, isStaleState, itemStatus, marqueeMetrics, parseSongMetadata, prepLabel, qualityBadgeView, queueSummary, setupPeekLines } from "../../singsong/web/static/js/shared.js";
+import { DEFAULT_THEME, THEMES, TIER_META, applyTheme, esc, formatDuration, formatShift, initials, isStaleState, itemStatus, marqueeMetrics, parseSongMetadata, prepLabel, qualityBadgeView, queueSummary, setupPeekLines, themeFor } from "../../singsong/web/static/js/shared.js";
+
+test("THEMES lists the palettes with Midnight as the default", () => {
+  assert.equal(DEFAULT_THEME, "midnight");
+  assert.deepEqual(
+    THEMES.map((theme) => theme.id),
+    ["midnight", "stage-lights", "neon-arcade", "vinyl-lounge"],
+  );
+  assert.equal(themeFor("neon-arcade").label, "Neon Arcade");
+  assert.equal(themeFor(undefined).id, "midnight");
+  assert.equal(themeFor("bogus").id, "midnight");
+});
+
+test("applyTheme sets data-theme on <html> and the theme-color meta", () => {
+  const dataset = {};
+  const meta = { content: "", setAttribute(name, value) { this[name] = value; } };
+  const previous = globalThis.document;
+  globalThis.document = {
+    documentElement: { dataset },
+    querySelector: (selector) => (selector === 'meta[name="theme-color"]' ? meta : null),
+  };
+  try {
+    assert.equal(applyTheme("vinyl-lounge"), "vinyl-lounge");
+    assert.equal(dataset.theme, "vinyl-lounge");
+    assert.equal(meta.content, "#F4EADB");
+    assert.equal(applyTheme("bogus"), "midnight");
+    assert.equal(dataset.theme, "midnight");
+    assert.equal(meta.content, "#090B0F");
+  } finally {
+    if (previous === undefined) delete globalThis.document;
+    else globalThis.document = previous;
+  }
+  // Without a document the helper still normalises the id.
+  assert.equal(applyTheme("stage-lights"), "stage-lights");
+});
 
 test("esc escapes HTML metacharacters", () => {
   assert.equal(esc(`<a href="x">'&`), "&lt;a href=&quot;x&quot;&gt;&#39;&amp;");

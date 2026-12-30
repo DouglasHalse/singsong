@@ -104,6 +104,7 @@ const el = (id) => {
 
 globalThis.document = {
   activeElement: null,
+  documentElement: { dataset: {} },
   querySelector(selector) {
     const match = /^#([\w-]+)$/.exec(selector);
     return match ? el(match[1]) : null;
@@ -139,6 +140,7 @@ function setupPayload({
   youtube_verify = true,
   network_confirmed = true,
   guest_control = false,
+  theme = "midnight",
   mic_device_ids = [],
   missing = [],
 } = {}) {
@@ -150,6 +152,7 @@ function setupPayload({
       youtube_account_name,
       network_confirmed,
       guest_control,
+      theme,
       mic_device_ids,
       advertise_host: null,
       cast_app_id: null,
@@ -1582,6 +1585,65 @@ test("Queue control toggle PATCHes guest_control and follows the saved config", 
 
   popup.applyPayload(setupPayload({ guest_control: false }));
   assert.equal(el("guest-control-toggle").checked, false);
+});
+
+test("the Appearance pane switches the theme and PATCHes /api/setup", async () => {
+  const popup = resetDom();
+  assert.match(popup.root.innerHTML, /id="tab-appearance" data-tab="appearance"/);
+
+  popup.applyPayload(setupPayload({ theme: "midnight" }));
+  const radios = () => popup.root.querySelectorAll('input[name="theme"]');
+  assert.equal(radios().length, 4);
+  assert.equal(radios().find((input) => input.value === "midnight").checked, true);
+  assert.equal(radios().find((input) => input.value === "stage-lights").checked, false);
+
+  const requests = [];
+  globalThis.fetch = async (path, options = {}) => {
+    requests.push({
+      path: String(path),
+      method: options.method || "GET",
+      body: options.body ? JSON.parse(options.body) : null,
+    });
+    return { ok: true, status: 200, json: async () => setupPayload({ theme: "stage-lights" }) };
+  };
+  try {
+    const pick = radios().find((input) => input.value === "stage-lights");
+    pick.checked = true;
+    el("theme-options").emit("change", { target: pick });
+    await nextTick();
+    assert.deepEqual(requests, [
+      { path: "/api/setup", method: "PATCH", body: { theme: "stage-lights" } },
+    ]);
+    assert.equal(pick.checked, true);
+    assert.equal(radios().find((input) => input.value === "midnight").checked, false);
+    assert.equal(el("theme-status").textContent, "");
+  } finally {
+    delete globalThis.fetch;
+  }
+});
+
+test("a failed theme PATCH restores the saved theme and radio", async () => {
+  const popup = resetDom();
+  popup.applyPayload(setupPayload({ theme: "midnight" }));
+  globalThis.fetch = async () => ({
+    ok: false,
+    status: 422,
+    json: async () => ({ detail: "theme: Input should be a valid literal" }),
+  });
+  try {
+    const pick = popup.root
+      .querySelectorAll('input[name="theme"]')
+      .find((input) => input.value === "neon-arcade");
+    pick.checked = true;
+    el("theme-options").emit("change", { target: pick });
+    assert.equal(globalThis.document.documentElement.dataset.theme, "neon-arcade");
+    await nextTick();
+    assert.equal(globalThis.document.documentElement.dataset.theme, "midnight");
+    assert.equal(pick.checked, false);
+    assert.match(el("theme-status").textContent, /theme: Input should be a valid literal/);
+  } finally {
+    delete globalThis.fetch;
+  }
 });
 
 test("Display pane shows the Remote display address and copies it", async () => {

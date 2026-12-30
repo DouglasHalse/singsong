@@ -13,6 +13,9 @@ LyricsSource = Literal["raw_whisper", "llm_refine", "qwen_asr"]
 RemoverLocation = Literal["local", "remote"]
 REMOVER_LOCATION_LOCAL = "local"
 REMOVER_LOCATION_REMOTE = "remote"
+# Colour themes: Midnight is the default palette in app.css / display.css; the others
+# override its colour tokens.
+Theme = Literal["midnight", "stage-lights", "neon-arcade", "vinyl-lounge"]
 
 
 def normalize_remote_url(value: object) -> str | None:
@@ -42,6 +45,8 @@ class SetupConfig(BaseModel):
     advertise_host: str | None = None
     # When true any guest phone can skip the playing song and remove any waiting song.
     guest_control: bool = False
+    # Colour theme for the host page, the phone page and the TV display.
+    theme: Theme = "midnight"
     cast_app_id: str | None = None
     backing_mode: BackingMode = "vocal_remover"
     # qwen_asr is the default engine: local Qwen3-ASR speech model on the vocal stem, lines

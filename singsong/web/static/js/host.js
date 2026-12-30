@@ -1,4 +1,4 @@
-import { esc, isStaleState, itemStatus, prepLabel, setupMarquees, setupPeekLines, writeClipboard } from "./shared.js";
+import { applyTheme, esc, isStaleState, itemStatus, prepLabel, setupMarquees, setupPeekLines, writeClipboard } from "./shared.js";
 import { joinCardMarkup, joinHintMarkup, nowCardMarkup, playerHeadMarkup, qualityBadgePopoverMarkup, queueRailMarkup, timelineMarkup, transportMarkup } from "./host-view.js";
 import { HostPlayer } from "./player.js";
 import { mountHostTimeline } from "./host-timeline.js";
@@ -402,6 +402,7 @@ function renderGate() {
 function applySetupPayload(payload) {
   if (!roomInfo || !payload) return;
   const config = payload.config || {};
+  applyTheme(config.theme);
   const needed =
     payload.setup_needed ?? (!config.setup_complete || (payload.missing || []).length > 0);
   roomInfo.setup_needed = Boolean(needed);
@@ -859,6 +860,7 @@ async function boot() {
   }
   room = roomInfo.room_code;
   state = roomInfo.state;
+  applyTheme(roomInfo.theme);
   mountVersionWidget($("#version-widget"), { current: roomInfo.server_version });
   $("#join-hint").innerHTML = joinHintMarkup(roomInfo.guest_url);
   popup.setDevices(roomInfo.mic_device_ids || []);

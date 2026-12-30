@@ -20,6 +20,7 @@ and `HostPopup`), `singsong/web/static/app.css` (`.popup`, `.settings-nav`, `.se
 | `microphones` | Microphones | `#mic-intro` (hidden once microphones are saved), `#mic-tab` (permission, Mic 1 / optional Mic 2 selects, test, save) and `#mic-live-card` (`#mic-enable`, gain/mute rows, meters). |
 | `guests` | Guests | `#room-join` (room code `#popup-room-code`, guest URL `#popup-guest-url`, QR `#popup-qr`) and `#network-card` (`#state-network`, `#host-select`, `#host-custom`, `#host-save`, `#firewall-open`, `#network-confirm`, firewall status/command) and `#guest-control-card` (`#guest-control-toggle` **Let any guest control the playing song and remove any waiting song** → `PATCH /api/setup { guest_control }`, status line `#guest-control-status`). |
 | `display` | Display | **Remote display** (`#remote-display-card`): the address `#display-url` (`info.display_url`, `http://<host>:<port>/display?room=<room_code>`) to open in a TV or another device's browser on the same Wi-Fi, **Copy link** (`#copy-display-url`) and `#display-url-status`. The **Cast display** card (`#step-cast`, Cast receiver App ID, `#cast-save`) stays in the DOM but hidden — Cast is not supported yet; remove the `hidden` attribute to show it again. |
+| `appearance` | Appearance | `#theme-card`: the **Theme** picker `#theme-options` with one `label.theme-option` tile per theme (swatch preview + `input[type="radio"][name="theme"]`), values `midnight` (default), `stage-lights`, `neon-arcade`, `vinyl-lounge`; the selected tile carries `is-selected`. Picking a theme PATCHes `/api/setup { theme }`; `#theme-status` only shows a save error. |
 | `app` | App | Status (`#app-tab`), Files, Maintenance (`#clear-audio` **Clear audio cache - <size>**, `#clear-prep` **Clear processing cache - <size>**, `#show-diagnostics` — reads **Close diagnostics** while `#diagnostics` is open and hides it again — and `#diagnostics`; the sizes come from `/api/app` `caches.audio` / `caches.prep` and refresh after clearing), Startup (`#autostart-toggle`), About (link to the GitHub repository) + `Quit SingSong` (`#quit-app`). Loaded from `/api/app` when the pane is shown. |
 
 ## State rules
@@ -51,6 +52,7 @@ and `HostPopup`), `singsong/web/static/app.css` (`.popup`, `.settings-nav`, `.se
   The server's `missing` list carries `vocal_remover` from the same predicate
   (`remover_step_ready(config, local_available, asr_ready)` in `singsong/setup.py`).
 - **Display address**: `display_url` comes from the server (`/api/setup`), derived from the same `advertise_host` / detected IP as `guest_url`, so changing the guest address updates both. The Copy link button copies it with `navigator.clipboard` and reports success/failure in `#display-url-status`.
+- **Theme**: `config.theme` (default `midnight`) sets `<html data-theme="…">` through `applyTheme()` in `shared.js` on the host page (boot `/api/room`, then every setup payload) and the phone page (state payload `theme`), and through `display-core.js` on `/display` and the Cast receiver (display snapshot `theme`). The palettes live as `:root[data-theme="…"]` token blocks in `singsong/web/static/app.css` and `cast/receiver/display.css` and mirror the `THEMES` table in `shared.js` (`THEME_IDS` in `display-core.js`). A theme change broadcasts a fresh snapshot so open phone and display pages repaint without reloading; it never re-prepares songs. `setTheme()` paints the choice while the PATCH is in flight and restores the saved theme if the request fails.
 - **YouTube auto-verify**: while the dialog is open, `youtube_verify` is true and `youtube_confirmed`
   is false, the popup polls `GET /api/youtube/status` every 2.5 s (`syncYouTubePoll` /
   `refreshYouTubeStatus`). The server asks the SingSong Chrome profile's DevTools endpoint for its
@@ -91,7 +93,8 @@ and `HostPopup`), `singsong/web/static/app.css` (`.popup`, `.settings-nav`, `.se
 
 ## Tests
 
-- `tests/web/host-popup.test.mjs` — `removerStepView`, remover/lyrics views, markup helpers.
+- `tests/web/host-popup.test.mjs` — `removerStepView`, remover/lyrics views, markup helpers, `themeOptionsHtml` picker markup.
 - `tests/web/host-popup-dom.test.mjs` — category shell, Get started visibility/count/completion
   hand-off, collapse-on-configured copy, previews, remote/host processing pills.
 - `tests/web/layout-guards.test.mjs` — sidebar grid and the ≤760px horizontal rail.
+- `tests/web/design-tokens.test.mjs` — core token parity across web, Cast and desktop, plus the theme blocks: every theme overrides the same colour tokens in `app.css` and `display.css`, `THEMES` swatches mirror the stylesheet values, and the light theme switches `color-scheme`.

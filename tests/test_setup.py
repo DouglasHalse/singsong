@@ -287,3 +287,20 @@ def test_web_lyrics_defaults_on_and_persists(tmp_path):
     assert store.config.web_lyrics is True
     assert store.update(web_lyrics=False).web_lyrics is False
     assert SetupStore(path).config.web_lyrics is False
+
+
+def test_theme_defaults_to_midnight_and_persists(tmp_path):
+    path = tmp_path / "config.json"
+    store = SetupStore(path)
+    assert store.config.theme == "midnight"
+    assert store.update(theme="vinyl-lounge").theme == "vinyl-lounge"
+    assert SetupStore(path).config.theme == "vinyl-lounge"
+    legacy = tmp_path / "legacy.json"
+    legacy.write_text(json.dumps({"setup_complete": True}), encoding="utf-8")
+    assert SetupStore(legacy).config.theme == "midnight"
+
+
+def test_unknown_theme_rejected(tmp_path):
+    store = SetupStore(tmp_path / "config.json")
+    with pytest.raises(ValidationError):
+        store.update(theme="synthwave")
