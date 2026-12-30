@@ -1,5 +1,9 @@
 # Changelog
 
+## [Unreleased]
+
+- The phone's **Now singing** card carries the host's **Back**, **Play/Pause** and **Skip** buttons while a song plays: Back restarts the current song or, pressed again within the first 3 seconds, steps back to the previously played song; pause freezes the host, the phone and the TV display together. A song restored with Back keeps its controls on the phone that requested it, and **Settings → Guests → Queue control** lets every guest use those playback controls and remove any waiting song.
+
 ## [0.7.0]
 
 - **Sign in with Google** replaces the Open YouTube link in Get started and Playback: the branded button opens Google's YouTube sign-in page as an app-style SingSong Chrome window in the dedicated profile, then shows `Waiting for Google sign-in…` until the server verifies the session in the Chrome profile (DevTools cookie check + account lookup); the button turns into `Signed in as <email>` and the Google/YouTube window closes itself. The manual `I'm signed in` button only appears where the profile cannot be verified (source runs).

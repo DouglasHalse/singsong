@@ -1567,7 +1567,7 @@ test("Queue control toggle PATCHes guest_control and follows the saved config", 
   const popup = resetDom();
   popup.applyPayload(setupPayload());
   assert.match(popup.root.innerHTML, /id="guest-control-card"/);
-  assert.match(popup.root.innerHTML, /Let any guest skip the playing song and remove any waiting song/);
+  assert.match(popup.root.innerHTML, /Let any guest control the playing song and remove any waiting song/);
   const toggle = el("guest-control-toggle");
   assert.equal(toggle.checked, false);
 

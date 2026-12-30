@@ -661,8 +661,8 @@ function guestsPaneHtml() {
     <div class="card-head">
       <h3>Queue control</h3>
     </div>
-    <label class="check-row"><input type="checkbox" id="guest-control-toggle"> Let any guest skip the playing song and remove any waiting song</label>
-    <p class="small muted">When off, guests can skip only their own playing song and remove only the songs they added themselves. Turn this on when anyone should be able to run the queue from their phone.</p>
+    <label class="check-row"><input type="checkbox" id="guest-control-toggle"> Let any guest control the playing song and remove any waiting song</label>
+    <p class="small muted">When off, guests can control only the playing song they requested and remove only the waiting songs they added. Turn this on when anyone should be able to run the queue from their phone.</p>
     <p class="small muted" id="guest-control-status"></p>
   </section>`;
 }

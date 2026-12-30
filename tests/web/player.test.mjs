@@ -355,3 +355,59 @@ test("seek moves the local audio element and timeline times clamp to the media d
   }
   player.stop();
 });
+
+test("setPlaying pauses and resumes the local audio element and the YouTube player", async () => {
+  const player = new HostPlayer({});
+  player._paintLyrics = () => {};
+  await player.setSong(generatedItem({ id: "song-set-playing" }));
+  assert.equal(player.mode, "local");
+  assert.equal(audio.paused, false);
+  player.setPlaying(false);
+  assert.equal(audio.paused, true);
+  assert.equal(player.playbackState().playing, false);
+  player.setPlaying(true);
+  assert.equal(audio.paused, false);
+  assert.equal(player.playbackState().playing, true);
+  player.stop();
+
+  let ytState = 1;
+  globalThis.window.YT = {
+    PlayerState: { PLAYING: 1, PAUSED: 2, ENDED: 0 },
+    Player: function FakeYoutubePlayer(id, options) {
+      this.playVideo = () => {
+        ytState = 1;
+      };
+      this.loadVideoById = () => {};
+      this.pauseVideo = () => {
+        ytState = 2;
+      };
+      this.stopVideo = () => {
+        ytState = 2;
+      };
+      this.getPlayerState = () => ytState;
+      this.getCurrentTime = () => 2.0;
+      queueMicrotask(() => options.events.onReady());
+    },
+  };
+  try {
+    const video = new HostPlayer({});
+    video._paintLyrics = () => {};
+    await video.setSong(
+      generatedItem({
+        id: "song-video-set",
+        tier: "vocal_synced",
+        playback: "original",
+        instrumental_audio: null,
+      }),
+    );
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    assert.equal(video.mode, "youtube");
+    video.setPlaying(false);
+    assert.equal(video.playbackState().playing, false);
+    video.setPlaying(true);
+    assert.equal(video.playbackState().playing, true);
+    video.stop();
+  } finally {
+    delete globalThis.window.YT;
+  }
+});

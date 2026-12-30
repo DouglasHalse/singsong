@@ -101,11 +101,21 @@ test("nowCardMarkup shows the song, singer, tier and progress for the playing so
   assert.ok(html.includes('class="swipe-row now-swipe"'));
   assert.ok(html.includes('data-skip-now="s1"'));
   assert.ok(html.includes("<span>Skip</span>"));
+  assert.ok(html.includes('class="transport g-transport"'));
+  assert.ok(html.includes('data-transport="back"'));
+  assert.ok(html.includes('data-transport="toggle"'));
+  assert.ok(html.includes('data-transport="skip"'));
+  assert.ok(html.includes('data-playing="true"'));
+  assert.ok(html.includes('aria-label="Pause"'));
+  assert.ok(html.includes("tp-play") && html.includes("tp-pause"));
   assert.ok(html.includes('class="g-card now tier-verified"'));
   assert.ok(html.includes("g-live"));
   assert.ok(html.includes('<span class="eq" aria-hidden="true">'));
   assert.ok(!html.includes("is-paused"));
-  assert.ok(nowCardMarkup(READY, { mine: true, playing: false }).includes('<span class="eq is-paused" aria-hidden="true">'));
+  const paused = nowCardMarkup(READY, { mine: true, playing: false });
+  assert.ok(paused.includes('<span class="eq is-paused" aria-hidden="true">'));
+  assert.ok(paused.includes('data-playing="false"'));
+  assert.ok(paused.includes('aria-label="Play"'));
   assert.ok(html.includes("Wonderwall"));
   assert.ok(html.includes("Oasis"));
   assert.ok(html.includes("Alex"));
@@ -121,6 +131,7 @@ test("nowCardMarkup shows the song, singer, tier and progress for the playing so
   assert.ok(preparing.includes("width:64%"));
   assert.ok(!preparing.includes("you-chip"));
   assert.ok(!preparing.includes("data-skip-now"));
+  assert.ok(!preparing.includes("data-transport"));
   assert.ok(!preparing.includes("swipe-row"));
 });
 
@@ -171,10 +182,12 @@ test("guest control makes every waiting song and the playing song swipeable", ()
   assert.ok(now.includes('class="swipe-row now-swipe"'));
   assert.ok(now.includes('data-skip-now="s1"'));
   assert.ok(now.includes("<span>Skip</span>"));
+  assert.ok(now.includes('data-transport="toggle"'));
   assert.ok(!now.includes("you-chip"));
 
   const plain = nowCardMarkup(READY, { mine: false, swipeable: false });
   assert.ok(!plain.includes("data-skip-now"));
+  assert.ok(!plain.includes("data-transport"));
   assert.ok(!plain.includes("swipe-row"));
 });
 

@@ -296,6 +296,21 @@ export class HostPlayer {
     else this.player.playVideo();
   }
 
+  // Explicit play/pause target (remote transport requests); repeated calls are harmless.
+  setPlaying(playing) {
+    if (this.mode === "local") {
+      const element = this.audio;
+      if (!element) return;
+      if (playing) element.play().catch(() => {});
+      else element.pause();
+      return;
+    }
+    try {
+      if (playing) this.player?.playVideo?.();
+      else this.player?.pauseVideo?.();
+    } catch {}
+  }
+
   restart() {
     this._scrubTime = null;
     this._seekHold = null;
