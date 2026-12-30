@@ -55,6 +55,7 @@ from .support import (
     YOUTUBE_SIGNIN_URL,
     AutostartManager,
     ShellContext,
+    close_youtube_signin_window,
     diagnostics_text,
     directory_size,
     open_chrome_window,
@@ -253,6 +254,7 @@ def create_app(
     folder_opener=None,
     youtube_signin_opener=None,
     youtube_verify=None,
+    youtube_window_closer=None,
     mic_monitor: MicMonitor | None = None,
 ) -> FastAPI:
     store = store or RoomStore(settings.state_path)
@@ -342,6 +344,9 @@ def create_app(
     )
     youtube_verify = youtube_verify or (
         lambda: youtube_account_from_profile(shell.chrome_profile)
+    )
+    youtube_window_closer = youtube_window_closer or (
+        lambda: close_youtube_signin_window(shell.chrome_profile)
     )
 
     def autostart_speech_runtime_if_needed() -> bool:
@@ -997,6 +1002,7 @@ def create_app(
                     youtube_account_email=account.get("email") or "",
                     youtube_account_name=account.get("name") or "",
                 )
+                youtube_window_closer()
         return setup_payload()
 
     @app.post("/api/support/clear-cache")

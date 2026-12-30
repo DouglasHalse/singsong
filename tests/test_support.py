@@ -6,6 +6,8 @@ import pytest
 from singsong.support import (
     YOUTUBE_SIGNIN_URL,
     AutostartManager,
+    close_youtube_signin_window,
+    devtools_active_port,
     devtools_cookies,
     devtools_websocket_url,
     diagnostics_text,
@@ -463,3 +465,56 @@ def test_youtube_account_from_profile_reads_the_account_once_signed_in(tmp_path)
         raise OSError("connection refused")
 
     assert youtube_account_from_profile(tmp_path, connect=refusing) is None
+
+
+class FakeDevtoolsReply:
+    def __init__(self, payload=None):
+        self._payload = payload
+
+    def json(self):
+        return self._payload
+
+
+def test_devtools_active_port_parses_the_port_file(tmp_path):
+    (tmp_path / "DevToolsActivePort").write_text("5678\n/devtools/browser/abc-123\n", encoding="utf-8")
+    assert devtools_active_port(tmp_path) == (5678, "/devtools/browser/abc-123")
+    assert devtools_active_port(None) is None
+    assert devtools_active_port(tmp_path / "missing") is None
+
+
+def test_close_youtube_signin_window_closes_only_google_pages(tmp_path):
+    (tmp_path / "DevToolsActivePort").write_text("5678\n/devtools/browser/abc-123\n", encoding="utf-8")
+    targets = [
+        {"id": "host", "type": "page", "url": "http://localhost:8765/host?v=1"},
+        {"id": "google", "type": "page", "url": "https://accounts.google.com/v3/signin/identifier"},
+        {"id": "youtube", "type": "page", "url": "https://www.youtube.com/"},
+        {"id": "worker", "type": "service_worker", "url": "https://www.youtube.com/sw.js"},
+        {"id": "", "type": "page", "url": "https://www.youtube.com/"},
+    ]
+    calls = []
+
+    def get(url):
+        calls.append(url)
+        return FakeDevtoolsReply(targets if url.endswith("/json/list") else None)
+
+    assert close_youtube_signin_window(tmp_path, get=get)
+    assert calls == [
+        "http://127.0.0.1:5678/json/list",
+        "http://127.0.0.1:5678/json/close/google",
+        "http://127.0.0.1:5678/json/close/youtube",
+    ]
+
+
+def test_close_youtube_signin_window_is_false_without_a_window_or_browser(tmp_path):
+    assert not close_youtube_signin_window(None)
+    assert not close_youtube_signin_window(tmp_path / "missing")
+    (tmp_path / "DevToolsActivePort").write_text("5678\n/devtools/browser/abc-123\n", encoding="utf-8")
+
+    def refusing(url):
+        raise OSError("connection refused")
+
+    assert not close_youtube_signin_window(tmp_path, get=refusing)
+    host_only = lambda url: FakeDevtoolsReply(  # noqa: E731
+        [{"id": "host", "type": "page", "url": "http://localhost:8765/host"}]
+    )
+    assert not close_youtube_signin_window(tmp_path, get=host_only)
