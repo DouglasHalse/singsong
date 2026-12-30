@@ -7,7 +7,7 @@ SingSong can cast the lobby QR, queue, preparing status, and big lyrics to a Chr
 ## What you need
 
 - A Chromecast, Google TV device, or Cast-enabled TV on the same Wi-Fi as the laptop.
-- Chrome on the laptop (the desktop app opens the karaoke host in Chrome with its dedicated SingSong profile; Chrome has the Cast sender support). On Linux, install Google Chrome (`google-chrome-stable`); Chromium has Cast support too, but a snap-confined Chromium may not be able to use the SingSong profile under `~/.local/share/SingSongData/chrome-profile` — if the Cast button is missing or the window cannot keep your sign-in, switch to Google Chrome.
+- Chrome on the laptop (the desktop app opens the karaoke host in Chrome with its dedicated SingSong profile; Chrome has the Cast sender support, which Edge on Windows does not). On Linux, install Google Chrome (`google-chrome-stable`); Chromium has Cast support too, but a snap-confined Chromium may not be able to use the SingSong profile under `~/.local/share/SingSongData/chrome-profile` — if the Cast button is missing or the window cannot keep your sign-in, switch to Google Chrome.
 - A Google account for the Google Cast SDK Developer Console. Creating a developer account has historically required a one-time, non-refundable $5 fee and can take up to 48 hours to process — check the current console terms.
 - A static HTTPS host for the `cast/receiver/` folder. Cloudflare Pages, Netlify, or any HTTPS static host works; the folder contains no secrets and never contacts the laptop. GitHub Pages is fine if your account/repo visibility supports it.
 

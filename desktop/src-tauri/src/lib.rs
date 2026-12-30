@@ -194,6 +194,13 @@ fn chrome_candidates_for(
             for root in env_roots {
                 candidates.push(Path::new(root).join(r"Google\Chrome\Application\chrome.exe"));
             }
+            // Edge ships with Windows and opens the same Chromium app window; Cast needs Chrome.
+            for root in env_roots {
+                push_unique(
+                    &mut candidates,
+                    Path::new(root).join(r"Microsoft\Edge\Application\msedge.exe"),
+                );
+            }
         }
         "macos" => {
             candidates.push(PathBuf::from(
@@ -253,8 +260,8 @@ fn chrome_help(found: Option<&Path>) -> Option<String> {
     }
     Some(match current_platform() {
         "windows" => {
-            "Google Chrome is required for the karaoke host window (YouTube Premium, microphones, \
-             Cast). Install Chrome and reopen SingSong."
+            "Google Chrome or Microsoft Edge is required for the karaoke host window (YouTube \
+             Premium, microphones). Install Chrome or Edge and reopen SingSong."
                 .to_string()
         }
         "macos" => {
@@ -1152,13 +1159,31 @@ mod tests {
             r"C:\Users\me\AppData\Local".to_string(),
         ];
         let candidates = chrome_candidates_for("windows", &roots, &|_| None);
-        assert_eq!(candidates.len(), 2);
+        assert_eq!(candidates.len(), 4);
         assert!(candidates[0]
             .to_string_lossy()
             .ends_with(r"Google\Chrome\Application\chrome.exe"));
         assert!(candidates[1]
             .to_string_lossy()
             .starts_with(r"C:\Users\me\AppData\Local"));
+        assert!(candidates[2]
+            .to_string_lossy()
+            .ends_with(r"Microsoft\Edge\Application\msedge.exe"));
+        assert!(candidates[3]
+            .to_string_lossy()
+            .starts_with(r"C:\Users\me\AppData\Local"));
+    }
+
+    #[test]
+    fn chrome_candidates_windows_ranks_chrome_before_edge() {
+        let roots = vec![r"C:\Program Files".to_string()];
+        let candidates = chrome_candidates_for("windows", &roots, &|_| None);
+        let names: Vec<String> = candidates
+            .iter()
+            .map(|path| path.to_string_lossy().into_owned())
+            .collect();
+        assert!(names[0].ends_with(r"Google\Chrome\Application\chrome.exe"));
+        assert!(names[1].ends_with(r"Microsoft\Edge\Application\msedge.exe"));
     }
 
     #[test]
