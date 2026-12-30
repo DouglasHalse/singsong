@@ -51,6 +51,10 @@ logger = logging.getLogger(__name__)
 LYRICS_SOURCE = "neural-karaoke"
 PROGRESS_PREFIX = "@@progress "
 PREFETCH_PREFIX = "@@prefetch "
+DOWNLOAD_PROGRESS_PREFIX = "@@download "
+# Bars smaller than this (json/yaml model metadata, config files) are not worth progress lines;
+# their content-length is sometimes wrong, which would peg the bar at 100% before the model.
+DOWNLOAD_PROGRESS_MIN_TOTAL_BYTES = 1_000_000
 # The CLI repeats its last progress line this often while working silently (model loads,
 # web lookup, LLM request) so the app's idle watchdog only fires on a genuinely stuck CLI.
 CLI_PROGRESS_HEARTBEAT_SEC = 10.0
@@ -298,11 +302,51 @@ def prefetch_separation_model(
     return True
 
 
+def download_progress_tqdm() -> type:
+    """tqdm subclass that prints `@@download {"done", "total"}` byte-progress lines instead of a bar.
+
+    The installer reads those lines to drive its progress bar, and Hugging Face / audio-separator
+    accept a custom tqdm class for their download loops.
+    """
+    from tqdm.auto import tqdm as base_tqdm
+
+    class DownloadProgressTqdm(base_tqdm):
+        def __init__(self, *args: Any, **kwargs: Any) -> None:
+            kwargs["disable"] = True
+            super().__init__(*args, **kwargs)
+            self._reported_done = 0
+            self._last_emit = 0.0
+            self._last_permille = -1
+
+        def update(self, n: int | float | None = 1) -> bool:
+            result = super().update(n)
+            self._reported_done += int(n or 0)
+            total = int(self.total or 0)
+            if total < DOWNLOAD_PROGRESS_MIN_TOTAL_BYTES:
+                return result
+            now = time.monotonic()
+            permille = (self._reported_done * 1000 // total) if total > 0 else -1
+            if permille != self._last_permille or now - self._last_emit >= 0.5:
+                if now - self._last_emit >= 0.05 or permille != self._last_permille:
+                    self._last_emit = now
+                    self._last_permille = permille
+                    print(
+                        DOWNLOAD_PROGRESS_PREFIX
+                        + json.dumps({"done": self._reported_done, "total": total}),
+                        flush=True,
+                    )
+            return result
+
+    return DownloadProgressTqdm
+
+
 def _download_separation_model(models_dir: Path, model: str, device: DeviceInfo) -> None:
     """audio-separator loads the model, downloading it into `models_dir` when missing."""
     os.environ.setdefault("TQDM_DISABLE", "1")
     from audio_separator.separator import Separator
+    import audio_separator.separator.separator as separator_module
 
+    separator_module.tqdm = download_progress_tqdm()
     with tempfile.TemporaryDirectory(prefix="singsong-prefetch-") as tmp:
         separator = Separator(
             log_level=logging.WARNING,

@@ -10,8 +10,8 @@ installed environment up without any repository checkout or environment variable
 from __future__ import annotations
 
 import hashlib
+import json
 import logging
-import math
 import os
 import shutil
 import subprocess
@@ -75,6 +75,18 @@ SEPARATION_MODEL_FILES: tuple[tuple[str, ...], ...] = (
 )
 SEPARATION_DOWNLOAD_LABEL = "Downloading separation model…"
 SEPARATION_DOWNLOAD_TIMEOUT_SEC = 900.0
+DOWNLOAD_PROGRESS_PREFIX = "@@download "  # mirrors singsong.neural_karaoke.DOWNLOAD_PROGRESS_PREFIX
+# Expected wall seconds per install phase at measured speeds (~10 MB/s from the model hosts, a
+# cold uv sync on this platform). The bar maps completed phase weight plus the current phase's
+# fraction (bytes for downloads, elapsed time for uv sync) onto 0-99, so it moves through the
+# long downloads instead of parking at a fixed percent.
+PHASE_ENV_SECONDS = 420.0
+SPEECH_PHASE_SECONDS: dict[str, float] = {
+    "llama": 4.0,
+    "speech": 252.0,  # 2.5 GB Qwen3-ASR GGUF pair
+    "transcript": 162.0,  # 1.6 GB faster-whisper large-v3-turbo
+    "separation": 91.0,  # 0.9 GB Mel-Band RoFormer (the CPU-tier MDX model is 67 MB)
+}
 
 DownloadFn = Callable[[str, Path, Callable[[int, int | None], None]], None]
 
@@ -216,6 +228,10 @@ class RemoverInstaller:
         self._lock = threading.Lock()
         self._progress = InstallProgress()
         self._thread: threading.Thread | None = None
+        self._meter_total = 0.0
+        self._meter_done = 0.0
+        self._phase_weight = 0.0
+        self._phase_fraction = 0.0
 
     @property
     def project_dir(self) -> Path:
@@ -316,6 +332,45 @@ class RemoverInstaller:
             if stage is not None:
                 self._progress.stage = stage
 
+    def _start_meter(self, weights: dict[str, float]) -> None:
+        with self._lock:
+            self._meter_total = max(1e-6, sum(weights.values()))
+            self._meter_done = 0.0
+            self._phase_weight = 0.0
+            self._phase_fraction = 0.0
+
+    def _begin_phase(self, weight: float, stage: str | None = None) -> None:
+        with self._lock:
+            self._phase_weight = max(0.0, float(weight))
+            self._phase_fraction = 0.0
+        self._progress_sync(stage)
+
+    def _phase_progress(self, fraction: float, stage: str | None = None) -> None:
+        with self._lock:
+            self._phase_fraction = max(self._phase_fraction, max(0.0, min(1.0, float(fraction))))
+        self._progress_sync(stage)
+
+    def _finish_phase(self, stage: str | None = None) -> None:
+        with self._lock:
+            self._meter_done += self._phase_weight
+            self._phase_weight = 0.0
+            self._phase_fraction = 0.0
+        self._progress_sync(stage)
+
+    def _credit_phases(self, weights: dict[str, float]) -> None:
+        with self._lock:
+            self._meter_done += sum(weights.values())
+
+    def _progress_sync(self, stage: str | None = None) -> None:
+        with self._lock:
+            total = self._meter_total
+            completed = self._meter_done + self._phase_weight * self._phase_fraction
+            if total > 0:
+                percent = min(98, int(99 * completed / total))
+                self._progress.percent = max(self._progress.percent, percent)
+            if stage is not None:
+                self._progress.stage = stage
+
     def _run(self, on_done: Callable[[], None] | None, speech_only: bool = False) -> None:
         try:
             self.install(speech_only=speech_only)
@@ -342,17 +397,22 @@ class RemoverInstaller:
 
         `speech_only` skips the Python environment and only ensures the speech runtime.
         """
-        if speech_only:
-            self._update(90, "Downloading llama.cpp runtime…")
-        else:
-            self._update(2, "Preparing files…")
+        weights: dict[str, float] = {}
+        if not speech_only:
+            weights["env"] = PHASE_ENV_SECONDS
+        if self._speech_runtime:
+            weights.update(SPEECH_PHASE_SECONDS)
+        self._start_meter(weights)
+        if not speech_only:
+            self._begin_phase(weights["env"], "Preparing files…")
             self._stage_files()
-            self._update(8, "Locating uv…")
+            self._phase_progress(0.01, "Locating uv…")
             uv = self._ensure_uv()
-            self._update(15, "Installing packages…")
+            self._phase_progress(0.04, "Installing packages…")
             self._uv_sync(uv)
             if remover_venv_python(self.project_dir) is None:
                 raise RemoverInstallError("uv sync finished but the virtual environment is missing")
+            self._finish_phase()
         if self._speech_runtime:
             self._ensure_speech_runtime()
         self._update(99, "Finishing…")
@@ -383,14 +443,14 @@ class RemoverInstaller:
             return existing
         asset, member = uv_asset(self._platform)
         url = f"{UV_RELEASES_URL}/{asset}"
-        self._update(9, "Downloading uv…")
+        self._progress_sync("Downloading uv…")
         with tempfile.TemporaryDirectory(prefix="singsong-uv-") as tmp_name:
             tmp = Path(tmp_name)
             archive = tmp / asset
 
             def report(done: int, total: int | None) -> None:
                 if total:
-                    self._update(9 + int(6 * min(1.0, done / total)), "Downloading uv…")
+                    self._phase_progress(0.01 + 0.03 * min(1.0, done / total), "Downloading uv…")
 
             try:
                 self._download(url, archive, report)
@@ -457,22 +517,38 @@ class RemoverInstaller:
         except OSError as exc:
             raise RemoverInstallError(f"could not run uv: {exc}") from exc
         lines: list[str] = []
-        stream = process.stdout
-        if stream is not None:
-            for raw in stream:
-                text = raw.strip()
-                if not text:
-                    continue
-                lines.append(text)
-                elapsed = time.monotonic() - started
-                if elapsed > self._timeout:
-                    try:
-                        process.kill()
-                    except OSError:
-                        pass
-                    raise RemoverInstallError("uv sync timed out")
-                creep = 15 + int(75 * (1 - math.exp(-elapsed / 240.0)))
-                self._update(min(90, max(self._percent(), creep)), _stage_from_line(text))
+        # uv goes silent while it downloads packages: the ticker moves the bar on elapsed time
+        # (uv's own phase lines only arrive at milestones), capped below the phase end.
+        expected = max(60.0, self._phase_weight or PHASE_ENV_SECONDS)
+        stop_ticker = threading.Event()
+
+        def fraction(elapsed: float) -> float:
+            return 0.04 + 0.90 * min(0.92, elapsed / expected)
+
+        def tick() -> None:
+            while not stop_ticker.wait(1.0):
+                self._phase_progress(fraction(time.monotonic() - started))
+
+        ticker = threading.Thread(target=tick, name="remover-uv-progress", daemon=True)
+        ticker.start()
+        try:
+            stream = process.stdout
+            if stream is not None:
+                for raw in stream:
+                    text = raw.strip()
+                    if not text:
+                        continue
+                    lines.append(text)
+                    elapsed = time.monotonic() - started
+                    if elapsed > self._timeout:
+                        try:
+                            process.kill()
+                        except OSError:
+                            pass
+                        raise RemoverInstallError("uv sync timed out")
+                    self._phase_progress(fraction(elapsed), _stage_from_line(text))
+        finally:
+            stop_ticker.set()
         try:
             returncode = process.wait()
         except Exception as exc:
@@ -480,7 +556,7 @@ class RemoverInstaller:
         tail = " | ".join(lines[-4:])[:300]
         if returncode != 0:
             raise RemoverInstallError(f"uv sync failed ({returncode}): {tail}")
-        self._update(95, "Verifying…")
+        self._phase_progress(0.98, "Verifying…")
 
     def _percent(self) -> int:
         with self._lock:
@@ -529,15 +605,37 @@ class RemoverInstaller:
                 continue
         return False
 
+    def _handle_download_progress(self, text: str, total_bytes: int | None = None) -> None:
+        payload = text[len(DOWNLOAD_PROGRESS_PREFIX) :].strip()
+        try:
+            data = json.loads(payload)
+            done = int(data.get("done") or 0)
+            total = int(data.get("total") or 0)
+        except (ValueError, TypeError, AttributeError):
+            return
+        # A fixed expected size beats the child's running total: Hugging Face's aggregated bar
+        # starts with the small config files and grows when model.bin joins, which would peg a
+        # done/total fraction at 100% early and then drop.
+        denominator = total_bytes if total_bytes else total
+        if denominator > 0 and done >= 0:
+            self._phase_progress(done / denominator)
+
     def _ensure_speech_runtime(self) -> None:
         if self.speech_runtime_ready():
+            self._credit_phases(SPEECH_PHASE_SECONDS)
             return
-        self._update(90, "Downloading llama.cpp runtime…")
+        self._begin_phase(SPEECH_PHASE_SECONDS["llama"], "Downloading llama.cpp runtime…")
         self._ensure_llama_runtime()
-        self._update(92, QWEN_ASR_DOWNLOAD_LABEL)
+        self._finish_phase()
+        self._begin_phase(SPEECH_PHASE_SECONDS["speech"], QWEN_ASR_DOWNLOAD_LABEL)
         self._ensure_qwen_asr_models()
+        self._finish_phase()
+        self._begin_phase(SPEECH_PHASE_SECONDS["transcript"], WHISPER_DOWNLOAD_LABEL)
         self._ensure_whisper_model()
+        self._finish_phase()
+        self._begin_phase(SPEECH_PHASE_SECONDS["separation"], SEPARATION_DOWNLOAD_LABEL)
         self._ensure_separation_model()
+        self._finish_phase()
         if not self.speech_runtime_ready():
             raise RemoverInstallError("the speech model runtime is incomplete after download")
 
@@ -548,8 +646,11 @@ class RemoverInstaller:
         if python is None:
             return
         code = (
-            "import os; from faster_whisper.utils import download_model; "
-            "download_model("
+            "import os, sys; sys.path.insert(0, os.getcwd()); "
+            "import faster_whisper.utils as fu; "
+            "from singsong.neural_karaoke import download_progress_tqdm; "
+            "fu.disabled_tqdm = download_progress_tqdm(); "
+            "fu.download_model("
             f"{WHISPER_MODEL_NAME!r}, cache_dir=os.environ['SINGSONG_WHISPER_CACHE'])"
         )
         self._download_via_venv(
@@ -559,6 +660,7 @@ class RemoverInstaller:
             ready=self.whisper_model_ready,
             what="transcript model",
             extra_env={"SINGSONG_WHISPER_CACHE": str(self.data_dir / "models")},
+            total_bytes=WHISPER_MODEL_BYTES,
         )
 
     def _ensure_separation_model(self) -> None:
@@ -590,15 +692,17 @@ class RemoverInstaller:
         ready: Callable[[], bool],
         what: str,
         extra_env: dict[str, str] | None = None,
+        total_bytes: int | None = None,
     ) -> None:
         """Run a venv child that fetches model files and may stay silent for minutes.
 
         A timer kills the child on timeout (line-loop counters never see a silent download);
-        the install is failed when the child exits non-zero or `ready()` still says missing.
+        `@@download {"done", "total"}` lines from the child move the bar by bytes, and the
+        install is failed when the child exits non-zero or `ready()` still says missing.
         """
         models_dir = self.data_dir / "models"
         models_dir.mkdir(parents=True, exist_ok=True)
-        self._update(98, label)
+        self._progress_sync(label)
         env = dict(os.environ)
         # Inherited python variables would shadow the remover venv's own packages.
         for name in ("PYTHONPATH", "PYTHONHOME", "VIRTUAL_ENV"):
@@ -638,8 +742,14 @@ class RemoverInstaller:
             if stream is not None:
                 for raw in stream:
                     text = raw.strip()
-                    if text:
-                        lines.append(text)
+                    if not text:
+                        continue
+                    if text.startswith(DOWNLOAD_PROGRESS_PREFIX):
+                        self._handle_download_progress(text, total_bytes)
+                        continue
+                    if text.startswith("@@prefetch "):
+                        continue
+                    lines.append(text)
             returncode = process.wait()
         except Exception as exc:
             raise RemoverInstallError(f"the {what} download did not finish: {exc}") from exc
@@ -658,15 +768,14 @@ class RemoverInstaller:
             return
         asset, member, expected_sha = llama_asset(self._platform)
         url = f"{LLAMA_RELEASES_URL}/{asset}"
-        self._update(90, "Downloading llama.cpp runtime…")
         with tempfile.TemporaryDirectory(prefix="singsong-llama-") as tmp_name:
             tmp = Path(tmp_name)
             archive = tmp / asset
 
             def report(done: int, total: int | None) -> None:
                 if total:
-                    self._update(
-                        90 + int(2 * min(1.0, done / total)), "Downloading llama.cpp runtime…"
+                    self._phase_progress(
+                        min(1.0, done / total), "Downloading llama.cpp runtime…"
                     )
 
             try:
@@ -745,8 +854,9 @@ class RemoverInstaller:
 
             def report(done: int, total: int | None, *, base: int = base) -> None:
                 if total_bytes:
-                    fraction = min(1.0, (base + done) / total_bytes)
-                    self._update(92 + int(6 * fraction), QWEN_ASR_DOWNLOAD_LABEL)
+                    self._phase_progress(
+                        (base + done) / total_bytes, QWEN_ASR_DOWNLOAD_LABEL
+                    )
 
             try:
                 self._download(f"{QWEN_ASR_URL_BASE}/{name}", part, report)
@@ -759,4 +869,4 @@ class RemoverInstaller:
             os.replace(part, target)
             done_bytes += size
             if total_bytes:
-                self._update(92 + int(6 * min(1.0, done_bytes / total_bytes)), QWEN_ASR_DOWNLOAD_LABEL)
+                self._phase_progress(done_bytes / total_bytes, QWEN_ASR_DOWNLOAD_LABEL)

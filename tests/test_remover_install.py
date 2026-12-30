@@ -626,6 +626,144 @@ def test_speech_only_install_skips_the_venv_and_fetches_the_runtime(tmp_path, mo
     assert urls
 
 
+def test_install_meter_maps_phase_weights_onto_percent(tmp_path):
+    installer = make_installer(tmp_path, Recorder())
+    installer._start_meter({"env": 100.0, "speech": 300.0})
+    installer._begin_phase(100.0, "Preparing files…")
+    installer._phase_progress(0.5)
+    assert installer.status()["percent"] == 12  # 99 * 50 / 400
+    installer._finish_phase()
+    assert installer.status()["percent"] == 24  # 99 * 100 / 400
+
+    installer._begin_phase(300.0, "Downloading speech model…")
+    installer._phase_progress(0.5, "Downloading speech model…")
+    assert installer.status()["percent"] == 61  # 99 * 250 / 400
+    installer._phase_progress(0.2)  # the fraction never regresses inside a phase
+    assert installer.status()["percent"] == 61
+    installer._finish_phase()
+    assert installer.status()["percent"] == 98  # capped until "Finishing…"
+
+
+def test_download_progress_uses_the_expected_size_over_the_child_total(tmp_path):
+    installer = make_installer(tmp_path, Recorder())
+    installer._start_meter({"transcript": 100.0})
+    installer._begin_phase(100.0, "Downloading transcript model…")
+    # Hugging Face's aggregated bar starts at the small config-file totals (100 here); the
+    # model itself is 400 bytes, so the expected size must be the denominator.
+    installer._handle_download_progress('@@download {"done": 50, "total": 100}', total_bytes=400)
+    assert installer.status()["percent"] == 12  # 99 * 0.125
+    installer._handle_download_progress('@@download {"done": 300, "total": 400}', total_bytes=400)
+    assert installer.status()["percent"] == 74  # 99 * 0.75
+
+
+def test_download_progress_lines_drive_the_phase_fraction(tmp_path):
+    lines = [
+        '@@download {"done": 250, "total": 1000}',
+        '@@download {"done": 900, "total": 1000}',
+        '@@download {"done": 100, "total": 1000}',  # a second bar; the bar never regresses
+        "done",
+    ]
+
+    class Process:
+        stdout = lines
+        returncode = 0
+
+        def wait(self):
+            return 0
+
+        def kill(self):
+            pass
+
+    models = tmp_path / "data" / "models"
+
+    def popen(cmd, **kwargs):
+        models.mkdir(parents=True, exist_ok=True)
+        (models / "vocals_mel_band_roformer.ckpt").write_bytes(b"ckpt")
+        (models / "vocals_mel_band_roformer.yaml").write_bytes(b"yaml")
+        return Process()
+
+    installer = make_installer(tmp_path, popen, speech_runtime=True)
+    python = installer.project_dir / ".venv" / "Scripts" / "python.exe"
+    python.parent.mkdir(parents=True)
+    python.write_bytes(b"")
+    installer._start_meter({"separation": 100.0})
+    installer._begin_phase(100.0, "Downloading separation model…")
+
+    installer._ensure_separation_model()
+
+    assert installer.status()["percent"] == 89  # 99 * 0.9
+    assert installer.status()["stage"] == "Downloading separation model…"
+
+
+def test_download_progress_lines_stay_out_of_error_details(tmp_path):
+    class Process:
+        stdout = ['@@download {"done": 1, "total": 2}', "boom: network down"]
+        returncode = 1
+
+        def wait(self):
+            return 1
+
+        def kill(self):
+            pass
+
+    installer = make_installer(tmp_path, lambda cmd, **kwargs: Process(), speech_runtime=True)
+    python = installer.project_dir / ".venv" / "Scripts" / "python.exe"
+    python.parent.mkdir(parents=True)
+    python.write_bytes(b"")
+
+    with pytest.raises(RemoverInstallError) as excinfo:
+        installer._ensure_separation_model()
+    message = str(excinfo.value)
+    assert "boom: network down" in message
+    assert "@@download" not in message
+
+
+def test_uv_sync_moves_the_bar_while_uv_is_silent(tmp_path):
+    class SilentProcess:
+        returncode = 0
+        stdout = None
+
+        def __init__(self):
+            self.stdout = self
+
+        def __iter__(self):
+            return self
+
+        def __next__(self):
+            time.sleep(2.4)
+            raise StopIteration
+
+        def wait(self):
+            return 0
+
+        def kill(self):
+            pass
+
+    uv_path = tmp_path / "uv"
+    uv_path.write_bytes(b"uv")
+    installer = make_installer(
+        tmp_path, lambda cmd, **kwargs: SilentProcess(), uv_path=uv_path
+    )
+    installer._start_meter({"env": 100.0})
+    installer._begin_phase(100.0, "Preparing files…")
+    installer._phase_progress(0.04, "Installing packages…")
+    before = installer.status()["percent"]
+    seen = []
+    original = installer._phase_progress
+
+    def spy(fraction, stage=None):
+        original(fraction, stage)
+        seen.append(installer.status()["percent"])
+
+    installer._phase_progress = spy
+    installer._uv_sync(uv_path)
+    after = installer.status()["percent"]
+    assert before == 3  # 99 * 0.04
+    assert max(seen[:-1]) > before  # the ticker moved the bar while uv printed nothing
+    assert after == 97  # 99 * 0.98 "Verifying…" after uv finished
+    assert installer.status()["stage"] == "Verifying…"
+
+
 def test_separation_model_download_runs_through_the_remover_cli(tmp_path, monkeypatch):
     recorder = Recorder()
     installer = make_installer(tmp_path, recorder, speech_runtime=True)
