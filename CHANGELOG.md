@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## [0.7.0-rc.3]
 
 - Once the YouTube sign-in is verified, SingSong closes the Google/YouTube window it opened, so finishing sign-in returns straight to Settings with **Signed in as <email>**.
 - The host window no longer shows Chrome's “You are using an unsupported command line flag” bar: the browser launches with `--test-type`, which skips the bad-flags infobar.
