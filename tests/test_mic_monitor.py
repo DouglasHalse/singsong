@@ -329,3 +329,15 @@ def test_apply_sweeps_orphaned_loopbacks_before_spawning(tmp_path, monkeypatch):
     assert monitor.apply(["Logitech USB Microphone Mono"]) is True
     assert killed == [(999999, signal.SIGTERM)]
     assert len(pipewire.spawned) == 1
+
+
+def test_latency_ms_reports_the_loopback_latency_while_running(tmp_path):
+    pipewire = FakePipeWire([LOGITECH])
+    monitor, _ = make_monitor(tmp_path, pipewire)
+    assert monitor.latency_ms() is None
+
+    assert monitor.apply(["Logitech USB Microphone Mono"]) is True
+    assert monitor.latency_ms() == float(LOOPBACK_LATENCY_MS)
+
+    monitor.stop()
+    assert monitor.latency_ms() is None

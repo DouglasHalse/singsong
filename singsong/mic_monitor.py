@@ -60,6 +60,8 @@ class MicMonitor(Protocol):
         self, labels: list[str], gains: list[float] | None = None, mutes: list[bool] | None = None
     ) -> bool: ...
 
+    def latency_ms(self) -> float | None: ...
+
     def stop(self) -> None: ...
 
 
@@ -237,6 +239,13 @@ class NativeMicMonitor:
                 return False
             self._apply_levels_locked(gains, mutes)
             return True
+
+    def latency_ms(self) -> float | None:
+        """Configured loopback latency of the running monitor (pw-loopback -l 10)."""
+        with self._lock:
+            if not self._channels:
+                return None
+        return float(LOOPBACK_LATENCY_MS)
 
     def stop(self) -> None:
         with self._lock:

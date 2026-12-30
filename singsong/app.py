@@ -745,13 +745,19 @@ def create_app(
     def set_mic_monitor(body: MicMonitorRequest, request: Request):
         require_local(request)
         active = mic_monitor.apply([mic.label for mic in body.mics], body.gains, body.mutes)
-        return {"mode": mic_monitor.mode if active else "browser"}
+        if not active:
+            return {"mode": "browser", "latency_ms": None}
+        latency = mic_monitor.latency_ms()
+        return {
+            "mode": mic_monitor.mode,
+            "latency_ms": None if latency is None else round(float(latency), 1),
+        }
 
     @app.delete("/api/mics/monitor")
     def clear_mic_monitor(request: Request):
         require_local(request)
         mic_monitor.stop()
-        return {"mode": "browser"}
+        return {"mode": "browser", "latency_ms": None}
 
     @app.patch("/api/setup")
     async def patch_setup(update: SetupUpdate, request: Request):

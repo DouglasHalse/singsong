@@ -637,6 +637,7 @@ function microphonesPaneHtml() {
         <button class="btn ghost" id="mic-delay-run" type="button" disabled>Play test tone</button>
         <span class="small muted" id="mic-delay-status"></span>
       </div>
+      <p class="small muted" id="mic-delay-monitor" hidden></p>
       <div class="delay-results" id="mic-delay-results" hidden></div>
     </div>
   </section>`;
@@ -813,6 +814,8 @@ export class HostPopup {
     this.lastRemotePill = null;
     this.mixer = new MicMixer();
     this.nativeMonitor = false;
+    this.monitorMode = "";
+    this.monitorLatencyMs = null;
     this.monitorSyncTimer = 0;
     this.info = null;
     this.devices = [];
@@ -2176,14 +2179,22 @@ export class HostPopup {
     try {
       const result = await api("/api/mics/monitor", jsonOptions("POST", payload));
       const mode = result?.mode;
-      this.setNativeMonitor(mode === "pipewire" || mode === "wasapi");
+      const native = mode === "pipewire" || mode === "wasapi";
+      this.setNativeMonitor(native);
+      this.monitorMode = native ? mode : "";
+      this.monitorLatencyMs = native && Number.isFinite(result?.latency_ms) ? result.latency_ms : null;
     } catch {
       this.setNativeMonitor(false);
     }
+    this.renderDelayTest();
   }
 
   setNativeMonitor(active) {
     this.nativeMonitor = Boolean(active);
+    if (!this.nativeMonitor) {
+      this.monitorMode = "";
+      this.monitorLatencyMs = null;
+    }
     this.mixer.setMonitorOutput(!this.nativeMonitor);
   }
 
@@ -2204,6 +2215,7 @@ export class HostPopup {
     try {
       await api("/api/mics/monitor", { method: "DELETE" });
     } catch {}
+    this.renderDelayTest();
   }
 
   setMicMode(mode) {
@@ -2226,6 +2238,15 @@ export class HostPopup {
     const status = $("#mic-delay-status");
     if (status) {
       status.textContent = this.delayError || (active ? "" : "Enable microphones first.");
+    }
+    const monitor = $("#mic-delay-monitor");
+    if (monitor) {
+      const delay = active && Number.isFinite(this.monitorLatencyMs) ? this.monitorLatencyMs : null;
+      monitor.hidden = delay === null;
+      monitor.textContent =
+        delay === null
+          ? ""
+          : `Monitor delay ${Math.round(delay)} ms (${this.monitorMode === "pipewire" ? "PipeWire" : "WASAPI"})`;
     }
     const results = $("#mic-delay-results");
     if (results) {

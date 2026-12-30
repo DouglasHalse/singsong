@@ -375,6 +375,21 @@ class WindowsMicMonitor:
         with self._lock:
             self._stop_locked()
 
+    def latency_ms(self) -> float | None:
+        """Delay of the running monitor: input buffer + ring fill + output buffer."""
+        with self._lock:
+            for channel in self._channels:
+                if not channel.alive:
+                    continue
+                try:
+                    input_latency = float(channel.in_stream.latency)
+                    output_latency = float(channel.out_stream.latency)
+                except (AttributeError, TypeError, ValueError):
+                    continue
+                if input_latency >= 0 and output_latency >= 0:
+                    return (input_latency + output_latency + TARGET_FILL_SEC) * 1000.0
+        return None
+
     def _stop_locked(self) -> None:
         if self._watch_stop is not None:
             self._watch_stop.set()
