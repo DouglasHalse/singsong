@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 - Search-result lyrics pills read **Generated lyrics** when LRCLIB has no record and the vocal remover will transcribe the song after queueing — the quality badge shows **Web** when the web lookup finds the lyrics instead; hosts that don't generate lyrics keep **No lyrics**.
+- The TV display and Cast receiver show **Web** and **Synced · inferred** for lyrics found on the web, matching the host quality badge.
 
 ## [0.7.0-rc.3]
 
