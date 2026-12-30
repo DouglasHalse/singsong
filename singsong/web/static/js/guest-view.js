@@ -1,4 +1,4 @@
-import { esc, formatDuration, initials, PHASE_LABEL, prepLabel, queueSummary, TIER_META } from "./shared.js";
+import { esc, formatDuration, initials, queueSummary, TIER_META } from "./shared.js";
 
 export { initials };
 
@@ -31,33 +31,14 @@ export function joinUrl(origin, room) {
   return `${base}/?room=${encodeURIComponent(String(room || "").trim())}`;
 }
 
-export function clampPercent(value) {
-  const number = Number(value);
-  if (!Number.isFinite(number)) return 0;
-  return Math.max(0, Math.min(100, Math.round(number)));
-}
-
-// Plain-language status for a card: the prep sub-state while preparing; a ready song
-// only carries its tier class (left border colour), never a text line.
+// Card status: a ready song carries its tier class (left border colour) and the playback
+// controls. Phone cards never carry tier text, a prep phase or progress — the host and the
+// TV display show how a song is being prepared.
 export function cardStatus(item) {
   if (item?.phase === "ready" && item.tier && TIER_META[item.tier]) {
-    return { label: "", cls: TIER_META[item.tier].cls, ready: true };
+    return { cls: TIER_META[item.tier].cls, ready: true };
   }
-  if (item?.phase && item.phase !== "ready" && item.phase !== "queued") {
-    return { label: prepLabel(item) || "Preparing…", cls: "tier-wait", ready: false };
-  }
-  return { label: PHASE_LABEL[item?.phase] || "Waiting", cls: "tier-wait", ready: false };
-}
-
-export function progressVisible(item) {
-  const pct = Number(item?.progress);
-  return Boolean(item?.phase) && item.phase !== "ready" && item.phase !== "queued" && Number.isFinite(pct);
-}
-
-export function progressRowMarkup(item) {
-  if (!progressVisible(item)) return "";
-  const pct = clampPercent(item.progress);
-  return `<div class="g-prog" data-progress="${esc(item.id)}"><span class="g-bar"><span style="width:${pct}%"></span></span><span class="g-prog-label">${pct}%</span></div>`;
+  return { cls: "tier-wait", ready: false };
 }
 
 export function singerMarkup(singer, mine = false) {
@@ -73,11 +54,6 @@ function subLine(artist, singer, mine) {
   return `${esc(artist || "")}${who}`;
 }
 
-function tierMarkup(status) {
-  if (!status.label) return "";
-  return `<div class="g-tier ${status.cls}">${esc(status.label)}</div>`;
-}
-
 export function nowCardMarkup(now, opts = {}) {
   const status = cardStatus(now);
   const mine = Boolean(opts.mine);
@@ -89,8 +65,6 @@ export function nowCardMarkup(now, opts = {}) {
     <div class="g-main">
       <div class="g-title">${esc(now.title)}</div>
       <div class="g-sub">${subLine(now.artist, now.singer, mine)}</div>
-      ${tierMarkup(status)}
-      ${progressRowMarkup(now)}
     </div>
     ${swipeable ? swipeHint() : "<span></span>"}
     ${controls ? transportRowMarkup(playing) : ""}
@@ -122,8 +96,6 @@ export function queueCardMarkup(item, index, opts = {}) {
     <div class="g-main">
       <div class="g-title">${esc(item.title)}</div>
       <div class="g-sub">${subLine(item.artist, item.singer, mine)}</div>
-      ${tierMarkup(status)}
-      ${progressRowMarkup(item)}
     </div>
     ${removable ? swipeHint() : "<span></span>"}
   </article>`;

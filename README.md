@@ -62,7 +62,7 @@ Every queued song shows how well SingSong can prepare it. On the host screen the
 - **Lyrics** — **Found** (LRCLIB / Better Lyrics) · **Generated** (from the song's own audio) · **None**.
 - **Sync** — **Synced · word / line / inferred**, **Text only**, **None**.
 
-Guest phones and the TV display's **Up next** cards carry no quality badge: a ready song shows just its title, artist and singer, and a song that is still preparing shows its preparation phase and progress instead. The TV display shows the playing song's quality as a horizontal **Backing / Lyrics / Sync** bar under the track title.
+Song cards on guest phones show just the title, artist and singer — no quality badge and no preparation progress; how a song is being prepared and how it plays stays on the host screen and the TV display. The TV display's **Up next** cards keep their phase and progress while a song prepares, and the playing song's quality shows as a horizontal **Backing / Lyrics / Sync** bar under the track title.
 
 ## Install
 

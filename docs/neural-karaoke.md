@@ -379,11 +379,12 @@ button as "Retry install".
 
 ### Progress on preparing songs
 
-While a song is preparing, the phone and TV cards show the **0–100% progress** instead of a
-compatibility tier: guest queue, `/display`, Cast receiver (`itemStatus` in `shared.js` /
+While a song is preparing, the TV display shows the **0–100% progress** instead of a
+compatibility tier: `/display`, Cast receiver (`itemStatus` in
 `cast/receiver/display-core.js` returns `{label: "Processing · NN%", short: "NN%", cls:
-"tier-wait"}` for non-ready, non-queued songs with a numeric `progress`). Ready songs show no
-compatibility tier text on phones or the display queue. Every surface labels the **sub-state**
+"tier-wait"}` for non-ready, non-queued songs with a numeric `progress`). Song cards on guest
+phones carry no tier text, preparation phase or progress — only title, artist and singer. The
+host and the display label the **sub-state**
 that is actually running (`SongItem.prep_stage`, `STAGE_LABEL`/`prepLabel` in `shared.js`,
 `prepStageLabel`/`prepPhaseLabel` in `display-core.js`):
 
