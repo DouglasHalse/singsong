@@ -157,6 +157,7 @@ class RemoteBackingRemover:
         lyrics_known: bool,
         lyrics_source: str = LYRICS_SOURCE_LLM_REFINE,
         on_progress: Callable[[int], None] | None = None,
+        web_lyrics: bool = False,
     ) -> BackingRemoval:
         url = self.url()
         if not url:
@@ -182,6 +183,7 @@ class RemoteBackingRemover:
                         "duration_sec": item.duration_sec,
                         "lyrics_known": bool(lyrics_known),
                         "lyrics_source": lyrics_source,
+                        "web_lyrics": bool(web_lyrics),
                     },
                 )
                 self._raise_for_status(response, url)

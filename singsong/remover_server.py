@@ -61,6 +61,7 @@ class JobRequest(BaseModel):
     duration_sec: int = Field(ge=1, le=4 * 60 * 60)
     lyrics_known: bool = False
     lyrics_source: str = Field(default=LYRICS_SOURCE_LLM_REFINE, pattern=r"^(llm_refine|raw_whisper|qwen_asr)$")
+    web_lyrics: bool = False
 
 
 @dataclass
@@ -232,6 +233,7 @@ def create_remover_server(
                     item,
                     lyrics_known=bool(spec.get("lyrics_known")),
                     lyrics_source=str(spec.get("lyrics_source") or LYRICS_SOURCE_LLM_REFINE),
+                    web_lyrics=bool(spec.get("web_lyrics")),
                     on_progress=lambda pct: _set_progress(job_id, pct),
                     audio_path=audio_path,
                 )

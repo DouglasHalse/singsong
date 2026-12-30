@@ -168,6 +168,7 @@ def test_generate_uploads_runs_and_downloads_the_remote_result(tmp_path):
         "duration_sec": 161,
         "lyrics_known": True,
         "lyrics_source": "raw_whisper",
+        "web_lyrics": False,
     }
     assert [path for method, path in worker.requests] == [
         "/api/jobs",
@@ -324,3 +325,10 @@ def test_check_remote_remover_reports_ready_and_failure_modes():
     )
     assert unauthorized["ok"] is False
     assert "401" in unauthorized["message"]
+
+
+def test_generate_sends_the_web_lyrics_flag(tmp_path):
+    worker = FakeWorker()
+    remover, _ = make_remote(tmp_path, worker)
+    remover.generate(make_item(), lyrics_known=False, web_lyrics=True)
+    assert worker.jobs["job1"]["spec"]["web_lyrics"] is True

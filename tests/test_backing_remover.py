@@ -706,7 +706,7 @@ class ChoiceStub:
     def cache_signature(self):
         return self._cache_signature
 
-    def generate(self, item, *, lyrics_known, lyrics_source="llm_refine", on_progress=None):
+    def generate(self, item, *, lyrics_known, lyrics_source="llm_refine", on_progress=None, web_lyrics=False):
         self.calls.append((item.video_id, lyrics_known, lyrics_source))
         if self.error is not None:
             raise self.error
@@ -837,3 +837,22 @@ def test_llm_refine_command_no_longer_attaches_asr_paths(tmp_path):
     cmd = calls["cmd"]
     assert cmd[cmd.index("--llm-base-url") + 1] == "http://127.0.0.1:8081/v1"
     assert "--asr-bin" not in cmd
+
+
+def test_full_pipeline_passes_web_lyrics_flag_only_on_full_pipeline_runs(tmp_path):
+    report = {"lyrics": None, "separation": {"model": "m", "instrumental_path": ""}, "device": {"device": "cpu"}}
+    remover, calls = make_remover(tmp_path, report=report)
+    remover.generate(make_item(), lyrics_known=False, web_lyrics=True)
+    assert "--web-lyrics" in calls["cmd"]
+
+    other = tmp_path / "other"
+    other.mkdir()
+    remover2, calls2 = make_remover(other, report=report)
+    remover2.generate(make_item(), lyrics_known=False)
+    assert "--web-lyrics" not in calls2["cmd"]
+
+    instrumental = tmp_path / "instrumental"
+    instrumental.mkdir()
+    remover3, calls3 = make_remover(instrumental, report=report)
+    remover3.generate(make_item(), lyrics_known=True, web_lyrics=True)
+    assert "--web-lyrics" not in calls3["cmd"]

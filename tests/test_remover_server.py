@@ -55,6 +55,7 @@ class FakeServerRemover:
         lyrics_source="llm_refine",
         on_progress=None,
         audio_path=None,
+        web_lyrics=False,
     ):
         self.calls.append(
             {
@@ -63,6 +64,7 @@ class FakeServerRemover:
                 "artist": item.artist,
                 "lyrics_known": lyrics_known,
                 "lyrics_source": lyrics_source,
+                "web_lyrics": web_lyrics,
                 "audio_path": audio_path,
                 "audio_bytes": Path(audio_path).read_bytes() if audio_path else None,
             }
@@ -382,3 +384,13 @@ def test_job_request_accepts_the_qwen_asr_lyrics_source(tmp_path):
         bad = client.post("/api/jobs", json={**SPEC, "lyrics_source": "whisper-plus"})
         assert bad.status_code == 422
     assert remover.calls[-1]["lyrics_source"] == "qwen_asr"
+
+
+def test_job_request_accepts_and_forwards_web_lyrics(tmp_path):
+    app, remover = make_server(tmp_path)
+    with TestClient(app) as client:
+        job_id = create_job(client, spec={**SPEC, "lyrics_source": "qwen_asr", "web_lyrics": True})
+        upload_audio(client, job_id)
+        job = wait_for_state(client, job_id)
+        assert job["state"] == "done"
+    assert remover.calls[-1]["web_lyrics"] is True
