@@ -1852,9 +1852,13 @@ function fakeMixer(channels = [{ label: "Logitech USB Microphone Mono" }]) {
   return {
     channels,
     monitorOutput: true,
+    outputGain: 1,
     async start() {},
     setGain() {},
     setMuted() {},
+    setOutputGain(value) {
+      this.outputGain = value;
+    },
     setMonitorOutput(value) {
       this.monitorOutput = value;
     },
@@ -2309,6 +2313,44 @@ test("restarting the microphones clears a previous delay result", async () => {
     assert.equal(await popup.startMixer(["mic-1"]), true);
     assert.equal(el("mic-delay-results").hidden, true);
     assert.equal(popup.delayResults, null);
+  } finally {
+    delete globalThis.fetch;
+  }
+});
+
+test("the host mix mic level scales the browser monitor output and the native monitor gains", async () => {
+  const requests = [];
+  globalThis.fetch = async (path, options = {}) => {
+    requests.push({
+      path,
+      method: options.method || "GET",
+      body: options.body ? JSON.parse(options.body) : null,
+    });
+    return { ok: true, json: async () => ({ mode: "pipewire" }) };
+  };
+  try {
+    const popup = resetDom();
+    popup.mixer = fakeMixer([{ label: "Mic A" }, { label: "Mic B" }]);
+    popup.gains = [0.8, 1.5];
+    popup.setMicLevel(0.5);
+    assert.equal(popup.mixer.outputGain, 0.5);
+
+    assert.equal(await popup.startMixer(["mic-1", "mic-2"]), true);
+    assert.equal(popup.mixer.outputGain, 0.5);
+    assert.deepEqual(requests.at(-1).body.gains, [0.4, 0.75]);
+
+    requests.length = 0;
+    popup.setMicLevel(0.25);
+    assert.equal(popup.mixer.outputGain, 0.25);
+    await new Promise((resolve) => setTimeout(resolve, 150));
+    assert.deepEqual(requests.at(-1).body.gains, [0.2, 0.375]);
+
+    // Out-of-range levels clamp into 0..1.
+    popup.setMicLevel(3);
+    assert.equal(popup.mixer.outputGain, 1);
+    popup.setMicLevel("nope");
+    assert.equal(popup.mixer.outputGain, 1);
+    await new Promise((resolve) => setTimeout(resolve, 150));
   } finally {
     delete globalThis.fetch;
   }

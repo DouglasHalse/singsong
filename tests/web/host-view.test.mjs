@@ -6,6 +6,8 @@ import {
   joinCardMarkup,
   joinHintMarkup,
   lyricTicks,
+  mixPanelMarkup,
+  mixRowMarkup,
   nowCardMarkup,
   playerHeadMarkup,
   qualityBadgePopoverMarkup,
@@ -468,4 +470,38 @@ test("timelineMarkup renders the seek rail with a tick per lyric line", () => {
   const plain = timelineMarkup({ lyrics: { synced: false, plain_text: "just words" } });
   assert.ok(plain.includes('id="timeline"'));
   assert.ok(!plain.includes('class="tl-tick"'));
+});
+
+test("mixPanelMarkup renders Master, Song and Mic sliders with their percent readings", () => {
+  const html = mixPanelMarkup({ master: 1, song: 0.6, mic: 0 });
+  assert.ok(html.includes('<span class="eyebrow">Audio mix</span>'));
+  assert.ok(
+    html.includes(
+      '<input type="range" min="0" max="100" step="1" value="100" data-mix="master" aria-label="Master level">',
+    ),
+  );
+  assert.ok(
+    html.includes(
+      '<input type="range" min="0" max="100" step="1" value="60" data-mix="song" aria-label="Song level">',
+    ),
+  );
+  assert.ok(
+    html.includes(
+      '<input type="range" min="0" max="100" step="1" value="0" data-mix="mic" aria-label="Mic level">',
+    ),
+  );
+  assert.ok(html.includes('<span class="mix-label">Master</span>'));
+  assert.ok(html.includes('<span class="mix-label">Song</span>'));
+  assert.ok(html.includes('<span class="mix-label">Mic</span>'));
+  assert.ok(html.includes('data-mix-value="master">100%</span>'));
+  assert.ok(html.includes('data-mix-value="song">60%</span>'));
+  assert.ok(html.includes('data-mix-value="mic">0%</span>'));
+  assert.equal((html.match(/class="mix-row"/g) || []).length, 3);
+
+  // Missing levels read full volume; out-of-range values clamp and round.
+  const defaults = mixPanelMarkup();
+  assert.equal((defaults.match(/value="100"/g) || []).length, 3);
+  const clamped = mixRowMarkup({ song: 0.678 }, "song");
+  assert.ok(clamped.includes('value="68"'));
+  assert.ok(clamped.includes(">68%</span>"));
 });

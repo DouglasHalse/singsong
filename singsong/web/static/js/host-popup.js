@@ -822,6 +822,8 @@ export class HostPopup {
     this.mode = "idle";
     this.gains = [1, 1];
     this.mutes = [false, false];
+    // Master × Mic from the host mix: scales the microphone monitor output (browser and native).
+    this.micLevel = 1;
     this.selectStatus = null;
     this.selectError = "";
     this.liveError = "";
@@ -2136,6 +2138,7 @@ export class HostPopup {
       this.renderDelayTest();
       return false;
     }
+    this.mixer.setOutputGain(this.micLevel);
     for (let index = 0; index < this.mixer.channels.length; index += 1) {
       this.mixer.setGain(index, this.gains[index] ?? 1);
       this.mixer.setMuted(index, Boolean(this.mutes[index]));
@@ -2147,6 +2150,13 @@ export class HostPopup {
     return true;
   }
 
+  setMicLevel(value) {
+    const level = Number(value);
+    this.micLevel = Number.isFinite(level) ? Math.max(0, Math.min(1, level)) : 1;
+    this.mixer.setOutputGain(this.micLevel);
+    this.scheduleMonitorSync();
+  }
+
   // Native monitoring: on Linux the sidecar loops each microphone through PipeWire
   // (pw-loopback, ~10 ms), on Windows through WASAPI streams (~50 ms), instead of the
   // browser Web Audio path (~200 ms). The server answers which backend took over; when one
@@ -2155,7 +2165,7 @@ export class HostPopup {
     const count = this.mixer.channels.length;
     const payload = {
       mics: this.mixer.channels.map((channel) => ({ label: channel.label || "" })),
-      gains: this.gains.slice(0, count),
+      gains: this.gains.slice(0, count).map((gain) => gain * this.micLevel),
       mutes: this.mutes.slice(0, count),
     };
     try {

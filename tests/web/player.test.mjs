@@ -356,6 +356,58 @@ test("seek moves the local audio element and timeline times clamp to the media d
   player.stop();
 });
 
+test("setVolume applies the song level to the local audio element and the YouTube player", async () => {
+  const volumes = [];
+  globalThis.window.YT = {
+    PlayerState: { PLAYING: 1, ENDED: 0 },
+    Player: function FakeYoutubePlayer(id, options) {
+      this.playVideo = () => {};
+      this.loadVideoById = () => {};
+      this.pauseVideo = () => {};
+      this.stopVideo = () => {};
+      this.setVolume = (value) => volumes.push(value);
+      this.getPlayerState = () => 1;
+      this.getCurrentTime = () => 4.2;
+      queueMicrotask(() => options.events.onReady());
+    },
+  };
+  try {
+    const player = new HostPlayer({});
+    player._paintLyrics = () => {};
+
+    // The level chosen before the element exists is applied when it starts.
+    player.setVolume(0.4);
+    await player.setSong(generatedItem({ id: "song-volume" }));
+    assert.equal(player.mode, "local");
+    assert.equal(audio.volume, 0.4);
+    player.setVolume(0.75);
+    assert.equal(audio.volume, 0.75);
+
+    await player.setSong(
+      generatedItem({
+        id: "song-volume",
+        tier: "vocal_synced",
+        playback: "original",
+        instrumental_audio: null,
+      }),
+    );
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    assert.equal(player.mode, "youtube");
+    assert.deepEqual(volumes, [75]);
+    player.setVolume(0.5);
+    player.setVolume(0);
+    assert.deepEqual(volumes, [75, 50, 0]);
+
+    player.setVolume(2);
+    assert.equal(player.volume, 1);
+    player.setVolume("nope");
+    assert.equal(player.volume, 1);
+    player.stop();
+  } finally {
+    delete globalThis.window.YT;
+  }
+});
+
 test("setPlaying pauses and resumes the local audio element and the YouTube player", async () => {
   const player = new HostPlayer({});
   player._paintLyrics = () => {};

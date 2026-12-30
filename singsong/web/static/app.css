@@ -1187,6 +1187,61 @@ label { display: flex; flex-direction: column; gap: 6px; font-size: 0.8rem; colo
 }
 .join-room { color: var(--ss-muted); font-size: clamp(0.64rem, min(0.72vw, 1.4vh), 0.86rem); }
 
+.mix-wrap { position: relative; display: inline-flex; }
+.mix-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 10px 16px;
+  font-size: clamp(0.78rem, 0.84vw, 1rem);
+  font-weight: 500;
+  color: var(--ss-text);
+  background: var(--ss-glass);
+  border: 1px solid var(--ss-line);
+  border-radius: var(--ss-radius-pill);
+  white-space: nowrap;
+}
+.mix-pill:hover,
+.mix-pill[aria-expanded="true"] { border-color: var(--ss-line-strong); }
+.mix-pop {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 30;
+  width: min(300px, calc(100vw - 32px));
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px 16px;
+  color: var(--ss-text);
+  /* Opaque: .host-top's backdrop-filter is a backdrop root, so this panel cannot blur the page. */
+  background:
+    linear-gradient(var(--ss-glass-strong), var(--ss-glass-strong)),
+    var(--ss-bg);
+  border: 1px solid var(--ss-line-strong);
+  border-radius: 16px;
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.55);
+}
+.mix-head { display: flex; align-items: center; }
+.mix-head .eyebrow { font-size: 0.68rem; }
+.mix-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) 40px;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.86rem;
+  color: var(--ss-text);
+  cursor: pointer;
+}
+.mix-label { font-weight: 600; white-space: nowrap; }
+.mix-row input[type="range"] { width: 100%; margin: 0; accent-color: var(--ss-accent); cursor: pointer; }
+.mix-value {
+  font-family: var(--ss-font-mono);
+  font-size: 0.82em;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  color: var(--ss-muted);
+}
+
 .queue-rail {
   grid-column: 1 / 3;
   grid-row: 3;
@@ -2499,6 +2554,7 @@ label { display: flex; flex-direction: column; gap: 6px; font-size: 0.8rem; colo
   .host-shell .brand { font-size: 0.95rem; gap: 8px; }
   .host-shell .host-top .btn,
   .host-shell .mic-pill,
+  .host-shell .mix-pill,
   .host-shell .version-widget { padding: 9px 11px; font-size: 0.8rem; }
   .host-shell .transport-btn { width: 32px; height: 32px; }
   .host-shell .remote-pill { padding: 9px 11px; font-size: 0.8rem; min-width: 40px; max-width: clamp(96px, 24vw, 190px); gap: 6px; }
@@ -2560,6 +2616,7 @@ label { display: flex; flex-direction: column; gap: 6px; font-size: 0.8rem; colo
   .host-shell .top-actions { gap: 4px; }
   .host-shell .host-top .btn,
   .host-shell .mic-pill,
+  .host-shell .mix-pill,
   .host-shell .version-widget { padding: 8px 9px; font-size: 0.76rem; }
   .host-shell .transport-btn { width: 28px; height: 28px; }
   .host-shell .remote-pill { padding: 8px 9px; font-size: 0.76rem; max-width: min(112px, 24vw); }

@@ -178,3 +178,30 @@ test("enumerateInputs lists the audio inputs without opening a stream", async ()
     if (originalNavigator) Object.defineProperty(globalThis, "navigator", originalNavigator);
   }
 });
+
+test("the mic mix level scales the monitor output and keeps the native silence", async () => {
+  const mixer = new MicMixer({
+    AudioContextClass: FakeContext,
+    getUserMedia: async () => ({ getTracks: () => [{ stop() {} }] }),
+  });
+  mixer.setOutputGain(0.5);
+  await mixer.start(["mic-1"]);
+  assert.equal(mixer.channels[0].out.gain.value, 0.5);
+  assert.equal(mixer.channels[0].gain.gain.value, 1);
+
+  mixer.setOutputGain(0.25);
+  assert.equal(mixer.channels[0].out.gain.value, 0.25);
+
+  // Native monitoring silences the browser output regardless of the fader.
+  mixer.setMonitorOutput(false);
+  assert.equal(mixer.channels[0].out.gain.value, 0);
+  mixer.setOutputGain(0.5);
+  assert.equal(mixer.channels[0].out.gain.value, 0);
+  mixer.setMonitorOutput(true);
+  assert.equal(mixer.channels[0].out.gain.value, 0.5);
+
+  mixer.setOutputGain(4);
+  assert.equal(mixer.channels[0].out.gain.value, 1);
+  mixer.setOutputGain(-1);
+  assert.equal(mixer.channels[0].out.gain.value, 0);
+});

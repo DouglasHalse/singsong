@@ -289,3 +289,33 @@ test("long titles and artist lines keep one peek-scrolling line on the host and 
   assert.match(displayCoreJs, /setupPeekLines\(root\)/);
   assert.match(displayJs, /setupPeekLines\(app\)/);
 });
+
+test("the host audio mix opens from a header Mix pill with Master, Song and Mic faders", () => {
+  assert.match(
+    hostJs,
+    /<span class="mix-wrap" id="mix-wrap">\s*<button class="mix-pill" id="mix-pill" type="button" aria-haspopup="dialog" aria-controls="mix-pop" aria-expanded="false">Mix<\/button>\s*<div class="mix-pop" id="mix-pop" role="dialog" aria-label="Audio mix" hidden><\/div>\s*<\/span>/,
+  );
+  assert.match(hostJs, /import \{ AudioMix \} from "\.\/mix\.js";/);
+  assert.match(hostJs, /import \{[^}]*mixPanelMarkup[^}]*\} from "\.\/host-view\.js";/);
+  assert.match(hostJs, /const mix = new AudioMix\(\{ onChange: applyMix \}\);/);
+  assert.match(hostJs, /\$\("#mix-pop"\)\.addEventListener\("input"/);
+  assert.match(hostJs, /\$\("#mix-pop"\)\.innerHTML = mixPanelMarkup\(mix\.levels\);/);
+  assert.match(hostJs, /function setMixPop\(open\)/);
+  assert.match(hostJs, /!event\.target\.closest\?\.\("#mix-wrap"\)\) setMixPop\(false\);/);
+  assert.match(hostJs, /player\.setVolume\(mix\.songGain\(\)\);/);
+  assert.match(hostJs, /popup\.setMicLevel\(mix\.micGain\(\)\);/);
+  const wrap = block(appCss, ".mix-wrap");
+  assert.match(wrap, /position: relative/);
+  const pop = block(appCss, ".mix-pop");
+  assert.match(pop, /position: absolute/);
+  assert.match(pop, /top: calc\(100% \+ 8px\)/);
+  assert.match(pop, /right: 0/);
+  assert.match(pop, /z-index: 30/);
+  assert.match(pop, /width: min\(300px, calc\(100vw - 32px\)\)/);
+  assert.match(pop, /linear-gradient\(var\(--ss-glass-strong\), var\(--ss-glass-strong\)\),\s+var\(--ss-bg\)/);
+  assert.doesNotMatch(pop, /backdrop-filter:/);
+  assert.match(block(appCss, ".mix-row"), /grid-template-columns: auto minmax\(0, 1fr\) 40px/);
+  assert.match(block(appCss, '.mix-row input[type="range"]'), /accent-color: var\(--ss-accent\)/);
+  assert.match(appCss, /\.host-shell \.mix-pill,[\s\S]*?padding: 9px 11px; font-size: 0\.8rem/);
+  assert.match(appCss, /\.host-shell \.mix-pill,[\s\S]*?padding: 8px 9px; font-size: 0\.76rem/);
+});

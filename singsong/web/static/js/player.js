@@ -56,6 +56,7 @@ export class HostPlayer {
     this._lyricsObserver = null;
     this.mode = "youtube"; // "youtube" or "local" (generated vocal-removed backing)
     this.audio = null;
+    this.volume = 1;
     this.clock = new PlaybackClock();
     this._scrubTime = null;
     this._seekHold = null;
@@ -77,7 +78,28 @@ export class HostPlayer {
       this.onInstrumentalError?.();
     });
     this.audio = element;
+    element.volume = this.volume;
     return element;
+  }
+
+  // Song fader (0..1) from the host mix: applied to both the YouTube player and the local
+  // <audio> element, and re-applied whenever either starts playing.
+  setVolume(fraction) {
+    const value = Number(fraction);
+    if (!Number.isFinite(value)) return;
+    this.volume = Math.max(0, Math.min(1, value));
+    this._applyVolume();
+  }
+
+  _applyVolume() {
+    try {
+      this.player?.setVolume?.(Math.round(this.volume * 100));
+    } catch {}
+    if (this.audio) {
+      try {
+        this.audio.volume = this.volume;
+      } catch {}
+    }
   }
 
   _stopLocal() {
@@ -182,6 +204,7 @@ export class HostPlayer {
         events: {
           onReady: () => {
             this.ready = true;
+            this._applyVolume();
             if (this.pendingVideoId) {
               const pending = this.pendingVideoId;
               this.pendingVideoId = null;

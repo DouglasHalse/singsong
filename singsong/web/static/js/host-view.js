@@ -1,4 +1,7 @@
 import { backingMarkup, esc, initials, itemStatus, prepLabel, qualityBadgeView, queueSummary } from "./shared.js";
+import { MIX_KEYS, clampMixLevel } from "./mix.js";
+
+const MIX_LABELS = { master: "Master", song: "Song", mic: "Mic" };
 
 const COPY_ICON =
   '<svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5.5" y="5.5" width="7.5" height="7.5" rx="1.6"/><path d="M3 10.5V4.6A1.6 1.6 0 0 1 4.6 3h5.9"/></svg>';
@@ -61,6 +64,20 @@ export function timelineMarkup(now) {
         <div class="tl-card" aria-hidden="true"><span class="tl-card-time"></span><span class="tl-card-line"></span></div>
       </div>
     </div>`;
+}
+
+export function mixRowMarkup(levels, key) {
+  const percent = Math.round(clampMixLevel(levels?.[key]) * 100);
+  const label = MIX_LABELS[key];
+  return `<label class="mix-row">
+      <span class="mix-label">${label}</span>
+      <input type="range" min="0" max="100" step="1" value="${percent}" data-mix="${key}" aria-label="${label} level">
+      <span class="mix-value" data-mix-value="${key}">${percent}%</span>
+    </label>`;
+}
+
+export function mixPanelMarkup(levels = {}) {
+  return `<div class="mix-head"><span class="eyebrow">Audio mix</span></div>${MIX_KEYS.map((key) => mixRowMarkup(levels, key)).join("")}`;
 }
 
 export function nowCardMarkup(now) {
