@@ -219,8 +219,7 @@ label { display: flex; flex-direction: column; gap: 6px; font-size: 0.8rem; colo
 .toast-action { padding: 0; font: inherit; font-weight: 700; color: var(--ss-accent); background: none; border: none; cursor: pointer; }
 .toast-action:hover { text-decoration: underline; }
 
-.badge,
-.q-badge {
+.badge {
   display: inline-flex;
   align-items: center;
   padding: 6px 12px;
@@ -1048,26 +1047,6 @@ label { display: flex; flex-direction: column; gap: 6px; font-size: 0.8rem; colo
 }
 .qbadge-val { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; line-height: 1.25; min-width: 0; }
 .qbadge-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.qbadge-compact {
-  display: inline-flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 3px 6px;
-  padding: 6px 10px;
-  border-radius: var(--ss-radius-pill);
-  font-size: clamp(0.7rem, min(0.74vw, 1.45vh), 0.86rem);
-  font-weight: 600;
-  line-height: 1.2;
-}
-.qbadge-cpart { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
-.qbadge-csep { color: rgba(255, 255, 255, 0.28); }
-.qbadge-queue {
-  padding: 4px 8px;
-  border-radius: var(--ss-radius-input);
-  font-size: clamp(0.6rem, 0.64vw, 0.72rem);
-  row-gap: 2px;
-  max-width: 100%;
-}
 .qbadge-pop {
   position: fixed;
   z-index: 38;
@@ -1242,23 +1221,14 @@ label { display: flex; flex-direction: column; gap: 6px; font-size: 0.8rem; colo
   position: relative;
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
-  grid-template-rows: auto auto;
   column-gap: 10px;
-  row-gap: clamp(4px, 0.7vh, 8px);
   align-items: center;
-  align-content: center;
   padding: clamp(8px, 1.4vh, 12px) clamp(10px, 1.2vw, 16px);
   overflow: hidden;
   background: var(--ss-glass);
   border: 1px solid var(--ss-line);
   border-left: 2px solid color-mix(in srgb, var(--tier, var(--ss-muted)) 60%, transparent);
   border-radius: var(--ss-radius-card);
-}
-.q-card.active {
-  border-top-color: var(--ss-line-strong);
-  border-right-color: var(--ss-line-strong);
-  border-bottom-color: var(--ss-line-strong);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 12px 30px rgba(0, 0, 0, 0.3);
 }
 .q-index {
   grid-column: 1;
@@ -1300,29 +1270,6 @@ label { display: flex; flex-direction: column; gap: 6px; font-size: 0.8rem; colo
   white-space: nowrap;
   min-width: 0;
 }
-.q-tags {
-  grid-column: 1 / -1;
-  grid-row: 2;
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  justify-content: flex-start;
-  flex-wrap: wrap;
-  gap: clamp(4px, 0.5vw, 6px);
-  min-width: 0;
-}
-.q-now {
-  padding: 4px 9px;
-  font-size: 0.66rem;
-  font-weight: 600;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  white-space: nowrap;
-  color: var(--ss-text);
-  border: 1px solid var(--ss-line-strong);
-  border-radius: var(--ss-radius-pill);
-}
-.q-badge { padding: 4px 10px; font-size: clamp(0.64rem, 0.68vw, 0.78rem); }
 .q-singer {
   display: flex;
   align-items: center;
