@@ -1653,6 +1653,20 @@ label { display: flex; flex-direction: column; gap: 6px; font-size: 0.8rem; colo
   background: var(--ss-accent);
   transition: width 0.06s linear;
 }
+.delay-test { display: flex; flex-direction: column; gap: 12px; align-items: flex-start; width: 100%; }
+.delay-results { display: flex; flex-direction: column; gap: 8px; width: 100%; }
+.delay-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--ss-line);
+  border-radius: var(--ss-radius-card);
+}
+.delay-value { font-family: var(--ss-font-display); font-weight: 600; font-size: 0.9rem; color: var(--ss-text); font-variant-numeric: tabular-nums; }
+.delay-value.is-missing { color: var(--ss-muted); font-weight: 500; }
 
 .stage-overlay {
   position: fixed;

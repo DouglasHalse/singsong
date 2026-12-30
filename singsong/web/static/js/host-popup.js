@@ -1,4 +1,5 @@
 import { MicMixer } from "./mics.js";
+import { measureMicDelays } from "./mic-delay.js";
 import { describeFirewall, firewallResultMessage } from "./setup-helpers.js";
 import { DEFAULT_THEME, THEMES, applyTheme, esc, themeFor } from "./shared.js";
 
@@ -626,7 +627,24 @@ function microphonesPaneHtml() {
       <p class="small muted" id="mic-live-status">Not started for this session.</p>
       <p class="small error" id="mic-live-error"></p>
     </div>
+  </section>
+  <section class="settings-card" id="mic-delay-card">
+    <div class="card-head">
+      <h3>Delay test</h3>
+    </div>
+    <div class="delay-test">
+      <div class="step-actions">
+        <button class="btn ghost" id="mic-delay-run" type="button" disabled>Play test tone</button>
+        <span class="small muted" id="mic-delay-status"></span>
+      </div>
+      <div class="delay-results" id="mic-delay-results" hidden></div>
+    </div>
   </section>`;
+}
+
+export function delayResultMarkup({ label, ms }) {
+  const ok = Number.isFinite(ms);
+  return `<div class="delay-row"><span class="mic-label">${esc(label)}</span><span class="delay-value${ok ? "" : " is-missing"}">${ok ? `${Math.round(ms)} ms` : "No response"}</span></div>`;
 }
 
 function guestsPaneHtml() {
@@ -808,6 +826,11 @@ export class HostPopup {
     this.selectError = "";
     this.liveError = "";
     this.rowsCount = -1;
+    this.delayRunning = false;
+    this.delayResults = null;
+    this.delayError = "";
+    this.pausedMonitor = null;
+    this.measureDelay = measureMicDelays;
     this.returnFocus = null;
     this.installPoll = null;
     this.installWasRunning = false;
@@ -824,6 +847,7 @@ export class HostPopup {
     this.renderLiveRows();
     this.renderLiveStatus();
     this.renderMicErrors();
+    this.renderDelayTest();
     this.startMeterLoop();
   }
 
@@ -969,6 +993,7 @@ export class HostPopup {
     $("#mic-select-0").addEventListener("change", () => this.micPickChanged(0));
     $("#mic-select-1").addEventListener("change", () => this.micPickChanged(1));
     $("#mic-enable").addEventListener("click", () => this.enableMics());
+    $("#mic-delay-run").addEventListener("click", () => this.runDelayTest());
 
     $("#open-data").addEventListener("click", () => this.openFolder("data"));
     $("#open-logs").addEventListener("click", () => this.openFolder("logs"));
@@ -2018,6 +2043,7 @@ export class HostPopup {
     this.renderMicErrors();
     this.renderLiveRows();
     this.renderLiveStatus();
+    this.renderDelayTest();
   }
 
   renderMicStatus() {
@@ -2107,13 +2133,17 @@ export class HostPopup {
       await this.mixer.start(openable);
     } catch {
       void this.stopNativeMonitor();
+      this.renderDelayTest();
       return false;
     }
     for (let index = 0; index < this.mixer.channels.length; index += 1) {
       this.mixer.setGain(index, this.gains[index] ?? 1);
       this.mixer.setMuted(index, Boolean(this.mutes[index]));
     }
+    this.delayResults = null;
+    this.delayError = "";
     await this.syncNativeMonitor();
+    this.renderDelayTest();
     return true;
   }
 
@@ -2167,7 +2197,89 @@ export class HostPopup {
     const active = this.mode === "live";
     this.renderLiveRows();
     this.renderLiveStatus();
+    this.renderDelayTest();
     if (active !== wasActive) this.onMicStateChange?.(active);
+  }
+
+  renderDelayTest() {
+    const active = this.mixer.channels.length > 0;
+    const button = $("#mic-delay-run");
+    if (button) {
+      button.disabled = this.delayRunning || !active;
+      button.textContent = this.delayRunning ? "Playing tone…" : "Play test tone";
+    }
+    const status = $("#mic-delay-status");
+    if (status) {
+      status.textContent = this.delayError || (active ? "" : "Enable microphones first.");
+    }
+    const results = $("#mic-delay-results");
+    if (results) {
+      const rows = active ? this.delayResults || [] : [];
+      results.hidden = rows.length === 0;
+      results.innerHTML = rows.map(delayResultMarkup).join("");
+    }
+  }
+
+  // The tone must not be monitored while it plays, or the speakers and mics feed back.
+  async pauseMonitor() {
+    if (this.monitorSyncTimer) {
+      clearTimeout(this.monitorSyncTimer);
+      this.monitorSyncTimer = 0;
+    }
+    const paused = { native: this.nativeMonitor, output: this.mixer.monitorOutput };
+    if (this.nativeMonitor) {
+      try {
+        await api("/api/mics/monitor", { method: "DELETE" });
+      } catch {
+        return false;
+      }
+      this.nativeMonitor = false;
+    }
+    this.pausedMonitor = paused;
+    this.mixer.setMonitorOutput(false);
+    return true;
+  }
+
+  async resumeMonitor() {
+    const paused = this.pausedMonitor || { native: false, output: true };
+    this.pausedMonitor = null;
+    if (paused.native) {
+      await this.syncNativeMonitor();
+      return;
+    }
+    this.mixer.setMonitorOutput(paused.output);
+  }
+
+  async runDelayTest() {
+    if (this.delayRunning || this.mixer.channels.length === 0) return;
+    const channels = this.mixer.channels.slice();
+    this.delayRunning = true;
+    this.delayResults = null;
+    this.delayError = "";
+    this.renderDelayTest();
+    try {
+      if (!(await this.pauseMonitor())) {
+        this.delayError = "Could not pause microphone monitoring.";
+        return;
+      }
+      try {
+        const delays = await this.measureDelay(
+          this.mixer.ctx,
+          channels.map((channel) => channel.source),
+        );
+        this.delayResults = delays.map((ms, index) => ({
+          label: index === 0 ? "Mic 1" : "Mic 2",
+          ms,
+        }));
+      } catch {
+        this.delayError = "Could not run the delay test.";
+      } finally {
+        await this.resumeMonitor();
+      }
+    } finally {
+      this.delayRunning = false;
+      this.renderDelayTest();
+    }
   }
 
   async enableMics() {

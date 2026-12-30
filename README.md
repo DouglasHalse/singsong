@@ -39,6 +39,7 @@ LAN-only: no accounts, no TLS, no authentication, no telemetry. Do not expose it
 ### Microphones
 - Two USB microphones on the host PC, each its own audio input device (one mic also works). A single stereo USB receiver exposing both mics on one device is not supported in v1.
 - Per-mic gain slider, mute checkbox and live meter; **Test selected mics** before the party.
+- **Delay test** — Settings → Microphones plays short tone bursts through the speakers and shows how many milliseconds each microphone takes to hear them (the speaker-to-mic round trip). Monitoring is muted while it measures, so the tone cannot loop back.
 - On Linux with PipeWire the monitor runs natively in the sound server (`pw-loopback`) instead of through the browser: the delay between speaking and hearing yourself through the speakers drops from about 200 ms to about 10 ms. Gain and mute still apply per mic.
 - On Windows the monitor runs natively in the sidecar with WASAPI streams instead of through the browser: about 50 ms between speaking and hearing yourself, with the same per-mic gain and mute.
 - Tuned for singing: echo cancellation, noise suppression and automatic gain control are disabled; an 80 Hz high-pass, compressor and per-mic gain sit in the chain. No feedback suppressor is included.
