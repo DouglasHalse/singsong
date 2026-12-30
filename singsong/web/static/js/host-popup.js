@@ -8,19 +8,7 @@ export const SETTINGS_TABS = ["get-started", "playback", "microphones", "guests"
 const TABS = SETTINGS_TABS;
 const MIC_LIVE_ERROR =
   "Could not start microphones. Check browser permission or reconnect the USB mics.";
-const STEP_LABELS = {
-  youtube: "YouTube Premium",
-  microphones: "Microphones",
-  network: "Phones and network",
-};
 const REPO_URL = "https://github.com/DouglasHalse/singsong";
-
-export function setupBannerText(config, missing = []) {
-  if (missing.length > 0) {
-    return `Setup steps remaining: ${missing.map((step) => STEP_LABELS[step] || step).join(", ")}.`;
-  }
-  return config?.setup_complete ? "" : "Everything is ready. Press Finish setup.";
-}
 
 export function formatCacheSize(bytes) {
   const value = Math.max(0, Number(bytes) || 0);
@@ -62,6 +50,131 @@ export function removerInstallView(remover) {
       : install.state === "error"
         ? `Install failed: ${install.error || "unknown error"}`
         : "",
+  };
+}
+
+export const REMOVER_STEP_COPY =
+  "SingSong can create instrumental versions of any song. Requires a one-time ~7 GB download.";
+
+export const REMOVER_SEARCH_WARNING =
+  "Using instrumental search: SingSong looks for existing instrumental videos on YouTube and might not find one for every song you play. The vocal remover creates an instrumental for any song.";
+
+// Get started vocal remover step. Done when the remover is usable for the selected backing mode:
+// instrumental search chosen, remote processing configured, or the local install is ready
+// (including the Qwen3-ASR speech runtime when the configured pipeline needs it).
+export function removerStepView(config, remover) {
+  const cfg = config || {};
+  const mode = cfg.backing_mode || "vocal_remover";
+  const location = cfg.remover_location === "remote" ? "remote" : "local";
+  const local = remover?.local || {
+    available: Boolean(remover?.available),
+    reason: remover?.reason,
+  };
+  const remote = remover?.remote || {};
+  const remoteUrl = (remote.url ?? cfg.remover_remote_url ?? "").trim();
+  const remoteConfigured = Boolean(remote.configured ?? remoteUrl);
+  const install = remover?.install || { state: "idle", percent: 0, stage: "", error: null };
+  const running = install.state === "installing";
+  const percent = Math.max(0, Math.min(100, Number(install.percent) || 0));
+  const asr = remover?.asr || {};
+  const source =
+    cfg.lyrics_source === "llm_refine" || cfg.lyrics_source === "raw_whisper"
+      ? cfg.lyrics_source
+      : "qwen_asr";
+  const asrNeeded = (source === "qwen_asr" && location === "local") || Boolean(cfg.remover_share);
+  const localReady = Boolean(local.available) && (!asrNeeded || Boolean(asr.ready));
+  const base = {
+    state: "fresh",
+    done: false,
+    running,
+    showRecommended: true,
+    showCopy: true,
+    showWarning: false,
+    statusText: "",
+    errorText: "",
+    showInstall: false,
+    installLabel: "Install vocal remover",
+    showSkip: false,
+    showPlayback: false,
+    showProgress: false,
+    percent,
+    stageText: running ? `${install.stage || "Installing…"} · ${percent}%` : "",
+  };
+  if (mode === "instrumental_search") {
+    return {
+      ...base,
+      state: "search",
+      done: true,
+      showRecommended: false,
+      showCopy: false,
+      showWarning: true,
+      showInstall: !running,
+      showProgress: running,
+    };
+  }
+  if (location === "remote") {
+    if (remoteConfigured) {
+      return {
+        ...base,
+        state: "remote",
+        done: true,
+        showRecommended: false,
+        showCopy: false,
+        statusText: "Using remote processing.",
+      };
+    }
+    return {
+      ...base,
+      state: "remote-missing",
+      showRecommended: false,
+      showCopy: false,
+      statusText:
+        "Enter the remote processing server URL under Playback, or install the vocal remover on this PC.",
+      showPlayback: true,
+    };
+  }
+  if (localReady) {
+    return {
+      ...base,
+      state: "installed",
+      done: true,
+      showRecommended: false,
+      showCopy: false,
+      statusText: "Installed in the SingSong data folder.",
+    };
+  }
+  if (running) {
+    return { ...base, state: "installing", showProgress: true };
+  }
+  if (install.state === "error") {
+    return {
+      ...base,
+      state: "error",
+      errorText: `Install failed: ${install.error || "unknown error"}`,
+      showInstall: true,
+      installLabel: "Retry install",
+      showSkip: true,
+    };
+  }
+  if (local.available) {
+    return {
+      ...base,
+      state: "asr-missing",
+      statusText: "The Qwen3-ASR speech model is not installed yet.",
+      showInstall: Boolean(asr.installable),
+      installLabel: "Install speech model",
+      showSkip: true,
+    };
+  }
+  if (remover?.installable) {
+    return { ...base, state: "fresh", showInstall: true, showSkip: true };
+  }
+  return {
+    ...base,
+    state: "unavailable",
+    showRecommended: false,
+    statusText: `Vocal remover is unavailable on this PC (${remover?.reason || local.reason || "environment missing"}).`,
+    showSkip: true,
   };
 }
 
@@ -297,9 +410,7 @@ function getStartedPaneHtml() {
   return `<div class="pane-head">
     <div class="eyebrow">First run</div>
     <h2>Get started</h2>
-    <p class="muted small">Three steps to get the party going. Everything can be changed later under the other categories.</p>
   </div>
-  <p class="small muted" id="setup-banner" hidden></p>
   <ol class="check-list">
     <li class="check-item" id="step-youtube">
       <span class="check-index" aria-hidden="true"><span class="check-num">1</span></span>
@@ -312,8 +423,27 @@ function getStartedPaneHtml() {
         </div>
       </div>
     </li>
-    <li class="check-item" id="step-mics">
+    <li class="check-item" id="step-remover">
       <span class="check-index" aria-hidden="true"><span class="check-num">2</span></span>
+      <div class="check-body">
+        <h3>Vocal remover <span class="rec-pill" id="remover-step-pill">Recommended</span></h3>
+        <p class="muted small" id="remover-step-copy">${REMOVER_STEP_COPY}</p>
+        <p class="warning small" id="remover-step-warning" hidden>${REMOVER_SEARCH_WARNING}</p>
+        <p class="muted small" id="remover-step-status" hidden></p>
+        <p class="warning small" id="remover-step-error" hidden></p>
+        <div class="step-actions">
+          <button class="btn primary" id="remover-step-install" type="button" hidden>Install vocal remover</button>
+          <button class="btn ghost" id="remover-step-search" type="button" hidden>Use instrumental search instead</button>
+          <button class="btn" id="remover-step-playback" type="button" hidden>Open Playback</button>
+        </div>
+        <div class="remover-install" id="remover-step-progress" hidden>
+          <div class="prep-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="remover-step-bar"><span id="remover-step-fill"></span></div>
+          <p class="small muted" id="remover-step-stage"></p>
+        </div>
+      </div>
+    </li>
+    <li class="check-item" id="step-mics">
+      <span class="check-index" aria-hidden="true"><span class="check-num">3</span></span>
       <div class="check-body">
         <h3>Microphones</h3>
         <p class="muted small" id="mic-step-status">No microphones saved yet.</p>
@@ -323,7 +453,7 @@ function getStartedPaneHtml() {
       </div>
     </li>
     <li class="check-item" id="step-network">
-      <span class="check-index" aria-hidden="true"><span class="check-num">3</span></span>
+      <span class="check-index" aria-hidden="true"><span class="check-num">4</span></span>
       <div class="check-body">
         <h3>Phones and network</h3>
         <p class="muted small">Guests join from the same Wi-Fi by scanning the lobby QR code. Check the guest address and firewall in Guests, then confirm a phone can open the link.</p>
@@ -725,6 +855,11 @@ export class HostPopup {
       }
     });
     $("#backing-install-btn").addEventListener("click", () => this.startRemoverInstall());
+    $("#remover-step-install").addEventListener("click", () => void this.installFromStep());
+    $("#remover-step-search").addEventListener("click", () =>
+      this.patchSetup({ backing_mode: "instrumental_search" }, "#remover-step-status"),
+    );
+    $("#remover-step-playback").addEventListener("click", () => this.selectTab("playback"));
     $("#finish-setup").addEventListener("click", () => this.finishSetup());
     $("#cast-save").addEventListener("click", () => this.saveCast());
     $("#copy-display-url").addEventListener("click", () => this.copyDisplayUrl());
@@ -821,11 +956,8 @@ export class HostPopup {
       const payload = await api("/api/setup");
       this.applyPayload(payload);
     } catch (error) {
-      const banner = $("#setup-banner");
-      if (banner) {
-        banner.textContent = error.message || "Could not load setup.";
-        banner.hidden = false;
-      }
+      const status = $("#finish-status");
+      if (status) status.textContent = error.message || "Could not load setup.";
     }
   }
 
@@ -861,12 +993,6 @@ export class HostPopup {
       this.selectTab("playback");
     }
 
-    const banner = $("#setup-banner");
-    if (banner) {
-      const text = setupBannerText(config, missing);
-      banner.textContent = text;
-      banner.hidden = !text;
-    }
     $("#popup-room-code").textContent = info.room_code || "";
     $("#popup-guest-url").textContent = info.guest_url || "";
     $("#popup-qr").innerHTML = info.qr_svg || "";
@@ -979,6 +1105,7 @@ export class HostPopup {
       mode === "vocal_remover" && (usingRemote ? location.configured : local.available),
     );
     this.renderInstallPanel({ ...remover, available: local.available });
+    this.renderRemoverStep(config);
     this.renderRemoverLocation(location);
     this.renderRemoverShare(removerShareView(config, remover));
     this.renderLyricsSource(lyricsSourceView(config, remover));
@@ -1003,6 +1130,47 @@ export class HostPopup {
     } else {
       status.textContent = "";
     }
+  }
+
+  renderRemoverStep(config) {
+    const view = removerStepView(config, this.info?.vocal_remover);
+    this.setCheckItem("#step-remover", view.done);
+    const pill = $("#remover-step-pill");
+    if (pill) pill.hidden = !view.showRecommended;
+    const copy = $("#remover-step-copy");
+    if (copy) copy.hidden = !view.showCopy;
+    const warning = $("#remover-step-warning");
+    if (warning) warning.hidden = !view.showWarning;
+    const status = $("#remover-step-status");
+    if (status) {
+      status.hidden = !view.statusText;
+      status.textContent = view.statusText;
+    }
+    const error = $("#remover-step-error");
+    if (error) {
+      error.hidden = !view.errorText;
+      error.textContent = view.errorText;
+    }
+    const install = $("#remover-step-install");
+    if (install) {
+      install.hidden = !view.showInstall;
+      install.textContent = view.installLabel;
+    }
+    const skip = $("#remover-step-search");
+    if (skip) skip.hidden = !view.showSkip;
+    const playback = $("#remover-step-playback");
+    if (playback) playback.hidden = !view.showPlayback;
+    const progress = $("#remover-step-progress");
+    if (progress) progress.hidden = !view.showProgress;
+    if (view.showProgress) {
+      const fill = $("#remover-step-fill");
+      if (fill) fill.style.width = `${view.percent}%`;
+      const bar = $("#remover-step-bar");
+      if (bar) bar.setAttribute("aria-valuenow", String(view.percent));
+      const stage = $("#remover-step-stage");
+      if (stage) stage.textContent = view.stageText;
+    }
+    this.pollRemoverInstall(view.running);
   }
 
   renderRemoverLocation(view) {
@@ -1392,8 +1560,36 @@ export class HostPopup {
       const payload = await api("/api/setup");
       this.info = payload;
       this.renderBacking(payload.config);
+      this.syncSetupProgress();
     } catch {
       /* transient fetch error: keep polling */
+    }
+  }
+
+  // An install finishing while the dialog is open changes the server's `missing` list (the vocal
+  // remover step feeds it); refresh the Get started rail badge, banner and Finish button without
+  // re-rendering the whole dialog.
+  syncSetupProgress() {
+    const info = this.info;
+    if (!info) return;
+    const config = info.config || {};
+    const missing = info.missing || [];
+    const needed = info.setup_needed ?? (!config.setup_complete || missing.length > 0);
+    const getStartedTab = $("#tab-get-started");
+    if (getStartedTab) getStartedTab.hidden = !needed;
+    const count = $("#nav-get-started-count");
+    if (count) {
+      count.hidden = missing.length === 0;
+      count.textContent = missing.length ? String(missing.length) : "";
+      count.title = missing.length
+        ? `${missing.length} step${missing.length === 1 ? "" : "s"} remaining`
+        : "";
+    }
+    if (!needed && this.currentTab === "get-started") this.selectTab("playback");
+    const finish = $("#finish-setup");
+    if (finish) {
+      finish.hidden = !needed;
+      finish.disabled = missing.length > 0;
     }
   }
 
@@ -1404,10 +1600,30 @@ export class HostPopup {
       const payload = await api("/api/remover/install", { method: "POST" });
       this.applyPayload(payload);
     } catch (error) {
+      const message = error.message || "Could not start the install.";
       const stage = $("#backing-install-stage");
-      if (stage) stage.textContent = error.message || "Could not start the install.";
+      if (stage) stage.textContent = message;
+      const stepError = $("#remover-step-error");
+      if (stepError) {
+        stepError.textContent = message;
+        stepError.hidden = false;
+      }
       if (button) button.disabled = false;
     }
+  }
+
+  // The Get started step installs the vocal remover (and the speech runtime when needed) and
+  // switches a saved instrumental-search choice back to the vocal remover first, so the step
+  // shows the download progress instead of staying on the search state.
+  async installFromStep() {
+    if ((this.info?.config?.backing_mode || "vocal_remover") !== "vocal_remover") {
+      const saved = await this.patchSetup(
+        { backing_mode: "vocal_remover" },
+        "#remover-step-status",
+      );
+      if (!saved) return;
+    }
+    await this.startRemoverInstall();
   }
 
   renderFirewall(firewall) {

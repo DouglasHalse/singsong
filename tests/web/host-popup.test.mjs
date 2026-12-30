@@ -6,42 +6,14 @@ import {
   LLM_REFINE_WARNING,
   lyricsSourceHtml,
   lyricsSourceView,
+  REMOVER_SEARCH_WARNING,
+  REMOVER_STEP_COPY,
   removerInstallView,
   removerLocationHtml,
   removerLocationView,
   removerShareView,
-  setupBannerText,
+  removerStepView,
 } from "../../singsong/web/static/js/host-popup.js";
-
-test("setupBannerText reports remaining steps in order", () => {
-  assert.equal(
-    setupBannerText({ setup_complete: false }, ["youtube", "microphones", "network"]),
-    "Setup steps remaining: YouTube Premium, Microphones, Phones and network.",
-  );
-  assert.equal(
-    setupBannerText({ setup_complete: false }, ["microphones", "network"]),
-    "Setup steps remaining: Microphones, Phones and network.",
-  );
-});
-
-test("setupBannerText guides finishing when only setup_complete is pending", () => {
-  assert.equal(
-    setupBannerText({ setup_complete: false }, []),
-    "Everything is ready. Press Finish setup.",
-  );
-});
-
-test("setupBannerText confirms completion only while the setup guide is shown", () => {
-  assert.equal(
-    setupBannerText({ setup_complete: true }, []),
-    "",
-    "a completed setup hides the Get started guide and its status line",
-  );
-  assert.equal(
-    setupBannerText({ setup_complete: true }, ["network"]),
-    "Setup steps remaining: Phones and network.",
-  );
-});
 
 test("removerInstallView hides the install panel once the remover is available or not installable", () => {
   assert.equal(removerInstallView({ available: true, installable: true }).visible, false);
@@ -119,6 +91,157 @@ test("removerInstallView clamps bogus percentages to 0..100", () => {
   assert.equal(install(-5), 0);
   assert.equal(install("nope"), 0);
   assert.equal(install(undefined), 0);
+});
+
+test("removerStepView offers the recommended install and the instrumental-search skip on a fresh install", () => {
+  const view = removerStepView(
+    { backing_mode: "vocal_remover", lyrics_source: "qwen_asr" },
+    {
+      available: false,
+      reason: "Vocal remover is not installed yet.",
+      installable: true,
+      install: { state: "idle", percent: 0, stage: "", error: null },
+      asr: { ready: false, installable: false },
+      local: { available: false, reason: "Vocal remover is not installed yet." },
+    },
+  );
+  assert.equal(view.state, "fresh");
+  assert.equal(view.done, false);
+  assert.equal(view.showRecommended, true);
+  assert.equal(view.showCopy, true);
+  assert.equal(view.showInstall, true);
+  assert.equal(view.installLabel, "Install vocal remover");
+  assert.equal(view.showSkip, true);
+  assert.equal(view.showPlayback, false);
+  assert.equal(view.showProgress, false);
+  assert.equal(view.showWarning, false);
+  assert.match(REMOVER_STEP_COPY, /instrumental versions of any song/);
+  assert.match(REMOVER_SEARCH_WARNING, /might not find one for every song/);
+});
+
+test("removerStepView shows the download progress and stage while installing", () => {
+  const view = removerStepView(
+    { backing_mode: "vocal_remover" },
+    {
+      available: false,
+      installable: true,
+      install: { state: "installing", percent: 62, stage: "Downloading packages…", error: null },
+      local: { available: false },
+    },
+  );
+  assert.equal(view.state, "installing");
+  assert.equal(view.running, true);
+  assert.equal(view.showProgress, true);
+  assert.equal(view.showInstall, false);
+  assert.equal(view.showSkip, false);
+  assert.equal(view.percent, 62);
+  assert.equal(view.stageText, "Downloading packages… · 62%");
+});
+
+test("removerStepView ticks the step once the remover and the Qwen3-ASR speech runtime are ready", () => {
+  const view = removerStepView(
+    { backing_mode: "vocal_remover", lyrics_source: "qwen_asr" },
+    {
+      available: true,
+      installable: false,
+      local: { available: true },
+      asr: { ready: true, installable: false },
+    },
+  );
+  assert.equal(view.state, "installed");
+  assert.equal(view.done, true);
+  assert.equal(view.statusText, "Installed in the SingSong data folder.");
+  assert.equal(view.showCopy, false);
+  assert.equal(view.showRecommended, false);
+  assert.equal(view.showInstall, false);
+  assert.equal(view.showSkip, false);
+});
+
+test("removerStepView keeps the step open while the Qwen3-ASR speech model is missing", () => {
+  const remover = {
+    available: true,
+    installable: false,
+    local: { available: true },
+    asr: { ready: false, installable: true },
+  };
+  const waiting = removerStepView(
+    { backing_mode: "vocal_remover", lyrics_source: "qwen_asr" },
+    remover,
+  );
+  assert.equal(waiting.state, "asr-missing");
+  assert.equal(waiting.done, false);
+  assert.equal(waiting.statusText, "The Qwen3-ASR speech model is not installed yet.");
+  assert.equal(waiting.showInstall, true);
+  assert.equal(waiting.installLabel, "Install speech model");
+  assert.equal(waiting.showSkip, true);
+
+  const software = removerStepView(
+    { backing_mode: "vocal_remover", lyrics_source: "llm_refine" },
+    remover,
+  );
+  assert.equal(software.state, "installed");
+  assert.equal(software.done, true);
+});
+
+test("removerStepView marks instrumental search done with its disclaimer and an install button", () => {
+  const view = removerStepView(
+    { backing_mode: "instrumental_search" },
+    { available: false, installable: true, local: { available: false } },
+  );
+  assert.equal(view.state, "search");
+  assert.equal(view.done, true);
+  assert.equal(view.showWarning, true);
+  assert.equal(view.showCopy, false);
+  assert.equal(view.showInstall, true);
+  assert.equal(view.installLabel, "Install vocal remover");
+  assert.equal(view.showSkip, false);
+});
+
+test("removerStepView accepts a configured remote server and asks for Playback otherwise", () => {
+  const remote = { available: false, local: { available: false } };
+  const missingView = removerStepView({ remover_location: "remote" }, remote);
+  assert.equal(missingView.state, "remote-missing");
+  assert.equal(missingView.done, false);
+  assert.equal(missingView.showPlayback, true);
+  const ready = removerStepView(
+    { remover_location: "remote", remover_remote_url: "http://worker.example:8790" },
+    remote,
+  );
+  assert.equal(ready.state, "remote");
+  assert.equal(ready.done, true);
+  assert.equal(ready.statusText, "Using remote processing.");
+});
+
+test("removerStepView offers Retry after a failed install and the search skip when it cannot install", () => {
+  const failed = removerStepView(
+    { backing_mode: "vocal_remover" },
+    {
+      available: false,
+      installable: true,
+      install: { state: "error", percent: 0, stage: "", error: "disk full" },
+      local: { available: false },
+    },
+  );
+  assert.equal(failed.state, "error");
+  assert.equal(failed.errorText, "Install failed: disk full");
+  assert.equal(failed.showInstall, true);
+  assert.equal(failed.installLabel, "Retry install");
+  assert.equal(failed.showSkip, true);
+
+  const unavailable = removerStepView(
+    { backing_mode: "vocal_remover" },
+    {
+      available: false,
+      installable: false,
+      reason: "environment missing",
+      local: { available: false, reason: "environment missing" },
+    },
+  );
+  assert.equal(unavailable.state, "unavailable");
+  assert.equal(unavailable.done, false);
+  assert.equal(unavailable.showInstall, false);
+  assert.equal(unavailable.showSkip, true);
+  assert.match(unavailable.statusText, /environment missing/);
 });
 
 test("lyricsSourceView hides the setting when Instrumental search is selected", () => {

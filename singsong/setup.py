@@ -80,10 +80,33 @@ class SetupConfig(BaseModel):
         return text or None
 
 
-def missing_setup_steps(config: SetupConfig) -> list[str]:
+def asr_required(config: SetupConfig) -> bool:
+    """Whether the Qwen3-ASR speech runtime is needed for the configured pipelines."""
+    return (
+        config.lyrics_source == "qwen_asr" and config.remover_location == REMOVER_LOCATION_LOCAL
+    ) or config.remover_share
+
+
+def remover_step_ready(
+    config: SetupConfig, *, local_available: bool = False, asr_ready: bool = False
+) -> bool:
+    if config.backing_mode == "instrumental_search":
+        return True
+    if config.remover_location == REMOVER_LOCATION_REMOTE:
+        return bool(config.remover_remote_url)
+    if not local_available:
+        return False
+    if asr_required(config):
+        return asr_ready
+    return True
+
+
+def missing_setup_steps(config: SetupConfig, *, remover_ready: bool = False) -> list[str]:
     missing: list[str] = []
     if not config.youtube_confirmed:
         missing.append("youtube")
+    if not remover_ready:
+        missing.append("vocal_remover")
     if not config.mic_device_ids:
         missing.append("microphones")
     if not config.network_confirmed:
@@ -91,8 +114,10 @@ def missing_setup_steps(config: SetupConfig) -> list[str]:
     return missing
 
 
-def setup_needed(config: SetupConfig) -> bool:
-    return (not config.setup_complete) or bool(missing_setup_steps(config))
+def setup_needed(config: SetupConfig, *, remover_ready: bool = False) -> bool:
+    return (not config.setup_complete) or bool(
+        missing_setup_steps(config, remover_ready=remover_ready)
+    )
 
 
 CONFIG_VERSION = 2

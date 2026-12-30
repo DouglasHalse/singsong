@@ -5,6 +5,7 @@
 - On NVIDIA GPUs the vocal remover separates about twice as fast and uses about 40% less graphics memory, with the same audio quality.
 - When the lyric providers find nothing, the vocal remover now searches Genius for the song's lyric text, checks it against the Whisper transcript and times it from the word clock before falling back to generated lyrics (web_lyrics setting, on by default; --web-lyrics for the CLI)
 - The host's Up next rail lists waiting songs only — the playing song stays on the Now singing card above the lyrics — and queue cards show no badge; the Backing, Lyrics and Sync detail stays on the Now singing card's quality badge and popover.
+- The **Get started** checklist now includes the vocal remover as a **Recommended** step: the copy explains the one-time ~7 GB download, **Install vocal remover** downloads it in place with live progress, and **Use instrumental search instead** notes that SingSong may not find an instrumental version of every song. Setup stays open until the vocal remover is installed (with the Qwen3-ASR speech model when the engine needs it), remote processing is configured, or instrumental search is selected. The Get started pane drops its subtitle and “Setup steps remaining” banner — the numbered steps, checkmarks and rail badge already show progress.
 
 ## [0.6.1]
 
