@@ -132,7 +132,7 @@ are polled with ordinary GETs (no websockets, default body limits are fine).
 - `GET /api/health` →
   `{"app": "singsong-remover", "server_version": "0.2.2", "status": "ready"|"missing", "reason": null|str, "llm": bool}`
 - `POST /api/jobs` with
-  `{"video_id", "artist", "title", "duration_sec", "lyrics_known", "lyrics_source"}`
+  `{"video_id", "artist", "title", "duration_sec", "lyrics_known", "lyrics_source", "web_lyrics"}`
   → `201 {"id", "state": "awaiting_audio"}`
 - `PUT /api/jobs/{id}/audio` with the raw audio bytes (≤ 256 MB) → `{"id", "state": "queued"}`
 - `GET /api/jobs/{id}` → `{"id", "state": "awaiting_audio"|"queued"|"running"|"done"|"error",
