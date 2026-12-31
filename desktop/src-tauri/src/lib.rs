@@ -821,6 +821,32 @@ fn relaunch_process(app: &AppHandle) -> ! {
     std::process::exit(0);
 }
 
+/// The signed updater rewrites the AppImage named by `APPIMAGE` (the file this process was
+/// started from). Renaming or moving that file while SingSong runs leaves the install nothing
+/// to replace, and it only fails after the download.
+fn update_blocker() -> Option<String> {
+    #[cfg(target_os = "linux")]
+    {
+        appimage_update_blocker(std::env::var_os("APPIMAGE").as_deref())
+    }
+    #[cfg(not(target_os = "linux"))]
+    {
+        None
+    }
+}
+
+#[cfg_attr(not(target_os = "linux"), allow(dead_code))]
+fn appimage_update_blocker(appimage: Option<&OsStr>) -> Option<String> {
+    let path = Path::new(appimage?);
+    if path.is_file() {
+        return None;
+    }
+    Some(format!(
+        "Update failed: the AppImage SingSong was started from ({}) was moved or renamed. Quit SingSong, open the AppImage from its new location and install the update again.",
+        path.display()
+    ))
+}
+
 /// Picks up a pending `/api/update/install` request from the sidecar (the host page's update
 /// card writes it), runs the signed Tauri update, reports progress back through the sidecar and
 /// restarts the app when the install succeeded.
@@ -833,6 +859,10 @@ fn spawn_update(
         return;
     }
     tauri::async_runtime::spawn(async move {
+        if let Some(message) = update_blocker() {
+            update_failed(&client, &busy, message);
+            return;
+        }
         let updater = match app.updater() {
             Ok(updater) => updater,
             Err(err) => {
@@ -1668,5 +1698,21 @@ mod tests {
         );
         let blank_note = server_args(root, None, None, None, Some(""));
         assert_eq!(blank_note, args);
+    }
+
+    #[test]
+    fn appimage_update_blocker_requires_the_launch_file_to_exist() {
+        let dir = std::env::temp_dir().join(format!("singsong-appimage-{}", std::process::id()));
+        fs::create_dir_all(&dir).unwrap();
+        let appimage = dir.join("SingSong.AppImage");
+        fs::write(&appimage, b"elf").unwrap();
+        assert_eq!(appimage_update_blocker(None), None);
+        assert_eq!(appimage_update_blocker(Some(appimage.as_os_str())), None);
+        let renamed = dir.join("SingSong-0.7.0.AppImage");
+        let message = appimage_update_blocker(Some(renamed.as_os_str())).unwrap();
+        assert!(message.contains("SingSong-0.7.0.AppImage"), "{message}");
+        assert!(message.contains("moved or renamed"), "{message}");
+        assert!(message.contains("Quit SingSong"), "{message}");
+        let _ = fs::remove_dir_all(&dir);
     }
 }

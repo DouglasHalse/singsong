@@ -1,5 +1,9 @@
 # Changelog
 
+## [Unreleased]
+
+- In-app AppImage updates stop before downloading when the AppImage SingSong was started from has been moved or renamed, telling you to reopen it from its new location instead of failing after the download with `No such file or directory`.
+
 ## [0.7.2]
 
 - Settings → Microphones **Delay test** also shows the native monitor's own delay — the voice-to-speaker delay you hear while singing: 10 ms with PipeWire, about 50 ms with WASAPI — next to the measured speaker-to-mic round trip.
